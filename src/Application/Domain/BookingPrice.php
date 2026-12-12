@@ -9,7 +9,7 @@ final class BookingPrice
         if($fee<0 || !in_array($mode,['free','deposit','full'],true) || $percent<1 || $percent>100) {
             throw new \InvalidArgumentException('Invalid booking price policy');
         }
-        if($mode==='free')return ['total_irr'=>0,'deposit_percent'=>0,'payable_irr'=>0,'balance_irr'=>0];
+        if($mode==='free')return ['total_irr'=>$fee,'deposit_percent'=>0,'payable_irr'=>0,'balance_irr'=>$fee];
         if($fee===0)throw new \DomainException('Paid booking requires a positive fee');
         $percent=$mode==='full'?100:$percent;
         $payable=intdiv($fee,100)*$percent+intdiv(($fee%100)*$percent+99,100);

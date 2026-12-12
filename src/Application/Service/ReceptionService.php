@@ -28,7 +28,7 @@ final class ReceptionService
             if(!$state){
                 if(!in_array($action,['arrive','no_show'],true)) \abort(409,'ابتدا وضعیت مراجعه را ثبت کنید.');
                 $fee=(int)$b['fee_irr'];
-                if($fee===0) $fee=(int)$b['price_irr'];
+                // Preserve the booking-time fee; legacy zero fees require explicit reconciliation.
                 $this->db->query('INSERT INTO booking_receptions(booking_id,service_fee_irr,updated_by) VALUES(?,?,?)',[$booking,$fee,$actor['id']]);
                 $state=['attendance'=>'waiting','service_fee_irr'=>$fee];
             }
@@ -42,6 +42,8 @@ final class ReceptionService
             } elseif($action==='complete' && in_array($status,['arrived','serving'],true)){
                 if($this->balance($booking,(int)$state['service_fee_irr'])['balance_irr']>0) \abort(409,'مانده هزینه باید تسویه شود.');
                 $this->db->query("UPDATE booking_receptions SET attendance='completed',closed_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
+            } elseif($action==='discount' && in_array($status,['arrived','serving'],true)){
+                $this->discount($booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input);
             } elseif($action==='receipt' && in_array($status,['arrived','serving'],true)){
                 $this->receipt($org,$booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input);
             } else {
@@ -66,6 +68,20 @@ final class ReceptionService
         $online=$this->db->query('SELECT id,payable_irr FROM booking_payment_intents WHERE booking_id=? AND paid_at IS NOT NULL AND provider_reference IS NOT NULL',[$booking])->fetch();
         $refund=$online?(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?',[$online['id']])->fetchColumn():0;
         return SettlementBalance::calculate($fee,$discount,(int)($online['payable_irr']??0),$manual,$refund);
+    }
+
+    private function discount(int $booking,int $actor,int $fee,array $input): void
+    {
+        $amount=filter_var($input['amount']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+        $reason=$input['reason']??null;
+        if(!$amount || !is_string($reason) || trim($reason)==='' || !preg_match('//u',$reason) || strlen($reason)>500) {
+            \abort(422,'مبلغ و علت تخفیف الزامی است.');
+        }
+        $balance=$this->balance($booking,$fee);
+        if($amount>$balance['balance_irr']) {
+            \abort(422,'تخفیف بیشتر از مانده مجاز نیست؛ ابتدا فرایند استرداد بررسی شود.');
+        }
+        $this->db->query('INSERT INTO reception_discounts(booking_id,amount_irr,reason,actor_id) VALUES(?,?,?,?)',[$booking,$amount,trim($reason),$actor]);
     }
 
     private function receipt(int $org,int $booking,int $actor,int $fee,array $input): void

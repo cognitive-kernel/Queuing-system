@@ -11,6 +11,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/schedule-rules.php';
   require_once dirname(__DIR__).'/repositories/organization.php';
   require_once dirname(__DIR__).'/services/queue-displays.php';
+  require_once dirname(__DIR__).'/repositories/queue-displays.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
@@ -36,8 +37,8 @@ $socialLinks=organizationSocialLinks($org);
 $socialPlatforms=socialPlatforms();
 $scheduling=schedulingPolicy($org);
 $tariffs=organizationTariffs($org);
-$displayProviders=query('SELECT id,full_name FROM service_providers WHERE organization_id=? AND active=1 ORDER BY full_name,id',[$org])->fetchAll();
-$displays=query('SELECT id,title,mode,active FROM queue_displays WHERE organization_id=? ORDER BY id DESC',[$org])->fetchAll();
+$displayProviders=displayProviders($org);
+$displays=organizationDisplays($org);
 $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
 $weeklyRules=weeklyRules($org);
 $dateOverrides=dateOverrides($org);

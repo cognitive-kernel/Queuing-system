@@ -19,6 +19,9 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     environment:
+      APP_ENV: development
+      SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL:-}
+      SMS_WEBHOOK_TOKEN: ${SMS_WEBHOOK_TOKEN:-}
       DB_HOST: db
       DB_NAME: queuing_system
       DB_USER: queue

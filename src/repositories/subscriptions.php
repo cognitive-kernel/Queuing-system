@@ -43,3 +43,20 @@ function subscriptionReceipt(int $id,int $user,?int $org=null): array {
     if(!$row)abort(404,'رسید یافت نشد.');
     return $row;
 }
+
+function subscriptionRefundReceipts(int $payment,int $user,?int $org=null): array {
+    $receipt=subscriptionReceipt($payment,$user,$org);
+    return query('SELECT id,amount_irr,external_reference,reason,recorded_at FROM subscription_refunds WHERE payment_id=? ORDER BY id',[$receipt['id']])->fetchAll();
+}
+function subscriptionRefundReceipt(int $id,int $user,?int $org=null): array {
+    if($org===null)superadmin();
+    $sql='SELECT r.id,r.payment_id,r.amount_irr,r.external_reference,r.reason,r.recorded_at,s.company_name,s.historical_backfill FROM subscription_refunds r JOIN subscription_payments p ON p.id=r.payment_id JOIN subscription_receipts s ON s.payment_id=p.id WHERE r.id=?';
+    $params=[$id];
+    if($org!==null){
+        $sql.=" AND p.organization_id=? AND EXISTS (SELECT 1 FROM organization_users u WHERE u.organization_id=p.organization_id AND u.user_id=? AND u.role='manager')";
+        $params[]=$org;$params[]=$user;
+    }
+    $row=query($sql,$params)->fetch();
+    if(!$row)abort(404,'رسید استرداد یافت نشد.');
+    return $row;
+}

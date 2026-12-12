@@ -5,10 +5,21 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/subscriptions.php';
   require_once dirname(__DIR__).'/services/subscription-admin.php';
   superadmin();$title='مدیریت سایت';
+  if($method==='GET' && isset($_GET['refund_receipt'])){
+    $id=filter_var($_GET['refund_receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    if(!$id)abort(404,'رسید یافت نشد.');
+    $refund=subscriptionRefundReceipt($id,0);
+    $receiptBack=route('admin',['receipt'=>$refund['payment_id']]);
+    $title='رسید استرداد اشتراک';
+    require dirname(__DIR__).'/views/partials/subscription-refund-receipt.php';
+    return;
+  }
   if($method==='GET' && isset($_GET['receipt'])){
     $id=filter_var($_GET['receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if(!$id)abort(404,'رسید یافت نشد.');
     $receipt=subscriptionReceipt($id,0);
+    $refundReceipts=subscriptionRefundReceipts($id,0);
+    $refundRoute='admin';$refundRouteParams=[];
     $receiptBack=route('admin');
     $title='رسید اشتراک';
     require dirname(__DIR__).'/views/partials/subscription-receipt.php';

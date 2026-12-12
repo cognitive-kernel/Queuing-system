@@ -18,6 +18,7 @@ final class PaymentConfirmationService
         $row=$this->db->query('SELECT * FROM booking_payment_intents WHERE public_token=? AND authority=?',[$token,$authority])->fetch();
         if(!$row)throw new \DomainException('Payment not found');
         if($row['status']==='paid')return (int)$row['booking_id'];
+        if($row['paid_at']!==null)throw new \DomainException('Payment already verified; operator resolution required');
         if(!in_array($row['status'],['awaiting','review'],true))throw new \DomainException('Payment not ready');
         $merchant=IntegrationSecret::decrypt($row['merchant_snapshot'],(int)$row['organization_id'],'payment-intent:'.$token);
         if($this->db->query("UPDATE booking_payment_intents SET status='verifying' WHERE id=? AND status IN ('awaiting','review')",[$row['id']])->rowCount()!==1)throw new \DomainException('Verification already running');

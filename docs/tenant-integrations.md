@@ -21,3 +21,5 @@ Migration 014 records independently confirmed external refunds, including partia
 Customer dashboard displays the latest 100 payments scoped to the authenticated customer. Manager reports show up to 200 scoped payments in the selected appointment-date range, prioritizing unresolved states. Neither view selects merchant snapshots or callback tokens. These are read-only views; refund execution and operator reconciliation remain separate.
 
 Verified payments for elapsed appointments or inactive organizations/customers are retained in review with the verified provider reference and timestamp; no appointment is created. Operator resolution is required. Such payments must not be reconciled as unpaid.
+
+Migration 016 adds the refunded terminal state for verified payments without a booking. The external-refund recording CLI releases the held capacity only after the entire collected amount has been independently confirmed refunded, under the organization and intent locks. Verified review payments count as collected in reports and are excluded from automatic verification retries. No bank transfer is initiated by this CLI.

@@ -15,6 +15,6 @@ function managerPaymentHistory(int $org,string $from,string $to): array
 function paymentStatusLabel(string $status): string
 {
     return match($status){
-        'paid'=>'پرداخت تأییدشده','held'=>'رزرو موقت','requesting'=>'درخواست درگاه','awaiting'=>'انتظار پرداخت','verifying'=>'در حال تأیید','review'=>'نیازمند بررسی','expired'=>'منقضی','failed'=>'ناموفق',default=>'نامشخص'
+        'refunded'=>'استرداد کامل بدون ثبت نوبت','paid'=>'پرداخت تأییدشده','held'=>'رزرو موقت','requesting'=>'درخواست درگاه','awaiting'=>'انتظار پرداخت','verifying'=>'در حال تأیید','review'=>'نیازمند بررسی','expired'=>'منقضی','failed'=>'ناموفق',default=>'نامشخص'
     };
 }

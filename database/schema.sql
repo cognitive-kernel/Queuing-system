@@ -207,7 +207,7 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  total_irr BIGINT UNSIGNED NOT NULL,
  deposit_percent TINYINT UNSIGNED NOT NULL,
  payable_irr BIGINT UNSIGNED NOT NULL,
- status ENUM('held','requesting','awaiting','verifying','paid','expired','failed','review') NOT NULL DEFAULT 'held',
+ status ENUM('held','requesting','awaiting','verifying','paid','expired','failed','review','refunded') NOT NULL DEFAULT 'held',
  authority VARCHAR(128) NULL,
  provider_reference VARCHAR(128) NULL,
  expires_at DATETIME NOT NULL,

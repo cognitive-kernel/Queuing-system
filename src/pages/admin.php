@@ -3,8 +3,11 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/services/administration.php';
   require_once dirname(__DIR__).'/repositories/organization.php';
   require_once dirname(__DIR__).'/repositories/subscriptions.php';
+  require_once dirname(__DIR__).'/services/subscription-admin.php';
   superadmin();$title='مدیریت سایت';
+  if($method==='GET' && ($_GET['export']??'')==='subscriptions'){rateLimit('subscription-export',10,600);exportSubscriptionPayments();}
   if($method==='POST'){
+   checkCsrf();
    rateLimit('admin',60,3600);$action=(string)($_POST['action']??'');
    if($action==='org'){
     $name=trim((string)($_POST['name']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));$parent=(int)($_POST['parent']??0);
@@ -14,6 +17,12 @@ declare(strict_types=1);
     $name=trim((string)($_POST['username']??''));$first=trim((string)($_POST['first']??''));$last=trim((string)($_POST['last']??''));$pass=(string)($_POST['password']??'');$org=(int)($_POST['org']??0);
     if(!preg_match('/^[a-zA-Z0-9_.-]{4,80}$/D',$name)||mb_strlen($first)<2||mb_strlen($last)<2||mb_strlen($first)>90||mb_strlen($last)>90||(strlen($pass)<12||strlen($pass)>72))abort(422,'اطلاعات مدیر نامعتبر');
     createManager($name,$first,$last,$pass,$org);
+   }elseif($action==='subscription_retry'){
+    $id=filter_var($_POST['payment_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    if(!$id)abort(422,'شناسه نامعتبر');
+    try{$ok=retrySubscriptionPayment($id);}catch(Throwable $e){$ok=false;}
+    audit('subscription.retry',null,['payment_id'=>$id,'confirmed'=>$ok]);
+    flash($ok?'ok':'error',$ok?'پرداخت تأیید شد.':'پرداخت هنوز نیازمند بررسی است.');redirect(route('admin'));
    }elseif($action==='subscription_plan'){
     saveSubscriptionPlan($_POST);
    }elseif($action==='validity'){

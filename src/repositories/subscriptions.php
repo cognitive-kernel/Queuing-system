@@ -25,5 +25,5 @@ function subscriptionRevenue(): array {
 }
 function subscriptionAdminHistory(): array {
     superadmin();
-    return query("SELECT p.id,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id ORDER BY p.id DESC LIMIT 200")->fetchAll();
+    return query("SELECT p.id,(p.authority IS NOT NULL) AS can_retry,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id ORDER BY p.id DESC LIMIT 200")->fetchAll();
 }

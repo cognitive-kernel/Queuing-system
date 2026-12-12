@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-function otpEnabled(): bool {return config('SMS_WEBHOOK_URL')!=='';}
+function otpEnabled(): bool {return in_array(smsProvider(),['webhook','kavenegar'],true);}
 function sendOtp(string $mobile,string $purpose='register'): void {
  rateLimit('otp-ip',5,900);rateLimit('otp-mobile',3,900,$mobile);
  unset($_SESSION['otp']);

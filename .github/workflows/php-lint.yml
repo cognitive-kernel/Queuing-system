@@ -28,6 +28,7 @@ jobs:
           extensions: pdo_mysql, mbstring
       - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/core.php
+      - run: php tests/architecture.php
       - run: node tests/calendar.cjs
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - run: php tests/mysql.php

@@ -13,6 +13,7 @@ declare(strict_types=1);
     $id=(int)db()->lastInsertId();
    }else{
     $login=trim((string)($_POST['login']??''));$login=phone($login)??$login;
+    rateLimit('login-account',15,900,mb_strtolower($login));
     $u=query('SELECT * FROM users WHERE username=? OR phone=? LIMIT 1',[$login,$login])->fetch();
     if(!$u||!(int)$u['is_active']||!password_verify((string)($_POST['password']??''),$u['password_hash']))abort(401,'اطلاعات ورود صحیح نیست.');
     $id=(int)$u['id'];

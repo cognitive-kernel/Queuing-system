@@ -1,13 +1,10 @@
-name: PHP syntax checks
-on:
-  push:
-  pull_request:
+name: PHP and calendar checks
+on: [push, pull_request]
 jobs:
-  lint:
+  test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: PHP 8.4 syntax validation
-        run: |
-          php -v
-          find src public bin -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php tests/core.php
+      - run: node tests/calendar.cjs

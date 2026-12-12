@@ -24,7 +24,7 @@ function query(string $sql, array $params = []): PDOStatement {
     $st->execute($params);
     return $st;
 }
-function esc(?string $v): string {
+function esc(string|int|null $v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 function route(string $name, array $params = []): string {
@@ -66,8 +66,8 @@ function superadmin(): array {
 function managingOrgs(int $userId): array {
     $user = currentUser();
     if ($user && (int)$user['is_superadmin']) return query('SELECT id, parent_id, name, slug FROM organizations ORDER BY parent_id, name')->fetchAll();
-    return query("SELECT o.id, o.parent_id, o.name, o.slug FROM organizations o
-       JOIN organization_users ou ON ou.organization_id=o.id
+    return query("SELECT DISTINCT o.id, o.parent_id, o.name, o.slug FROM organizations o
+       JOIN organization_users ou ON (ou.organization_id=o.id OR ou.organization_id=o.parent_id)
        WHERE ou.user_id=? AND ou.role='manager' ORDER BY o.name", [$userId])->fetchAll();
 }
 function canManage(int $orgId): bool {
@@ -110,7 +110,7 @@ function weekday(string $isoDate): int {
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date) || $date < date('Y-m-d') || $date > date('Y-m-d',strtotime('+90 days'))) return [];
     $org=findOrg($orgId);
-    if (!(int)$org['is_active']) return [];
+    if (!(int)$org['is_active'] || ($org['parent_id'] && !query('SELECT 1 FROM organizations WHERE id=? AND is_active=1',[$org['parent_id']])->fetchColumn())) return [];
     $ov=query('SELECT * FROM date_overrides WHERE organization_id=? AND work_date=?',[$orgId,$date])->fetch();
     if ($ov && (int)$ov['is_closed']) return [];
     if ($ov) {
@@ -119,9 +119,9 @@ function availableSlots(int $orgId, string $date): array {
     } else {
         $rules=query('SELECT * FROM weekly_hours WHERE organization_id=? AND weekday=? ORDER BY start_time',[$orgId,weekday($date)])->fetchAll();
     }
-    $existing=query('SELECT start_time,booked_count FROM slots WHERE organization_id=? AND slot_date=?',[$orgId,$date])->fetchAll();
+    $existing=query('SELECT start_time,end_time,capacity,price_irr,booked_count FROM slots WHERE organization_id=? AND slot_date=?',[$orgId,$date])->fetchAll();
     $used=[];
-    foreach($existing as $s) $used[substr($s['start_time'],0,5)]=(int)$s['booked_count'];
+    foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;
     $output=[];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
     foreach($rules as $r) {
@@ -130,8 +130,11 @@ function availableSlots(int $orgId, string $date): array {
         for($t=$start;$t+$minutes*60<=$end;$t+=$minutes*60) {
             $stamp=new DateTimeImmutable($date.' '.timeOf($t),new DateTimeZone('Asia/Tehran'));
             if ($stamp <= $now) continue;
-            $time=timeOf($t); $taken=$used[$time]??0; $capacity=(int)$r['capacity'];
-            $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>(int)$r['price_irr']];
+            $time=timeOf($t); $old=$used[$time]??null; $taken=(int)($old['booked_count']??0); $capacity=(int)($old['capacity']??$r['capacity']);
+            $finish=timeOf($t+$minutes*60);
+            foreach($used as $otherTime=>$other) { if($otherTime!==$time && (int)$other['booked_count']>0 && $otherTime<$finish && substr($other['end_time'],0,5)>$time) continue 2; }
+            if($old && substr($old['end_time'],0,5)!==$finish) continue;
+            $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>(int)($old['price_irr']??$r['price_irr'])];
             if(count($output)>=150) return $output;
         }
     }
@@ -143,7 +146,7 @@ function rateLimit(string $action, int $max, int $seconds): void {
     if(strlen($secret)<32) abort(503,'APP_KEY برای حفاظت سامانه تنظیم نشده است.');
     $bucket=hash_hmac('sha256',$action.'|'.$source,$secret);
     query('INSERT INTO rate_limits(bucket,hits,expires_at) VALUES(?,1,DATE_ADD(UTC_TIMESTAMP(),INTERVAL '.$seconds.' SECOND))
-      ON DUPLICATE KEY UPDATE hits=IF(expires_at<UTC_TIMESTAMP(),1,hits+1), expires_at=IF(expires_at<UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL '.$seconds.' SECOND),expires_at)',[$bucket]);
+      ON DUPLICATE KEY UPDATE hits=IF(expires_at<UTC_TIMESTAMP(),1,LEAST(hits+1,65535)), expires_at=IF(expires_at<UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL '.$seconds.' SECOND),expires_at)',[$bucket]);
     $hits=(int)query('SELECT hits FROM rate_limits WHERE bucket=?',[$bucket])->fetchColumn();
     if ($hits>$max) abort(429,'تعداد تلاش‌ها زیاد است. بعداً دوباره تلاش کنید.');
 }

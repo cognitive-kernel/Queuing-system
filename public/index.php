@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+ini_set('session.use_strict_mode','1');
+ini_set('display_errors','0');
 session_name('queue_session');
 session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
 session_start();
@@ -84,12 +86,13 @@ try {
   echo '<div class="page-head"><h1>'.esc($o['name']).'</h1>'.($o['logo_path']?'<img class="logo" src="'.esc($o['logo_path']).'" alt="">':'').'</div><p>'.esc($o['description']).'</p>';
   echo '<div class="panel"><h2>انتخاب روز</h2><form method="get" class="inline-form"><input type="hidden" name="route" value="book"><input type="hidden" name="org" value="'.$orgId.'"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="'.esc($date).'"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div><button class="btn">نمایش ساعت‌ها</button></form></div>';
   echo '<div class="panel"><h2>ساعت‌های قابل رزرو</h2><div class="slots">';
-  foreach($slots as $s)echo '<form method="post" action="'.esc(route('reserve')).'">'.csrfField().'<input type="hidden" name="org" value="'.$orgId.'"><input type="hidden" name="date" value="'.esc($date).'"><input type="hidden" name="time" value="'.esc($s['start']).'"><button class="slot" '.($s['remaining']?'':'disabled').'><strong>'.esc($s['start']).'</strong><span>'.number_format($s['price_irr']).' ریال</span><small>باقیمانده: '.$s['remaining'].'</small></button></form>';
+  foreach($slots as $s)echo '<form method="post" action="'.esc(route('reserve')).'">'.csrfField().'<input type="hidden" name="org" value="'.$orgId.'"><input type="hidden" name="date" value="'.esc($date).'"><input type="hidden" name="time" value="'.esc($s['start']).'">'.challengeField().'<button class="slot" '.($s['remaining']?'':'disabled').'><strong>'.esc($s['start']).'</strong><span>'.number_format($s['price_irr']).' ریال</span><small>باقیمانده: '.$s['remaining'].'</small></button></form>';
   echo '</div>'.(!$slots?'<div class="empty">برای این روز ساعتی تعریف نشده است.</div>':'').'</div>';
   if(!currentUser())echo '<p class="notice">برای ثبت نوبت <a href="'.esc(route('login')).'">وارد شوید</a> یا <a href="'.esc(route('register')).'">ثبت‌نام کنید</a>.</p>';
  }elseif($page==='reserve'){
   if($method!=='POST')abort(405,'روش غیرمجاز');
-  $u=requireUser();rateLimit('reserve-'.(int)$u['id'],20,600);
+  $u=requireUser();rateLimit('reserve-ip',30,600);rateLimit('reserve-'.(int)$u['id'],10,600);checkChallenge();
+  if(!$u['phone'])abort(403,'برای رزرو حساب مشتری با شماره موبایل لازم است.');
   $org=(int)($_POST['org']??0);$date=(string)($_POST['date']??'');$time=(string)($_POST['time']??'');
   if(!validDate($date)||!validTime($time))abort(422,'تاریخ یا زمان نامعتبر');
   db()->beginTransaction();
@@ -101,6 +104,7 @@ try {
    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,price_irr) VALUES(?,?,?,?,?,?) ON DUPLICATE KEY UPDATE id=LAST_INSERT_ID(id)',[$org,$date,$time,$selected['end'],$selected['capacity'],$selected['price_irr']]);
    $sid=(int)db()->lastInsertId();
    if(query('UPDATE slots SET booked_count=booked_count+1 WHERE id=? AND booked_count<capacity',[$sid])->rowCount()!==1)abort(409,'ظرفیت تکمیل شده است.');
+   if(query("SELECT 1 FROM bookings WHERE slot_id=? AND customer_id=? AND status='confirmed'",[$sid,$u['id']])->fetchColumn())abort(409,'شما قبلاً این ساعت را رزرو کرده‌اید.');
    $ref=strtoupper(bin2hex(random_bytes(8)));
    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',[$sid,$u['id'],$selected['price_irr'],$ref]);
    audit('booking.created',$org,['ref'=>$ref]);db()->commit();
@@ -168,7 +172,10 @@ try {
     $start=(string)($_POST['start']??'');$end=(string)($_POST['end']??'');$mins=(int)($_POST['minutes']??0);$cap=(int)($_POST['capacity']??0);$price=(string)($_POST['price']??'');
     if($action==='weekly'){
      $day=(int)($_POST['weekday']??-1);if($day<0||$day>6)abort(422,'روز نامعتبر');rule($start,$end,$mins,$cap,$price);
-     query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$day,$start,$end,$mins,$cap,$price]);
+     db()->beginTransaction();
+     try { query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+     if(query('SELECT 1 FROM weekly_hours WHERE organization_id=? AND weekday=? AND start_time<? AND end_time>?',[$org,$day,$end,$start])->fetchColumn())abort(409,'بازه کاری با قانون قبلی هم‌پوشانی دارد.');
+     query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$day,$start,$end,$mins,$cap,$price]);db()->commit(); }catch(Throwable $e){if(db()->inTransaction())db()->rollBack();throw $e;}
     }else{
      $date=(string)($_POST['date']??'');$closed=isset($_POST['closed'])?1:0;
      if(!validDate($date)||$date<date('Y-m-d'))abort(422,'تاریخ نامعتبر');

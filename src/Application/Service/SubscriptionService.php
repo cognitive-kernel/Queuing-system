@@ -15,9 +15,10 @@ final class SubscriptionService
 
     public function start(int $org,int $user,int $months,int $expected): string
     {
+        \Queue\Domain\SubscriptionTerm::end((new DateTimeImmutable('today',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'),$months);
         $merchant=\config('SUBSCRIPTION_MERCHANT_ID');
         $callback=\config('SUBSCRIPTION_CALLBACK_URL');
-        if(\config('SUBSCRIPTION_ENABLED','0')!=='1'||!preg_match('/^[a-f0-9-]{36}$/iD',$merchant)||!filter_var($callback,FILTER_VALIDATE_URL)||parse_url($callback,PHP_URL_SCHEME)!=='https')\abort(503,'درگاه اشتراک آماده نیست.');
+        if(\config('SUBSCRIPTION_ENABLED','0')!=='1'||!preg_match('/^[a-f0-9-]{36}$/iD',$merchant)||!filter_var($callback,FILTER_VALIDATE_URL)||parse_url($callback,PHP_URL_SCHEME)!=='https'||parse_url($callback,PHP_URL_FRAGMENT)!==null)\abort(503,'درگاه اشتراک آماده نیست.');
         $pdo=$this->db->connection();$pdo->beginTransaction();
         try{
             $company=$this->db->query("SELECT o.* FROM organizations o JOIN organization_users u ON u.organization_id=o.id WHERE o.id=? AND o.parent_id IS NULL AND u.user_id=? AND u.role='manager' FOR UPDATE",[$org,$user])->fetch();
@@ -58,10 +59,7 @@ final class SubscriptionService
             }
             $today=new DateTimeImmutable('today',new DateTimeZone('Asia/Tehran'));
             $start=max($today->format('Y-m-d'),$org['valid_from']??'',$org['valid_until']>=$today->format('Y-m-d')?(new DateTimeImmutable($org['valid_until']))->modify('+1 day')->format('Y-m-d'):'');
-            $base=new DateTimeImmutable($start,new DateTimeZone('Asia/Tehran'));
-            $target=$base->modify('first day of this month')->modify('+'.(int)$payment['months'].' months');
-            $target=$target->setDate((int)$target->format('Y'),(int)$target->format('m'),min((int)$base->format('d'),(int)$target->format('t')));
-            $end=$target->modify('-1 day')->format('Y-m-d');
+            $end=\Queue\Domain\SubscriptionTerm::end($start,(int)$payment['months']);
             $this->db->query('UPDATE organizations SET valid_from=COALESCE(valid_from,?),valid_until=?,is_active=manual_enabled WHERE id=?',[$start,$end,$org['id']]);
             $this->db->query("UPDATE subscription_payments SET status='paid',provider_reference=?,paid_at=UTC_TIMESTAMP(),previous_until=?,extended_until=? WHERE id=?",[$reference,$org['valid_until'],$end,$payment['id']]);
             $pdo->commit();return true;

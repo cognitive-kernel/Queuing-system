@@ -25,4 +25,6 @@ declare(strict_types=1);
   }
   $orgs=adminOrganizations();
   $subscriptionPlans=subscriptionPlans();
+  $subscriptionRevenue=subscriptionRevenue();
+  $subscriptionAdminHistory=subscriptionAdminHistory();
 require dirname(__DIR__).'/views/admin.php';

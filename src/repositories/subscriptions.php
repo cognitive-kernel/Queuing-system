@@ -18,3 +18,12 @@ function saveSubscriptionPlan(array $input): void {
     query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months]);
     audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
 }
+
+function subscriptionRevenue(): array {
+    superadmin();
+    return query("SELECT months,COUNT(*) AS payment_count,COALESCE(SUM(amount_irr),0) AS amount_irr FROM subscription_payments WHERE paid_at IS NOT NULL AND provider_reference IS NOT NULL GROUP BY months ORDER BY months")->fetchAll();
+}
+function subscriptionAdminHistory(): array {
+    superadmin();
+    return query("SELECT p.id,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id ORDER BY p.id DESC LIMIT 200")->fetchAll();
+}

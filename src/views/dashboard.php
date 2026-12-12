@@ -19,4 +19,4 @@ declare(strict_types=1);
 
 require __DIR__.'/partials/payment-history.php';
 
-foreach($subscriptionCompanies as $company)echo '<p><a class="btn" href="'.esc(route('subscription',['org'=>$company['id']])).'">اشتراک '.esc($company['name']).'</a></p>';
+foreach($subscriptionCompanies as $company)echo '<p>'.esc($company['name']).' — '.(organizationAcceptsBookings((int)$company['id'])?'رزرو جدید مجاز':'رزرو جدید متوقف؛ سوابق نوبت محفوظ است'). ' <a class="btn" href="'.esc(route('subscription',['org'=>$company['id']])).'">مدیریت اشتراک</a></p>';

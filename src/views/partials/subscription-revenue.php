@@ -1,0 +1,5 @@
+<section class="panel"><h2>درآمد ناخالص تأییدشده اشتراک‌ها (کل دوره)</h2><div class="table-wrap"><table><thead><tr><th>مدت (ماه)</th><th>تعداد پرداخت</th><th>مبلغ ریال</th></tr></thead><tbody>
+<?php foreach($subscriptionRevenue as $row):?><tr><td><?=esc($row['months'])?></td><td><?=esc($row['payment_count'])?></td><td><?=esc($row['amount_irr'])?></td></tr><?php endforeach;?>
+</tbody></table></div><h2>آخرین ۲۰۰ تراکنش اشتراک</h2><div class="table-wrap"><table><thead><tr><th>شرکت</th><th>مدت</th><th>مبلغ ریال</th><th>وضعیت</th><th>مرجع بانکی</th><th>زمان پرداخت (UTC)</th><th>پایان جدید</th></tr></thead><tbody>
+<?php foreach($subscriptionAdminHistory as $row):?><tr><td><?=esc($row['name'])?></td><td><?=esc($row['months'])?></td><td><?=esc($row['amount_irr'])?></td><td><?=esc($row['status'])?></td><td><?=esc($row['provider_reference'])?></td><td><?=esc($row['paid_at'])?></td><td><?=esc($row['extended_until']===null?'':\Queue\Domain\PersianDate::format($row['extended_until']))?></td></tr><?php endforeach;?>
+</tbody></table></div></section>

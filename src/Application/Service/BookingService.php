@@ -37,6 +37,12 @@ final class BookingService
             if (!$selected || $selected['remaining'] < 1) {
                 \abort(409, 'ظرفیت این ساعت تکمیل شده است.');
             }
+            require_once dirname(__DIR__,2).'/repositories/booking-price-policy.php';
+            $policy=\bookingPricePolicy($request->organizationId);
+            $price=\Queue\Domain\BookingPrice::calculate((int)$selected['price_irr'],$policy['mode'],$policy['percent']);
+            if($price['payable_irr']>0){
+                \abort(503,'پرداخت آنلاین این مجموعه هنوز آماده نیست. ثبت رایگان نوبت پولی مجاز نیست.');
+            }
             $id = $this->repository->slot($request, $selected);
             if ($this->repository->exists($id, $request->customerId)) {
                 \abort(409, 'شما قبلاً این ساعت را رزرو کرده‌اید.');
@@ -45,7 +51,7 @@ final class BookingService
                 \abort(409, 'ظرفیت تکمیل شده است.');
             }
             $reference = strtoupper(bin2hex(random_bytes(8)));
-            $bookingId = $this->repository->insert($id, $request->customerId, (int)$selected['price_irr'], $reference);
+            $bookingId = $this->repository->insert($id, $request->customerId, $price['total_irr'], $reference);
             ($this->audit)('booking.created', $request->organizationId, ['ref' => $reference]);
             $this->repository->enqueueNotification($bookingId,'created',$request->date,$request->time);
             $this->repository->scheduleReminder($bookingId);

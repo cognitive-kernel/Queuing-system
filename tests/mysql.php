@@ -14,6 +14,13 @@ try {
  verify(!canManage($a),'legacy session rejected');
  $_SESSION=['user_id'=>$u,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$u])->fetchColumn())];
  verify(canManage($a)&&canManage($child)&&!canManage($b),'tenant isolation');
+ $bucket='test-'.$suffix;
+ rateLimit($bucket,2,60,'same-subject');
+ rateLimit($bucket,2,60,'same-subject');
+ $blocked=false;
+ try {rateLimit($bucket,2,60,'same-subject');} catch(RuntimeException $e){if($e->getCode()!==429)throw $e;$blocked=true;}
+ verify($blocked,'rate limit rejects third request');
+ rateLimit($bucket,2,60,'different-subject');
  $date=date('Y-m-d',strtotime('+2 days'));
  query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,weekday($date),'09:00','10:00',30,2,10000]);
  $slots=availableSlots($child,$date);

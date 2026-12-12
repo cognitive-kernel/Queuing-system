@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 function rateLimit(string $action, int $max, int $seconds, ?string $subject=null): void {
+    if ($max < 1 || $max > 65534 || $seconds < 1 || $seconds > 86400) throw new InvalidArgumentException('Invalid rate limit policy');
     $source=$subject??(string)($_SERVER['REMOTE_ADDR']??'unknown');
     $secret=config('APP_KEY');
     if(strlen($secret)<32) abort(503,'APP_KEY برای حفاظت سامانه تنظیم نشده است.');

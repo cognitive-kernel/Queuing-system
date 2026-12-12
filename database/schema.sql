@@ -1,0 +1,114 @@
+CREATE DATABASE IF NOT EXISTS queuing_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE queuing_system;
+
+CREATE TABLE users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(80) NOT NULL UNIQUE,
+ phone VARCHAR(20) NULL UNIQUE,
+ first_name VARCHAR(90) NOT NULL,
+ last_name VARCHAR(90) NOT NULL,
+ password_hash VARCHAR(255) NOT NULL,
+ is_superadmin TINYINT(1) NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE organizations (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ parent_id BIGINT UNSIGNED NULL,
+ name VARCHAR(150) NOT NULL,
+ slug VARCHAR(110) NOT NULL UNIQUE,
+ logo_path VARCHAR(255) NULL,
+ description TEXT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(parent_id) REFERENCES organizations(id) ON DELETE RESTRICT,
+ INDEX idx_org_parent (parent_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE organization_users (
+ user_id BIGINT UNSIGNED NOT NULL,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ role ENUM('manager','staff') NOT NULL DEFAULT 'staff',
+ PRIMARY KEY(user_id, organization_id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Weekdays: 0=Saturday ... 6=Friday; time zone: Asia/Tehran.
+CREATE TABLE weekly_hours (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ weekday TINYINT UNSIGNED NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ slot_minutes SMALLINT UNSIGNED NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL,
+ price_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+ INDEX idx_weekly (organization_id, weekday),
+ CONSTRAINT chk_weekday CHECK (weekday BETWEEN 0 AND 6),
+ CONSTRAINT chk_hours CHECK (end_time > start_time),
+ CONSTRAINT chk_slot CHECK (slot_minutes BETWEEN 5 AND 240),
+ CONSTRAINT chk_capacity CHECK (capacity BETWEEN 1 AND 1000)
+) ENGINE=InnoDB;
+
+CREATE TABLE date_overrides (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ work_date DATE NOT NULL,
+ is_closed TINYINT(1) NOT NULL DEFAULT 0,
+ start_time TIME NULL,
+ end_time TIME NULL,
+ slot_minutes SMALLINT UNSIGNED NULL,
+ capacity SMALLINT UNSIGNED NULL,
+ price_irr BIGINT UNSIGNED NULL,
+ UNIQUE KEY uq_org_day(organization_id, work_date),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE slots (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ slot_date DATE NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL,
+ booked_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ price_irr BIGINT UNSIGNED NOT NULL,
+ UNIQUE KEY uq_slot (organization_id,slot_date,start_time),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE RESTRICT,
+ CONSTRAINT chk_slot_count CHECK(booked_count <= capacity)
+) ENGINE=InnoDB;
+
+CREATE TABLE bookings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ slot_id BIGINT UNSIGNED NOT NULL,
+ customer_id BIGINT UNSIGNED NOT NULL,
+ fee_irr BIGINT UNSIGNED NOT NULL,
+ status ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
+ reference_code CHAR(16) NOT NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ cancelled_at TIMESTAMP NULL,
+ FOREIGN KEY(slot_id) REFERENCES slots(id) ON DELETE RESTRICT,
+ FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE RESTRICT,
+ INDEX idx_customer (customer_id, status),
+ INDEX idx_bookings_slot (slot_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE rate_limits (
+ bucket VARCHAR(120) NOT NULL PRIMARY KEY,
+ hits SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+ expires_at DATETIME NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE audit_logs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ actor_id BIGINT UNSIGNED NULL,
+ action VARCHAR(90) NOT NULL,
+ organization_id BIGINT UNSIGNED NULL,
+ payload_json JSON NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_audit_time (created_at),
+ FOREIGN KEY(actor_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;

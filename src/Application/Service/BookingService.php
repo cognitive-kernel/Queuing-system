@@ -45,8 +45,9 @@ final class BookingService
                 \abort(409, 'ظرفیت تکمیل شده است.');
             }
             $reference = strtoupper(bin2hex(random_bytes(8)));
-            $this->repository->insert($id, $request->customerId, (int)$selected['price_irr'], $reference);
+            $bookingId = $this->repository->insert($id, $request->customerId, (int)$selected['price_irr'], $reference);
             ($this->audit)('booking.created', $request->organizationId, ['ref' => $reference]);
+            $this->repository->enqueueNotification($bookingId,'created',$request->date,$request->time);
             $connection->commit();
             return $reference;
         } catch (Throwable $error) {

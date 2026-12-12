@@ -33,9 +33,10 @@ final class BookingRepository
         return (bool)$this->database->query("SELECT 1 FROM bookings WHERE slot_id=? AND customer_id=? AND status='confirmed'", [$slot,$customer])->fetchColumn();
     }
 
-    public function insert(int $slot, int $customer, int $fee, string $reference): void
+    public function insert(int $slot, int $customer, int $fee, string $reference): int
     {
         $this->database->query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)', [$slot,$customer,$fee,$reference]);
+        return (int)$this->database->connection()->lastInsertId();
     }
     public function organizationForCustomer(int $id, int $customer): int
     {
@@ -83,6 +84,6 @@ final class BookingRepository
             '{date}'=>\Queue\Domain\PersianDate::format($row['slot_date']),
             '{time}'=>substr($row['start_time'],0,5),
         ]);
-        $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message) VALUES(?,?,?)', [$id,$row['phone'],$message]);
+        $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,next_attempt_at) VALUES(?,?,?,UTC_TIMESTAMP())', [$id,$row['phone'],$message]);
     }
 }

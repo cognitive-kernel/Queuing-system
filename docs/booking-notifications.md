@@ -4,3 +4,5 @@ Apply migration 005_booking_sms.sql to existing databases before deployment. Run
 Managers can view the latest 100 notifications for their selected organization and retry failed messages. Sending rows are deliberately not retryable from the tenant UI because provider acceptance may be uncertain.
 
 Apply migration 006 after 005. Enable PHP intl for Persian dates (otherwise explicitly labelled Gregorian fallback). On Windows Task Scheduler create a task repeating every minute, program C:\xampp\php\php.exe, argument C:\xampp\htdocs\Queuing-system\bin\send-booking-sms.php, with no overlapping instances. Linux cron: `* * * * * /usr/bin/php /opt/queue/bin/send-booking-sms.php`. For interrupted sending rows verify provider records, then run `php bin/reconcile-booking-sms.php ID accepted` or `not-accepted`; only the latter allows manager retry. Never infer non-delivery from timeout alone.
+
+Migration 008 adds confirmation templates. Successful reservations enqueue confirmation in the same transaction. New queue rows explicitly use UTC scheduling. Existing installations must apply migrations before running the new code.

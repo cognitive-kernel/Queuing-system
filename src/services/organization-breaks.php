@@ -23,8 +23,14 @@ function changeOrganizationBreak(int $org,string $action,array $input): void {
                 if(!validDate($date)||$date<date('Y-m-d'))abort(422,'تاریخ نامعتبر است.');
             }else abort(422,'نوع استراحت نامعتبر است.');
             if(!validTime($start)||!validTime($end)||$start>=$end||mb_strlen($title)<1||mb_strlen($title)>150)abort(422,'عنوان یا ساعت نامعتبر است.');
-            query('INSERT INTO organization_breaks(organization_id,weekday,break_date,start_time,end_time,title) VALUES(?,?,?,?,?,?)',[$org,$day,$date,$start,$end,$title]);
-            $id=(int)$pdo->lastInsertId();
+            if($action==='break_edit'){
+                $id=filter_var($input['break_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$id||!query('SELECT id FROM organization_breaks WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())abort(404,'بازه یافت نشد.');
+                query('UPDATE organization_breaks SET weekday=?,break_date=?,start_time=?,end_time=?,title=? WHERE id=? AND organization_id=?',[$day,$date,$start,$end,$title,$id,$org]);
+            }elseif($action==='break_create'){
+                query('INSERT INTO organization_breaks(organization_id,weekday,break_date,start_time,end_time,title) VALUES(?,?,?,?,?,?)',[$org,$day,$date,$start,$end,$title]);
+                $id=(int)$pdo->lastInsertId();
+            }else abort(400,'عملیات نامعتبر');
         }
         audit('organization.'.$action,$org,['break_id'=>$id]);
         $pdo->commit();

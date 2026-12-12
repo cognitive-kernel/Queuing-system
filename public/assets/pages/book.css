@@ -2,3 +2,8 @@
 
 .page-book .social-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-block:1rem}
 .page-book .social-links a{border:1px solid currentColor;border-radius:1rem;padding:.45rem .8rem;text-decoration:none}
+
+.page-book .public-profile dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.page-book .public-profile dt{font-weight:700}
+.page-book .about-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.page-book .map-links{display:flex;flex-wrap:wrap;gap:.6rem}

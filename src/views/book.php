@@ -9,3 +9,5 @@
 <div class="slots"><?php foreach($slots as $s):?><label class="slot-choice"><input type="radio" name="time" value="<?=esc($s['start'])?>" required <?=$s['remaining']?'':'disabled'?>><span><strong><?=esc($s['start'])?></strong><small><?=number_format($s['price_irr'])?> ریال</small><small>باقیمانده: <?=$s['remaining']?></small></span></label><?php endforeach;?></div>
 <?php if($customer):?><?=challengeField()?><button class="btn">ثبت نوبت انتخاب‌شده</button><?php endif;?></form>
 <?php else:?><div class="empty">برای این روز ساعتی تعریف نشده است.</div><?php endif;?></div>
+
+<?php require __DIR__.'/partials/profile-public.php';?>

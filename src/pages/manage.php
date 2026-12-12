@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
   require_once dirname(__DIR__).'/services/social-links.php';
+  require_once dirname(__DIR__).'/services/organization-profile.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage-'.(int)$u['id'],80,3600);$action=(string)($_POST['action']??'');
-   if($action==='social_links'){
+   if($action==='public_profile'){
+    $input=$_POST['public_profile']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
+    saveOrganizationProfile($org,$input);flash('ok','مشخصات عمومی ذخیره شد.');redirect(route('manage',['org'=>$org]));
+   }elseif($action==='social_links'){
     $input=$_POST['social']??[];if(!is_array($input))abort(422,'اطلاعات نامعتبر');
     saveOrganizationSocialLinks($org,$input);flash('ok','شبکه‌های اجتماعی ذخیره شدند.');redirect(route('manage',['org'=>$org]));
    }elseif($action==='profile'){
@@ -39,6 +43,9 @@ declare(strict_types=1);
    audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
   }
 require_once dirname(__DIR__).'/repositories/organization.php';
+$publicProfile=organizationProfile($org);
+$profileFields=profileFields();
+$mapLinks=organizationMapLinks($publicProfile);
 $socialLinks=organizationSocialLinks($org);
 $socialPlatforms=socialPlatforms();
 $weeklyRules=weeklyRules($org);

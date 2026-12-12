@@ -13,3 +13,7 @@ function accountPasswordHash(int $id): string {
 function resetCustomerPassword(string $mobile,string $password): void {
     query('UPDATE users SET password_hash=? WHERE phone=? AND is_superadmin=0 AND is_active=1 AND NOT EXISTS (SELECT 1 FROM organization_users ou WHERE ou.user_id=users.id)',[password_hash($password,PASSWORD_DEFAULT),$mobile]);
 }
+
+function replaceAccountPassword(int $id,string $oldHash,string $newHash): bool {
+ return query('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?',[$newHash,$id,$oldHash])->rowCount()===1;
+}

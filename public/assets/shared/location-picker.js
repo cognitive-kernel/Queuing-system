@@ -5,6 +5,7 @@
   const form = root.closest('form');
   const lat = form.elements.namedItem('public_profile[latitude]');
   const lon = form.elements.namedItem('public_profile[longitude]');
+  if (!lat || !lon) return;
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -33,6 +34,7 @@
         if(y<0||y>=n)continue;
         const img=new Image();
         img.onload=()=>{if(version!==generation)return;ctx.drawImage(img,x*256-left,y*256-top,256,256);marker();};
+        img.onerror=()=>{if(version===generation)root.closest('[data-location-map]').querySelector('[data-map-status]').textContent='بخشی از نقشه در دسترس نیست؛ مختصات را دستی وارد کنید.';};
         img.src='https://tile.openstreetmap.org/'+zoom+'/'+((x%n+n)%n)+'/'+y+'.png';
       }
     }

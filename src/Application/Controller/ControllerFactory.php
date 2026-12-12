@@ -9,6 +9,8 @@ final class ControllerFactory
     {
         return match ($module) {
             'home' => new HomeController(),
+            'queue-display' => new QueueDisplayController(),
+            'queue-snapshot' => new QueueSnapshotController(),
             'reset' => new ResetController(),
             'otp' => new OtpController(),
             'auth' => new AuthController(),

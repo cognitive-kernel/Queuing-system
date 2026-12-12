@@ -1,6 +1,8 @@
 <?php
 return [
  'home'=>'home',
+ 'queue-display'=>'queue-display',
+ 'queue-snapshot'=>'queue-snapshot',
  'reset'=>'reset',
  'otp'=>'otp',
  'register'=>'auth',

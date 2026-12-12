@@ -52,7 +52,7 @@ function availableSlots(int $orgId, string $date): array {
             $finish=timeOf($t+$minutes*60);
             foreach($used as $otherTime=>$other) { if($otherTime!==$time && (int)$other['booked_count']>0 && $otherTime<$finish && substr($other['end_time'],0,5)>$time) continue 2; }
             if($old && substr($old['end_time'],0,5)!==$finish) continue;
-            if($taken >= $capacity) continue;
+            // Preserve full slots for display; booking services reject zero remaining capacity.
             $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>\Queue\Domain\TariffResolver::resolve($tariffs,$date,weekday($date),$time,$finish,(int)$r['price_irr'])];
             if(count($output)>=150) return $output;
         }

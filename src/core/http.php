@@ -24,6 +24,6 @@ function checkCsrf(): void {
     if (!\Queue\Security\Csrf::verify($_POST['csrf'] ?? null)) abort(419, 'درخواست نامعتبر است؛ صفحه را تازه‌سازی کنید.');
 }
 function abort(int $status, string $message): never {
-    http_response_code($status);
+    if (PHP_SAPI !== 'cli' && !headers_sent()) http_response_code($status);
     throw new RuntimeException($message, $status);
 }

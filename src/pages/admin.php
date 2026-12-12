@@ -5,7 +5,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/subscriptions.php';
   require_once dirname(__DIR__).'/services/subscription-admin.php';
   superadmin();$title='مدیریت سایت';
-  if($method==='GET' && ($_GET['export']??'')==='subscriptions'){rateLimit('subscription-export',10,600);exportSubscriptionPayments();}
+  if($method==='GET' && in_array($_GET['export']??'',['subscriptions','subscription-refunds'],true)){rateLimit('subscription-export',10,600);exportSubscriptionPayments($_GET['export']==='subscription-refunds');}
   if($method==='POST'){
    checkCsrf();
    rateLimit('admin',60,3600);$action=(string)($_POST['action']??'');

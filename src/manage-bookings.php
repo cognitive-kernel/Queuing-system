@@ -4,11 +4,16 @@ require_once __DIR__.'/services/manage-booking.php';
 require_once __DIR__.'/repositories/managed-bookings.php';
 require_once __DIR__.'/repositories/booking-notifications.php';
 require_once __DIR__.'/services/reception-accounts.php';
+require_once __DIR__.'/services/discount-policy.php';
 function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   rateLimit('manager-booking',60,600);
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
+  if ($action==='discount_policy') {
+   checkCsrf();saveDiscountPolicy($org,$_POST);
+   flash('ok','سقف تخفیف ذخیره شد.');redirect(route('manage-bookings',['org'=>$org]));
+  }
   if (str_starts_with($action,'account_')) {
    checkCsrf();
    manageReceptionAccount($org,$action,$_POST);
@@ -48,6 +53,8 @@ function manageBooking(int $org): void {
  $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(db()));
  $accountContext=$accountRepository->context($org);
  $receptionAccounts=$accountRepository->activeAccounts($org);
+ $discountLimit=query('SELECT max_percent FROM reception_discount_policies WHERE organization_id=?',[$org])->fetchColumn();
+ $discountLimit=$discountLimit===false?100:(int)$discountLimit;
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){$entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));}unset($entry);
  require __DIR__.'/views/manage-bookings.php';

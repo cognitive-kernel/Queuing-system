@@ -20,6 +20,7 @@ final class ControllerFactory
             'dashboard' => new DashboardController(),
             'book' => new BookController(),
             'reserve' => new ReserveController(),
+            'payment-return' => new PaymentReturnController(),
             'cancel' => new CancelController(),
             'admin' => new AdminController(),
             'manage' => new ManageController(),

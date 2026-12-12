@@ -12,3 +12,5 @@ Migration 009 enables optional reminders, disabled by default. Schedule bin/queu
 SMS statistics are shown in the existing scoped report page, filtered by current appointment date (not send date). Counts distinguish provider acceptance from handset delivery. Attempts are current counters, not lifetime billing counts; manual retry resets the counter.
 
 Ambiguous dispatch outcomes retain the sending claim for operator reconciliation; only pre-dispatch failures retry automatically.
+
+Migration 015 tracks SMS event type and supersession. Booking changes invalidate unsent reminders and unclassified legacy messages conservatively; superseded messages are excluded from dispatch and manual retry. An external request already in flight cannot be recalled. Existing legacy messages cannot reliably be classified.

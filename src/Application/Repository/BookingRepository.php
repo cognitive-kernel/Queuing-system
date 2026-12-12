@@ -89,8 +89,13 @@ final class BookingRepository
             '{date}'=>\Queue\Domain\PersianDate::format($row['slot_date']),
             '{time}'=>substr($row['start_time'],0,5),
         ]);
-        $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,next_attempt_at) VALUES(?,?,?,UTC_TIMESTAMP())', [$id,$row['phone'],$message]);
+        $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,event_type,next_attempt_at) VALUES(?,?,?,?,UTC_TIMESTAMP())', [$id,$row['phone'],$message,$action]);
     }
+    public function supersedeReminders(int $id): void
+    {
+        $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
+    }
+
     public function scheduleReminder(int $id): void
     {
         $this->database->query('DELETE FROM booking_reminders WHERE booking_id=?',[$id]);

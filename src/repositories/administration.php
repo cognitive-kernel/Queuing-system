@@ -25,5 +25,5 @@ function assignManager(int $id, int $org): void
 
 function flipOrganizationStatus(int $org): void
 {
-    query('UPDATE organizations SET is_active=(manual_enabled=0 AND (valid_from IS NULL OR valid_from<=?) AND (valid_until IS NULL OR valid_until>=?)), manual_enabled=1-manual_enabled WHERE id=?', [date('Y-m-d'),date('Y-m-d'),$org]);
+    query('UPDATE organizations SET is_active=1-manual_enabled, manual_enabled=1-manual_enabled WHERE id=?', [$org]);
 }

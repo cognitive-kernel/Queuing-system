@@ -480,3 +480,5 @@ CREATE TABLE subscription_payments (
  FOREIGN KEY(months) REFERENCES subscription_plans(months),
  CHECK(amount_irr>0)
 ) ENGINE=InnoDB;
+
+UPDATE organizations SET is_active=manual_enabled WHERE is_active<>manual_enabled;

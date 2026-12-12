@@ -62,7 +62,7 @@ final class SubscriptionService
             $target=$base->modify('first day of this month')->modify('+'.(int)$payment['months'].' months');
             $target=$target->setDate((int)$target->format('Y'),(int)$target->format('m'),min((int)$base->format('d'),(int)$target->format('t')));
             $end=$target->modify('-1 day')->format('Y-m-d');
-            $this->db->query('UPDATE organizations SET valid_from=COALESCE(valid_from,?),valid_until=?,is_active=(manual_enabled=1 AND COALESCE(valid_from,?)<=?) WHERE id=?',[$start,$end,$start,$today->format('Y-m-d'),$org['id']]);
+            $this->db->query('UPDATE organizations SET valid_from=COALESCE(valid_from,?),valid_until=?,is_active=manual_enabled WHERE id=?',[$start,$end,$org['id']]);
             $this->db->query("UPDATE subscription_payments SET status='paid',provider_reference=?,paid_at=UTC_TIMESTAMP(),previous_until=?,extended_until=? WHERE id=?",[$reference,$org['valid_until'],$end,$payment['id']]);
             $pdo->commit();return true;
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}

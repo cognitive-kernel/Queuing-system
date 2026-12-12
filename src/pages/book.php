@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-  $orgId=(int)($_GET['org']??0);$o=findOrg($orgId);if(!(int)$o['is_active']||($o['parent_id']&&!((int)findOrg((int)$o['parent_id'])['is_active'])))abort(404,'مجموعه غیرفعال است.');
+  $orgId=(int)($_GET['org']??0);$o=findOrg($orgId);if(!organizationAcceptsBookings($orgId))abort(404,'رزرو جدید این مجموعه در دسترس نیست.');
   $date=(string)($_GET['date']??date('Y-m-d'));if(!validDate($date))$date=date('Y-m-d');
   $title=$o['name'];$slots=availableSlots($orgId,$date);
 require_once dirname(__DIR__).'/services/social-links.php';

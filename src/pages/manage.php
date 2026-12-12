@@ -14,9 +14,11 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/queue-displays.php';
   require_once dirname(__DIR__).'/repositories/providers.php';
   require_once dirname(__DIR__).'/services/providers.php';
+  require_once dirname(__DIR__).'/services/organization-breaks.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
+   if(in_array($action,['break_create','break_delete'],true)){checkCsrf();changeOrganizationBreak($org,$action,$_POST);flash('ok','زمان استراحت ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['provider_create','provider_hours','provider_absence','provider_edit','provider_enable','provider_disable','provider_delete_hours','provider_delete_absence'],true)){
     checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
    }
@@ -48,6 +50,7 @@ $providerAbsences=managedProviderAbsences($org);
 $displayProviders=displayProviders($org);
 $displays=organizationDisplays($org);
 $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
+$breaks=managedBreaks($org);
 $weeklyRules=weeklyRules($org);
 $dateOverrides=dateOverrides($org);
 $recentBookings=recentBookings($org);

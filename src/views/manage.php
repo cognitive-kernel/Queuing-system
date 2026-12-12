@@ -9,6 +9,7 @@ declare(strict_types=1);
   require __DIR__.'/partials/scheduling-policy.php';
   require __DIR__.'/partials/schedule-form.php';
   require __DIR__.'/partials/schedule-tables.php';
+  require __DIR__.'/partials/organization-breaks.php';
 
   require __DIR__.'/partials/sms-templates.php';
 

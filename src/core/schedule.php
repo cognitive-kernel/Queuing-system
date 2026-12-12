@@ -18,6 +18,7 @@ function weekday(string $isoDate): int {
 }
 require_once dirname(__DIR__).'/repositories/scheduling-policy.php';
 require_once dirname(__DIR__).'/repositories/tariffs.php';
+require_once dirname(__DIR__).'/repositories/organization-breaks.php';
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date)) return [];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
@@ -36,6 +37,7 @@ function availableSlots(int $orgId, string $date): array {
     } else {
         $rules=$repository->rules($orgId,weekday($date));
     }
+    $breaks=effectiveBreaks($orgId,$date);
     $tariffs=tariffRules($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];
@@ -50,6 +52,7 @@ function availableSlots(int $orgId, string $date): array {
             if ($stamp <= $now || $stamp<$earliest || $stamp>$latest) continue;
             $time=timeOf($t); $old=$used[$time]??null; $taken=(int)($old['booked_count']??0); $capacity=(int)($old['capacity']??$r['capacity']);
             $finish=timeOf($t+$minutes*60);
+            foreach($breaks as $break) { if(toSeconds($break['start_time'])<$t+$minutes*60 && toSeconds($break['end_time'])>$t) continue 2; }
             foreach($used as $otherTime=>$other) { if($otherTime!==$time && (int)$other['booked_count']>0 && $otherTime<$finish && substr($other['end_time'],0,5)>$time) continue 2; }
             if($old && substr($old['end_time'],0,5)!==$finish) continue;
             // Preserve full slots for display; booking services reject zero remaining capacity.

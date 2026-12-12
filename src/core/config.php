@@ -2,7 +2,19 @@
 declare(strict_types=1);
 function config(string $name, ?string $default = null): string {
     $value = getenv($name);
-    return $value === false ? ($default ?? '') : (string)$value;
+    if ($value !== false) return (string)$value;
+    static $local = null;
+    if ($local === null) {
+        $local = [];
+        $path = dirname(__DIR__, 2).'/.env';
+        if (is_readable($path)) {
+            foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+                if (!preg_match('/^\s*([A-Z][A-Z0-9_]*)\s*=(.*)$/D', $line, $match)) continue;
+                $local[$match[1]] = trim($match[2]);
+            }
+        }
+    }
+    return $local[$name] ?? $default ?? '';
 }
 function db(): PDO {
     static $pdo = null;

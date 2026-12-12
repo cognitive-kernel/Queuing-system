@@ -3,8 +3,16 @@ declare(strict_types=1);
 function esc(string|int|null $v): string {
     return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+function basePath(): string {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $dir = rtrim(dirname($script), '/');
+    return $dir === '.' ? '' : $dir;
+}
+function assetUrl(string $path): string {
+    return basePath().'/'.ltrim($path, '/');
+}
 function route(string $name, array $params = []): string {
-    return '/?'.http_build_query(array_merge(['route'=>$name], $params));
+    return basePath().'/?'.http_build_query(array_merge(['route'=>$name], $params));
 }
 function redirect(string $to): never { header('Location: '.$to, true, 303); exit; }
 function flash(string $type, string $message): void { $_SESSION['flash'] = ['type'=>$type,'message'=>$message]; }

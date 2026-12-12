@@ -8,3 +8,5 @@
  echo '</table></div></div><div class="panel"><h2>روند روزانه</h2><div class="table-wrap"><table><tr><th>تاریخ</th><th>کل رزرو</th><th>تأییدشده</th></tr>';
  foreach($r['daily'] as $d)echo '<tr><td data-jdate="'.esc($d['slot_date']).'">'.esc($d['slot_date']).'</td><td>'.esc($d['total']).'</td><td>'.esc($d['confirmed']).'</td></tr>';
  echo '</table></div></div><p>مبلغ اسمی، نشان‌دهنده پرداخت یا درآمد وصول‌شده نیست.</p>';
+
+ require __DIR__.'/partials/sms-report.php';

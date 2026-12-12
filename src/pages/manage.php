@@ -7,7 +7,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/organization.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
-   rateLimit('manage-'.(int)$u['id'],80,3600);$action=(string)($_POST['action']??'');
+   rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
    if($action==='public_profile'){
     $input=$_POST['public_profile']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
     saveOrganizationProfile($org,$input);flash('ok','مشخصات عمومی ذخیره شد.');redirect(route('manage',['org'=>$org]));
@@ -36,7 +36,6 @@ declare(strict_types=1);
    }else abort(400,'عملیات نامعتبر');
    audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
   }
-require_once dirname(__DIR__).'/repositories/organization.php';
 $publicProfile=organizationProfile($org);
 $profileFields=profileFields();
 $mapLinks=organizationMapLinks($publicProfile);

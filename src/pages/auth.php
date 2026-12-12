@@ -16,9 +16,9 @@ declare(strict_types=1);
     rateLimit('login-account',15,900,mb_strtolower($login));
     $u=accountByLogin($login);
     if(!$u||!(int)$u['is_active']||!password_verify((string)($_POST['password']??''),$u['password_hash']))abort(401,'اطلاعات ورود صحیح نیست.');
-    $id=(int)$u['id'];
+    $id=(int)$u['id'];$verifiedHash=$u['password_hash'];
    }
-   session_regenerate_id(true);$_SESSION['user_id']=$id;$_SESSION['last_activity']=time();$_SESSION['password_fingerprint']=passwordFingerprint(accountPasswordHash($id));unset($_SESSION['csrf']);
+   session_regenerate_id(true);$_SESSION['user_id']=$id;$_SESSION['last_activity']=time();$_SESSION['password_fingerprint']=passwordFingerprint($verifiedHash??accountPasswordHash($id));unset($_SESSION['csrf']);
    redirect(route('dashboard'));
   }
 require dirname(__DIR__).'/views/auth.php';

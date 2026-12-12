@@ -3,6 +3,7 @@ declare(strict_types=1);
 function otpEnabled(): bool {return config('SMS_WEBHOOK_URL')!=='';}
 function sendOtp(string $mobile,string $purpose='register'): void {
  rateLimit('otp-ip',5,900);rateLimit('otp-mobile',3,900,$mobile);
+ unset($_SESSION['otp']);
  $code=(string)random_int(100000,999999);
  deliverSmsCode($mobile,$code);
  $_SESSION['otp']=['purpose'=>$purpose,'mobile'=>$mobile,'hash'=>hash_hmac('sha256',$mobile.'|'.$code,config('APP_KEY')),'expires'=>time()+300,'tries'=>0];

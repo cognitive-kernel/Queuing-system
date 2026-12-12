@@ -1,10 +1,33 @@
-name: PHP and calendar checks
+name: PHP, calendar and MySQL checks
 on: [push, pull_request]
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-only
+          MYSQL_DATABASE: queuing_system
+          MYSQL_USER: queue
+          MYSQL_PASSWORD: test-password-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: queuing_system
+      DB_USER: queue
+      DB_PASS: test-password-only
+      APP_KEY: test-only-key-not-for-production-123456789
     steps:
       - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
       - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/core.php
       - run: node tests/calendar.cjs
+      - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
+      - run: php tests/mysql.php

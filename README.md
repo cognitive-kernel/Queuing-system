@@ -29,3 +29,13 @@
 - برای عرضه واقعی نیاز به تست یکپارچه MySQL، تست بار همزمان، تست امنیتی و ارزیابی دسترسی‌پذیری است.
 
 ساختار: database/schema.sql ،src/core.php ،public/index.php ،public/assets ،bin/create-superadmin.php
+
+## اجرای آزمایشی با Docker Compose
+در فایل .env سه متغیر MYSQL_ROOT_PASSWORD، DB_PASS و APP_KEY را با مقادیر تصادفی مستقل تنظیم کنید (APP_KEY حداقل ۳۲ نویسه). سپس:
+
+```sh
+docker compose up -d --build
+docker compose exec app php bin/create-superadmin.php
+```
+
+نشانی محلی: http://127.0.0.1:8080 . این پیکربندی فقط برای آزمایش محلی است؛ برای انتشار عمومی TLS و reverse proxy لازم است. داده‌ها و لوگوها در volume نگهداری می‌شوند. اسکریپت اولیه SQL فقط در اولین ایجاد volume اجرا می‌شود. از حذف volume حاوی داده واقعی خودداری کنید.

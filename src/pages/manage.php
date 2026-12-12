@@ -2,6 +2,7 @@
 declare(strict_types=1);
   require_once dirname(__DIR__).'/services/social-links.php';
   require_once dirname(__DIR__).'/services/organization-profile.php';
+  require_once dirname(__DIR__).'/services/organization-logo.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage-'.(int)$u['id'],80,3600);$action=(string)($_POST['action']??'');
@@ -16,13 +17,7 @@ declare(strict_types=1);
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');
     query('UPDATE organizations SET name=?,description=? WHERE id=?',[$name,$desc,$org]);
    }elseif($action==='logo'){
-    if(!isset($_FILES['logo'])||$_FILES['logo']['error']!==UPLOAD_ERR_OK)abort(422,'فایل دریافت نشد.');
-    $file=$_FILES['logo'];if($file['size']>1048576||$file['size']<1)abort(422,'حداکثر حجم لوگو یک مگابایت است.');
-    $mime=(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);$ext=['image/png'=>'png','image/jpeg'=>'jpg','image/webp'=>'webp'];
-    if(!isset($ext[$mime])||!getimagesize($file['tmp_name']))abort(422,'فقط فایل تصویر معتبر پذیرفته می‌شود.');
-    $path='/uploads/'.bin2hex(random_bytes(16)).'.'.$ext[$mime];
-    if(!move_uploaded_file($file['tmp_name'],dirname(__DIR__,2).'/public'.$path))abort(500,'آپلود ناموفق');
-    query('UPDATE organizations SET logo_path=? WHERE id=?',[$path,$org]);
+    saveOrganizationLogo($org,$_FILES['logo']??null);
    }elseif($action==='weekly'||$action==='override'){
     $start=(string)($_POST['start']??'');$end=(string)($_POST['end']??'');$mins=(int)($_POST['minutes']??0);$cap=(int)($_POST['capacity']??0);$price=(string)($_POST['price']??'');
     if($action==='weekly'){

@@ -37,4 +37,39 @@ final class BookingRepository
     {
         $this->database->query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)', [$slot,$customer,$fee,$reference]);
     }
+    public function organizationForCustomer(int $id, int $customer): int
+    {
+        return (int)$this->database->query('SELECT s.organization_id FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND b.customer_id=?', [$id,$customer])->fetchColumn();
+    }
+
+    public function lockForChange(int $id, int $org, ?int $customer = null): array|false
+    {
+        $sql = 'SELECT b.*,s.slot_date,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND s.organization_id=?';
+        $args = [$id,$org];
+        if ($customer !== null) {
+            $sql .= ' AND b.customer_id=?';
+            $args[] = $customer;
+        }
+        return $this->database->query($sql.' FOR UPDATE', $args)->fetch();
+    }
+
+    public function lockForMutation(int $org): bool
+    {
+        return (bool)$this->database->query('SELECT id FROM organizations WHERE id=? FOR UPDATE', [$org])->fetchColumn();
+    }
+
+    public function cancel(int $id): void
+    {
+        $this->database->query("UPDATE bookings SET status='cancelled',cancelled_at=UTC_TIMESTAMP() WHERE id=?", [$id]);
+    }
+
+    public function move(int $id, int $slot): void
+    {
+        $this->database->query('UPDATE bookings SET slot_id=? WHERE id=?', [$slot,$id]);
+    }
+
+    public function releaseCapacity(int $slot): bool
+    {
+        return $this->database->query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0', [$slot])->rowCount() === 1;
+    }
 }

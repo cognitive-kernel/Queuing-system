@@ -10,3 +10,5 @@ Migration 008 adds confirmation templates. Successful reservations enqueue confi
 Migration 009 enables optional reminders, disabled by default. Schedule bin/queue-reminders.php every minute before the SMS worker. Settings apply to new or moved bookings; cancellation removes scheduled reminders. Already queued or accepted reminders cannot be recalled. Reminders whose due time is already past at booking creation are skipped.
 
 SMS statistics are shown in the existing scoped report page, filtered by current appointment date (not send date). Counts distinguish provider acceptance from handset delivery. Attempts are current counters, not lifetime billing counts; manual retry resets the counter.
+
+Ambiguous dispatch outcomes retain the sending claim for operator reconciliation; only pre-dispatch failures retry automatically.

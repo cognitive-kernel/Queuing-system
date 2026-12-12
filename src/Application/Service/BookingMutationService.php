@@ -54,7 +54,7 @@ final class BookingMutationService
                     \abort(409, 'زمان جدید ظرفیت ندارد.');
                 }
                 $new = $this->repository->slot($request,$selected);
-                if ($new === $old || $this->repository->exists($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
+                if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
                     \abort(409, 'زمان جدید قابل رزرو نیست.');
                 }
                 $this->repository->move($id,$new);

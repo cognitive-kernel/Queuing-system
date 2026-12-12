@@ -44,7 +44,7 @@ final class BookingService
                 \abort(503,'پرداخت آنلاین این مجموعه هنوز آماده نیست. ثبت رایگان نوبت پولی مجاز نیست.');
             }
             $id = $this->repository->slot($request, $selected);
-            if ($this->repository->exists($id, $request->customerId)) {
+            if ($this->repository->exists($id, $request->customerId) || $this->repository->hasActivePayment($id, $request->customerId)) {
                 \abort(409, 'شما قبلاً این ساعت را رزرو کرده‌اید.');
             }
             if (!$this->repository->reserveCapacity($id)) {

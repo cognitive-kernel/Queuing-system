@@ -9,7 +9,7 @@ function sendBookingNotification(string $mobile, string $message, int $id, array
         if (!preg_match('/^[A-Za-z0-9]{20,200}$/D',$key)) throw new RuntimeException('SMS configuration missing');
         $url = 'https://api.kavenegar.com/v1/'.$key.'/sms/send.json';
         $data = ['receptor'=>$mobile,'message'=>$message];
-        if ($integration['sender'] !== '') $data['sender']=$integration['sender'];
+        if (!empty($integration['sender'])) $data['sender']=$integration['sender'];
         $body = http_build_query($data);
         $headers = "Content-Type: application/x-www-form-urlencoded\r\n";
     } elseif ($provider === 'webhook') {

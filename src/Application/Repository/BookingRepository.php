@@ -33,6 +33,11 @@ final class BookingRepository
         return (bool)$this->database->query("SELECT 1 FROM bookings WHERE slot_id=? AND customer_id=? AND status='confirmed'", [$slot,$customer])->fetchColumn();
     }
 
+    public function hasActivePayment(int $slot,int $customer): bool
+    {
+        return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
+    }
+
     public function insert(int $slot, int $customer, int $fee, string $reference): int
     {
         $this->database->query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)', [$slot,$customer,$fee,$reference]);

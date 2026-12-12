@@ -10,13 +10,18 @@ for ($i=0;$i<50;$i++) {
     if (!$row) break;
     $id=(int)$row['id'];
     if (query("UPDATE booking_sms_outbox SET status='sending',claimed_at=UTC_TIMESTAMP(),attempts=attempts+1 WHERE id=? AND status='pending'",[$id])->rowCount()!==1) continue;
+    $dispatchStarted=false;
     try {
         $integration=effectiveIntegration((int)$row['organization_id'],'sms');
         if ($integration['provider']==='disabled') throw new RuntimeException('Tenant SMS unavailable');
+        $dispatchStarted=true;
         sendBookingNotification($row['mobile'],$row['message'],$id,$integration);
-        query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=?",[$id]);
+        query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=? AND status='sending'",[$id]);
     } catch (Throwable $e) {
-        query("UPDATE booking_sms_outbox SET status=IF(attempts>=5,'failed','pending'),claimed_at=NULL,next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE id=?",[$id]);
+        if (!$dispatchStarted) {
+            query("UPDATE booking_sms_outbox SET status=IF(attempts>=5,'failed','pending'),claimed_at=NULL,next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE id=? AND status='sending'",[$id]);
+        }
+        // Ambiguous dispatch outcomes remain claimed for reconciliation.
         fwrite(STDERR,"SMS attempt failed for queue ID ".$id.PHP_EOL);
     }
 }

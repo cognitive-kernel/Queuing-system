@@ -6,7 +6,7 @@ foreach($views as $name){
  $source=file_get_contents($root.'/src/views/'.$name.'.php');
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',$source))throw new RuntimeException("Data access in view: ".$name);
 }
-foreach(['admin','account','auth','users','home','dashboard'] as $name){
+foreach(['admin','account','auth','users','home','dashboard','manage'] as $name){
  $source=file_get_contents($root.'/src/pages/'.$name.'.php');
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
@@ -20,5 +20,8 @@ foreach(glob($root.'/public/assets/pages/*.css') as $path){
    if(!str_starts_with(trim($part),'.page-'.$name.' '))throw new RuntimeException("Unscoped page style: ".$name);
   }
  }
+}
+foreach(glob($root.'/src/views/partials/*.php') as $path){
+ if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',file_get_contents($path)))throw new RuntimeException("Data access in partial: ".$path);
 }
 echo "Architecture checks passed\n";

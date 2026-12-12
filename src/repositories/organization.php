@@ -15,3 +15,7 @@ function recentBookings(int $org): array {
 function adminOrganizations(): array {
  return query('SELECT o.*,p.name parent_name FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id ORDER BY o.parent_id,o.name')->fetchAll();
 }
+
+function updateOrganizationIdentity(int $org,string $name,string $description): void {
+ query('UPDATE organizations SET name=?,description=? WHERE id=?',[$name,$description,$org]);
+}

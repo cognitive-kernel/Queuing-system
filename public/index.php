@@ -43,6 +43,8 @@ try {
    echo '</span><strong>'.esc($o['name']).'</strong><small>'.esc($o['description']).'</small><b>مشاهده نوبت‌ها ←</b></a>';
   }
   echo '</div>';
+ }elseif($page==='reset'){
+  resetPage();
  }elseif($page==='otp'){
   otpPage();
  }elseif($page==='register'||$page==='login'){
@@ -71,6 +73,7 @@ try {
   else echo '<label>نام کاربری / موبایل<input name="login" required autocomplete="username"></label>';
   echo '<label>رمز عبور<input type="password" name="password" required '.($register?'minlength="12" autocomplete="new-password"':'autocomplete="current-password"').'></label>';
   if($register&&otpEnabled())echo '<p><a href="'.esc(route('otp')).'">دریافت کد پیامک</a></p><label>کد تأیید<input name="otp" inputmode="numeric" pattern="[0-9]{6}" required></label>';
+  if(!$register&&otpEnabled())echo '<p><a href="'.esc(route('reset')).'">فراموشی رمز مشتری</a></p>';
   echo challengeField().'<button class="btn">'.$title.'</button></form>';
   echo '<p><a href="'.esc(route($register?'login':'register')).'">'.($register?'ورود به حساب':'ایجاد حساب مشتری').'</a></p></div>';
  }elseif($page==='logout'){

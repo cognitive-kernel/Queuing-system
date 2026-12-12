@@ -4,3 +4,7 @@
 
 .page-manage .public-profile textarea{width:100%;min-width:0;resize:vertical}
 .page-manage .public-profile input{width:100%;min-width:0}
+
+.page-manage .map-picker-controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-block:.5rem}
+.page-manage [data-map-picker] canvas{display:block;width:100%;max-width:512px;height:auto;cursor:crosshair;border-radius:8px}
+.page-manage [data-map-picker][hidden]{display:none}

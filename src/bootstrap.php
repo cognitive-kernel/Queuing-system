@@ -8,6 +8,7 @@ session_start();
 require __DIR__.'/core.php';
 require __DIR__.'/reports.php';
 require __DIR__.'/manage-bookings.php';
+require __DIR__.'/services/sms.php';
 require __DIR__.'/otp.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');

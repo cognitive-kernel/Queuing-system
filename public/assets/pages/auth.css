@@ -1,1 +1,1 @@
-.narrow form{display:grid;gap:.8rem}.narrow input{min-width:0}
+.page-auth .narrow form{display:grid;gap:.9rem}.page-auth .narrow input{min-width:0}.page-auth .narrow{max-width:480px}.page-auth .narrow h1{margin-bottom:1.5rem}

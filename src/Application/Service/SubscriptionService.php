@@ -23,6 +23,7 @@ final class SubscriptionService
         try{
             $company=$this->db->query("SELECT o.* FROM organizations o JOIN organization_users u ON u.organization_id=o.id WHERE o.id=? AND o.parent_id IS NULL AND u.user_id=? AND u.role='manager' FOR UPDATE",[$org,$user])->fetch();
             if(!$company||!$company['manual_enabled']||$company['valid_until']===null)\abort(403,'خرید اشتراک برای این شرکت مجاز نیست.');
+            if($this->db->query("SELECT id FROM subscription_payments WHERE organization_id=? AND status IN ('requesting','awaiting','review') LIMIT 1",[$org])->fetchColumn())\abort(409,'ابتدا پرداخت قبلی را تعیین تکلیف کنید.');
             $plan=$this->db->query('SELECT price_irr FROM subscription_plans WHERE months=? AND active=1 FOR UPDATE',[$months])->fetchColumn();
             if(!$plan||(int)$plan!==$expected)\abort(409,'قیمت پلن تغییر کرده است؛ صفحه را تازه کنید.');
             $token=bin2hex(random_bytes(32));
@@ -47,12 +48,19 @@ final class SubscriptionService
         if($row['status']==='paid')return true;
         if(!in_array($row['status'],['awaiting','review'],true))return false;
         $merchant=IntegrationSecret::decrypt($row['merchant_snapshot'],(int)$row['organization_id'],'subscription:'.$token);
-        $reference=$this->gateway->verify($merchant,(int)$row['amount_irr'],$authority);
+        $claimed=$this->db->query("UPDATE subscription_payments SET last_attempt_at=UTC_TIMESTAMP() WHERE id=? AND status IN ('awaiting','review') AND (last_attempt_at IS NULL OR last_attempt_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 60 SECOND))",[$row['id']])->rowCount();
+        if($claimed!==1)return false;
+        try{$reference=$this->gateway->verify($merchant,(int)$row['amount_irr'],$authority);}
+        catch(Throwable $e){
+            $this->db->query("UPDATE subscription_payments SET status='review' WHERE id=? AND status='awaiting'",[$row['id']]);
+            throw $e;
+        }
         $pdo=$this->db->connection();$pdo->beginTransaction();
         try{
             $org=$this->db->query('SELECT * FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $payment=$this->db->query('SELECT * FROM subscription_payments WHERE id=? FOR UPDATE',[$row['id']])->fetch();
             if($payment['status']==='paid'){$pdo->commit();return true;}
+            if(!in_array($payment['status'],['awaiting','review'],true))throw new \RuntimeException('Payment state changed during verification');
             if(!$org||$org['valid_until']===null){
                 $this->db->query("UPDATE subscription_payments SET status='review',provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$reference,$row['id']]);
                 $pdo->commit();return false;

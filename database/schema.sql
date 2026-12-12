@@ -482,3 +482,5 @@ CREATE TABLE subscription_payments (
 ) ENGINE=InnoDB;
 
 UPDATE organizations SET is_active=manual_enabled WHERE is_active<>manual_enabled;
+
+ALTER TABLE subscription_payments MODIFY status ENUM('requesting','awaiting','review','paid','closed') NOT NULL DEFAULT 'requesting', ADD COLUMN last_attempt_at DATETIME NULL, ADD INDEX idx_subscription_recovery(status,last_attempt_at,id);

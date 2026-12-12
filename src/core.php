@@ -44,14 +44,18 @@ function abort(int $status, string $message): never {
     http_response_code($status);
     throw new RuntimeException($message, $status);
 }
+function passwordFingerprint(string $hash): string {return hash('sha256',$hash);}
 function currentUser(): ?array {
     if (empty($_SESSION['user_id'])) return null;
     if (time() - (int)($_SESSION['last_activity'] ?? 0) > 7200) {
         unset($_SESSION['user_id']); return null;
     }
     $_SESSION['last_activity'] = time();
-    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
-    return $u && (int)$u['is_active'] === 1 ? $u : null;
+    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
+    if(!$u || !(int)$u['is_active'])return null;
+    if(isset($_SESSION['password_fingerprint']) && !hash_equals($_SESSION['password_fingerprint'],passwordFingerprint($u['password_hash']))) {unset($_SESSION['user_id']);return null;}
+    $_SESSION['password_fingerprint']=passwordFingerprint($u['password_hash']);
+    unset($u['password_hash']);return $u;
 }
 function requireUser(): array {
     $user = currentUser();

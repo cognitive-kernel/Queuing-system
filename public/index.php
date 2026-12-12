@@ -44,7 +44,7 @@ try {
    rateLimit($page,$register?5:10,$register?3600:900);checkChallenge();
    if($register){
     $first=trim((string)($_POST['first']??''));$last=trim((string)($_POST['last']??''));$mobile=phone((string)($_POST['mobile']??''));$pass=(string)($_POST['password']??'');
-    if(mb_strlen($first)<2||mb_strlen($first)>90||mb_strlen($last)<2||mb_strlen($last)>90||!$mobile||strlen($pass)<12)abort(422,'نام، نام خانوادگی، موبایل و رمز حداقل ۱۲ کاراکتری الزامی است.');
+    if(mb_strlen($first)<2||mb_strlen($first)>90||mb_strlen($last)<2||mb_strlen($last)>90||!$mobile||(strlen($pass)<12||strlen($pass)>72))abort(422,'نام، نام خانوادگی، موبایل و رمز حداقل ۱۲ کاراکتری الزامی است.');
     try{query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$mobile,$mobile,$first,$last,password_hash($pass,PASSWORD_DEFAULT)]);}
     catch(PDOException $e){if($e->getCode()==='23000')abort(409,'این موبایل قبلاً ثبت شده است.');throw $e;}
     $id=(int)db()->lastInsertId();
@@ -54,7 +54,7 @@ try {
     if(!$u||!(int)$u['is_active']||!password_verify((string)($_POST['password']??''),$u['password_hash']))abort(401,'اطلاعات ورود صحیح نیست.');
     $id=(int)$u['id'];
    }
-   session_regenerate_id(true);$_SESSION['user_id']=$id;$_SESSION['last_activity']=time();
+   session_regenerate_id(true);$_SESSION['user_id']=$id;$_SESSION['last_activity']=time();$_SESSION['password_fingerprint']=passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$id])->fetchColumn());unset($_SESSION['csrf']);
    redirect(route('dashboard'));
   }
   echo '<div class="panel narrow"><h1>'.$title.'</h1><form method="post">'.csrfField();
@@ -65,10 +65,40 @@ try {
   echo '<p><a href="'.esc(route($register?'login':'register')).'">'.($register?'ورود به حساب':'ایجاد حساب مشتری').'</a></p></div>';
  }elseif($page==='logout'){
   if($method!=='POST')abort(405,'روش غیرمجاز');$_SESSION=[];session_regenerate_id(true);redirect(route('home'));
+ }elseif($page==='account'){
+  $u=requireUser();$title='امنیت حساب';
+  if($method==='POST'){
+   rateLimit('password-change-'.(int)$u['id'],5,900);
+   $old=(string)($_POST['old']??'');$new=(string)($_POST['new']??'');
+   $hash=(string)query('SELECT password_hash FROM users WHERE id=?',[$u['id']])->fetchColumn();
+   if(!password_verify($old,$hash))abort(403,'رمز فعلی صحیح نیست.');
+   if(strlen($new)<12||strlen($new)>72||$new!==($_POST['confirm']??''))abort(422,'رمز جدید باید ۱۲ تا ۷۲ بایت باشد و با تکرار آن یکسان باشد.');
+   $next=password_hash($new,PASSWORD_DEFAULT);
+   if(query('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?',[$next,$u['id'],$hash])->rowCount()!==1)abort(409,'حساب تغییر کرده است؛ دوباره وارد شوید.');
+   session_regenerate_id(true);$_SESSION['password_fingerprint']=passwordFingerprint($next);unset($_SESSION['csrf']);audit('password.changed');flash('ok','رمز تغییر کرد.');redirect(route('account'));
+  }
+  echo '<div class="panel narrow"><h1>تغییر رمز عبور</h1><form method="post">'.csrfField().'<label>رمز فعلی<input type="password" name="old" autocomplete="current-password" required></label><label>رمز جدید<input type="password" name="new" autocomplete="new-password" minlength="12" required></label><label>تکرار رمز جدید<input type="password" name="confirm" autocomplete="new-password" required></label><button class="btn">تغییر رمز</button></form></div>';
+ }elseif($page==='users'){
+  $admin=superadmin();$title='مدیریت کاربران';
+  if($method==='POST'){
+   rateLimit('users-admin',30,600);$id=(int)($_POST['id']??0);
+   $target=query('SELECT id,is_superadmin,is_active FROM users WHERE id=?',[$id])->fetch();
+   if(!$target||$target['is_superadmin']||$id===(int)$admin['id'])abort(403,'تغییر این حساب مجاز نیست.');
+   query('UPDATE users SET is_active=1-is_active WHERE id=? AND is_superadmin=0',[$id]);audit('user.toggled',null,['user_id'=>$id]);flash('ok','وضعیت حساب تغییر کرد.');redirect(route('users'));
+  }
+  $offset=max(0,min(100000,(int)($_GET['offset']??0)));
+  echo '<div class="panel"><h1>مدیریت کاربران</h1><div class="table-wrap"><table><tr><th>نام کاربری</th><th>نام</th><th>موبایل</th><th>وضعیت</th><th>عملیات</th></tr>';
+  foreach(query('SELECT id,username,first_name,last_name,phone,is_active,is_superadmin FROM users ORDER BY id DESC LIMIT 50 OFFSET '.$offset)->fetchAll() as $v){
+   echo '<tr><td>'.esc($v['username']).'</td><td>'.esc($v['first_name'].' '.$v['last_name']).'</td><td>'.esc($v['phone']).'</td><td>'.($v['is_active']?'فعال':'مسدود').'</td><td>';
+   if(!$v['is_superadmin'])echo '<form method="post">'.csrfField().'<input type="hidden" name="id" value="'.$v['id'].'"><button class="link-button" data-confirm="وضعیت حساب تغییر کند؟">تغییر وضعیت</button></form>';
+   echo '</td></tr>';
+  }
+  echo '</table></div><a href="'.esc(route('users',['offset'=>max(0,$offset-50)])).'">قبلی</a> | <a href="'.esc(route('users',['offset'=>$offset+50])).'">بعدی</a></div>';
  }elseif($page==='dashboard'){
   $u=requireUser();$title='داشبورد';
   echo '<div class="page-head"><h1>سلام، '.esc($u['first_name']).'</h1><a class="btn secondary" href="'.esc(route('home')).'">نوبت جدید</a></div>';
-  if((int)$u['is_superadmin'])echo '<p><a class="btn" href="'.esc(route('admin')).'">مدیریت کل سایت</a></p>';
+  echo '<p><a class="btn secondary" href="'.esc(route('account')).'">تغییر رمز عبور</a></p>';
+  if((int)$u['is_superadmin'])echo '<p><a class="btn secondary" href="'.esc(route('users')).'">مدیریت کاربران</a></p><p><a class="btn" href="'.esc(route('admin')).'">مدیریت کل سایت</a></p>';
   echo '<div class="panel"><h2>مدیریت مجموعه‌های شما</h2><div class="chips">';
   foreach(managingOrgs((int)$u['id']) as $o)echo '<a class="chip" href="'.esc(route('manage',['org'=>$o['id']])).'">'.esc($o['name']).'</a>';
   echo '</div></div><div class="panel"><h2>نوبت‌های من</h2><div class="table-wrap"><table><tr><th>مجموعه</th><th>تاریخ</th><th>ساعت</th><th>هزینه ریال</th><th>کد رهگیری</th><th>وضعیت</th><th>عملیات</th></tr>';
@@ -131,7 +161,7 @@ try {
     query('INSERT INTO organizations(parent_id,name,slug) VALUES(?,?,?)',[$parent?:null,$name,$slug]);audit('org.created',(int)db()->lastInsertId());
    }elseif($action==='manager'){
     $name=trim((string)($_POST['username']??''));$first=trim((string)($_POST['first']??''));$last=trim((string)($_POST['last']??''));$pass=(string)($_POST['password']??'');$org=(int)($_POST['org']??0);
-    if(!preg_match('/^[a-zA-Z0-9_.-]{4,80}$/D',$name)||mb_strlen($first)<2||mb_strlen($last)<2||strlen($pass)<12)abort(422,'اطلاعات مدیر نامعتبر');
+    if(!preg_match('/^[a-zA-Z0-9_.-]{4,80}$/D',$name)||mb_strlen($first)<2||mb_strlen($last)<2||(strlen($pass)<12||strlen($pass)>72))abort(422,'اطلاعات مدیر نامعتبر');
     findOrg($org);
     db()->beginTransaction();
     try{

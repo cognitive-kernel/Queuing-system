@@ -8,5 +8,6 @@
   echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form></div>';
  }
 
+ require __DIR__.'/partials/reception-accounts.php';
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';

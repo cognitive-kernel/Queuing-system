@@ -3,11 +3,18 @@ declare(strict_types=1);
 require_once __DIR__.'/services/manage-booking.php';
 require_once __DIR__.'/repositories/managed-bookings.php';
 require_once __DIR__.'/repositories/booking-notifications.php';
+require_once __DIR__.'/services/reception-accounts.php';
 function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   rateLimit('manager-booking',60,600);
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
+  if (str_starts_with($action,'account_')) {
+   checkCsrf();
+   manageReceptionAccount($org,$action,$_POST);
+   flash('ok','تنظیمات مقصد دریافت ذخیره شد.');
+   redirect(route('manage-bookings',['org'=>$org]));
+  }
   if (str_starts_with($action,'reception_')) {
    checkCsrf();
    $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
@@ -37,6 +44,7 @@ function manageBooking(int $org): void {
  $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
  if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر');
  $receptionRows=query("SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,r.attendance,r.service_fee_irr FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id LEFT JOIN booking_receptions r ON r.booking_id=b.id WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed' ORDER BY s.start_time,b.id",[$org,$receptionDate])->fetchAll();
+ $allReceptionAccounts=query('SELECT id,method,label,destination_identifier,active FROM reception_payment_accounts WHERE organization_id=? ORDER BY label',[$org])->fetchAll();
  $receptionAccounts=query('SELECT id,method,label FROM reception_payment_accounts WHERE organization_id=? AND active=1 ORDER BY label',[$org])->fetchAll();
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){$entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));}unset($entry);

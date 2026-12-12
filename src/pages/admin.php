@@ -40,6 +40,8 @@ declare(strict_types=1);
     createManager($name,$first,$last,$pass,$org);
    }elseif($action==='subscription_refund'){
     recordSubscriptionRefund($_POST);
+   }elseif($action==='subscription_attach_authority'){
+    attachSubscriptionAuthority($_POST);
    }elseif($action==='subscription_retry'){
     $id=filter_var($_POST['payment_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if(!$id)abort(422,'شناسه نامعتبر');

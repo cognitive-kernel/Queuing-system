@@ -29,7 +29,7 @@ function subscriptionRevenue(array $period): array {
 function subscriptionAdminHistory(array $period): array {
     superadmin();
     [$where,$params]=subscriptionPeriodWhere('p.created_at',$period);
-    return query("SELECT p.id,(p.authority IS NOT NULL AND p.paid_at IS NULL) AS can_retry, (SELECT COALESCE(SUM(r.amount_irr),0) FROM subscription_refunds r WHERE r.payment_id=p.id) AS refunded_irr,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE 1=1 $where ORDER BY p.id DESC LIMIT 200",$params)->fetchAll();
+    return query("SELECT p.id,(p.authority IS NULL AND p.status='review' AND p.paid_at IS NULL AND p.created_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 10 MINUTE)) AS can_attach_authority,(p.authority IS NOT NULL AND p.paid_at IS NULL) AS can_retry, (SELECT COALESCE(SUM(r.amount_irr),0) FROM subscription_refunds r WHERE r.payment_id=p.id) AS refunded_irr,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE 1=1 $where ORDER BY p.id DESC LIMIT 200",$params)->fetchAll();
 }
 
 function subscriptionReceipt(int $id,int $user,?int $org=null): array {

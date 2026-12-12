@@ -52,3 +52,21 @@ function recordSubscriptionRefund(array $input): void {
         $pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }
+
+function attachSubscriptionAuthority(array $input): void {
+    superadmin();
+    $id=filter_var($input['payment_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    $authority=$input['authority']??null;
+    $evidence=$input['evidence']??null;
+    if(!$id||!is_string($authority)||!preg_match('/^[A-Za-z0-9]{36}$/D',$authority)||!is_string($evidence)||mb_strlen(trim($evidence))<5||mb_strlen($evidence)>250||($input['matched_provider_record']??'')!=='1')abort(422,'شناسه درگاه یا مستند تطبیق نامعتبر است.');
+    $pdo=db();$pdo->beginTransaction();
+    try{
+        $org=query('SELECT organization_id FROM subscription_payments WHERE id=?',[$id])->fetchColumn();
+        if(!$org)abort(404,'پرداخت یافت نشد.');
+        query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+        $changed=query("UPDATE subscription_payments SET authority=?,status='review' WHERE id=? AND status='review' AND authority IS NULL AND paid_at IS NULL AND provider_reference IS NULL AND created_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 10 MINUTE)",[$authority,$id])->rowCount();
+        if($changed!==1)abort(409,'پرداخت قابل تطبیق نیست.');
+        audit('subscription.authority_attached',(int)$org,['payment_id'=>$id,'evidence'=>trim($evidence)]);
+        $pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}

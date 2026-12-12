@@ -7,6 +7,7 @@ function reportScope(int $org): array {
 }
 require_once __DIR__.'/repositories/reports.php';
 require_once __DIR__.'/repositories/sms-reports.php';
+require_once __DIR__.'/repositories/payment-reports.php';
 require_once __DIR__.'/services/report-export.php';
 function reportPage(int $org): void {
  $from=(string)($_GET['from']??date('Y-m-d',strtotime('-30 days')));
@@ -18,5 +19,6 @@ function reportPage(int $org): void {
   exportReport($r);
  }
  $smsReport=smsReportData($org,$from,$to);
+ $paymentReport=paymentReportData($org,$from,$to);
  require __DIR__.'/views/reports.php';
 }

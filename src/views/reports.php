@@ -10,3 +10,5 @@
  echo '</table></div></div><p>مبلغ اسمی، نشان‌دهنده پرداخت یا درآمد وصول‌شده نیست.</p>';
 
  require __DIR__.'/partials/sms-report.php';
+
+ require __DIR__.'/partials/payment-report.php';

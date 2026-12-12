@@ -7,9 +7,10 @@ function currentUser(): ?array {
         unset($_SESSION['user_id']); return null;
     }
     $_SESSION['last_activity'] = time();
-    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash, must_change_password, (recovery_expires_at IS NOT NULL AND recovery_expires_at > UTC_TIMESTAMP()) AS recovery_valid FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
+    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash, session_version, must_change_password, (recovery_expires_at IS NOT NULL AND recovery_expires_at > UTC_TIMESTAMP()) AS recovery_valid FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
     if(!$u || !(int)$u['is_active'] || ((int)$u['must_change_password'] && !(int)$u['recovery_valid'])){unset($_SESSION['user_id'],$_SESSION['password_fingerprint']);return null;}
     if(!isset($_SESSION['password_fingerprint']) || !hash_equals($_SESSION['password_fingerprint'],passwordFingerprint($u['password_hash']))) {unset($_SESSION['user_id']);return null;}
+    if ((int)($_SESSION['session_version'] ?? 0) !== (int)$u['session_version']) { unset($_SESSION['user_id'], $_SESSION['password_fingerprint']); return null; }
     $_SESSION['password_fingerprint']=passwordFingerprint($u['password_hash']);
     unset($u['password_hash']);return $u;
 }

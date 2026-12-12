@@ -8,6 +8,7 @@ CREATE TABLE users (
  first_name VARCHAR(90) NOT NULL,
  last_name VARCHAR(90) NOT NULL,
  password_hash VARCHAR(255) NOT NULL,
+ session_version BIGINT UNSIGNED NOT NULL DEFAULT 0,
  must_change_password TINYINT(1) NOT NULL DEFAULT 0,
  recovery_expires_at DATETIME NULL,
  is_superadmin TINYINT(1) NOT NULL DEFAULT 0,

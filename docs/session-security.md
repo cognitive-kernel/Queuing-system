@@ -1,0 +1,1 @@
+Existing installations must apply database/migrations/004_session_version.sql after migration 003. Disabling or enabling an account increments its session version, permanently invalidating previous sessions. Password changes also invalidate sessions through the existing password fingerprint mechanism.

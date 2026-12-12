@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/autoload.php';
 date_default_timezone_set('Asia/Tehran');
 require_once __DIR__.'/core/config.php';
 require_once __DIR__.'/core/http.php';

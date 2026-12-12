@@ -3,7 +3,8 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/bootstrap.php';
 $screen='';$title='نوبتینو';
 try {
- $method=$_SERVER['REQUEST_METHOD']??'GET';$page=(string)($_GET['route']??'home');
+ $request=\Queue\Http\Request::fromGlobals();
+ $method=$request->method;$page=$request->route;
  if($method==='POST')checkCsrf();
  ob_start();
  $routes=require dirname(__DIR__).'/src/routes.php';

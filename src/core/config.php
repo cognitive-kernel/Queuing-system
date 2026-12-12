@@ -17,7 +17,5 @@ function db(): PDO {
     return $pdo;
 }
 function query(string $sql, array $params = []): PDOStatement {
-    $st = db()->prepare($sql);
-    $st->execute($params);
-    return $st;
+    return (new \Queue\Infrastructure\Database(db()))->query($sql, $params);
 }

@@ -12,5 +12,5 @@ function directoryUser(int $id): array|false {
     return query('SELECT id,is_superadmin,is_active FROM users WHERE id=?',[$id])->fetch();
 }
 function toggleDirectoryUser(int $id): void {
-    query('UPDATE users SET is_active=1-is_active WHERE id=? AND is_superadmin=0',[$id]);
+    query('UPDATE users SET is_active=1-is_active, session_version=session_version+1 WHERE id=? AND is_superadmin=0',[$id]);
 }

@@ -18,7 +18,8 @@ final class ReceptionService
         $pdo=$this->db->connection();
         $pdo->beginTransaction();
         try {
-            $this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+            $accounts=new \Queue\Repository\ReceptionAccountRepository($this->db);
+            $accountContext=$accounts->context($org,true);
             $b=$this->db->query('SELECT b.*,s.slot_date,s.start_time,s.end_time,s.price_irr FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND s.organization_id=? FOR UPDATE',[$booking,$org])->fetch();
             if(!$b || $b['status']!=='confirmed') \abort(409,'نوبت قابل پذیرش نیست.');
             $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
@@ -45,7 +46,7 @@ final class ReceptionService
             } elseif($action==='discount' && in_array($status,['arrived','serving'],true)){
                 $this->discount($booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input);
             } elseif($action==='receipt' && in_array($status,['arrived','serving'],true)){
-                $this->receipt($org,$booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input);
+                $this->receipt($org,$booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input,$accounts,$accountContext);
             } else {
                 \abort(409,'تغییر وضعیت مجاز نیست.');
             }
@@ -84,7 +85,7 @@ final class ReceptionService
         $this->db->query('INSERT INTO reception_discounts(booking_id,amount_irr,reason,actor_id) VALUES(?,?,?,?)',[$booking,$amount,trim($reason),$actor]);
     }
 
-    private function receipt(int $org,int $booking,int $actor,int $fee,array $input): void
+    private function receipt(int $org,int $booking,int $actor,int $fee,array $input,\Queue\Repository\ReceptionAccountRepository $accounts,array $accountContext): void
     {
         $amount=filter_var($input['amount']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
         $method=$input['method']??'';
@@ -98,7 +99,7 @@ final class ReceptionService
         $account=null;
         if($method!=='cash'){
             $account=(int)($input['account']??0);
-            if($reference==='' || !$this->db->query('SELECT id FROM reception_payment_accounts WHERE id=? AND organization_id=? AND method=? AND active=1',[$account,$org,$method])->fetchColumn()) \abort(422,'حساب و شماره پیگیری الزامی است.');
+            if($reference==='' || !$accounts->permitted($org,$account,$method,$accountContext)) \abort(422,'حساب و شماره پیگیری الزامی است.');
         } else {$reference='';$bankReference='';}
         $existing=$this->db->query('SELECT booking_id FROM reception_receipts WHERE request_token=?',[$token])->fetchColumn();
         if($existing!==false) \abort(409,'این درخواست قبلاً ثبت شده است.');

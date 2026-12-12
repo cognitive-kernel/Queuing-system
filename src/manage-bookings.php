@@ -45,7 +45,9 @@ function manageBooking(int $org): void {
  if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر');
  $receptionRows=query("SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,r.attendance,r.service_fee_irr FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id LEFT JOIN booking_receptions r ON r.booking_id=b.id WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed' ORDER BY s.start_time,b.id",[$org,$receptionDate])->fetchAll();
  $allReceptionAccounts=query('SELECT id,method,label,destination_identifier,active FROM reception_payment_accounts WHERE organization_id=? ORDER BY label',[$org])->fetchAll();
- $receptionAccounts=query('SELECT id,method,label FROM reception_payment_accounts WHERE organization_id=? AND active=1 ORDER BY label',[$org])->fetchAll();
+ $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(db()));
+ $accountContext=$accountRepository->context($org);
+ $receptionAccounts=$accountRepository->activeAccounts($org);
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){$entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));}unset($entry);
  require __DIR__.'/views/manage-bookings.php';

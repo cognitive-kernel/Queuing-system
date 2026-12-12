@@ -366,3 +366,9 @@ CREATE TABLE organization_scheduling_policy (
  CHECK(horizon_value BETWEEN 1 AND 8760),
  CHECK(gap_minutes<=240)
 ) ENGINE=InnoDB;
+
+CREATE TABLE reception_account_policies (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'independent',
+ FOREIGN KEY(organization_id) REFERENCES organizations(id)
+) ENGINE=InnoDB;

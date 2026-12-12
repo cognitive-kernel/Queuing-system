@@ -7,7 +7,17 @@ function manageReceptionAccount(int $org,string $action,array $input): void
     $pdo=db();
     $pdo->beginTransaction();
     try {
-        query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+        $repo=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database($pdo));
+        $context=$repo->context($org,true);
+        if($action==='account_policy'){
+            $policy=$input['policy']??null;
+            if($context['parent'] || !in_array($policy,['central','independent','mixed'],true)) abort(403,'سیاست نامعتبر یا غیرمجاز است.');
+            query('INSERT INTO reception_account_policies(organization_id,child_policy) VALUES(?,?) ON DUPLICATE KEY UPDATE child_policy=VALUES(child_policy)',[$org,$policy]);
+            audit('reception.account_policy',$org,['policy'=>$policy]);
+            $pdo->commit();
+            return;
+        }
+        if($context['parent'] && $context['policy']==='central') abort(403,'مدیریت مقصد دریافت متمرکز است.');
         if($action==='account_create'){
             $method=$input['method']??null;
             $label=$input['label']??null;

@@ -26,6 +26,10 @@ function createQueueDisplay(int $org,array $input): string
 function revokeQueueDisplay(int $org,int $id): void
 {
     requireManage($org);
-    if(query('UPDATE queue_displays SET active=0 WHERE id=? AND organization_id=? AND active=1',[$id,$org])->rowCount()!==1)abort(404,'نمایشگر پیدا نشد.');
-    audit('display.revoked',$org,['display'=>$id]);
+    $pdo=db();$pdo->beginTransaction();
+    try{
+        query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+        if(query('UPDATE queue_displays SET active=0 WHERE id=? AND organization_id=? AND active=1',[$id,$org])->rowCount()!==1)abort(404,'نمایشگر پیدا نشد.');
+        audit('display.revoked',$org,['display'=>$id]);$pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }

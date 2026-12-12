@@ -30,11 +30,15 @@ final class DisplayRepository
         // A first connection starts at the latest committed event for this display.
         $scope=" FROM queue_events e JOIN queue_tickets q ON q.id=e.ticket_id JOIN queue_display_providers dp ON dp.provider_id=q.provider_id AND dp.display_id=? JOIN service_providers p ON p.id=q.provider_id AND p.organization_id=q.organization_id AND p.active=1 WHERE q.organization_id=? AND e.event_type IN ('call','recall')";
         $events=[];$args=[$id,$org];
+        // All writers for this organization hold its row lock until commit.
+        // A consistent read under that lock cannot skip an uncommitted earlier event.
         if($cursor===null){
             $cursor=(string)$this->db->query('SELECT COALESCE(MAX(e.id),0)'.$scope,$args)->fetchColumn();
         }else{
-            $events=$this->db->query('SELECT CAST(e.id AS CHAR) event_id,q.public_number number,p.full_name provider,p.location_label room'.$scope.' AND e.id>? ORDER BY e.id LIMIT 100',[$id,$org,$cursor])->fetchAll();
+            $events=$this->db->query('SELECT CAST(e.id AS CHAR) event_id,q.public_number number,p.full_name provider,p.location_label room, TIMESTAMPDIFF(SECOND,e.occurred_at,UTC_TIMESTAMP()) age_seconds, q.status ticket_status'.$scope.' AND e.id>? ORDER BY e.id LIMIT 100',[$id,$org,$cursor])->fetchAll();
             if($events)$cursor=(string)$events[count($events)-1]['event_id'];
+            $events=array_values(array_filter($events,static fn(array $e):bool=>(int)$e['age_seconds']<=60 && $e['ticket_status']==='called'));
+            foreach($events as &$event){unset($event['ticket_status']);$event['age_seconds']=(int)$event['age_seconds'];}unset($event);
         }
         return ['cursor'=>$cursor,'events'=>$events,'title'=>$display['title'],'mode'=>$display['mode'],'refresh_seconds'=>(int)$display['refresh_seconds'],'slide_seconds'=>(int)$display['slide_seconds'],'announcement_seconds'=>(int)$display['announcement_seconds'],'groups'=>array_values($groups),'server_time'=>gmdate('c')];
     }

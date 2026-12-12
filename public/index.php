@@ -6,6 +6,7 @@ session_name('queue_session');
 session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
 session_start();
 require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/reports.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('X-Frame-Options: DENY');
@@ -94,10 +95,13 @@ try {
    echo '</td></tr>';
   }
   echo '</table></div><a href="'.esc(route('users',['offset'=>max(0,$offset-50)])).'">قبلی</a> | <a href="'.esc(route('users',['offset'=>$offset+50])).'">بعدی</a></div>';
+ }elseif($page==='reports'){
+  reportPage((int)($_GET['org']??0));
  }elseif($page==='dashboard'){
   $u=requireUser();$title='داشبورد';
   echo '<div class="page-head"><h1>سلام، '.esc($u['first_name']).'</h1><a class="btn secondary" href="'.esc(route('home')).'">نوبت جدید</a></div>';
   echo '<p><a class="btn secondary" href="'.esc(route('account')).'">تغییر رمز عبور</a></p>';
+  if((int)$u['is_superadmin'])echo '<p><a class="btn secondary" href="'.esc(route('reports')).'">گزارش کل سامانه</a></p>';
   if((int)$u['is_superadmin'])echo '<p><a class="btn secondary" href="'.esc(route('users')).'">مدیریت کاربران</a></p><p><a class="btn" href="'.esc(route('admin')).'">مدیریت کل سایت</a></p>';
   echo '<div class="panel"><h2>مدیریت مجموعه‌های شما</h2><div class="chips">';
   foreach(managingOrgs((int)$u['id']) as $o)echo '<a class="chip" href="'.esc(route('manage',['org'=>$o['id']])).'">'.esc($o['name']).'</a>';
@@ -217,6 +221,7 @@ try {
    }else abort(400,'عملیات نامعتبر');
    audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
   }
+  echo '<p><a class="btn secondary" href="'.esc(route('reports',['org'=>$org])).'">گزارش عملکرد مجموعه</a></p>';
   echo '<div class="page-head"><h1>مدیریت '.esc($o['name']).'</h1><a class="btn secondary" href="'.esc(route('book',['org'=>$org])).'">صفحه رزرو</a></div>';
   echo '<div class="two-col"><div class="panel"><h2>نام و مشخصات</h2><form method="post">'.csrfField().'<input type="hidden" name="action" value="profile"><label>نام نمایشی<input name="name" value="'.esc($o['name']).'" required></label><label>توضیحات<textarea name="description">'.esc($o['description']).'</textarea></label><button class="btn">ذخیره</button></form></div><div class="panel"><h2>لوگوی اختصاصی</h2>';
   if($o['logo_path'])echo '<img class="logo" src="'.esc($o['logo_path']).'" alt="لوگو">';

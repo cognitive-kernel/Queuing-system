@@ -28,7 +28,7 @@ document.querySelectorAll('[data-calendar]').forEach(button=>{
    const value=iso(greg),el=document.createElement('button');el.type='button';el.textContent=digits(d);
    if(value===selected)el.className='selected';
    const now=new Date(),today=now.toLocaleDateString('en-CA',{timeZone:'Asia/Tehran'}).replace(/\//g,'-');
-   if(value<today)el.disabled=true;
+   if(value<today&&!button.hasAttribute('data-allow-past'))el.disabled=true;
    el.onclick=()=>{selected=value;field.value=value;button.textContent=fmt(value)+' ▾';close()};
    grid.append(el);
   }

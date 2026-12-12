@@ -1,34 +1,34 @@
 <?php
 declare(strict_types=1);
 
-function manageOrganizationAction(int $org, string $action): void
+function manageOrganizationAction(int $org, string $action, array $input, array $uploads): string
 {
     requireManage($org);
    if($action==='public_profile'){
-    $input=$_POST['public_profile']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
-    saveOrganizationProfile($org,$input);flash('ok','مشخصات عمومی ذخیره شد.');redirect(route('manage',['org'=>$org]));
+    $values=$input['public_profile']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
+    saveOrganizationProfile($org,$values);return 'مشخصات عمومی ذخیره شد.';
    }elseif($action==='social_links'){
-    $input=$_POST['social']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
-    saveOrganizationSocialLinks($org,$input);flash('ok','شبکه‌های اجتماعی ذخیره شدند.');redirect(route('manage',['org'=>$org]));
+    $values=$input['social']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
+    saveOrganizationSocialLinks($org,$values);return 'شبکه‌های اجتماعی ذخیره شدند.';
    }elseif($action==='profile'){
-    $name=trim((string)($_POST['name']??''));$desc=trim((string)($_POST['description']??''));
+    $name=trim((string)($input['name']??''));$desc=trim((string)($input['description']??''));
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');
     updateOrganizationIdentity($org,$name,$desc);
    }elseif($action==='logo'){
-    saveOrganizationLogo($org,$_FILES['logo']??null);
+    saveOrganizationLogo($org,$uploads['logo']??null);
    }elseif($action==='weekly'||$action==='override'){
-    $start=(string)($_POST['start']??'');$end=(string)($_POST['end']??'');$mins=(int)($_POST['minutes']??0);$cap=(int)($_POST['capacity']??0);$price=(string)($_POST['price']??'');
+    $start=(string)($input['start']??'');$end=(string)($input['end']??'');$mins=(int)($input['minutes']??0);$cap=(int)($input['capacity']??0);$price=(string)($input['price']??'');
     if($action==='weekly'){
-     $day=(int)($_POST['weekday']??-1);if($day<0||$day>6)abort(422,'روز نامعتبر');rule($start,$end,$mins,$cap,$price);
+     $day=(int)($input['weekday']??-1);if($day<0||$day>6)abort(422,'روز نامعتبر');rule($start,$end,$mins,$cap,$price);
      insertWeeklyRule($org,$day,$start,$end,$mins,$cap,$price);
     }else{
-     $date=(string)($_POST['date']??'');$closed=isset($_POST['closed'])?1:0;
+     $date=(string)($input['date']??'');$closed=isset($input['closed'])?1:0;
      if(!validDate($date)||$date<date('Y-m-d'))abort(422,'تاریخ نامعتبر');
      if(!$closed)rule($start,$end,$mins,$cap,$price);
      upsertDateOverride($org,$date,$closed,$start,$end,$mins,$cap,$price);
     }
    }elseif($action==='delete_weekly'){
-    deleteWeeklyRule($org,(int)($_POST['id']??0));
+    deleteWeeklyRule($org,(int)($input['id']??0));
    }else abort(400,'عملیات نامعتبر');
-   audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
+   audit('organization.'.$action,$org);return 'ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.';
 }

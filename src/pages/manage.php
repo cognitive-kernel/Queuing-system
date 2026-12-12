@@ -9,7 +9,9 @@ declare(strict_types=1);
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
-   manageOrganizationAction($org,$action);
+   $message=manageOrganizationAction($org,$action,$_POST,$_FILES);
+   flash('ok',$message);
+   redirect(route('manage',['org'=>$org]));
   }
 $publicProfile=organizationProfile($org);
 $profileFields=profileFields();

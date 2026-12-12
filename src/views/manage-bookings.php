@@ -5,7 +5,10 @@
  foreach($rows as $b){
   echo '<div class="panel"><strong>'.esc($b['first_name'].' '.$b['last_name']).'</strong> | <span data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</span> | '.esc($b['start_time']).' | '.esc($b['reference_code']).'<form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.$b['id'].'"><input type="hidden" name="date" value="'.esc($date).'"><label>زمان مقصد<select name="time">';
   foreach($slots as $s)if($s['remaining']>0)echo '<option value="'.esc($s['start']).'">'.esc($s['start']).'</option>';
-  echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form></div>';
+  echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form>';
+  echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';
+  foreach($providers as $p)if($p['active'])echo '<option value="'.esc($p['id']).'">'.esc($p['full_name']).'</option>';
+  echo '</select><button class="btn" name="action" value="assign_provider">تخصیص</button></form></div>';
  }
 
  require __DIR__.'/partials/reception-accounts.php';

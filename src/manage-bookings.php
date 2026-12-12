@@ -5,11 +5,19 @@ require_once __DIR__.'/repositories/managed-bookings.php';
 require_once __DIR__.'/repositories/booking-notifications.php';
 require_once __DIR__.'/services/reception-accounts.php';
 require_once __DIR__.'/services/discount-policy.php';
+require_once __DIR__.'/repositories/providers.php';
 function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   rateLimit('manager-booking',60,600);
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
+  if ($action==='assign_provider') {
+   checkCsrf();
+   $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   if(!$provider)abort(422,'ارائه‌دهنده نامعتبر است.');
+   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign($org,$id,$provider);
+   flash('ok','ارائه‌دهنده تخصیص یافت.');redirect(route('manage-bookings',['org'=>$org]));
+  }
   if ($action==='discount_policy') {
    checkCsrf();saveDiscountPolicy($org,$_POST);
    flash('ok','سقف تخفیف ذخیره شد.');redirect(route('manage-bookings',['org'=>$org]));
@@ -45,6 +53,7 @@ function manageBooking(int $org): void {
   $calendarDays[$day]=availableSlots($org,$day);
  }
  $rows=managedBookings($org);
+ $providers=managedProviders($org);
  $notifications=organizationNotifications($org);
  $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
  if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر');

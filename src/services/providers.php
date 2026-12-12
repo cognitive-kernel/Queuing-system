@@ -15,7 +15,24 @@ function manageProvider(int $org,string $action,array $input): void {
             $id=(int)$pdo->lastInsertId();
         }else{
             $id=filter_var($input['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-            if(!$id||!query('SELECT id FROM service_providers WHERE id=? AND organization_id=? AND active=1 FOR UPDATE',[$id,$org])->fetchColumn())abort(404,'ارائه‌دهنده فعال یافت نشد.');
+            if(!$id||!query('SELECT id FROM service_providers WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())abort(404,'ارائه‌دهنده یافت نشد.');
+            if($action==='provider_edit'){
+                query('UPDATE service_providers SET full_name=?,job_title=?,location_label=? WHERE id=? AND organization_id=?',[providerText($input,'full_name',150,true),providerText($input,'job_title',150),providerText($input,'location_label',150),$id,$org]);
+            }elseif($action==='provider_enable'||$action==='provider_disable'){
+                if($action==='provider_disable' && providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
+                query('UPDATE service_providers SET active=? WHERE id=? AND organization_id=?',[$action==='provider_enable'?1:0,$id,$org]);
+            }elseif($action==='provider_delete_hours'||$action==='provider_delete_absence'){
+                $row=filter_var($input['row_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$row)abort(422,'شناسه نامعتبر است.');
+                if($action==='provider_delete_hours'){
+                    if(providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
+                    $changed=query('DELETE FROM provider_weekly_hours WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
+                }else{
+                    $changed=query('DELETE FROM provider_absences WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
+                }
+                if($changed!==1)abort(404,'رکورد یافت نشد.');
+            }else{
+            if(!query('SELECT active FROM service_providers WHERE id=?',[$id])->fetchColumn())abort(409,'ارائه‌دهنده غیرفعال است.');
             $start=$input['start']??'';$end=$input['end']??'';
             if(!is_string($start)||!is_string($end)||!validTime($start)||!validTime($end)||$start >= $end)abort(422,'بازه زمانی نامعتبر است.');
             if($action==='provider_hours'){
@@ -30,7 +47,13 @@ function manageProvider(int $org,string $action,array $input): void {
                 if(query("SELECT b.id FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$id,$date,$end,$start])->fetchColumn())abort(409,'ابتدا نوبت‌های موجود را تعیین تکلیف کنید.');
                 query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,providerText($input,'reason',250)]);
             }else abort(400,'عملیات نامعتبر');
+            }
         }
         audit($action,$org,['provider'=>$id]);$pdo->commit();
     }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}
+
+function providerHasFutureBookings(int $provider): bool {
+    $now=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');
+    return (bool)query("SELECT b.id FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id LEFT JOIN queue_tickets q ON q.booking_id=b.id WHERE a.provider_id=? AND b.status='confirmed' AND (TIMESTAMP(s.slot_date,s.end_time)>=? OR q.status IN ('waiting','called','serving')) AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$provider,$now])->fetchColumn();
 }

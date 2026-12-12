@@ -34,13 +34,22 @@ final class ReceptionService
                 $state=['attendance'=>'waiting','service_fee_irr'=>$fee];
             }
             $status=$state['attendance'];
+            $queue=new \Queue\Repository\QueueTicketRepository($this->db);
             if($action==='arrive' && $status==='waiting' && $now->format('Y-m-d') >= $b['slot_date']){
                 $this->db->query("UPDATE booking_receptions SET attendance='arrived',arrived_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
+                $queue->admit($org,$booking,(int)$actor['id']);
             } elseif($action==='no_show' && $status==='waiting' && $now >= $end){
                 $this->db->query("UPDATE booking_receptions SET attendance='no_show',closed_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
+            } elseif(in_array($action,['call','recall','requeue'],true) && $status==='arrived'){
+                $queue->transition($org,$booking,(int)$actor['id'],$action);
             } elseif($action==='serve' && $status==='arrived'){
+                $queue->transition($org,$booking,(int)$actor['id'],'serve');
                 $this->db->query("UPDATE booking_receptions SET attendance='serving',updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
-            } elseif($action==='complete' && in_array($status,['arrived','serving'],true)){
+            } elseif($action==='finish_service' && $status==='serving'){
+                $queue->transition($org,$booking,(int)$actor['id'],'finish');
+            } elseif($action==='complete' && $status==='serving'){
+                $ticket=$this->db->query('SELECT status FROM queue_tickets WHERE booking_id=?',[$booking])->fetchColumn();
+                if($ticket!=='finished') \abort(409,'ابتدا پایان خدمت را ثبت کنید.');
                 if($this->balance($booking,(int)$state['service_fee_irr'])['balance_irr']>0) \abort(409,'مانده هزینه باید تسویه شود.');
                 $this->db->query("UPDATE booking_receptions SET attendance='completed',closed_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
             } elseif($action==='discount' && in_array($status,['arrived','serving'],true)){

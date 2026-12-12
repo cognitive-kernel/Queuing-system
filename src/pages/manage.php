@@ -12,9 +12,14 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/organization.php';
   require_once dirname(__DIR__).'/services/queue-displays.php';
   require_once dirname(__DIR__).'/repositories/queue-displays.php';
+  require_once dirname(__DIR__).'/repositories/providers.php';
+  require_once dirname(__DIR__).'/services/providers.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
+   if(in_array($action,['provider_create','provider_hours','provider_absence'],true)){
+    checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
+   }
    if($action==='display_create'){
     checkCsrf();$_SESSION['new_display_token']=createQueueDisplay($org,$_POST);redirect(route('manage',['org'=>$org]));
    }
@@ -37,6 +42,9 @@ $socialLinks=organizationSocialLinks($org);
 $socialPlatforms=socialPlatforms();
 $scheduling=schedulingPolicy($org);
 $tariffs=organizationTariffs($org);
+$providers=managedProviders($org);
+$providerSchedules=managedProviderSchedules($org);
+$providerAbsences=managedProviderAbsences($org);
 $displayProviders=displayProviders($org);
 $displays=organizationDisplays($org);
 $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);

@@ -18,4 +18,5 @@ declare(strict_types=1);
 
  require __DIR__.'/partials/tariffs.php';
 
+ require __DIR__.'/partials/providers.php';
  require __DIR__.'/partials/queue-displays.php';

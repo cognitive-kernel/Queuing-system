@@ -1,0 +1,36 @@
+<?php
+declare(strict_types=1);
+function providerText(array $input,string $key,int $max,bool $required=false): string {
+    $v=$input[$key]??'';
+    if(!is_string($v)||mb_strlen(trim($v))>$max||($required&&trim($v)===''))abort(422,'مشخصات ارائه‌دهنده نامعتبر است.');
+    return trim($v);
+}
+function manageProvider(int $org,string $action,array $input): void {
+    requireManage($org);
+    $pdo=db();$pdo->beginTransaction();
+    try {
+        query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+        if($action==='provider_create'){
+            query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label,active) VALUES(?,?,?,?,1)',[$org,providerText($input,'full_name',150,true),providerText($input,'job_title',150),providerText($input,'location_label',150)]);
+            $id=(int)$pdo->lastInsertId();
+        }else{
+            $id=filter_var($input['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if(!$id||!query('SELECT id FROM service_providers WHERE id=? AND organization_id=? AND active=1 FOR UPDATE',[$id,$org])->fetchColumn())abort(404,'ارائه‌دهنده فعال یافت نشد.');
+            $start=$input['start']??'';$end=$input['end']??'';
+            if(!is_string($start)||!is_string($end)||!validTime($start)||!validTime($end)||$start >= $end)abort(422,'بازه زمانی نامعتبر است.');
+            if($action==='provider_hours'){
+                $day=filter_var($input['weekday']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>6]]);
+                $cap=filter_var($input['capacity']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>1000]]);
+                if($day===false||$cap===false)abort(422,'روز یا ظرفیت نامعتبر است.');
+                if(query('SELECT id FROM provider_weekly_hours WHERE provider_id=? AND weekday=? AND start_time<? AND end_time>?',[$id,$day,$end,$start])->fetchColumn())abort(409,'ساعات کاری هم‌پوشانی دارند.');
+                query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$id,$day,$start,$end,$cap]);
+            }elseif($action==='provider_absence'){
+                $date=$input['date']??'';
+                if(!is_string($date)||!validDate($date)||$date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))abort(422,'تاریخ نامعتبر است.');
+                if(query("SELECT b.id FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$id,$date,$end,$start])->fetchColumn())abort(409,'ابتدا نوبت‌های موجود را تعیین تکلیف کنید.');
+                query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,providerText($input,'reason',250)]);
+            }else abort(400,'عملیات نامعتبر');
+        }
+        audit($action,$org,['provider'=>$id]);$pdo->commit();
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+}

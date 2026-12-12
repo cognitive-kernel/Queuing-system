@@ -6,10 +6,12 @@ function retrySubscriptionPayment(int $id): bool {
     if(!$row)abort(409,'تراکنش قابل بررسی نیست.');
     return (new \Queue\Service\SubscriptionService(new \Queue\Infrastructure\Database(db()),new \Queue\Payment\ZarinpalGateway()))->confirm($row['token'],$row['authority']);
 }
-function exportSubscriptionPayments(bool $refunds=false): never {
+function exportSubscriptionPayments(bool $refunds,array $period): never {
     superadmin();
-    $rows=query("SELECT p.id,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until,COALESCE(r.refunded,0),CASE WHEN p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL THEN p.amount_irr-COALESCE(r.refunded,0) ELSE 0 END FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id LEFT JOIN (SELECT payment_id,SUM(amount_irr) AS refunded FROM subscription_refunds GROUP BY payment_id) r ON r.payment_id=p.id ORDER BY p.id DESC");
-    if($refunds)$rows=query("SELECT r.id,r.payment_id,o.name,r.amount_irr,r.external_reference,r.reason,r.actor_id,r.recorded_at FROM subscription_refunds r JOIN subscription_payments p ON p.id=r.payment_id JOIN organizations o ON o.id=p.organization_id ORDER BY r.id DESC");
+    [$where,$params]=subscriptionPeriodWhere('p.created_at',$period);
+    [$refundWhere,$refundParams]=subscriptionPeriodWhere('r.recorded_at',$period);
+    $rows=query("SELECT p.id,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until,COALESCE(r.refunded,0),CASE WHEN p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL THEN p.amount_irr-COALESCE(r.refunded,0) ELSE 0 END FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id LEFT JOIN (SELECT payment_id,SUM(amount_irr) AS refunded FROM subscription_refunds GROUP BY payment_id) r ON r.payment_id=p.id WHERE 1=1 $where ORDER BY p.id DESC",$params);
+    if($refunds)$rows=query("SELECT r.id,r.payment_id,o.name,r.amount_irr,r.external_reference,r.reason,r.actor_id,r.recorded_at FROM subscription_refunds r JOIN subscription_payments p ON p.id=r.payment_id JOIN organizations o ON o.id=p.organization_id WHERE 1=1 $refundWhere ORDER BY r.id DESC",$refundParams);
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="'.($refunds?'subscription-refunds.csv':'subscription-payments.csv').'"');
     header('Cache-Control: no-store');

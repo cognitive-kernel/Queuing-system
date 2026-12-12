@@ -4,7 +4,11 @@ declare(strict_types=1);
 function manageOrganizationAction(int $org, string $action, array $input, array $uploads): string
 {
     requireManage($org);
-   if($action==='public_profile'){
+   if($action==='sms_templates'){
+    $values=$input['sms_templates']??null;
+    if(!is_array($values))abort(422,'اطلاعات نامعتبر');
+    saveSmsTemplates($org,$values);return 'قالب پیامک ذخیره شد.';
+   }elseif($action==='public_profile'){
     $values=$input['public_profile']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
     saveOrganizationProfile($org,$values);return 'مشخصات عمومی ذخیره شد.';
    }elseif($action==='social_links'){

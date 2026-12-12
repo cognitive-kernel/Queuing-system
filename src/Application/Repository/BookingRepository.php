@@ -74,10 +74,15 @@ final class BookingRepository
     }
     public function enqueueNotification(int $id, string $action, string $date, string $time): void
     {
-        $row = $this->database->query('SELECT u.phone,b.reference_code,o.name FROM bookings b JOIN users u ON u.id=b.customer_id JOIN slots s ON s.id=b.slot_id JOIN organizations o ON o.id=s.organization_id WHERE b.id=?', [$id])->fetch();
+        $row = $this->database->query('SELECT u.phone,b.reference_code,o.name,o.id AS organization_id,s.slot_date,s.start_time FROM bookings b JOIN users u ON u.id=b.customer_id JOIN slots s ON s.id=b.slot_id JOIN organizations o ON o.id=s.organization_id WHERE b.id=?', [$id])->fetch();
         if (!$row || !$row['phone']) return;
-        $message = $row['name'].' - نوبت '.$row['reference_code'];
-        $message .= $action === 'cancel' ? ' لغو شد.' : ' به تاریخ '.\Queue\Domain\PersianDate::format($date).' ساعت '.$time.' منتقل شد.';
+        $template = $this->database->query('SELECT template FROM organization_sms_templates WHERE organization_id=? AND event_type=?',[$row['organization_id'],$action])->fetchColumn();
+        $message = \Queue\Domain\NotificationTemplate::render($action,$template===false?null:$template,[
+            '{organization}'=>$row['name'],
+            '{reference}'=>$row['reference_code'],
+            '{date}'=>\Queue\Domain\PersianDate::format($row['slot_date']),
+            '{time}'=>substr($row['start_time'],0,5),
+        ]);
         $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message) VALUES(?,?,?)', [$id,$row['phone'],$message]);
     }
 }

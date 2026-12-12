@@ -8,3 +8,5 @@ declare(strict_types=1);
   require __DIR__.'/partials/social-form.php';
   require __DIR__.'/partials/schedule-form.php';
   require __DIR__.'/partials/schedule-tables.php';
+
+  require __DIR__.'/partials/sms-templates.php';

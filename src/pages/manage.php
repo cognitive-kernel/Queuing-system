@@ -2,6 +2,7 @@
 declare(strict_types=1);
   require_once dirname(__DIR__).'/services/organization-management.php';
   require_once dirname(__DIR__).'/services/social-links.php';
+  require_once dirname(__DIR__).'/services/sms-templates.php';
   require_once dirname(__DIR__).'/services/organization-profile.php';
   require_once dirname(__DIR__).'/services/organization-logo.php';
   require_once dirname(__DIR__).'/repositories/schedule-rules.php';
@@ -13,6 +14,7 @@ declare(strict_types=1);
    flash('ok',$message);
    redirect(route('manage',['org'=>$org]));
   }
+$smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
 $publicProfile=organizationProfile($org);
 $profileFields=profileFields();
 $mapLinks=organizationMapLinks($publicProfile);

@@ -154,3 +154,11 @@ CREATE TABLE IF NOT EXISTS booking_sms_outbox (
  INDEX idx_sms_queue(status,next_attempt_at),
  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_sms_templates (
+ organization_id BIGINT UNSIGNED NOT NULL,
+ event_type ENUM('move','cancel') NOT NULL,
+ template VARCHAR(500) NOT NULL,
+ PRIMARY KEY(organization_id,event_type),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

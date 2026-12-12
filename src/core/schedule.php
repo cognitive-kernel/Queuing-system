@@ -17,6 +17,7 @@ function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
 require_once dirname(__DIR__).'/repositories/scheduling-policy.php';
+require_once dirname(__DIR__).'/repositories/tariffs.php';
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date)) return [];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
@@ -35,6 +36,7 @@ function availableSlots(int $orgId, string $date): array {
     } else {
         $rules=$repository->rules($orgId,weekday($date));
     }
+    $tariffs=tariffRules($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];
     foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;
@@ -51,7 +53,7 @@ function availableSlots(int $orgId, string $date): array {
             foreach($used as $otherTime=>$other) { if($otherTime!==$time && (int)$other['booked_count']>0 && $otherTime<$finish && substr($other['end_time'],0,5)>$time) continue 2; }
             if($old && substr($old['end_time'],0,5)!==$finish) continue;
             if($taken >= $capacity) continue;
-            $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>(int)($old['price_irr']??$r['price_irr'])];
+            $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>\Queue\Domain\TariffResolver::resolve($tariffs,$date,weekday($date),$time,$finish,(int)$r['price_irr'])];
             if(count($output)>=150) return $output;
         }
     }

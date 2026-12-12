@@ -28,6 +28,7 @@ $mapLinks=organizationMapLinks($publicProfile);
 $socialLinks=organizationSocialLinks($org);
 $socialPlatforms=socialPlatforms();
 $scheduling=schedulingPolicy($org);
+$tariffs=organizationTariffs($org);
 $weeklyRules=weeklyRules($org);
 $dateOverrides=dateOverrides($org);
 $recentBookings=recentBookings($org);

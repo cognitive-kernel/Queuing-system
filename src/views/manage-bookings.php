@@ -6,3 +6,5 @@
   foreach($slots as $s)if($s['remaining']>0)echo '<option value="'.esc($s['start']).'">'.esc($s['start']).'</option>';
   echo '</select></label><button class="btn" name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form></div>';
  }
+
+ require __DIR__.'/partials/booking-notifications.php';

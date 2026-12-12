@@ -8,4 +8,6 @@ declare(strict_types=1);
    query('UPDATE users SET is_active=1-is_active WHERE id=? AND is_superadmin=0',[$id]);audit('user.toggled',null,['user_id'=>$id]);flash('ok','وضعیت حساب تغییر کرد.');redirect(route('users'));
   }
   $offset=max(0,min(100000,(int)($_GET['offset']??0)));
+require_once dirname(__DIR__).'/repositories/directory.php';
+$users=userDirectory($offset);
 require dirname(__DIR__).'/views/users.php';

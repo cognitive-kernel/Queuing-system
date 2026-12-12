@@ -1,7 +1,9 @@
 <section class="panel">
 <h1>رسید دریافت وجه اشتراک</h1>
 <p>شماره مرجع داخلی: SUB-<?=esc($receipt['id'])?></p>
-<p>شرکت (نام فعلی): <?=esc($receipt['name'])?></p>
+<p>شرکت (نام ثبت‌شده): <?=esc($receipt['name'])?></p>
+<?php if($receipt['historical_backfill']):?><p>رسید تاریخی: نام شرکت در زمان مهاجرت ثبت شده و نام زمان پرداخت قابل تأیید نیست.</p><?php endif;?>
+<p>زمان ثبت نسخه رسید (UTC): <?=esc($receipt['captured_at'])?></p>
 <p>شناسه شرکت: <?=esc($receipt['organization_id'])?></p>
 <p>مدت اشتراک: <?=esc($receipt['months'])?> ماه</p>
 <p>مبلغ دریافت‌شده: <?=number_format((int)$receipt['amount_irr'])?> ریال</p>

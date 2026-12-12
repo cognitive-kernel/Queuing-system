@@ -33,7 +33,7 @@ function subscriptionAdminHistory(array $period): array {
 }
 
 function subscriptionReceipt(int $id,int $user,?int $org=null): array {
-    $sql="SELECT p.id,p.organization_id,o.name,p.months,p.amount_irr,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE p.id=? AND p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL";
+    $sql="SELECT p.id,p.organization_id,r.company_name AS name,r.months,r.amount_irr,r.paid_at,r.provider_reference,r.previous_until,r.extended_until,r.captured_at,r.historical_backfill FROM subscription_payments p JOIN subscription_receipts r ON r.payment_id=p.id WHERE p.id=? AND p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL";
     $params=[$id];
     if($org===null){superadmin();}else{
         $sql.=" AND p.organization_id=? AND EXISTS (SELECT 1 FROM organization_users u WHERE u.organization_id=p.organization_id AND u.user_id=? AND u.role='manager')";

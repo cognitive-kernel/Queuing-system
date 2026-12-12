@@ -63,6 +63,7 @@ final class SubscriptionService
             if($payment['paid_at']!==null || !in_array($payment['status'],['awaiting','review'],true))throw new \RuntimeException('Payment state changed during verification');
             if(!$org||$org['valid_until']===null){
                 $this->db->query("UPDATE subscription_payments SET status='review',provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$reference,$row['id']]);
+                $this->captureReceipt((int)$row['id']);
                 $pdo->commit();return false;
             }
             $today=new DateTimeImmutable('today',new DateTimeZone('Asia/Tehran'));
@@ -70,7 +71,13 @@ final class SubscriptionService
             $end=\Queue\Domain\SubscriptionTerm::end($start,(int)$payment['months']);
             $this->db->query('UPDATE organizations SET valid_from=COALESCE(valid_from,?),valid_until=?,is_active=manual_enabled WHERE id=?',[$start,$end,$org['id']]);
             $this->db->query("UPDATE subscription_payments SET status='paid',provider_reference=?,paid_at=UTC_TIMESTAMP(),previous_until=?,extended_until=? WHERE id=?",[$reference,$org['valid_until'],$end,$payment['id']]);
+            $this->captureReceipt((int)$payment['id']);
             $pdo->commit();return true;
         }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    }
+
+    private function captureReceipt(int $id): void
+    {
+        $this->db->query('INSERT INTO subscription_receipts(payment_id,company_name,months,amount_irr,provider_reference,paid_at,previous_until,extended_until,captured_at) SELECT p.id,o.name,p.months,p.amount_irr,p.provider_reference,p.paid_at,p.previous_until,p.extended_until,UTC_TIMESTAMP() FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE p.id=? AND p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL',[$id]);
     }
 }

@@ -512,3 +512,17 @@ CREATE TABLE organization_breaks (
  CHECK ((weekday IS NOT NULL AND weekday<=6 AND break_date IS NULL) OR (weekday IS NULL AND break_date IS NOT NULL)),
  CHECK (start_time<end_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE subscription_receipts (
+ payment_id BIGINT UNSIGNED PRIMARY KEY,
+ company_name VARCHAR(150) NOT NULL,
+ months TINYINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ provider_reference VARCHAR(128) NOT NULL,
+ paid_at DATETIME NOT NULL,
+ previous_until DATE NULL,
+ extended_until DATE NULL,
+ captured_at DATETIME NOT NULL,
+ historical_backfill TINYINT(1) NOT NULL DEFAULT 0,
+ FOREIGN KEY(payment_id) REFERENCES subscription_payments(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

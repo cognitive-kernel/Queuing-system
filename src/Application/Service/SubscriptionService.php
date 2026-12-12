@@ -46,9 +46,9 @@ final class SubscriptionService
         $row=$this->db->query('SELECT * FROM subscription_payments WHERE token=? AND authority=?',[$token,$authority])->fetch();
         if(!$row)return false;
         if($row['status']==='paid')return true;
-        if(!in_array($row['status'],['awaiting','review'],true))return false;
+        if($row['paid_at']!==null || !in_array($row['status'],['awaiting','review'],true))return false;
         $merchant=IntegrationSecret::decrypt($row['merchant_snapshot'],(int)$row['organization_id'],'subscription:'.$token);
-        $claimed=$this->db->query("UPDATE subscription_payments SET last_attempt_at=UTC_TIMESTAMP() WHERE id=? AND status IN ('awaiting','review') AND (last_attempt_at IS NULL OR last_attempt_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 60 SECOND))",[$row['id']])->rowCount();
+        $claimed=$this->db->query("UPDATE subscription_payments SET last_attempt_at=UTC_TIMESTAMP() WHERE id=? AND paid_at IS NULL AND status IN ('awaiting','review') AND (last_attempt_at IS NULL OR last_attempt_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 60 SECOND))",[$row['id']])->rowCount();
         if($claimed!==1)return false;
         try{$reference=$this->gateway->verify($merchant,(int)$row['amount_irr'],$authority);}
         catch(Throwable $e){
@@ -60,7 +60,7 @@ final class SubscriptionService
             $org=$this->db->query('SELECT * FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $payment=$this->db->query('SELECT * FROM subscription_payments WHERE id=? FOR UPDATE',[$row['id']])->fetch();
             if($payment['status']==='paid'){$pdo->commit();return true;}
-            if(!in_array($payment['status'],['awaiting','review'],true))throw new \RuntimeException('Payment state changed during verification');
+            if($payment['paid_at']!==null || !in_array($payment['status'],['awaiting','review'],true))throw new \RuntimeException('Payment state changed during verification');
             if(!$org||$org['valid_until']===null){
                 $this->db->query("UPDATE subscription_payments SET status='review',provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$reference,$row['id']]);
                 $pdo->commit();return false;

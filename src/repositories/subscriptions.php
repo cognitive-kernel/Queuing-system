@@ -21,9 +21,9 @@ function saveSubscriptionPlan(array $input): void {
 
 function subscriptionRevenue(): array {
     superadmin();
-    return query("SELECT months,COUNT(*) AS payment_count,COALESCE(SUM(amount_irr),0) AS amount_irr FROM subscription_payments WHERE paid_at IS NOT NULL AND provider_reference IS NOT NULL GROUP BY months ORDER BY months")->fetchAll();
+    return query("SELECT p.months,COUNT(*) AS payment_count,SUM(p.amount_irr) AS amount_irr,SUM(COALESCE(r.refunded,0)) AS refunded_irr,SUM(p.amount_irr-COALESCE(r.refunded,0)) AS net_irr FROM subscription_payments p LEFT JOIN (SELECT payment_id,SUM(amount_irr) AS refunded FROM subscription_refunds GROUP BY payment_id) r ON r.payment_id=p.id WHERE p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL GROUP BY p.months ORDER BY p.months")->fetchAll();
 }
 function subscriptionAdminHistory(): array {
     superadmin();
-    return query("SELECT p.id,(p.authority IS NOT NULL) AS can_retry,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id ORDER BY p.id DESC LIMIT 200")->fetchAll();
+    return query("SELECT p.id,(p.authority IS NOT NULL AND p.paid_at IS NULL) AS can_retry, (SELECT COALESCE(SUM(r.amount_irr),0) FROM subscription_refunds r WHERE r.payment_id=p.id) AS refunded_irr,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id ORDER BY p.id DESC LIMIT 200")->fetchAll();
 }

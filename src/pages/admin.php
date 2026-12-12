@@ -17,6 +17,8 @@ declare(strict_types=1);
     $name=trim((string)($_POST['username']??''));$first=trim((string)($_POST['first']??''));$last=trim((string)($_POST['last']??''));$pass=(string)($_POST['password']??'');$org=(int)($_POST['org']??0);
     if(!preg_match('/^[a-zA-Z0-9_.-]{4,80}$/D',$name)||mb_strlen($first)<2||mb_strlen($last)<2||mb_strlen($first)>90||mb_strlen($last)>90||(strlen($pass)<12||strlen($pass)>72))abort(422,'اطلاعات مدیر نامعتبر');
     createManager($name,$first,$last,$pass,$org);
+   }elseif($action==='subscription_refund'){
+    recordSubscriptionRefund($_POST);
    }elseif($action==='subscription_retry'){
     $id=filter_var($_POST['payment_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
     if(!$id)abort(422,'شناسه نامعتبر');

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$views=['manage','dashboard','book','auth','otp','reset','home','users','admin','account'];
+$views=['manage','dashboard','book','auth','otp','reset','home','users','admin','account','reports','manage-bookings'];
 foreach($views as $name){
  $source=file_get_contents($root.'/src/views/'.$name.'.php');
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',$source))throw new RuntimeException("Data access in view: ".$name);

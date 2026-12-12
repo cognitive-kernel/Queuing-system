@@ -12,7 +12,7 @@ declare(strict_types=1);
     $input=$_POST['public_profile']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
     saveOrganizationProfile($org,$input);flash('ok','مشخصات عمومی ذخیره شد.');redirect(route('manage',['org'=>$org]));
    }elseif($action==='social_links'){
-    $input=$_POST['social']??[];if(!is_array($input))abort(422,'اطلاعات نامعتبر');
+    $input=$_POST['social']??null;if(!is_array($input))abort(422,'اطلاعات نامعتبر');
     saveOrganizationSocialLinks($org,$input);flash('ok','شبکه‌های اجتماعی ذخیره شدند.');redirect(route('manage',['org'=>$org]));
    }elseif($action==='profile'){
     $name=trim((string)($_POST['name']??''));$desc=trim((string)($_POST['description']??''));

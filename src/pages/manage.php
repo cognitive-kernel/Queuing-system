@@ -3,6 +3,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/services/organization-management.php';
   require_once dirname(__DIR__).'/services/social-links.php';
   require_once dirname(__DIR__).'/services/sms-templates.php';
+  require_once dirname(__DIR__).'/services/integrations.php';
   require_once dirname(__DIR__).'/services/reminder-settings.php';
   require_once dirname(__DIR__).'/services/organization-profile.php';
   require_once dirname(__DIR__).'/services/organization-logo.php';
@@ -15,6 +16,7 @@ declare(strict_types=1);
    flash('ok',$message);
    redirect(route('manage',['org'=>$org]));
   }
+$integrations=integrationSettings($org);
 $reminderMinutes=reminderMinutes($org);
 $smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
 $publicProfile=organizationProfile($org);

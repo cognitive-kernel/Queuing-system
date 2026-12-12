@@ -4,7 +4,9 @@ declare(strict_types=1);
 function manageOrganizationAction(int $org, string $action, array $input, array $uploads): string
 {
     requireManage($org);
-   if($action==='reminder_settings'){
+   if($action==='integrations'){
+    saveIntegrationSettings($org,$input);return 'تنظیمات سرویس‌ها ذخیره شد.';
+   }elseif($action==='reminder_settings'){
     saveReminderSettings($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
    }elseif($action==='sms_templates'){
     $values=$input['sms_templates']??null;

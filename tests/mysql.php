@@ -11,6 +11,8 @@ try {
  query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',[$suffix,'Test','Manager',password_hash('test-password-only',PASSWORD_DEFAULT)]);$u=(int)db()->lastInsertId();
  query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$a]);
  $_SESSION=['user_id'=>$u,'last_activity'=>time()];
+ verify(!canManage($a),'legacy session rejected');
+ $_SESSION=['user_id'=>$u,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$u])->fetchColumn())];
  verify(canManage($a)&&canManage($child)&&!canManage($b),'tenant isolation');
  $date=date('Y-m-d',strtotime('+2 days'));
  query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,weekday($date),'09:00','10:00',30,2,10000]);

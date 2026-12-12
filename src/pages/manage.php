@@ -34,4 +34,8 @@ declare(strict_types=1);
    }else abort(400,'عملیات نامعتبر');
    audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
   }
+require_once dirname(__DIR__).'/repositories/organization.php';
+$weeklyRules=weeklyRules($org);
+$dateOverrides=dateOverrides($org);
+$recentBookings=recentBookings($org);
 require dirname(__DIR__).'/views/manage.php';

@@ -12,9 +12,10 @@ function smsProvider(): string
 
 function deliverSmsCode(string $mobile, string $code): void
 {
-    match (smsProvider()) {
-        'webhook' => deliverWebhookSms($mobile, $code),
-        'kavenegar' => deliverKavenegarSms($mobile, $code),
+    $sender = match (smsProvider()) {
+        'webhook' => new \Queue\Infrastructure\Sms\WebhookSender(),
+        'kavenegar' => new \Queue\Infrastructure\Sms\KavenegarSender(),
         default => abort(503, 'سرویس پیامک تنظیم نشده است.')
     };
+    $sender->send($mobile, $code);
 }

@@ -1,11 +1,10 @@
 <?php
 declare(strict_types=1);
 function validDate(string $date): bool {
-    $d=DateTimeImmutable::createFromFormat('!Y-m-d',$date);
-    return $d !== false && $d->format('Y-m-d')===$date;
+    return \Queue\Validation\Appointment::date($date);
 }
 function validTime(string $time): bool {
-    return (bool)preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D',$time);
+    return \Queue\Validation\Appointment::time($time);
 }
 function toSeconds(string $time): int {
     [$h,$m]=array_map('intval',explode(':',substr($time,0,5)));

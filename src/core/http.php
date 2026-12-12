@@ -9,12 +9,11 @@ function route(string $name, array $params = []): string {
 function redirect(string $to): never { header('Location: '.$to, true, 303); exit; }
 function flash(string $type, string $message): void { $_SESSION['flash'] = ['type'=>$type,'message'=>$message]; }
 function csrf(): string {
-    if (!isset($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    return $_SESSION['csrf'];
+    return \Queue\Security\Csrf::token();
 }
 function csrfField(): string { return '<input type="hidden" name="csrf" value="'.esc(csrf()).'">'; }
 function checkCsrf(): void {
-    if (!hash_equals(csrf(), (string)($_POST['csrf'] ?? ''))) abort(419, 'درخواست نامعتبر است؛ صفحه را تازه‌سازی کنید.');
+    if (!\Queue\Security\Csrf::verify($_POST['csrf'] ?? null)) abort(419, 'درخواست نامعتبر است؛ صفحه را تازه‌سازی کنید.');
 }
 function abort(int $status, string $message): never {
     http_response_code($status);

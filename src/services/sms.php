@@ -6,7 +6,8 @@ require_once __DIR__.'/sms/kavenegar.php';
 
 function smsProvider(): string
 {
-    return config('SMS_PROVIDER', config('SMS_WEBHOOK_URL') !== '' ? 'webhook' : 'disabled');
+    $provider = config('SMS_PROVIDER');
+    return $provider !== '' ? $provider : (config('SMS_WEBHOOK_URL') !== '' ? 'webhook' : 'disabled');
 }
 
 function deliverSmsCode(string $mobile, string $code): void

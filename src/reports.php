@@ -14,6 +14,10 @@ function reportPage(int $org): void {
  $from=(string)($_GET['from']??date('Y-m-d',strtotime('-30 days')));
  $to=(string)($_GET['to']??date('Y-m-d',strtotime('+30 days')));
  reportScope($org);
+ if(($_GET['format']??'')==='payments-csv'){
+  rateLimit('report-export',20,600);
+  exportPayments(paymentExportRows($org,$from,$to));
+ }
  $r=reportData($org,$from,$to);
  if(($_GET['format']??'')==='csv'){
   rateLimit('report-export',20,600);

@@ -37,6 +37,12 @@ final class BookingMutationService
             if (!$booking || $booking['status'] !== 'confirmed' || ($booking['slot_date'].' '.substr($booking['start_time'],0,5)) <= date('Y-m-d H:i')) {
                 \abort(409, 'نوبت قابل تغییر نیست.');
             }
+            if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {
+                \abort(409, 'پذیرش نوبت آغاز شده است.');
+            }
+            if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
+                \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
+            }
             $old = (int)$booking['slot_id'];
             $new = null;
             if ($action === 'cancel') {

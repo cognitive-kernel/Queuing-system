@@ -19,3 +19,5 @@ Migration 013 adds state-change timestamps. Run recover-payments.php periodicall
 Migration 014 records independently confirmed external refunds, including partial refunds, with serialized amount checks and audit entries. The CLI does not initiate a bank refund. Scoped financial reporting groups by original appointment date, not settlement date, and distinguishes collected, refunded and net collected amounts. Automatic refund integration and customer history remain pending.
 
 Customer dashboard displays the latest 100 payments scoped to the authenticated customer. Manager reports show up to 200 scoped payments in the selected appointment-date range, prioritizing unresolved states. Neither view selects merchant snapshots or callback tokens. These are read-only views; refund execution and operator reconciliation remain separate.
+
+Verified payments for elapsed appointments or inactive organizations/customers are retained in review with the verified provider reference and timestamp; no appointment is created. Operator resolution is required. Such payments must not be reconciled as unpaid.

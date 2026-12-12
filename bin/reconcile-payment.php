@@ -11,7 +11,7 @@ if(!$row)exit(1);
 db()->beginTransaction();
 try{
     query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']]);
-    $intent=query("SELECT slot_id FROM booking_payment_intents WHERE id=? AND status IN ('review','awaiting') AND expires_at<=UTC_TIMESTAMP() FOR UPDATE",[$id])->fetch();
+    $intent=query("SELECT slot_id FROM booking_payment_intents WHERE id=? AND status IN ('review','awaiting') AND paid_at IS NULL AND provider_reference IS NULL AND expires_at<=UTC_TIMESTAMP() FOR UPDATE",[$id])->fetch();
     if(!$intent)throw new RuntimeException('Payment not eligible');
     if(query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0',[$intent['slot_id']])->rowCount()!==1)throw new RuntimeException('Capacity inconsistency');
     query("UPDATE booking_payment_intents SET status='failed' WHERE id=?",[$id]);

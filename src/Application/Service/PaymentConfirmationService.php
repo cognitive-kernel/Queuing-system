@@ -25,11 +25,18 @@ final class PaymentConfirmationService
         try{
             $reference=$this->gateway->verify($merchant,(int)$row['payable_irr'],$authority);
             $connection->beginTransaction();
-            $this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']]);
+            $organization=$this->db->query('SELECT o.is_active,COALESCE(p.is_active,1) AS parent_active FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id WHERE o.id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $locked=$this->db->query('SELECT * FROM booking_payment_intents WHERE id=? FOR UPDATE',[$row['id']])->fetch();
             if(!$locked||$locked['status']!=='verifying')throw new \RuntimeException('Payment state changed');
             $slot=$this->db->query('SELECT * FROM slots WHERE id=? AND organization_id=? FOR UPDATE',[$locked['slot_id'],$locked['organization_id']])->fetch();
             if(!$slot||$slot['booked_count']<1||$this->bookings->exists((int)$slot['id'],(int)$locked['customer_id']))throw new \RuntimeException('Booking requires reconciliation');
+            $customerActive=$this->db->query('SELECT is_active FROM users WHERE id=?',[$locked['customer_id']])->fetchColumn();
+            $start=new \DateTimeImmutable($slot['slot_date'].' '.$slot['start_time'],new \DateTimeZone('Asia/Tehran'));
+            if(!$organization||!(int)$organization['is_active']||!(int)$organization['parent_active']||!(int)$customerActive||$start->getTimestamp()<=time()){
+                $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
+                $connection->commit();
+                throw new \DomainException('Verified payment requires operator resolution');
+            }
             $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))));
             $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
             $this->bookings->enqueueNotification($booking,'created',$slot['slot_date'],$slot['start_time']);

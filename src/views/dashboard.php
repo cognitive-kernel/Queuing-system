@@ -16,3 +16,5 @@ declare(strict_types=1);
    echo '</td></tr>';
   }
   echo '</table></div></div>';
+
+require __DIR__.'/partials/payment-history.php';

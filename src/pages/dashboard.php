@@ -11,4 +11,7 @@ if ((int)$u['is_superadmin']) {
     return;
 }
 $rows=customerBookings((int)$u['id']);
+require_once dirname(__DIR__).'/repositories/payment-history.php';
+$paymentHistory=customerPaymentHistory((int)$u['id']);
+$managerPaymentView=false;
 require dirname(__DIR__).'/views/dashboard.php';

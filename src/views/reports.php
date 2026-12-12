@@ -12,3 +12,5 @@
  require __DIR__.'/partials/sms-report.php';
 
  require __DIR__.'/partials/payment-report.php';
+
+ require __DIR__.'/partials/payment-history.php';

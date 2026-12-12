@@ -1,0 +1,6 @@
+<div class="panel"><h2><?=$managerPaymentView?'تراکنش‌های مالی مجموعه':'تاریخچه پرداخت‌های من'?></h2>
+<p><?=$managerPaymentView?'حداکثر ۲۰۰ تراکنش در بازه انتخابی؛ موارد نیازمند بررسی در ابتدا.':'آخرین ۱۰۰ تراکنش حساب شما.'?> مبالغ به ریال است.</p>
+<div class="table-wrap"><table><thead><tr><?php if($managerPaymentView):?><th>شناسه داخلی</th><?php endif;?><th>مجموعه</th><th>تاریخ نوبت</th><th>وضعیت</th><th>هزینه کل</th><th>مبلغ درخواست</th><th>وصول تأییدشده</th><th>استرداد</th><th>پیگیری بانکی</th><th>کد نوبت</th></tr></thead><tbody>
+<?php foreach($paymentHistory as $p):?><tr><?php if($managerPaymentView):?><td><?=esc($p['id'])?></td><?php endif;?><td><?=esc($p['name'])?></td><td data-jdate="<?=esc($p['slot_date'])?>"><?=esc($p['slot_date'])?></td><td><?=esc(paymentStatusLabel($p['status']))?></td><td><?=number_format((int)$p['total_irr'])?></td><td><?=number_format((int)$p['payable_irr'])?></td><td><?=number_format($p['status']==='paid'?(int)$p['payable_irr']:0)?></td><td><?=number_format((int)$p['refunded'])?></td><td><?=esc($p['provider_reference']??'—')?></td><td><?=esc($p['reference_code']??'—')?></td></tr><?php endforeach;?>
+<?php if(!$paymentHistory):?><tr><td colspan="<?=$managerPaymentView?10:9?>">تراکنشی یافت نشد.</td></tr><?php endif;?>
+</tbody></table></div></div>

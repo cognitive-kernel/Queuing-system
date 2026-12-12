@@ -4,14 +4,16 @@ if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/src/core.php';
 require dirname(__DIR__).'/src/services/sms.php';
 require dirname(__DIR__).'/src/services/sms/notification.php';
-if (smsProvider()==='disabled') exit(0);
+require dirname(__DIR__).'/src/repositories/integration-policy.php';
 for ($i=0;$i<50;$i++) {
-    $row=query("SELECT id,mobile,message,attempts FROM booking_sms_outbox WHERE status='pending' AND next_attempt_at<=UTC_TIMESTAMP() ORDER BY id LIMIT 1")->fetch();
+    $row=query("SELECT n.id,n.mobile,n.message,n.attempts,s.organization_id FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE n.status='pending' AND n.next_attempt_at<=UTC_TIMESTAMP() ORDER BY n.id LIMIT 1")->fetch();
     if (!$row) break;
     $id=(int)$row['id'];
     if (query("UPDATE booking_sms_outbox SET status='sending',claimed_at=UTC_TIMESTAMP(),attempts=attempts+1 WHERE id=? AND status='pending'",[$id])->rowCount()!==1) continue;
     try {
-        sendBookingNotification($row['mobile'],$row['message'],$id);
+        $integration=effectiveIntegration((int)$row['organization_id'],'sms');
+        if ($integration['provider']==='disabled') throw new RuntimeException('Tenant SMS unavailable');
+        sendBookingNotification($row['mobile'],$row['message'],$id,$integration);
         query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=?",[$id]);
     } catch (Throwable $e) {
         query("UPDATE booking_sms_outbox SET status=IF(attempts>=5,'failed','pending'),claimed_at=NULL,next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE id=?",[$id]);

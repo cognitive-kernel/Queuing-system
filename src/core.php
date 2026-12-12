@@ -160,10 +160,11 @@ function newChallenge(): void {
 }
 function challengeField(): string {
     if (!isset($_SESSION['challenge_a'])) newChallenge();
-    return '<label>پاسخ امنیتی: '.(int)$_SESSION['challenge_a'].' + '.(int)$_SESSION['challenge_b'].' = ؟<input inputmode="numeric" name="challenge" required autocomplete="off"></label><div class="trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
+    return '<label>پاسخ امنیتی: '.(int)$_SESSION['challenge_a'].' + '.(int)$_SESSION['challenge_b'].' = ؟<input inputmode="numeric" name="challenge" required autocomplete="off"></label><div class="trap" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>'.captchaWidget();
 }
 function checkChallenge(): void {
     rateLimit('challenge-global',60,600);
+    verifyCaptcha();
     $a=$_SESSION['challenge_a']??null; $b=$_SESSION['challenge_b']??null;
     unset($_SESSION['challenge_a'],$_SESSION['challenge_b']);
     if ($a===null || $b===null || !empty($_POST['website']) || !ctype_digit((string)($_POST['challenge']??'')) || (int)$_POST['challenge'] !== $a+$b) {

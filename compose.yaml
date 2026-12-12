@@ -19,7 +19,10 @@ services:
     ports:
       - "127.0.0.1:8080:80"
     environment:
-      APP_ENV: development
+      APP_ENV: ${APP_ENV:-development}
+      CAPTCHA_SITE_KEY: ${CAPTCHA_SITE_KEY:-}
+      CAPTCHA_SECRET_KEY: ${CAPTCHA_SECRET_KEY:-}
+      CAPTCHA_HOSTNAME: ${CAPTCHA_HOSTNAME:-}
       SMS_WEBHOOK_URL: ${SMS_WEBHOOK_URL:-}
       SMS_WEBHOOK_TOKEN: ${SMS_WEBHOOK_TOKEN:-}
       DB_HOST: db

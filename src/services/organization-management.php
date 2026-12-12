@@ -4,7 +4,9 @@ declare(strict_types=1);
 function manageOrganizationAction(int $org, string $action, array $input, array $uploads): string
 {
     requireManage($org);
-   if($action==='integration_policy'){
+   if($action==='scheduling_policy'){
+    saveSchedulingPolicy($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
+   }elseif($action==='integration_policy'){
     saveChildIntegrationPolicy($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
    }elseif($action==='integrations'){
     saveIntegrationSettings($org,$input);return 'تنظیمات سرویس‌ها ذخیره شد.';

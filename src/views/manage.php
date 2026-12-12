@@ -6,6 +6,7 @@ declare(strict_types=1);
   require __DIR__.'/partials/organization-identity.php';
   require __DIR__.'/partials/profile-form.php';
   require __DIR__.'/partials/social-form.php';
+  require __DIR__.'/partials/scheduling-policy.php';
   require __DIR__.'/partials/schedule-form.php';
   require __DIR__.'/partials/schedule-tables.php';
 

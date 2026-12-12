@@ -16,8 +16,14 @@ function timeOf(int $seconds): string {
 function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
+require_once dirname(__DIR__).'/repositories/scheduling-policy.php';
 function availableSlots(int $orgId, string $date): array {
-    if (!validDate($date) || $date < date('Y-m-d') || $date > date('Y-m-d',strtotime('+90 days'))) return [];
+    if (!validDate($date)) return [];
+    $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
+    $policy=schedulingPolicy($orgId);
+    [$earliest,$latest]=schedulingBounds($policy,$now);
+    if($date<$earliest->format('Y-m-d') || $date>$latest->format('Y-m-d')) return [];
+    $gap=(int)$policy['gap_minutes']*60;
     $repository = new \Queue\Repository\ScheduleRepository(new \Queue\Infrastructure\Database(db()));
     $org=findOrg($orgId);
     if (!(int)$org['is_active'] || ($org['parent_id'] && !$repository->active((int)$org['parent_id']))) return [];
@@ -37,13 +43,14 @@ function availableSlots(int $orgId, string $date): array {
     foreach($rules as $r) {
         $start=toSeconds($r['start_time']); $end=toSeconds($r['end_time']); $minutes=(int)$r['slot_minutes'];
         if ($minutes<5 || $minutes>240 || $start >= $end) continue;
-        for($t=$start;$t+$minutes*60<=$end;$t+=$minutes*60) {
+        for($t=$start;$t+$minutes*60<=$end;$t+=$minutes*60+$gap) {
             $stamp=new DateTimeImmutable($date.' '.timeOf($t),new DateTimeZone('Asia/Tehran'));
-            if ($stamp <= $now) continue;
+            if ($stamp <= $now || $stamp<$earliest || $stamp>$latest) continue;
             $time=timeOf($t); $old=$used[$time]??null; $taken=(int)($old['booked_count']??0); $capacity=(int)($old['capacity']??$r['capacity']);
             $finish=timeOf($t+$minutes*60);
             foreach($used as $otherTime=>$other) { if($otherTime!==$time && (int)$other['booked_count']>0 && $otherTime<$finish && substr($other['end_time'],0,5)>$time) continue 2; }
             if($old && substr($old['end_time'],0,5)!==$finish) continue;
+            if($taken >= $capacity) continue;
             $output[]=['start'=>$time,'end'=>timeOf($t+$minutes*60),'capacity'=>$capacity,'remaining'=>max(0,$capacity-$taken),'price_irr'=>(int)($old['price_irr']??$r['price_irr'])];
             if(count($output)>=150) return $output;
         }

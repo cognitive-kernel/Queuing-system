@@ -2,18 +2,21 @@
 declare(strict_types=1);
 require_once dirname(__DIR__).'/repositories/identity.php';
 function passwordFingerprint(string $hash): string {return hash('sha256',$hash);}
-function currentUser(): ?array {
-    if (empty($_SESSION['user_id'])) return null;
-    if (time() - (int)($_SESSION['last_activity'] ?? 0) > 7200) {
-        unset($_SESSION['user_id']); return null;
+function currentUser(): ?array
+{
+    $session = \Queue\Domain\AccountSession::fromArray($_SESSION ?? []);
+    if (!$session) {
+        unset($_SESSION['user_id'], $_SESSION['password_fingerprint'], $_SESSION['session_version'], $_SESSION['last_activity']);
+        return null;
+    }
+    $account = sessionAccount($session->userId);
+    if (!$account || !$session->accepts($account, time())) {
+        unset($_SESSION['user_id'], $_SESSION['password_fingerprint'], $_SESSION['session_version'], $_SESSION['last_activity']);
+        return null;
     }
     $_SESSION['last_activity'] = time();
-    $u = sessionAccount((int)$_SESSION['user_id']);
-    if(!$u || !(int)$u['is_active'] || ((int)$u['must_change_password'] && !(int)$u['recovery_valid'])){unset($_SESSION['user_id'],$_SESSION['password_fingerprint']);return null;}
-    if(!isset($_SESSION['password_fingerprint']) || !hash_equals($_SESSION['password_fingerprint'],passwordFingerprint($u['password_hash']))) {unset($_SESSION['user_id']);return null;}
-    if ((int)($_SESSION['session_version'] ?? 0) !== (int)$u['session_version']) { unset($_SESSION['user_id'], $_SESSION['password_fingerprint']); return null; }
-    $_SESSION['password_fingerprint']=passwordFingerprint($u['password_hash']);
-    unset($u['password_hash']);return $u;
+    unset($account['password_hash']);
+    return $account;
 }
 function requireUser(): array {
     $user = currentUser();

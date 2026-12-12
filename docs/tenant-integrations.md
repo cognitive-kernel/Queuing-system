@@ -23,3 +23,5 @@ Customer dashboard displays the latest 100 payments scoped to the authenticated 
 Verified payments for elapsed appointments or inactive organizations/customers are retained in review with the verified provider reference and timestamp; no appointment is created. Operator resolution is required. Such payments must not be reconciled as unpaid.
 
 Migration 016 adds the refunded terminal state for verified payments without a booking. The external-refund recording CLI releases the held capacity only after the entire collected amount has been independently confirmed refunded, under the organization and intent locks. Verified review payments count as collected in reports and are excluded from automatic verification retries. No bank transfer is initiated by this CLI.
+
+The booking page displays the effective free/deposit/full price, upfront amount and original remaining fee using the same BookingPrice calculation as checkout. Payment history distinguishes net collected after refunds from the original remaining fee; it does not represent a separately collected balance or an enforceable debt after cancellation.

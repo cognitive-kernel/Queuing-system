@@ -10,5 +10,17 @@ $profileFields=profileFields();
 $mapLinks=organizationMapLinks($publicProfile);
 $socialLinks=organizationSocialLinks($orgId);
 $socialPlatforms=socialPlatforms();
+require_once dirname(__DIR__).'/repositories/booking-price-policy.php';
+$policy=bookingPricePolicy($orgId);
+foreach($slots as &$slot){
+    try {
+        $slot['booking_price']=\Queue\Domain\BookingPrice::calculate((int)$slot['price_irr'],$policy['mode'],$policy['percent']);
+        $slot['checkout_available']=$slot['booking_price']['payable_irr']===0 || config('PAYMENT_ENABLED')==='1';
+    } catch (\DomainException $e) {
+        $slot['booking_price']=null;
+        $slot['checkout_available']=false;
+    }
+}
+unset($slot);
 $customer=currentUser();
 require dirname(__DIR__).'/views/book.php';

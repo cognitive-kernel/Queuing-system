@@ -149,6 +149,7 @@ CREATE TABLE IF NOT EXISTS booking_sms_outbox (
  status ENUM('pending','sending','sent','failed') NOT NULL DEFAULT 'pending',
  attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
  next_attempt_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ claimed_at DATETIME NULL,
  sent_at DATETIME NULL,
  INDEX idx_sms_queue(status,next_attempt_at),
  FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT

@@ -15,9 +15,12 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/providers.php';
   require_once dirname(__DIR__).'/services/providers.php';
   require_once dirname(__DIR__).'/services/organization-breaks.php';
+  require_once dirname(__DIR__).'/repositories/service-types.php';
+  require_once dirname(__DIR__).'/services/service-types.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
+   if(in_array($action,['service_create','service_edit','service_enable','service_disable'],true)){checkCsrf();manageServiceType($org,$action,$_POST);flash('ok','خدمت ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['break_create','break_edit','break_delete'],true)){checkCsrf();changeOrganizationBreak($org,$action,$_POST);flash('ok','زمان استراحت ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['provider_create','provider_hours','provider_absence','provider_edit','provider_enable','provider_disable','provider_delete_hours','provider_delete_absence'],true)){
     checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
@@ -44,6 +47,7 @@ $socialLinks=organizationSocialLinks($org);
 $socialPlatforms=socialPlatforms();
 $scheduling=schedulingPolicy($org);
 $tariffs=organizationTariffs($org);
+$serviceTypes=managedServiceTypes($org);
 $providers=managedProviders($org);
 $providerSchedules=managedProviderSchedules($org);
 $providerAbsences=managedProviderAbsences($org);

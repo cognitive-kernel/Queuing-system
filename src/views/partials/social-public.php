@@ -1,0 +1,1 @@
+<?php if($socialLinks):?><nav class="social-links" aria-label="شبکه‌های اجتماعی"><?php foreach($socialLinks as $key=>$url):if(!isset($socialPlatforms[$key]))continue;?><a href="<?=esc($url)?>" target="_blank" rel="noopener noreferrer nofollow"><?=esc($socialPlatforms[$key][0])?></a><?php endforeach;?></nav><?php endif;?>

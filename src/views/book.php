@@ -1,5 +1,6 @@
 <div class="page-head"><h1><?=esc($o['name'])?></h1><?php if($o['logo_path']):?><img class="logo" src="<?=esc($o['logo_path'])?>" alt="لوگو"><?php endif;?></div>
 <p><?=esc($o['description'])?></p>
+<?php require __DIR__.'/partials/social-public.php';?>
 <div class="panel"><h2>انتخاب روز</h2><form method="get" class="inline-form"><input type="hidden" name="route" value="book"><input type="hidden" name="org" value="<?=$orgId?>"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc($date)?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div><button class="btn">نمایش ساعت‌ها</button></form></div>
 <div class="panel"><h2>ساعت‌های قابل رزرو</h2>
 <?php if(!$customer):?><p class="notice">برای رزرو <a href="<?=esc(route('login'))?>">وارد شوید</a> یا <a href="<?=esc(route('register'))?>">ثبت‌نام کنید</a>.</p><?php endif;?>

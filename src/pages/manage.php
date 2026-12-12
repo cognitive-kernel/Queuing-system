@@ -1,9 +1,13 @@
 <?php
 declare(strict_types=1);
+  require_once dirname(__DIR__).'/services/social-links.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage-'.(int)$u['id'],80,3600);$action=(string)($_POST['action']??'');
-   if($action==='profile'){
+   if($action==='social_links'){
+    $input=$_POST['social']??[];if(!is_array($input))abort(422,'اطلاعات نامعتبر');
+    saveOrganizationSocialLinks($org,$input);flash('ok','شبکه‌های اجتماعی ذخیره شدند.');redirect(route('manage',['org'=>$org]));
+   }elseif($action==='profile'){
     $name=trim((string)($_POST['name']??''));$desc=trim((string)($_POST['description']??''));
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');
     query('UPDATE organizations SET name=?,description=? WHERE id=?',[$name,$desc,$org]);
@@ -35,6 +39,8 @@ declare(strict_types=1);
    audit('organization.'.$action,$org);flash('ok','ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.');redirect(route('manage',['org'=>$org]));
   }
 require_once dirname(__DIR__).'/repositories/organization.php';
+$socialLinks=organizationSocialLinks($org);
+$socialPlatforms=socialPlatforms();
 $weeklyRules=weeklyRules($org);
 $dateOverrides=dateOverrides($org);
 $recentBookings=recentBookings($org);

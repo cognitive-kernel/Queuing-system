@@ -1,0 +1,19 @@
+<?php
+return [
+ 'home'=>'home',
+ 'reset'=>'reset',
+ 'otp'=>'otp',
+ 'register'=>'auth',
+ 'login'=>'auth',
+ 'logout'=>'logout',
+ 'account'=>'account',
+ 'users'=>'users',
+ 'manage-bookings'=>'manage-bookings',
+ 'reports'=>'reports',
+ 'dashboard'=>'dashboard',
+ 'book'=>'book',
+ 'reserve'=>'reserve',
+ 'cancel'=>'cancel',
+ 'admin'=>'admin',
+ 'manage'=>'manage',
+];

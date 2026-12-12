@@ -5,6 +5,15 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/subscriptions.php';
   require_once dirname(__DIR__).'/services/subscription-admin.php';
   superadmin();$title='مدیریت سایت';
+  if($method==='GET' && isset($_GET['receipt'])){
+    $id=filter_var($_GET['receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    if(!$id)abort(404,'رسید یافت نشد.');
+    $receipt=subscriptionReceipt($id,0);
+    $receiptBack=route('admin');
+    $title='رسید اشتراک';
+    require dirname(__DIR__).'/views/partials/subscription-receipt.php';
+    return;
+  }
   $subscriptionPeriod=subscriptionPeriod($_GET);
   if($method==='GET' && in_array($_GET['export']??'',['subscriptions','subscription-refunds'],true)){rateLimit('subscription-export',10,600);exportSubscriptionPayments($_GET['export']==='subscription-refunds',$subscriptionPeriod);}
   if($method==='POST'){

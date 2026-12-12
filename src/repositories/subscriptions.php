@@ -7,7 +7,7 @@ function subscriptionPlans(): array {
     return query('SELECT months,price_irr,active FROM subscription_plans ORDER BY months')->fetchAll();
 }
 function subscriptionHistory(int $org,int $user): array {
-    return query("SELECT p.months,p.amount_irr,p.status,p.paid_at,p.extended_until,p.provider_reference FROM subscription_payments p JOIN organization_users u ON u.organization_id=p.organization_id WHERE p.organization_id=? AND u.user_id=? AND u.role='manager' ORDER BY p.id DESC LIMIT 100",[$org,$user])->fetchAll();
+    return query("SELECT p.id,p.months,p.amount_irr,p.status,p.paid_at,p.extended_until,p.provider_reference FROM subscription_payments p JOIN organization_users u ON u.organization_id=p.organization_id WHERE p.organization_id=? AND u.user_id=? AND u.role='manager' ORDER BY p.id DESC LIMIT 100",[$org,$user])->fetchAll();
 }
 function saveSubscriptionPlan(array $input): void {
     superadmin();
@@ -30,4 +30,16 @@ function subscriptionAdminHistory(array $period): array {
     superadmin();
     [$where,$params]=subscriptionPeriodWhere('p.created_at',$period);
     return query("SELECT p.id,(p.authority IS NOT NULL AND p.paid_at IS NULL) AS can_retry, (SELECT COALESCE(SUM(r.amount_irr),0) FROM subscription_refunds r WHERE r.payment_id=p.id) AS refunded_irr,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE 1=1 $where ORDER BY p.id DESC LIMIT 200",$params)->fetchAll();
+}
+
+function subscriptionReceipt(int $id,int $user,?int $org=null): array {
+    $sql="SELECT p.id,p.organization_id,o.name,p.months,p.amount_irr,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE p.id=? AND p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL";
+    $params=[$id];
+    if($org===null){superadmin();}else{
+        $sql.=" AND p.organization_id=? AND EXISTS (SELECT 1 FROM organization_users u WHERE u.organization_id=p.organization_id AND u.user_id=? AND u.role='manager')";
+        $params[]=$org;$params[]=$user;
+    }
+    $row=query($sql,$params)->fetch();
+    if(!$row)abort(404,'رسید یافت نشد.');
+    return $row;
 }

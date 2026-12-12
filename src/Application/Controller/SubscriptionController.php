@@ -19,6 +19,16 @@ final class SubscriptionController implements Controller
             $service=new \Queue\Service\SubscriptionService(new \Queue\Infrastructure\Database(\db()),new \Queue\Payment\ZarinpalGateway());
             \redirect($service->start($org,(int)$u['id'],$months,$amount));
         }
+        if(isset($_GET['receipt'])){
+            if($request->method!=='GET')\abort(405,'روش نامعتبر.');
+            $id=filter_var($_GET['receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if(!$id)\abort(404,'رسید یافت نشد.');
+            $receipt=\subscriptionReceipt($id,(int)$u['id'],$org);
+            $receiptBack=\route('subscription',['org'=>$org]);
+            $title='رسید اشتراک';
+            require dirname(__DIR__,2).'/views/partials/subscription-receipt.php';
+            return;
+        }
         $plans=\subscriptionPlans();$history=\subscriptionHistory($org,(int)$u['id']);
         require dirname(__DIR__,2).'/views/subscription.php';
     }

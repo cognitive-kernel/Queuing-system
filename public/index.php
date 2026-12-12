@@ -5,13 +5,10 @@ $screen='';$title='نوبتینو';
 try {
  $request=\Queue\Http\Request::fromGlobals();
  $method=$request->method;$page=$request->route;
- if($method==='POST')checkCsrf();
+ (new \Queue\Http\Middleware())->handle($request);
  ob_start();
  $routes=require dirname(__DIR__).'/src/routes.php';
- $module=$routes[$page]??null;
- if(!$module)abort(404,'صفحه پیدا نشد.');
- $sessionUser=currentUser();
- if($sessionUser && (int)$sessionUser['must_change_password'] && !in_array($page,['account','logout'],true))redirect(route('account'));
+ $module=(new \Queue\Http\Router($routes))->resolve($request);
  require dirname(__DIR__).'/src/pages/'.$module.'.php';
 
  $screen=ob_get_clean();

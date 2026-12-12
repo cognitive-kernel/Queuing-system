@@ -1,0 +1,26 @@
+<?php
+declare(strict_types=1);
+namespace Queue\Repository;
+
+use Queue\Infrastructure\Database;
+use Queue\Security\IntegrationSecret;
+
+final class PaymentIntentRepository
+{
+    public function __construct(private readonly Database $database) {}
+
+    // Caller must hold the organization lock and reserve capacity in the same transaction.
+    public function create(int $org,int $customer,int $slot,array $price,array $gateway): string
+    {
+        if($gateway['provider']!=='zarinpal'||empty($gateway['owner'])||empty($gateway['secret'])||$price['payable_irr']<=0)throw new \DomainException('Payment unavailable');
+        $token=bin2hex(random_bytes(32));
+        $snapshot=IntegrationSecret::encrypt($gateway['secret'],$org,'payment-intent:'.$token);
+        $this->database->query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",[$token,$org,$customer,$slot,$gateway['owner'],$gateway['provider'],$snapshot,$price['total_irr'],$price['deposit_percent'],$price['payable_irr']]);
+        return $token;
+    }
+
+    public function customerIntent(string $token,int $customer): array|false
+    {
+        return $this->database->query('SELECT public_token,organization_id,total_irr,deposit_percent,payable_irr,status,expires_at,provider_reference FROM booking_payment_intents WHERE public_token=? AND customer_id=?',[$token,$customer])->fetch();
+    }
+}

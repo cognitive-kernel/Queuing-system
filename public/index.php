@@ -9,6 +9,8 @@ try {
  $routes=require dirname(__DIR__).'/src/routes.php';
  $module=$routes[$page]??null;
  if(!$module)abort(404,'صفحه پیدا نشد.');
+ $sessionUser=currentUser();
+ if($sessionUser && (int)$sessionUser['must_change_password'] && !in_array($page,['account','logout'],true))redirect(route('account'));
  require dirname(__DIR__).'/src/pages/'.$module.'.php';
 
  $screen=ob_get_clean();

@@ -15,10 +15,10 @@ declare(strict_types=1);
     $login=trim((string)($_POST['login']??''));$login=phone($login)??$login;
     rateLimit('login-account',15,900,mb_strtolower($login));
     $u=accountByLogin($login);
-    if(!$u||!(int)$u['is_active']||!password_verify((string)($_POST['password']??''),$u['password_hash']))abort(401,'اطلاعات ورود صحیح نیست.');
+    if(!$u||!(int)$u['is_active']||((int)$u['must_change_password'] && !accountRecoveryValid((int)$u['id']))||!password_verify((string)($_POST['password']??''),$u['password_hash']))abort(401,'اطلاعات ورود صحیح نیست.');
     $id=(int)$u['id'];$verifiedHash=$u['password_hash'];
    }
    session_regenerate_id(true);$_SESSION['user_id']=$id;$_SESSION['last_activity']=time();$_SESSION['password_fingerprint']=passwordFingerprint($verifiedHash??accountPasswordHash($id));unset($_SESSION['csrf']);
-   redirect(route('dashboard'));
+   redirect(route(!empty($u['must_change_password'])?'account':'dashboard'));
   }
 require dirname(__DIR__).'/views/auth.php';

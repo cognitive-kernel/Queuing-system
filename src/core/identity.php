@@ -7,8 +7,8 @@ function currentUser(): ?array {
         unset($_SESSION['user_id']); return null;
     }
     $_SESSION['last_activity'] = time();
-    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
-    if(!$u || !(int)$u['is_active']){unset($_SESSION['user_id'],$_SESSION['password_fingerprint']);return null;}
+    $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash, must_change_password, (recovery_expires_at IS NOT NULL AND recovery_expires_at > UTC_TIMESTAMP()) AS recovery_valid FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
+    if(!$u || !(int)$u['is_active'] || ((int)$u['must_change_password'] && !(int)$u['recovery_valid'])){unset($_SESSION['user_id'],$_SESSION['password_fingerprint']);return null;}
     if(!isset($_SESSION['password_fingerprint']) || !hash_equals($_SESSION['password_fingerprint'],passwordFingerprint($u['password_hash']))) {unset($_SESSION['user_id']);return null;}
     $_SESSION['password_fingerprint']=passwordFingerprint($u['password_hash']);
     unset($u['password_hash']);return $u;
@@ -20,7 +20,7 @@ function requireUser(): array {
 }
 function superadmin(): array {
     $user = requireUser();
-    if (!(int)$user['is_superadmin']) abort(403, 'دسترسی ندارید.');
+    if ((int)$user['must_change_password'] || !(int)$user['is_superadmin']) abort(403, 'دسترسی ندارید.');
     return $user;
 }
 function managingOrgs(int $userId): array {
@@ -33,6 +33,7 @@ function managingOrgs(int $userId): array {
 function canManage(int $orgId): bool {
     $user = currentUser();
     if (!$user) return false;
+    if ((int)$user['must_change_password']) return false;
     if ((int)$user['is_superadmin']) return true;
     $st = query("SELECT 1 FROM organization_users ou JOIN organizations o ON o.id=?
        WHERE ou.user_id=? AND ou.role='manager'

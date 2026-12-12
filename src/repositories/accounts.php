@@ -15,5 +15,9 @@ function resetCustomerPassword(string $mobile,string $password): void {
 }
 
 function replaceAccountPassword(int $id,string $oldHash,string $newHash): bool {
- return query('UPDATE users SET password_hash=? WHERE id=? AND password_hash=?',[$newHash,$id,$oldHash])->rowCount()===1;
+ return query('UPDATE users SET password_hash=?, must_change_password=0, recovery_expires_at=NULL WHERE id=? AND password_hash=? AND is_active=1 AND (must_change_password=0 OR recovery_expires_at>UTC_TIMESTAMP())',[$newHash,$id,$oldHash])->rowCount()===1;
+}
+
+function accountRecoveryValid(int $id): bool {
+ return (bool)query('SELECT 1 FROM users WHERE id=? AND recovery_expires_at>UTC_TIMESTAMP()',[$id])->fetchColumn();
 }

@@ -3,7 +3,7 @@ declare(strict_types=1);
 function reportScope(int $org): array {
  if($org===0){superadmin();return ['',[]];}
  requireManage($org);findOrg($org);
- return [' AND s.organization_id=?',[$org]];
+ return [' AND (s.organization_id=? OR o.parent_id=?)',[$org,$org]];
 }
 require_once __DIR__.'/repositories/reports.php';
 require_once __DIR__.'/services/report-export.php';

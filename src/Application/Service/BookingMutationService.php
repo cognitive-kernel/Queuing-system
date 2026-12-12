@@ -63,6 +63,9 @@ final class BookingMutationService
                 \abort(409, 'عدم تطابق ظرفیت');
             }
             ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
+            if ($customer === null) {
+                $this->repository->enqueueNotification($id,$action,$date,$time);
+            }
             $connection->commit();
         } catch (Throwable $error) {
             if ($connection->inTransaction()) {

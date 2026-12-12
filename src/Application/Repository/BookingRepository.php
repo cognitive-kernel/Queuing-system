@@ -72,4 +72,12 @@ final class BookingRepository
     {
         return $this->database->query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0', [$slot])->rowCount() === 1;
     }
+    public function enqueueNotification(int $id, string $action, string $date, string $time): void
+    {
+        $row = $this->database->query('SELECT u.phone,b.reference_code,o.name FROM bookings b JOIN users u ON u.id=b.customer_id JOIN slots s ON s.id=b.slot_id JOIN organizations o ON o.id=s.organization_id WHERE b.id=?', [$id])->fetch();
+        if (!$row || !$row['phone']) return;
+        $message = $row['name'].' - نوبت '.$row['reference_code'];
+        $message .= $action === 'cancel' ? ' لغو شد.' : ' به تاریخ میلادی '.$date.' ساعت '.$time.' منتقل شد.';
+        $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message) VALUES(?,?,?)', [$id,$row['phone'],$message]);
+    }
 }

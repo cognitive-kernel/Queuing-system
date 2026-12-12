@@ -6,6 +6,7 @@ declare(strict_types=1);
   if((int)$u['is_superadmin'])echo '<p><a class="btn secondary" href="'.esc(route('users')).'">مدیریت کاربران</a></p><p><a class="btn" href="'.esc(route('admin')).'">مدیریت کل سایت</a></p>';
   echo '<div class="panel"><h2>مدیریت مجموعه‌های شما</h2><div class="chips">';
   foreach($organizations as $o)echo '<a class="chip" href="'.esc(route('manage',['org'=>$o['id']])).'">'.esc($o['name']).'</a>';
+  foreach($organizations as $o)echo '<a class="chip" href="'.esc(route('reports',['org'=>$o['id']])).'">گزارش '.esc($o['name']).'</a><a class="chip" href="'.esc(route('manage-bookings',['org'=>$o['id']])).'">نوبت‌های '.esc($o['name']).'</a>';
   echo '</div></div><div class="panel"><h2>نوبت‌های من</h2><div class="table-wrap"><table><tr><th>مجموعه</th><th>تاریخ</th><th>ساعت</th><th>هزینه ریال</th><th>کد رهگیری</th><th>وضعیت</th><th>عملیات</th></tr>';
 
   if (!$rows) echo '<tr><td colspan="7">هنوز نوبتی ثبت نشده است.</td></tr>';

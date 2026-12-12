@@ -8,3 +8,5 @@ declare(strict_types=1);
   echo '<div class="panel"><h2>فهرست شرکت‌ها و واحدها</h2><div class="table-wrap"><table><tr><th>عنوان</th><th>والد</th><th>وضعیت</th><th>مدیریت</th></tr>';
   foreach($orgs as $o)echo '<tr><td>'.esc($o['name']).'</td><td>'.esc($o['parent_name']??'اصلی').'</td><td>'.($o['is_active']?'فعال':'غیرفعال').'</td><td><a href="'.esc(route('manage',['org'=>$o['id']])).'">تنظیمات</a> <form method="post" class="inline">'.csrfField().'<input type="hidden" name="action" value="toggle"><input type="hidden" name="org" value="'.$o['id'].'"><button class="link-button">تغییر وضعیت</button></form></td></tr>';
   echo '</table></div></div>';
+
+ require __DIR__.'/partials/organization-validity.php';

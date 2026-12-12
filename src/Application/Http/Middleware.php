@@ -7,6 +7,7 @@ final class Middleware
 {
     public function handle(Request $request): void
     {
+        \refreshOrganizationValidity();
         if ($request->method === 'POST') {
             \checkCsrf();
         }

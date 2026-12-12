@@ -19,6 +19,12 @@ function manageBooking(int $org): void {
  }
  $date=(string)($_GET['date']??date('Y-m-d'));if(!validDate($date))abort(422,'تاریخ نامعتبر');
  $slots=availableSlots($org,$date);
+ $calendarDays=[];
+ $base=new DateTimeImmutable($date,new DateTimeZone('Asia/Tehran'));
+ for($i=0;$i<7;$i++){
+  $day=$base->modify('+'.$i.' days')->format('Y-m-d');
+  $calendarDays[$day]=availableSlots($org,$day);
+ }
  $rows=managedBookings($org);
  $notifications=organizationNotifications($org);
  require __DIR__.'/views/manage-bookings.php';

@@ -3,17 +3,15 @@ declare(strict_types=1);
 require dirname(__DIR__).'/src/core.php';
 if(($argv[1]??'')==='worker'){
  $id=(int)$argv[2];$user=(int)$argv[3];
- db()->beginTransaction();
- try{
-  if(query('UPDATE slots SET booked_count=booked_count+1 WHERE id=? AND booked_count<capacity',[$id])->rowCount()===1)
-   query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$id,$user,bin2hex(random_bytes(8))]);
-  db()->commit();
- }catch(Throwable $e){db()->rollBack();throw $e;}
+ $slot=query('SELECT organization_id,slot_date,start_time FROM slots WHERE id=?',[$id])->fetch();
+ try{createBooking((int)$slot['organization_id'],$slot['slot_date'],substr($slot['start_time'],0,5),$user);}
+ catch(RuntimeException $e){if($e->getCode()!==409)throw $e;}
  exit;
 }
 $suffix=bin2hex(random_bytes(5));
 query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Concurrency test','load-'.$suffix]);$org=(int)db()->lastInsertId();
 query("INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,price_irr) VALUES(?,?,'09:00','09:30',3,0)",[$org,date('Y-m-d',strtotime('+1 day'))]);$slot=(int)db()->lastInsertId();
+query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,weekday(date('Y-m-d',strtotime('+1 day'))),'09:00','09:30',30,3,0]);
 $users=[];$workers=[];
 try{
  for($i=0;$i<20;$i++){
@@ -33,5 +31,5 @@ try{
  foreach($workers as $p)proc_close($p);
  query('DELETE FROM bookings WHERE slot_id=?',[$slot]);query('DELETE FROM slots WHERE id=?',[$slot]);
  foreach($users as $u)query('DELETE FROM users WHERE id=?',[$u]);
- query('DELETE FROM organizations WHERE id=?',[$org]);
+ query('DELETE FROM audit_logs WHERE organization_id=?',[$org]);query('DELETE FROM weekly_hours WHERE organization_id=?',[$org]);query('DELETE FROM organizations WHERE id=?',[$org]);
 }

@@ -4,7 +4,9 @@ declare(strict_types=1);
 function manageOrganizationAction(int $org, string $action, array $input, array $uploads): string
 {
     requireManage($org);
-   if($action==='sms_templates'){
+   if($action==='reminder_settings'){
+    saveReminderSettings($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
+   }elseif($action==='sms_templates'){
     $values=$input['sms_templates']??null;
     if(!is_array($values))abort(422,'اطلاعات نامعتبر');
     saveSmsTemplates($org,$values);return 'قالب پیامک ذخیره شد.';

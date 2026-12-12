@@ -86,4 +86,14 @@ final class BookingRepository
         ]);
         $this->database->query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,next_attempt_at) VALUES(?,?,?,UTC_TIMESTAMP())', [$id,$row['phone'],$message]);
     }
+    public function scheduleReminder(int $id): void
+    {
+        $this->database->query('DELETE FROM booking_reminders WHERE booking_id=?',[$id]);
+        $row=$this->database->query("SELECT s.slot_date,s.start_time,r.minutes_before FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN organization_reminders r ON r.organization_id=s.organization_id WHERE b.id=? AND b.status='confirmed' AND r.minutes_before>0",[$id])->fetch();
+        if (!$row) return;
+        $start=new \DateTimeImmutable($row['slot_date'].' '.$row['start_time'],new \DateTimeZone('Asia/Tehran'));
+        $due=$start->modify('-'.(int)$row['minutes_before'].' minutes')->setTimezone(new \DateTimeZone('UTC'));
+        if ($due->getTimestamp()<=time()) return;
+        $this->database->query('INSERT INTO booking_reminders(booking_id,due_at) VALUES(?,?)',[$id,$due->format('Y-m-d H:i:s')]);
+    }
 }

@@ -66,6 +66,7 @@ final class BookingMutationService
             if ($customer === null) {
                 $this->repository->enqueueNotification($id,$action,$date,$time);
             }
+            $this->repository->scheduleReminder($id);
             $connection->commit();
         } catch (Throwable $error) {
             if ($connection->inTransaction()) {

@@ -6,6 +6,7 @@ namespace Queue\Domain;
 final class NotificationTemplate
 {
     public const DEFAULTS = [
+        'reminder'=>'{organization} - یادآوری نوبت {reference} در تاریخ {date} ساعت {time}.',
         'created'=>'{organization} - نوبت {reference} برای تاریخ {date} ساعت {time} ثبت شد.',
         'move'=>'{organization} - نوبت {reference} به تاریخ {date} ساعت {time} منتقل شد.',
         'cancel'=>'{organization} - نوبت {reference} لغو شد.',

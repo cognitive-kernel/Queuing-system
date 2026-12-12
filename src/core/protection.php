@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
-function rateLimit(string $action, int $max, int $seconds): void {
-    $source=(string)($_SERVER['REMOTE_ADDR']??'unknown');
+function rateLimit(string $action, int $max, int $seconds, ?string $subject=null): void {
+    $source=$subject??(string)($_SERVER['REMOTE_ADDR']??'unknown');
     $secret=config('APP_KEY');
     if(strlen($secret)<32) abort(503,'APP_KEY برای حفاظت سامانه تنظیم نشده است.');
     $bucket=hash_hmac('sha256',$action.'|'.$source,$secret);

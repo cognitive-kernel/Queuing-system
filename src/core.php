@@ -52,7 +52,7 @@ function currentUser(): ?array {
     }
     $_SESSION['last_activity'] = time();
     $u = query('SELECT id, username, phone, first_name, last_name, is_superadmin, is_active, password_hash FROM users WHERE id=?', [(int)$_SESSION['user_id']])->fetch();
-    if(!$u || !(int)$u['is_active'])return null;
+    if(!$u || !(int)$u['is_active']){unset($_SESSION['user_id'],$_SESSION['password_fingerprint']);return null;}
     if(isset($_SESSION['password_fingerprint']) && !hash_equals($_SESSION['password_fingerprint'],passwordFingerprint($u['password_hash']))) {unset($_SESSION['user_id']);return null;}
     $_SESSION['password_fingerprint']=passwordFingerprint($u['password_hash']);
     unset($u['password_hash']);return $u;

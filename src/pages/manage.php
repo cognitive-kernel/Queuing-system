@@ -4,6 +4,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/services/social-links.php';
   require_once dirname(__DIR__).'/services/sms-templates.php';
   require_once dirname(__DIR__).'/services/integrations.php';
+  require_once dirname(__DIR__).'/services/integration-policy.php';
   require_once dirname(__DIR__).'/services/reminder-settings.php';
   require_once dirname(__DIR__).'/services/organization-profile.php';
   require_once dirname(__DIR__).'/services/organization-logo.php';
@@ -17,6 +18,8 @@ declare(strict_types=1);
    redirect(route('manage',['org'=>$org]));
   }
 $integrations=integrationSettings($org);
+$integrationPolicy=integrationPolicyContext($org);
+foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
 $reminderMinutes=reminderMinutes($org);
 $smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
 $publicProfile=organizationProfile($org);

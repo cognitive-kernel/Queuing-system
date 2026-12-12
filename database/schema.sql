@@ -177,6 +177,8 @@ CREATE TABLE IF NOT EXISTS booking_reminders (
 
 CREATE TABLE IF NOT EXISTS organization_integrations (
  organization_id BIGINT UNSIGNED PRIMARY KEY,
+ sms_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed',
+ payment_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed',
  sms_provider ENUM('inherit','disabled','kavenegar') NOT NULL DEFAULT 'inherit',
  sms_secret TEXT NULL,
  sms_sender VARCHAR(40) NOT NULL DEFAULT '',

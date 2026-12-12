@@ -1,0 +1,1 @@
+ALTER TABLE organization_integrations ADD COLUMN sms_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed', ADD COLUMN payment_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed';

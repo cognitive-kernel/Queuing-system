@@ -9,7 +9,7 @@ try {
  ob_start();
  $routes=require dirname(__DIR__).'/src/routes.php';
  $module=(new \Queue\Http\Router($routes))->resolve($request);
- require dirname(__DIR__).'/src/pages/'.$module.'.php';
+ (new \Queue\Controller\ControllerFactory())->create($module)->render($request, $title);
 
  $screen=ob_get_clean();
 }catch(Throwable $e){

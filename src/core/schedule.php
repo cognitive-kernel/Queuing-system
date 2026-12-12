@@ -18,17 +18,18 @@ function weekday(string $isoDate): int {
 }
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date) || $date < date('Y-m-d') || $date > date('Y-m-d',strtotime('+90 days'))) return [];
+    $repository = new \Queue\Repository\ScheduleRepository(new \Queue\Infrastructure\Database(db()));
     $org=findOrg($orgId);
-    if (!(int)$org['is_active'] || ($org['parent_id'] && !query('SELECT 1 FROM organizations WHERE id=? AND is_active=1',[$org['parent_id']])->fetchColumn())) return [];
-    $ov=query('SELECT * FROM date_overrides WHERE organization_id=? AND work_date=?',[$orgId,$date])->fetch();
+    if (!(int)$org['is_active'] || ($org['parent_id'] && !$repository->active((int)$org['parent_id']))) return [];
+    $ov=$repository->override($orgId,$date);
     if ($ov && (int)$ov['is_closed']) return [];
     if ($ov) {
         if (!$ov['start_time'] || !$ov['end_time'] || !$ov['slot_minutes'] || !$ov['capacity']) return [];
         $rules=[['start_time'=>$ov['start_time'],'end_time'=>$ov['end_time'],'slot_minutes'=>$ov['slot_minutes'],'capacity'=>$ov['capacity'],'price_irr'=>$ov['price_irr'] ?? 0]];
     } else {
-        $rules=query('SELECT * FROM weekly_hours WHERE organization_id=? AND weekday=? ORDER BY start_time',[$orgId,weekday($date)])->fetchAll();
+        $rules=$repository->rules($orgId,weekday($date));
     }
-    $existing=query('SELECT start_time,end_time,capacity,price_irr,booked_count FROM slots WHERE organization_id=? AND slot_date=?',[$orgId,$date])->fetchAll();
+    $existing=$repository->slots($orgId,$date);
     $used=[];
     foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;
     $output=[];

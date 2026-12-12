@@ -18,3 +18,5 @@ declare(strict_types=1);
   echo '</table></div></div>';
 
 require __DIR__.'/partials/payment-history.php';
+
+foreach($subscriptionCompanies as $company)echo '<p><a class="btn" href="'.esc(route('subscription',['org'=>$company['id']])).'">اشتراک '.esc($company['name']).'</a></p>';

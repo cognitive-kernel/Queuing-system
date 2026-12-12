@@ -1,6 +1,8 @@
 <?php
 return [
  'home'=>'home',
+ 'subscription'=>'subscription',
+ 'subscription-return'=>'subscription-return',
  'queue-display'=>'queue-display',
  'queue-snapshot'=>'queue-snapshot',
  'reset'=>'reset',

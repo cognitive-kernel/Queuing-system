@@ -1,0 +1,20 @@
+<?php
+declare(strict_types=1);
+function subscriptionCompanies(int $user): array {
+    return query("SELECT o.id,o.name,o.valid_from,o.valid_until,o.manual_enabled,o.is_active FROM organizations o JOIN organization_users u ON u.organization_id=o.id WHERE o.parent_id IS NULL AND u.user_id=? AND u.role='manager' ORDER BY o.name",[$user])->fetchAll();
+}
+function subscriptionPlans(): array {
+    return query('SELECT months,price_irr,active FROM subscription_plans ORDER BY months')->fetchAll();
+}
+function subscriptionHistory(int $org,int $user): array {
+    return query("SELECT p.months,p.amount_irr,p.status,p.paid_at,p.extended_until,p.provider_reference FROM subscription_payments p JOIN organization_users u ON u.organization_id=p.organization_id WHERE p.organization_id=? AND u.user_id=? AND u.role='manager' ORDER BY p.id DESC LIMIT 100",[$org,$user])->fetchAll();
+}
+function saveSubscriptionPlan(array $input): void {
+    superadmin();
+    $months=filter_var($input['months']??null,FILTER_VALIDATE_INT);
+    $price=filter_var($input['price_irr']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000000000]]);
+    $active=isset($input['active'])?1:0;
+    if(!in_array($months,[1,3,6,12],true)||$price===false||($active&&$price===0))abort(422,'پلن یا قیمت نامعتبر است.');
+    query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months]);
+    audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
+}

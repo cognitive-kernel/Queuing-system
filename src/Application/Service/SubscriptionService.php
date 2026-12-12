@@ -1,0 +1,70 @@
+<?php
+declare(strict_types=1);
+namespace Queue\Service;
+
+use Queue\Infrastructure\Database;
+use Queue\Payment\ZarinpalGateway;
+use Queue\Security\IntegrationSecret;
+use DateTimeImmutable;
+use DateTimeZone;
+use Throwable;
+
+final class SubscriptionService
+{
+    public function __construct(private readonly Database $db,private readonly ZarinpalGateway $gateway){}
+
+    public function start(int $org,int $user,int $months,int $expected): string
+    {
+        $merchant=\config('SUBSCRIPTION_MERCHANT_ID');
+        $callback=\config('SUBSCRIPTION_CALLBACK_URL');
+        if(\config('SUBSCRIPTION_ENABLED','0')!=='1'||!preg_match('/^[a-f0-9-]{36}$/iD',$merchant)||!filter_var($callback,FILTER_VALIDATE_URL)||parse_url($callback,PHP_URL_SCHEME)!=='https')\abort(503,'درگاه اشتراک آماده نیست.');
+        $pdo=$this->db->connection();$pdo->beginTransaction();
+        try{
+            $company=$this->db->query("SELECT o.* FROM organizations o JOIN organization_users u ON u.organization_id=o.id WHERE o.id=? AND o.parent_id IS NULL AND u.user_id=? AND u.role='manager' FOR UPDATE",[$org,$user])->fetch();
+            if(!$company||!$company['manual_enabled']||$company['valid_until']===null)\abort(403,'خرید اشتراک برای این شرکت مجاز نیست.');
+            $plan=$this->db->query('SELECT price_irr FROM subscription_plans WHERE months=? AND active=1 FOR UPDATE',[$months])->fetchColumn();
+            if(!$plan||(int)$plan!==$expected)\abort(409,'قیمت پلن تغییر کرده است؛ صفحه را تازه کنید.');
+            $token=bin2hex(random_bytes(32));
+            $snapshot=IntegrationSecret::encrypt($merchant,$org,'subscription:'.$token);
+            $this->db->query('INSERT INTO subscription_payments(organization_id,user_id,months,amount_irr,token,merchant_snapshot) VALUES(?,?,?,?,?,?)',[$org,$user,$months,$expected,$token,$snapshot]);
+            $id=(int)$pdo->lastInsertId();$pdo->commit();
+        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+        try{
+            $authority=$this->gateway->request($merchant,$expected,$callback.(str_contains($callback,'?')?'&':'?').'token='.$token);
+            $this->db->query("UPDATE subscription_payments SET authority=?,status='awaiting' WHERE id=? AND status='requesting'",[$authority,$id]);
+            return $this->gateway->redirectUrl($authority);
+        }catch(Throwable $e){
+            $this->db->query("UPDATE subscription_payments SET status='review' WHERE id=? AND status='requesting'",[$id]);
+            \abort(503,'نتیجه درخواست پرداخت نامشخص است.');
+        }
+    }
+
+    public function confirm(string $token,string $authority): bool
+    {
+        $row=$this->db->query('SELECT * FROM subscription_payments WHERE token=? AND authority=?',[$token,$authority])->fetch();
+        if(!$row)return false;
+        if($row['status']==='paid')return true;
+        if(!in_array($row['status'],['awaiting','review'],true))return false;
+        $merchant=IntegrationSecret::decrypt($row['merchant_snapshot'],(int)$row['organization_id'],'subscription:'.$token);
+        $reference=$this->gateway->verify($merchant,(int)$row['amount_irr'],$authority);
+        $pdo=$this->db->connection();$pdo->beginTransaction();
+        try{
+            $org=$this->db->query('SELECT * FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']])->fetch();
+            $payment=$this->db->query('SELECT * FROM subscription_payments WHERE id=? FOR UPDATE',[$row['id']])->fetch();
+            if($payment['status']==='paid'){$pdo->commit();return true;}
+            if(!$org||$org['valid_until']===null){
+                $this->db->query("UPDATE subscription_payments SET status='review',provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$reference,$row['id']]);
+                $pdo->commit();return false;
+            }
+            $today=new DateTimeImmutable('today',new DateTimeZone('Asia/Tehran'));
+            $start=max($today->format('Y-m-d'),$org['valid_from']??'',$org['valid_until']>=$today->format('Y-m-d')?(new DateTimeImmutable($org['valid_until']))->modify('+1 day')->format('Y-m-d'):'');
+            $base=new DateTimeImmutable($start,new DateTimeZone('Asia/Tehran'));
+            $target=$base->modify('first day of this month')->modify('+'.(int)$payment['months'].' months');
+            $target=$target->setDate((int)$target->format('Y'),(int)$target->format('m'),min((int)$base->format('d'),(int)$target->format('t')));
+            $end=$target->modify('-1 day')->format('Y-m-d');
+            $this->db->query('UPDATE organizations SET valid_from=COALESCE(valid_from,?),valid_until=?,is_active=(manual_enabled=1 AND COALESCE(valid_from,?)<=?) WHERE id=?',[$start,$end,$start,$today->format('Y-m-d'),$org['id']]);
+            $this->db->query("UPDATE subscription_payments SET status='paid',provider_reference=?,paid_at=UTC_TIMESTAMP(),previous_until=?,extended_until=? WHERE id=?",[$reference,$org['valid_until'],$end,$payment['id']]);
+            $pdo->commit();return true;
+        }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
+    }
+}

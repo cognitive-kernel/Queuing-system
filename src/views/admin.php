@@ -10,3 +10,5 @@ declare(strict_types=1);
   echo '</table></div></div>';
 
  require __DIR__.'/partials/organization-validity.php';
+
+ require __DIR__.'/partials/subscription-plans.php';

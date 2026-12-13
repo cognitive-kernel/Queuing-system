@@ -101,11 +101,28 @@ final class BookingRepository
         $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
     }
 
+    // Only the most recent provider assignment may determine an absence conflict.
+    public function hasProviderAbsence(int $id): bool
+    {
+        return (bool)$this->database->query(
+            "SELECT 1 FROM bookings b
+             JOIN slots s ON s.id=b.slot_id
+             JOIN booking_provider_assignments a ON a.booking_id=b.id
+             JOIN service_providers p ON p.id=a.provider_id AND p.organization_id=s.organization_id
+             JOIN provider_absences x ON x.provider_id=p.id AND x.absence_date=s.slot_date
+              AND x.start_time<s.end_time AND x.end_time>s.start_time
+             WHERE b.id=? AND NOT EXISTS (
+               SELECT 1 FROM booking_provider_assignments newer
+               WHERE newer.booking_id=a.booking_id AND newer.id>a.id
+             ) LIMIT 1", [$id]
+        )->fetchColumn();
+    }
+
     public function scheduleReminder(int $id): void
     {
         $this->database->query('DELETE FROM booking_reminders WHERE booking_id=?',[$id]);
         $row=$this->database->query("SELECT s.slot_date,s.start_time,r.minutes_before FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN organization_reminders r ON r.organization_id=s.organization_id WHERE b.id=? AND b.status='confirmed' AND r.minutes_before>0",[$id])->fetch();
-        if (!$row) return;
+        if (!$row || $this->hasProviderAbsence($id)) return;
         $start=new \DateTimeImmutable($row['slot_date'].' '.$row['start_time'],new \DateTimeZone('Asia/Tehran'));
         $due=$start->modify('-'.(int)$row['minutes_before'].' minutes')->setTimezone(new \DateTimeZone('UTC'));
         if ($due->getTimestamp()<=time()) return;

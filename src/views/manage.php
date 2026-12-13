@@ -20,6 +20,7 @@ declare(strict_types=1);
  require __DIR__.'/partials/tariffs.php';
 
  require __DIR__.'/partials/service-types.php';
+ require __DIR__.'/partials/provider-specialties.php';
  require __DIR__.'/partials/providers.php';
  require __DIR__.'/partials/referral-policy.php';
  require __DIR__.'/partials/provider-services.php';

@@ -284,3 +284,7 @@
 
 ## M08/M10/M15 — اصلاح مرزبندی MVC در پرداخت مانده (۱۳ دسامبر ۲۰۲۶)
 - CI commit `49d2ccb` در `tests/architecture.php` به دلیل استفاده مستقیم از `db()` در `src/pages/dashboard.php` شکست خورد. `attachCustomerTopUpBalances` به `src/repositories/customer-topups.php` منتقل شد؛ صفحه فقط داده‌های نمایشی را دریافت می‌کند. مسیر پرداخت تکمیلی و Schema بدون تغییر مانده‌اند. نتیجه CI جدید باید تایید شود.
+
+
+## M08/M10/M15 — حذف بلوک قدیمی محاسبه داشبورد پس از CI (۱۳ دسامبر ۲۰۲۶)
+- CI commit `5e9be97` همچنان `SQL in controller: dashboard` را نشان داد، چون بلوک قبلی `db()` پس از افزودن Repository تازه، در صفحه باقی مانده بود. این بلوک تکراری حذف شد و صرفاً `attachCustomerTopUpBalances($rows)` در کنترلر ماند. هیچ تغییر در منطق تسویه، بانک یا Schema در این اصلاح انجام نشد. نتیجه CI جدید باید تایید شود.

@@ -22,5 +22,12 @@ foreach($slots as &$slot){
     }
 }
 unset($slot);
+require_once dirname(__DIR__).'/repositories/public-service-offerings.php';
+$serviceSelectionRequired=(new \Queue\Repository\BookingRepository(
+    new \Queue\Infrastructure\Database(db())
+))->requiresServiceSelection($orgId);
+$serviceOptions=$serviceSelectionRequired
+    ? publicBookingOfferings($orgId,$date,$slots,$policy)
+    : [];
 $customer=currentUser();
 require dirname(__DIR__).'/views/book.php';

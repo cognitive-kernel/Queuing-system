@@ -38,9 +38,10 @@ function manageBookableResource(int $org,string $action,array $input): void {
                 // Do not change capacity beneath an existing future allocation.
                 // Disabling or editing resources with upcoming usage requires
                 // resolving the bookings and unsettled holds first.
-                if (resourceHasFutureAllocations($id) && (int)query(
-                    'SELECT capacity FROM bookable_resources WHERE id=? AND organization_id=?',[$id,$org]
-                )->fetchColumn()!==$capacity)abort(409,'تغییر ظرفیت منبع دارای نوبت آینده مجاز نیست.');
+                if (resourceHasFutureAllocations($id)) {
+                    $old=query('SELECT capacity FROM bookable_resources WHERE id=? AND organization_id=?',[$id,$org])->fetchColumn();
+                    if((int)$old!==$capacity)abort(409,'تغییر ظرفیت منبع دارای نوبت آینده مجاز نیست.');
+                }
                 query('UPDATE bookable_resources SET name=?,resource_type=?,capacity=? WHERE id=? AND organization_id=?',[$name,$type,$capacity,$id,$org]);
             }
         }elseif(in_array($action,['resource_enable','resource_disable','resource_service_attach','resource_service_detach'],true)){

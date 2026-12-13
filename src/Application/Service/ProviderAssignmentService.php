@@ -56,7 +56,7 @@ final class ProviderAssignmentService
                      LEFT JOIN organizations p ON p.id=o.parent_id
                      WHERE b.id=? AND s.organization_id=? FOR UPDATE",[$booking,$org]
                 )->fetch();
-                if (!$b || $b['status']!=='confirmed' || $b['slot_date'].' '.substr($b['start_time'],0,5)<=date('Y-m-d H:i')) {
+                if (!$b || $b['status']!=='confirmed' || $b['slot_date'].' '.substr($b['start_time'],0,5)<=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i')) {
                     \abort(409,'نوبت قابل تخصیص نیست.');
                 }
                 if ($this->db->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$booking])->fetchColumn()) {

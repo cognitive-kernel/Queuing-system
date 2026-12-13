@@ -25,11 +25,10 @@ CREATE TABLE provider_specialty_assignments (
 
 -- Backfill existing specialties for the relevant unit, without modifying
 -- historical assignments or receipts. Re-running is safe after the first DDL.
-INSERT INTO provider_specialties(organization_id,name)
+INSERT IGNORE INTO provider_specialties(organization_id,name)
 SELECT DISTINCT p.organization_id,TRIM(p.job_title)
 FROM service_providers p
-WHERE TRIM(p.job_title)<>''
-ON DUPLICATE KEY UPDATE id=id;
+WHERE TRIM(p.job_title)<>'';
 
 INSERT IGNORE INTO provider_specialty_assignments(organization_id,provider_id,specialty_id)
 SELECT p.organization_id,p.id,s.id

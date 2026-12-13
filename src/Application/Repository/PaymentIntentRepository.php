@@ -19,6 +19,24 @@ final class PaymentIntentRepository
         return $token;
     }
 
+    // Top-ups never reserve capacity: they are linked to a confirmed booking.
+    // Caller holds the organization and booking locks and validates balance.
+    public function createTopUp(int $org,int $customer,int $booking,int $slot,int $fee,int $due,array $gateway): string
+    {
+        if(($gateway['provider']??null)!=='zarinpal'||empty($gateway['owner'])||empty($gateway['secret'])
+           ||$fee<1||$due<1||$due>$fee)throw new \DomainException('Payment unavailable');
+        $token=bin2hex(random_bytes(32));
+        $snapshot=IntegrationSecret::encrypt($gateway['secret'],$org,'payment-intent:'.$token);
+        $this->database->query(
+            "INSERT INTO booking_payment_intents
+             (public_token,organization_id,customer_id,slot_id,booking_id,purpose,provider_owner_id,
+              provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at)
+             VALUES(?,?,?,?,?,'topup',?, 'zarinpal',?,?,100,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+            [$token,$org,$customer,$slot,$booking,$gateway['owner'],$snapshot,$fee,$due]
+        );
+        return $token;
+    }
+
     public function customerIntent(string $token,int $customer): array|false
     {
         return $this->database->query('SELECT public_token,organization_id,total_irr,deposit_percent,payable_irr,status,expires_at,provider_reference FROM booking_payment_intents WHERE public_token=? AND customer_id=?',[$token,$customer])->fetch();

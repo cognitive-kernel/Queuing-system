@@ -45,16 +45,31 @@ final class ResourceAvailabilityRepository
         $row=$this->db->query('SELECT capacity FROM bookable_resources WHERE id=? AND active=1',[$resource])->fetch();
         if(!$row) return false;
         $capacity=(int)$row['capacity'];
+        if($capacity<1) return false;
         // Explicit resource schedule takes precedence over inherited unit
         // working hours. Absence periods always block a conflicting interval.
         $weekday=((int)(new \DateTimeImmutable($date))->format('w')+1)%7;
         $hasSchedule=(bool)$this->db->query(
             'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? LIMIT 1',[$resource]
         )->fetchColumn();
-        if($hasSchedule && !$this->db->query(
+        // A date opening extends only the resource's own operating hours.
+        // Closures below always override the added window.
+        $weeklyAllowed=(bool)$this->db->query(
             'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? AND weekday=? AND start_time<=? AND end_time>=? LIMIT 1',
             [$resource,$weekday,$start,$end]
-        )->fetchColumn())return false;
+        )->fetchColumn();
+        $dateAllowed=(bool)$this->db->query(
+            'SELECT 1 FROM resource_date_openings WHERE resource_id=? AND opening_date=? AND start_time<=? AND end_time>=? LIMIT 1',
+            [$resource,$date,$start,$end]
+        )->fetchColumn();
+        // A resource with no weekly schedule inherits unit hours unless a
+        // date-specific opening is explicitly set for this date. Once dated
+        // windows are defined, those windows constrain this date as well.
+        $hasDateOpenings=(bool)$this->db->query(
+            'SELECT 1 FROM resource_date_openings WHERE resource_id=? AND opening_date=? LIMIT 1',
+            [$resource,$date]
+        )->fetchColumn();
+        if(($hasSchedule || $hasDateOpenings) && !$weeklyAllowed && !$dateAllowed)return false;
         if($this->db->query(
             'SELECT 1 FROM resource_absences WHERE resource_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',
             [$resource,$date,$end,$start]
@@ -69,7 +84,7 @@ final class ResourceAvailabilityRepository
         $held=$this->db->query(
             "SELECT s.start_time,s.end_time FROM booking_payment_intents i
              JOIN slots s ON s.id=i.slot_id
-             WHERE i.resource_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
+             WHERE i.resource_id=? AND i.purpose='booking' AND i.status IN ('held','requesting','awaiting','verifying','review')
              AND i.paid_at IS NULL
              AND (? IS NULL OR i.id<>?)
              AND s.slot_date=? AND s.start_time<? AND s.end_time>?",

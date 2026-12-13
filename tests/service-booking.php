@@ -57,6 +57,38 @@ try {
     serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource becomes available after closure removal');
     $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
     serviceCheck(!$resources->available($chair,0,$otherDate,'09:00','09:30'),'dedicated calendar blocks undefined weekdays');
+    // A resource inheriting unit hours must not treat a dated opening as
+    // unrestricted availability outside the explicitly opened windows.
+    query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$otherOrg,$foreignChair,$date,'10:00','10:30','Date-only schedule']);
+    serviceCheck($resources->available($foreignChair,0,$date,'10:00','10:30'),'date-only window admits its full range');
+    serviceCheck(!$resources->available($foreignChair,0,$date,'09:00','09:30'),'date-only window rejects unspecified interval');
+    serviceCheck(!$resources->available($foreignChair,0,$date,'10:15','10:45'),'date-only opening rejects partial coverage');
+    serviceCheck($resources->available($foreignChair,0,$otherDate,'09:00','09:30'),'other dates still inherit unit hours when no weekly rules');
+    query('DELETE FROM resource_date_openings WHERE resource_id=?',[$foreignChair]);
+    serviceCheck($resources->available($foreignChair,0,$date,'09:00','09:30'),'deleting sole date window restores inherited hours');
+    // An extra opening is permitted only on its date and only for its
+    // complete window. A resource closure takes precedence.
+    query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'10:00','11:00','Extra shift']);
+    serviceCheck($resources->available($chair,0,$date,'10:00','10:30'),'date-specific opening extends resource hours');
+    serviceCheck(!$resources->available($chair,0,$date,'09:45','10:15'),'disjoint windows cannot jointly cover interval');
+    query('INSERT INTO resource_absences(organization_id,resource_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'10:15','10:45','Maintenance']);
+    serviceCheck(!$resources->available($chair,0,$date,'10:00','10:30'),'absence overrides date-specific opening');
+    query('DELETE FROM resource_absences WHERE resource_id=?',[$chair]);
+    serviceCheck($resources->available($chair,0,$date,'10:00','10:30'),'removing closure restores dated opening');
+    serviceCheck(!$resources->available($chair,0,$otherDate,'10:00','10:30'),'date opening cannot spill into next day');
+    query('DELETE FROM resource_date_openings WHERE resource_id=?',[$chair]);
+    serviceCheck(!$resources->available($chair,0,$date,'10:00','10:30'),'removed dated opening restores weekly restrictions');
+    // Verify independent capacity when two confirmed reservations overlap.
+    query('UPDATE bookable_resources SET capacity=2 WHERE id=?',[$chair]);
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$date,'09:15','09:30',2,0,100000]);
+    $overlapSlot=(int)$pdo->lastInsertId();
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,resource_id) VALUES(?,?,?,?,?)',[$overlapSlot,$user,0,strtoupper(bin2hex(random_bytes(8))),$chair]);
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'capacity-two resource allows one more overlap');
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,resource_id) VALUES(?,?,?,?,?)',[$overlapSlot,$user,0,strtoupper(bin2hex(random_bytes(8))),$chair]);
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'capacity-two resource rejects a third overlap');
+    query('DELETE FROM bookings WHERE slot_id=?',[$overlapSlot]);
+    query('DELETE FROM slots WHERE id=?',[$overlapSlot]);
+    query('UPDATE bookable_resources SET capacity=1 WHERE id=?',[$chair]);
     serviceCheck($resources->requiresResource($org,$service),'service requires linked resource');
     serviceCheck($resources->qualified($org,$service,$chair)!==null,'local service resource qualified');
     $wrongResource=false;

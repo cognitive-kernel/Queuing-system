@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Queue\Payment;
 
-final class ZarinpalGateway
+final class ZarinpalGateway implements PaymentGateway
 {
     private function call(string $operation,array $payload): array
     {

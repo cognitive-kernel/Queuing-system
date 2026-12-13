@@ -50,6 +50,10 @@ try {
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
+    // Reassignment must not leave the original provider holding capacity.
+    $availability=new Queue\Repository\ProviderAvailabilityRepository(new Queue\Infrastructure\Database($pdo));
+    referralCheck($availability->available($provider['A'],0,$date,'09:00','09:30'),'old provider capacity released after referral');
+    referralCheck(!$availability->available($provider['B'],0,$date,'09:00','09:30'),'new provider capacity consumed after referral');
     // Service-linked referrals must respect eligibility and immutable price.
     query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,100)',[$org,'Referral service']);
     $serviceId=(int)$pdo->lastInsertId();

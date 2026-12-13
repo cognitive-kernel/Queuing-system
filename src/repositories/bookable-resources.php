@@ -18,3 +18,8 @@ function managedResourceAbsences(int $org): array {
     requireManage($org);
     return query('SELECT a.id,a.resource_id,a.absence_date,a.start_time,a.end_time,a.reason FROM resource_absences a JOIN bookable_resources r ON r.id=a.resource_id AND r.organization_id=a.organization_id WHERE a.organization_id=? AND a.absence_date >= DATE_SUB(?, INTERVAL 31 DAY) ORDER BY a.absence_date DESC,a.resource_id,a.start_time',[$org,(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')])->fetchAll();
 }
+
+function managedResourceDateOpenings(int $org): array {
+    requireManage($org);
+    return query('SELECT a.id,a.resource_id,a.opening_date,a.start_time,a.end_time,a.note FROM resource_date_openings a JOIN bookable_resources r ON r.id=a.resource_id AND r.organization_id=a.organization_id WHERE a.organization_id=? AND a.opening_date >= DATE_SUB(?, INTERVAL 31 DAY) ORDER BY a.opening_date DESC,a.resource_id,a.start_time',[$org,(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')])->fetchAll();
+}

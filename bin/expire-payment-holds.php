@@ -7,9 +7,9 @@ foreach($rows as $row){
     db()->beginTransaction();
     try{
         query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$row['organization_id']]);
-        $intent=query("SELECT slot_id FROM booking_payment_intents WHERE id=? AND status='held' AND expires_at<=UTC_TIMESTAMP() FOR UPDATE",[$row['id']])->fetch();
+        $intent=query("SELECT slot_id,purpose FROM booking_payment_intents WHERE id=? AND status='held' AND expires_at<=UTC_TIMESTAMP() FOR UPDATE",[$row['id']])->fetch();
         if($intent){
-            if(query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0',[$intent['slot_id']])->rowCount()!==1)throw new RuntimeException('Capacity inconsistency');
+            if($intent['purpose']==='booking' && query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0',[$intent['slot_id']])->rowCount()!==1)throw new RuntimeException('Capacity inconsistency');
             query("UPDATE booking_payment_intents SET status='expired' WHERE id=?",[$row['id']]);
         }
         db()->commit();

@@ -24,6 +24,7 @@ final class ControllerFactory
             'dashboard' => new DashboardController(),
             'book' => new BookController(),
             'reserve' => new ReserveController(),
+            'topup' => new TopUpController(),
             'payment-return' => new PaymentReturnController(),
             'cancel' => new CancelController(),
             'admin' => new AdminController(),

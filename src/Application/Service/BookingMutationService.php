@@ -66,13 +66,47 @@ final class BookingMutationService
             )->fetchColumn()) {
                 \abort(409,'تخفیف ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
             }
-            // Moves cannot migrate an outstanding payment or settled amount to a
-            // different time without a financial re-authorization protocol.
-            if ($action === 'move' && $this->database->query(
-                "SELECT id FROM booking_payment_intents WHERE booking_id=?
-                 AND status IN ('paid','review','refunded') LIMIT 1",[$id]
-            )->fetchColumn()) {
-                \abort(409,'برای تغییر زمان نوبت پرداخت‌شده ابتدا وضعیت مالی تعیین تکلیف شود.');
+            // Verified bank proofs are immutable. Migration 045 permits
+            // multiple installments. Move only verified payments without
+            // refund records; never silently reassign ambiguous money.
+            if ($action === 'move') {
+                $payments=$this->database->query(
+                    "SELECT id,status,total_irr,payable_irr,booking_id,slot_id,
+                            paid_at,provider_reference,customer_id,organization_id
+                     FROM booking_payment_intents
+                     WHERE booking_id=? ORDER BY id FOR UPDATE",[$id]
+                )->fetchAll();
+                $totalPaid=0;
+                foreach ($payments as $payment) {
+                    if ($payment['status']!=='paid' ||
+                        $payment['paid_at']===null ||
+                        $payment['provider_reference']===null ||
+                        (int)$payment['booking_id']!==$id ||
+                        (int)$payment['customer_id']!==(int)$booking['customer_id'] ||
+                        (int)$payment['organization_id']!==$org ||
+                        (int)$payment['payable_irr']<1) {
+                        \abort(409,'وضعیت مالی نوبت برای انتقال امن تایید نشده است.');
+                    }
+                    if ($this->database->query(
+                        'SELECT id FROM booking_payment_refunds WHERE payment_id=? LIMIT 1',
+                        [$payment['id']]
+                    )->fetchColumn()!==false) {
+                        \abort(409,'نوبت دارای استرداد است؛ ابتدا مغایرت مالی تعیین تکلیف شود.');
+                    }
+                    $totalPaid+=(int)$payment['payable_irr'];
+                    if ($totalPaid>(int)$booking['fee_irr']) {
+                        \abort(409,'مجموع پرداخت‌ها از تعرفه ثبت‌شده بیشتر است.');
+                    }
+                }
+                if ($payments && $this->database->query(
+                    "SELECT id FROM booking_payment_intents
+                     WHERE slot_id=? AND customer_id=? AND booking_id IS NULL
+                       AND status IN ('held','requesting','awaiting','verifying','review')
+                     LIMIT 1",
+                    [(int)$booking['slot_id'],(int)$booking['customer_id']]
+                )->fetchColumn()!==false) {
+                    \abort(409,'پرداخت باز مربوط به زمان قبلی باید تعیین تکلیف شود.');
+                }
             }
             // A cancellation does not refund any verified payment. Preserve the
             // payment and refund ledger for explicit operator reconciliation.
@@ -107,6 +141,22 @@ final class BookingMutationService
                     || !isset($selected['capacity'],$selected['price_irr'])
                     || (int)$selected['capacity']<1) {
                     \abort(409,'بازه مقصد معتبر نیست.');
+                }
+                // A verified payment cannot be moved to a different
+                // duration or, for legacy bookings without service, a
+                // different stored slot tariff. Never rewrite a bank proof.
+                if ($payments) {
+                    if ($booking['service_id']===null && (int)$selected['price_irr']!==(int)$booking['fee_irr']) {
+                        \abort(409,'تعرفه نوبت بدون خدمت تغییر کرده است.');
+                    }
+                    $oldDuration=(int)$this->database->query(
+                        'SELECT TIME_TO_SEC(TIMEDIFF(end_time,start_time)) FROM slots WHERE id=?',
+                        [(int)$booking['slot_id']]
+                    )->fetchColumn();
+                    $newDuration=\toSeconds($selected['end'])-\toSeconds($time);
+                    if ($newDuration!==$oldDuration) {
+                        \abort(409,'مدت نوبت پرداخت‌شده تغییر کرده است.');
+                    }
                 }
                 if ($assignedProvider > 0) {
                     if ($booking['service_id'] !== null) {
@@ -158,20 +208,18 @@ final class BookingMutationService
             if (!$this->repository->releaseCapacity($old)) {
                 \abort(409, 'عدم تطابق ظرفیت');
             }
-            // Supersede any queued absence warning for the old appointment.
-            // This does not revoke a message already delivered by the SMS provider.
-            if ($action === 'cancel') {
-                $this->database->query(
-                    "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
-                     WHERE booking_id=? AND event_type IN ('absence','reassigned')
-                       AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
-                    [$id]
-                );
-            }
+            // A cancellation or move invalidates all unsent messages that
+            // describe the previous appointment. Already delivered SMS remain
+            // immutable; the worker must ignore superseded_at rows.
+            $this->repository->supersedeAppointmentNotifications($id);
             ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
             $this->repository->supersedeReminders($id);
             if ($customer === null) {
-                $this->repository->enqueueNotification($id,$action,$date,$time);
+                // An unchanged or cancelled booking has no destination date/time
+                // in the request; always capture the actual stored appointment.
+                $notifyDate=$action==='cancel' ? $booking['slot_date'] : $date;
+                $notifyTime=$action==='cancel' ? substr($booking['start_time'],0,5) : $time;
+                $this->repository->enqueueNotification($id,$action,$notifyDate,$notifyTime);
             }
             $this->repository->scheduleReminder($id);
             $connection->commit();

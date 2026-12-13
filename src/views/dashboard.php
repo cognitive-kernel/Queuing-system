@@ -13,6 +13,7 @@ declare(strict_types=1);
   foreach($rows as $b){
    echo '<tr><td>'.esc($b['name']).'</td><td data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</td><td>'.esc(substr($b['start_time'],0,5)).'</td><td>'.number_format((int)$b['fee_irr']).'</td><td>'.esc($b['reference_code']).'</td><td>'.($b['status']==='confirmed'?'تأیید':'لغو').'</td><td>';
    if($b['status']==='confirmed'&&($b['slot_date'].' '.substr($b['start_time'],0,5))>date('Y-m-d H:i'))echo '<form method="post" action="'.esc(route('cancel')).'">'.csrfField().'<input type="hidden" name="booking_id" value="'.$b['id'].'"><button class="link-button" data-confirm="این نوبت لغو شود؟">لغو</button></form>';
+   if((int)($b['topup_due']??0)>0)echo '<form method="post" action="'.esc(route('topup')).'">'.csrfField().'<input type="hidden" name="booking_id" value="'.(int)$b['id'].'"><button class="link-button" data-confirm="مانده '.number_format((int)$b['topup_due']).' ریال از طریق درگاه پرداخت شود؟">پرداخت مانده '.number_format((int)$b['topup_due']).' ریال</button></form>';
    echo '</td></tr>';
   }
   echo '</table></div></div>';

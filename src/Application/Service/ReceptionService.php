@@ -18,6 +18,11 @@ final class ReceptionService
         $pdo=$this->db->connection();
         $pdo->beginTransaction();
         try {
+            // All reception and queue mutations for a unit share the same
+            // organization lock. This serializes admissions, calls and starts,
+            // including concurrent requests for different bookings.
+            $unit=$this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn();
+            if($unit===false) \abort(404,'واحد یافت نشد.');
             $accounts=new \Queue\Repository\ReceptionAccountRepository($this->db);
             $accountContext=$accounts->context($org,true);
             $b=$this->db->query('SELECT b.*,s.slot_date,s.start_time,s.end_time,s.price_irr FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND s.organization_id=? FOR UPDATE',[$booking,$org])->fetch();
@@ -79,9 +84,28 @@ final class ReceptionService
     {
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
         $manual=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_receipts WHERE booking_id=?',[$booking])->fetchColumn();
-        $online=$this->db->query('SELECT id,payable_irr FROM booking_payment_intents WHERE booking_id=? AND paid_at IS NOT NULL AND provider_reference IS NOT NULL',[$booking])->fetch();
-        $refund=$online?(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?',[$online['id']])->fetchColumn():0;
-        return SettlementBalance::calculate($fee,$discount,(int)($online['payable_irr']??0),$manual,$refund);
+        // Include every server-verified bank payment linked to this booking,
+        // not an arbitrary first intent. Group refunds by payment before
+        // totaling, so multiple refund rows cannot multiply a bank charge.
+        // Apply booking scope before grouping instead of aggregating the
+        // entire refund ledger for every reception balance request.
+        $payment=$this->db->query(
+            "SELECT COALESCE(SUM(t.payable_irr),0) AS online_irr,
+                    COALESCE(SUM(t.refunded_irr),0) AS refunded_irr
+             FROM (
+                 SELECT p.id,p.payable_irr,
+                        COALESCE(SUM(r.amount_irr),0) AS refunded_irr
+                 FROM booking_payment_intents p
+                 LEFT JOIN booking_payment_refunds r ON r.payment_id=p.id
+                 WHERE p.booking_id=? AND p.paid_at IS NOT NULL
+                   AND p.provider_reference IS NOT NULL
+                   AND p.status IN ('paid','refunded')
+                 GROUP BY p.id,p.payable_irr
+             ) t",[$booking]
+        )->fetch();
+        return SettlementBalance::calculate(
+            $fee,$discount,(int)$payment['online_irr'],$manual,(int)$payment['refunded_irr']
+        );
     }
 
     private function discount(int $org,int $booking,int $actor,int $fee,array $input): void

@@ -75,4 +75,37 @@ if(!str_contains($resourceRepo,'resource_services') ||
    !str_contains($resourceForm,'resource_service_attach')) {
     throw new RuntimeException('Resources must be tenant-scoped and capacity-aware');
 }
+// The SMS worker must check the supersession marker and current appointment
+// state immediately before attempting any external provider dispatch.
+$smsWorker=file_get_contents($root.'/bin/send-booking-sms.php');
+if(!str_contains($smsWorker,'booking_status') ||
+   !str_contains($smsWorker,"'superseded_at'") && !str_contains($smsWorker,"n.superseded_at") ||
+   !str_contains($smsWorker,'$dispatchStarted=true;')) {
+    throw new RuntimeException('SMS worker must revalidate cancellation and supersession before dispatch');
+}
+// A pre-dispatch SMS exception may happen after a booking change has
+// superseded the claimed message. Such messages must never be retried.
+if(!str_contains($smsWorker,"IF(superseded_at IS NOT NULL OR attempts>=5,'failed','pending')") ||
+   !str_contains($smsWorker,'WHERE id=? AND status=\'sending\'')) {
+    throw new RuntimeException('Superseded SMS must not be requeued after pre-dispatch failures');
+}
+// Display cursors are tenant/display-scoped and must never be allowed to
+// advance beyond the maximum committed event for this display.
+$displayRepository=file_get_contents($root.'/src/Application/Repository/DisplayRepository.php');
+if(!str_contains($displayRepository,'MAX(e.id)') ||
+   !str_contains($displayRepository,'strlen($cursor)>strlen($latest)') ||
+   !str_contains($displayRepository,'strcmp($cursor,$latest)>0')) {
+    throw new RuntimeException('Display cursor must be bounded by visible events');
+}
+// Top-up payments must be distinguishable from capacity-holding deposits.
+$topupSource=file_get_contents($root.'/src/Application/Service/PaymentTopUpService.php');
+$confirmationSource=file_get_contents($root.'/src/Application/Service/PaymentConfirmationService.php');
+$expirySource=file_get_contents($root.'/bin/expire-payment-holds.php');
+$schemaSource=file_get_contents($root.'/database/schema.sql');
+if(!str_contains($topupSource,"createTopUp(")
+   || !str_contains($confirmationSource,"purpose']==='topup'")
+   || !str_contains($expirySource,"purpose']==='booking'")
+   || !str_contains($schemaSource,"purpose ENUM('booking','topup')")){
+    throw new RuntimeException('Additional payments must never reserve or release booking capacity');
+}
 echo "Architecture checks passed\n";

@@ -203,7 +203,8 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  slot_id BIGINT UNSIGNED NOT NULL,
  service_id BIGINT UNSIGNED NULL,
  provider_id BIGINT UNSIGNED NULL,
- booking_id BIGINT UNSIGNED NULL UNIQUE,
+ booking_id BIGINT UNSIGNED NULL,
+ purpose ENUM('booking','topup') NOT NULL DEFAULT 'booking',
  provider_owner_id BIGINT UNSIGNED NOT NULL,
  provider VARCHAR(32) NOT NULL,
  merchant_snapshot TEXT NOT NULL,
@@ -218,6 +219,7 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  paid_at DATETIME NULL,
  UNIQUE KEY uq_payment_authority(provider,authority),
+ INDEX idx_payment_booking(booking_id,id),
  INDEX idx_payment_expiry(status,expires_at),
  FOREIGN KEY(organization_id) REFERENCES organizations(id),
  FOREIGN KEY(customer_id) REFERENCES users(id),
@@ -623,6 +625,19 @@ CREATE TABLE resource_weekly_hours (
  KEY idx_resource_weekday (resource_id,weekday),
  FOREIGN KEY (organization_id,resource_id) REFERENCES bookable_resources(organization_id,id),
  CHECK (weekday BETWEEN 0 AND 6),
+ CHECK (end_time > start_time)
+) ENGINE=InnoDB;
+
+CREATE TABLE resource_date_openings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ resource_id BIGINT UNSIGNED NOT NULL,
+ opening_date DATE NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ note VARCHAR(250) NOT NULL DEFAULT '',
+ KEY idx_resource_open_date (resource_id,opening_date,start_time,end_time),
+ FOREIGN KEY (organization_id,resource_id) REFERENCES bookable_resources(organization_id,id),
  CHECK (end_time > start_time)
 ) ENGINE=InnoDB;
 

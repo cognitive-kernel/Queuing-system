@@ -19,8 +19,17 @@ for ($i=0;$i<50;$i++) {
         }
         $integration=effectiveIntegration((int)$row['organization_id'],'sms');
         if ($integration['provider']==='disabled') throw new RuntimeException('Tenant SMS unavailable');
-        if (query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$id])->fetchColumn()!==null) {
-            query("UPDATE booking_sms_outbox SET status='failed',claimed_at=NULL WHERE id=? AND status='sending'",[$id]);
+        // A cancellation or reschedule may invalidate a notification while
+        // integration credentials are being loaded. Check both the queue
+        // marker and the booking state immediately before provider dispatch.
+        $notice=query(
+            "SELECT n.superseded_at,b.status AS booking_status FROM booking_sms_outbox n
+             JOIN bookings b ON b.id=n.booking_id WHERE n.id=?",[$id]
+        )->fetch();
+        if (!$notice || $notice['superseded_at']!==null ||
+            ($row['event_type']!=='cancel' && $notice['booking_status']!=='confirmed') ||
+            ($row['event_type']==='cancel' && $notice['booking_status']!=='cancelled')) {
+            query("UPDATE booking_sms_outbox SET superseded_at=COALESCE(superseded_at,UTC_TIMESTAMP()),status='failed',claimed_at=NULL WHERE id=? AND status='sending'",[$id]);
             continue;
         }
         $dispatchStarted=true;
@@ -28,7 +37,13 @@ for ($i=0;$i<50;$i++) {
         query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=? AND status='sending'",[$id]);
     } catch (Throwable $e) {
         if (!$dispatchStarted) {
-            query("UPDATE booking_sms_outbox SET status=IF(attempts>=5,'failed','pending'),claimed_at=NULL,next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE id=? AND status='sending'",[$id]);
+            // A booking mutation may supersede this notice after claim.
+            // Never requeue obsolete content on a pre-dispatch failure.
+            query("UPDATE booking_sms_outbox
+                   SET status=IF(superseded_at IS NOT NULL OR attempts>=5,'failed','pending'),
+                       claimed_at=NULL,
+                       next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE)
+                   WHERE id=? AND status='sending'",[$id]);
         }
         // Ambiguous dispatch outcomes remain claimed for reconciliation.
         fwrite(STDERR,"SMS attempt failed for queue ID ".$id.PHP_EOL);

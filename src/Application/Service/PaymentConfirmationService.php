@@ -4,13 +4,13 @@ namespace Queue\Service;
 
 use Queue\Infrastructure\Database;
 use Queue\Repository\BookingRepository;
-use Queue\Payment\ZarinpalGateway;
+use Queue\Payment\PaymentGateway;
 use Queue\Security\IntegrationSecret;
 use Throwable;
 
 final class PaymentConfirmationService
 {
-    public function __construct(private readonly Database $db,private readonly BookingRepository $bookings,private readonly ZarinpalGateway $gateway){}
+    public function __construct(private readonly Database $db,private readonly BookingRepository $bookings,private readonly PaymentGateway $gateway){}
 
     /**
      * Called only with the organization, payment intent and slot rows locked.
@@ -25,7 +25,7 @@ final class PaymentConfirmationService
              WHERE id=?",
             [$reference,$intent['id']]
         );
-        if ($slot && (int)$slot['booked_count']>0) {
+        if (($intent['purpose']??'booking')==='booking' && $slot && (int)$slot['booked_count']>0) {
             if (!$this->bookings->releaseCapacity((int)$slot['id'])) {
                 throw new \RuntimeException('Verified payment hold capacity release failed');
             }
@@ -51,6 +51,52 @@ final class PaymentConfirmationService
             $organization=$this->db->query('SELECT o.is_active,COALESCE(p.is_active,1) AS parent_active FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id WHERE o.id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $locked=$this->db->query('SELECT * FROM booking_payment_intents WHERE id=? FOR UPDATE',[$row['id']])->fetch();
             if(!$locked||$locked['status']!=='verifying')throw new \RuntimeException('Payment state changed');
+            // A top-up has no capacity reservation. An externally verified
+            // charge is attached to the existing booking or held for manual
+            // review; it must never insert another booking or release a slot.
+            if ($locked['purpose']==='topup') {
+                $booking=$this->db->query(
+                    'SELECT b.id,b.status,b.customer_id,b.slot_id,b.fee_irr,s.organization_id,
+                            s.slot_date,s.start_time
+                     FROM bookings b JOIN slots s ON s.id=b.slot_id
+                     WHERE b.id=? AND s.organization_id=? FOR UPDATE',
+                    [$locked['booking_id'],$locked['organization_id']]
+                )->fetch();
+                $valid=$booking && $booking['status']==='confirmed'
+                    && (int)$booking['customer_id']===(int)$locked['customer_id']
+                    && (int)$booking['slot_id']===(int)$locked['slot_id'];
+                if($valid){
+                    $start=new \DateTimeImmutable(
+                        $booking['slot_date'].' '.$booking['start_time'],
+                        new \DateTimeZone('Asia/Tehran')
+                    );
+                    $valid=$start->getTimestamp()>time();
+                }
+                if($valid){
+                    $balance=(new ReceptionService($this->db))->balance(
+                        (int)$booking['id'],(int)$booking['fee_irr']
+                    );
+                    $valid=(int)$locked['payable_irr']>0
+                        && (int)$locked['payable_irr']<=(int)$balance['balance_irr'];
+                }
+                if(!$valid){
+                    $this->db->query(
+                        "UPDATE booking_payment_intents SET status='review',
+                         paid_at=UTC_TIMESTAMP(),provider_reference=? WHERE id=?",
+                        [$reference,$locked['id']]
+                    );
+                    $connection->commit();
+                    throw new \DomainException('Verified top-up needs operator reconciliation');
+                }
+                $this->db->query(
+                    "UPDATE booking_payment_intents
+                     SET status='paid',paid_at=UTC_TIMESTAMP(),provider_reference=?
+                     WHERE id=?",[$reference,$locked['id']]
+                );
+                $connection->commit();
+                return (int)$booking['id'];
+            }
+
             $slot=$this->db->query('SELECT * FROM slots WHERE id=? AND organization_id=? FOR UPDATE',[$locked['slot_id'],$locked['organization_id']])->fetch();
             if(!$slot||$slot['booked_count']<1||$this->bookings->exists((int)$slot['id'],(int)$locked['customer_id'])){
                 // The gateway has already verified the charge: persist the proof

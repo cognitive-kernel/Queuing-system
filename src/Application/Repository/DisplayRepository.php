@@ -32,9 +32,23 @@ final class DisplayRepository
         $events=[];$args=[$id,$org];
         // All writers for this organization hold its row lock until commit.
         // A consistent read under that lock cannot skip an uncommitted earlier event.
+        // Always bound the client cursor to the newest event visible to this
+        // display. A forged future cursor must not suppress all later calls.
+        $latest=(string)$this->db->query('SELECT COALESCE(MAX(e.id),0)'.$scope,$args)->fetchColumn();
         if($cursor===null){
-            $cursor=(string)$this->db->query('SELECT COALESCE(MAX(e.id),0)'.$scope,$args)->fetchColumn();
+            $cursor=$latest;
         }else{
+            // The controller only permits decimal input, but repository callers
+            // must also use a safe unsigned decimal before a SQL comparison.
+            if(!preg_match('/^[0-9]{1,20}$/D',$cursor)){
+                throw new \InvalidArgumentException('Invalid display cursor');
+            }
+            $canonical=ltrim($cursor,'0');
+            $cursor=$canonical===''?'0':$canonical;
+            if(strlen($cursor)>strlen($latest) ||
+               (strlen($cursor)===strlen($latest) && strcmp($cursor,$latest)>0)){
+                $cursor=$latest;
+            }
             $events=$this->db->query('SELECT CAST(e.id AS CHAR) event_id,q.public_number number,p.full_name provider,p.location_label room, TIMESTAMPDIFF(SECOND,e.occurred_at,UTC_TIMESTAMP()) age_seconds, q.status ticket_status'.$scope.' AND e.id>? ORDER BY e.id LIMIT 100',[$id,$org,$cursor])->fetchAll();
             if($events)$cursor=(string)$events[count($events)-1]['event_id'];
             $events=array_values(array_filter($events,static fn(array $e):bool=>(int)$e['age_seconds']<=60 && $e['ticket_status']==='called'));

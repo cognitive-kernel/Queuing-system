@@ -27,6 +27,18 @@
 <span><?=esc([0=>'شنبه',1=>'یکشنبه',2=>'دوشنبه',3=>'سه‌شنبه',4=>'چهارشنبه',5=>'پنجشنبه',6=>'جمعه'][(int)$hours['weekday']])?> — <?=esc(substr($hours['start_time'],0,5))?> تا <?=esc(substr($hours['end_time'],0,5))?></span>
 <button class="btn secondary" name="action" value="resource_hours_delete">حذف ساعت</button></form>
 <?php endforeach;?>
+<h3>ساعت اضافه در تاریخ مشخص</h3>
+<p>ساعات اضافه در تاریخ انتخاب‌شده به تقویم منبع افزوده می‌شوند؛ ساعات واحد و شخص خدمت‌دهنده باید همچنان مجاز باشند. تعطیلی منبع اولویت دارد.</p>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>">
+<label>تاریخ شمسی<div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc((new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div></label>
+<label>شروع<input type="time" name="start" required></label><label>پایان<input type="time" name="end" required></label>
+<label>توضیح<input name="reason" maxlength="250"></label>
+<button name="action" value="resource_opening_add">ثبت ساعت اضافه</button></form>
+<?php foreach($resourceDateOpenings as $opening):if((int)$opening['resource_id']!==(int)$resource['id'])continue;?>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="row_id" value="<?=esc($opening['id'])?>">
+<span><?=esc(\Queue\Domain\PersianDate::format($opening['opening_date']))?> — <?=esc(substr($opening['start_time'],0,5))?> تا <?=esc(substr($opening['end_time'],0,5))?> <?=esc($opening['note'])?></span>
+<button class="btn secondary" name="action" value="resource_opening_delete">حذف ساعت اضافه</button></form>
+<?php endforeach;?>
 <h3>تعطیلی / عدم دسترسی منبع</h3>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>">
 <label>تاریخ شمسی<div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc((new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div></label>

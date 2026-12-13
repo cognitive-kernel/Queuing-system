@@ -40,7 +40,7 @@ final class BookingRepository
 
     public function hasActivePayment(int $slot,int $customer): bool
     {
-        return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
+        return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND purpose='booking' AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
     }
 
     public function insert(int $slot, int $customer, int $fee, string $reference, ?int $service = null, ?int $provider = null, ?int $resource = null): int
@@ -99,6 +99,21 @@ final class BookingRepository
     public function supersedeReminders(int $id): void
     {
         $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy','absence') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
+    }
+
+    /**
+     * Invalidate unsent appointment information when the booking changes.
+     * Sent messages are immutable history; pending/failed/in-flight messages
+     * are marked superseded and skipped by workers that honor superseded_at.
+     */
+    public function supersedeAppointmentNotifications(int $id): void
+    {
+        $this->database->query(
+            "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
+             WHERE booking_id=? AND event_type IN ('created','move','reassigned','absence','reminder','legacy')
+               AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
+            [$id]
+        );
     }
 
     // Only the most recent provider assignment may determine an absence conflict.

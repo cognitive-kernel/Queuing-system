@@ -39,7 +39,7 @@ final class PaymentConfirmationService
                 throw new \DomainException('Verified payment requires operator resolution');
             }
             $choice=$this->bookings->selectedService($locked['service_id']===null?null:(int)$locked['service_id'],$locked['provider_id']===null?null:(int)$locked['provider_id'],(int)$locked['organization_id']);
-            if ($choice && ((int)$choice['duration_minutes'] !== (int)((strtotime('1970-01-01 '.$slot['end_time'].' UTC')-strtotime('1970-01-01 '.$slot['start_time'].' UTC'))/60) || !(new \Queue\Repository\ProviderAvailabilityRepository($this->db))->available((int)$choice['provider_id'],0,$slot['slot_date'],$slot['start_time'],$slot['end_time']))) {
+            if ($choice && ((int)$choice['duration_minutes'] !== (int)((strtotime('1970-01-01 '.$slot['end_time'].' UTC')-strtotime('1970-01-01 '.$slot['start_time'].' UTC'))/60) || !(new \Queue\Repository\ProviderAvailabilityRepository($this->db))->available((int)$choice['provider_id'],0,$slot['slot_date'],$slot['start_time'],$slot['end_time'],(int)$locked['id']))) {
                 $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
                 $connection->commit();
                 throw new \DomainException('Verified payment requires provider reconciliation');

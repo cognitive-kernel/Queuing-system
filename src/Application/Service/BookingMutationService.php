@@ -128,6 +128,20 @@ final class BookingMutationService
                         \abort(409,'ارائه‌دهنده در ساعت مقصد ظرفیت آزاد ندارد.');
                     }
                 }
+                if ($booking['resource_id']!==null) {
+                    $resources=new \Queue\Repository\ResourceAvailabilityRepository($this->database);
+                    $resourceId=(int)$booking['resource_id'];
+                    if ($booking['service_id']===null) \abort(409,'سابقه خدمت این منبع ناقص است.');
+                    $resources->qualified($org,(int)$booking['service_id'],$resourceId);
+                    if (!$resources->available($resourceId,$id,$date,$time,$selected['end'])) {
+                        \abort(409,'منبع نوبت در زمان مقصد ظرفیت ندارد.');
+                    }
+                } elseif ($booking['service_id']!==null) {
+                    // A legacy booking without a physical resource cannot be moved
+                    // into a now-resource-required service without explicit selection.
+                    (new \Queue\Repository\ResourceAvailabilityRepository($this->database))
+                        ->qualified($org,(int)$booking['service_id'],null);
+                }
                 $new = $this->repository->slot($request,$selected);
                 if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
                     \abort(409, 'زمان جدید قابل رزرو نیست.');

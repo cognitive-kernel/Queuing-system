@@ -11,6 +11,7 @@ final class NotificationTemplate
         'move'=>'{organization} - نوبت {reference} به تاریخ {date} ساعت {time} منتقل شد.',
         'cancel'=>'{organization} - نوبت {reference} لغو شد.',
         'reassigned'=>'{organization} - ارائه‌دهنده نوبت {reference} در تاریخ {date} ساعت {time} تغییر کرد. جزئیات را با واحد هماهنگ کنید.',
+        'absence'=>'{organization} - ارائه‌دهنده نوبت {reference} در تاریخ {date} ساعت {time} حضور ندارد. نوبت هنوز لغو نشده است؛ برای هماهنگی با واحد تماس بگیرید.',
     ];
 
     public static function valid(string $event,string $template): bool

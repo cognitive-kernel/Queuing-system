@@ -37,7 +37,15 @@ try {
     $reject(fn()=>$service->assign($org,$booking,$provider['B'],false,$provider['A']),422);
     $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,0),409);
     referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,'rejected changes do not write');
-    $service->assign($org,$booking,$provider['B'],true,$provider['A']);
+    // Provider referral time checks must be anchored to Tehran even when PHP
+    // runs with a different default server timezone.
+    $beforeTimezone=date_default_timezone_get();
+    date_default_timezone_set('Pacific/Honolulu');
+    try {
+        $service->assign($org,$booking,$provider['B'],true,$provider['A']);
+    } finally {
+        date_default_timezone_set($beforeTimezone);
+    }
     // Replayed stale assignment must not create another history row.
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');

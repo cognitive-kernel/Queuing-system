@@ -32,6 +32,12 @@ jobs:
       - run: php tests/architecture.php
       - run: node tests/calendar.cjs
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
+      - name: Validate migration 040 on legacy tenant data
+        run: |
+          mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -ptest-root-only < tests/sql/040_specialties_legacy_fixture.sql
+          mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -ptest-root-only queue_specialty_upgrade < database/migrations/040_provider_specialties.sql
+          actual=$(mysql --default-character-set=utf8mb4 -N -B -h 127.0.0.1 -u root -ptest-root-only queue_specialty_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM provider_specialties),':',(SELECT COUNT(*) FROM provider_specialty_assignments),':',(SELECT COUNT(*) FROM provider_specialties WHERE name='کاشت ناخن'))")
+          test "$actual" = "3:4:2"
       - run: php tests/mysql.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php

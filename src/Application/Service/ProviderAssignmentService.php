@@ -49,7 +49,7 @@ final class ProviderAssignmentService
             $availability=new ProviderAvailabilityRepository($this->db);
             foreach ($bookings as $booking) {
                 $b=$this->db->query(
-                    "SELECT b.id,b.status,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
+                    "SELECT b.id,b.status,b.service_id,b.fee_irr,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
                      COALESCE(p.name,o.name) AS company_name
                      FROM bookings b JOIN slots s ON s.id=b.slot_id
                      JOIN organizations o ON o.id=s.organization_id
@@ -81,6 +81,22 @@ final class ProviderAssignmentService
                 // Do not silently change its display destination during referral.
                 if ($this->db->query("SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",[$booking])->fetchColumn()) {
                     \abort(409,'نوبت در صف فعال است؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');
+                }
+                // A referred provider must be qualified for the booked service.
+                // Until tariff-difference settlement is implemented, preserve
+                // the original financial snapshot and reject a changed fee.
+                if ($b['service_id']!==null) {
+                    $newFee=$this->db->query(
+                        'SELECT COALESCE(ps.fee_override_irr,s.fee_irr)
+                         FROM provider_services ps JOIN service_types s ON s.id=ps.service_id
+                         WHERE ps.provider_id=? AND ps.service_id=?
+                           AND ps.active=1 AND s.active=1 AND s.organization_id=?',
+                        [$provider,(int)$b['service_id'],$org]
+                    )->fetchColumn();
+                    if ($newFee===false) \abort(409,'ارائه‌دهنده مقصد برای این خدمت مجاز نیست.');
+                    if ((int)$newFee!==(int)$b['fee_irr']) {
+                        \abort(409,'تعرفه مقصد متفاوت است؛ ابتدا فرآیند اختلاف تعرفه باید انجام شود.');
+                    }
                 }
                 if (!$availability->available($provider,$booking,$b['slot_date'],$b['start_time'],$b['end_time'])) {
                     \abort(409,'شخص در این زمان ظرفیت آزاد ندارد.');

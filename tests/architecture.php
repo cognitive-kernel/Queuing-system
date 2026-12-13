@@ -51,4 +51,10 @@ if(!str_contains($specialtyService,'organization_id=? FOR UPDATE') ||
    !str_contains($specialtyView,'specialty_assign')) {
     throw new RuntimeException('Unit-scoped specialists and specialties are not wired');
 }
+$adminSubscription=file_get_contents($root.'/src/views/partials/subscription-revenue.php');
+if(substr_count($adminSubscription,'data-calendar data-allow-past data-clearable')!==2 ||
+   !str_contains($adminSubscription,'name="sub_from"') ||
+   !str_contains($adminSubscription,'name="sub_to"')) {
+    throw new RuntimeException('Admin subscription date range requires two past-enabled Persian calendar controls');
+}
 echo "Architecture checks passed\n";

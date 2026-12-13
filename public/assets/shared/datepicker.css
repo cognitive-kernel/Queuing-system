@@ -2,3 +2,6 @@
 .calendar-head select{margin:0;padding:5px 3px;font-size:13px;min-width:0}
 .calendar-head button{padding:5px 9px}
 .calendar-popup{max-width:calc(100vw - 32px)}
+
+.calendar-clear{display:block;width:100%;margin-top:10px;padding:8px 10px;border:1px solid #cfe0ee;border-radius:9px;background:#fff;color:#154267;cursor:pointer;font:inherit}
+.calendar-clear:hover{background:#edf6ff}

@@ -101,6 +101,25 @@ try {
     $cancelMessage=query("SELECT message FROM booking_sms_outbox WHERE booking_id=? AND event_type='cancel' ORDER BY id DESC LIMIT 1",[$toCancel])->fetchColumn();
     flowAssert(is_string($cancelMessage) && str_contains($cancelMessage,$cancelReference),'manager cancellation enqueues notification for original appointment');
     flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$cancelSlot])->fetchColumn()===0,'cancellation releases original slot capacity');
+    // Verified-payment rescheduling preserves the bank proof and financial
+    // snapshot; never reassign the payment intent to the new slot.
+    $paidMoveReference=strtoupper(bin2hex(random_bytes(8)));
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,service_id,provider_id) VALUES(?,?,?,?,?,?)',
+        [$cancelSlot,$users['B'],500000,$paidMoveReference,$service,$provider]);
+    $paidBooking=(int)$pdo->lastInsertId();
+    $paidChoice=$bookings->selectedService($service,$provider,$org);
+    $bookings->recordProviderAssignment($paidBooking,$paidChoice,$users['B'],$org);
+    query('UPDATE slots SET booked_count=booked_count+1 WHERE id=?',[$cancelSlot]);
+    query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,status,booking_id,paid_at,provider_reference,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,500000,100,500000,'paid',?,UTC_TIMESTAMP(),?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$org,$users['B'],$cancelSlot,$service,$provider,$org,'test-snapshot',$paidBooking,'verified-test-ref']);
+    $paidIntent=(int)$pdo->lastInsertId();
+    $mutation->change($org,$paidBooking,'move',$freeDate,'09:30');
+    $paidMoved=query('SELECT slot_id,fee_irr FROM bookings WHERE id=?',[$paidBooking])->fetch();
+    $bankProof=query('SELECT status,booking_id,slot_id,total_irr,payable_irr,provider_reference FROM booking_payment_intents WHERE id=?',[$paidIntent])->fetch();
+    flowAssert((int)$paidMoved['slot_id']!==$cancelSlot && (int)$paidMoved['fee_irr']===500000,'paid booking can move at unchanged fee');
+    flowAssert($bankProof['status']==='paid' && (int)$bankProof['booking_id']===$paidBooking &&
+        (int)$bankProof['slot_id']===$cancelSlot && (int)$bankProof['total_irr']===500000 &&
+        $bankProof['provider_reference']==='verified-test-ref','verified payment record stays immutable after move');
     query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
     flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
 

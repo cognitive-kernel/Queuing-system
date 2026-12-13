@@ -66,13 +66,24 @@ final class BookingMutationService
             )->fetchColumn()) {
                 \abort(409,'تخفیف ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
             }
-            // Moves cannot migrate an outstanding payment or settled amount to a
-            // different time without a financial re-authorization protocol.
-            if ($action === 'move' && $this->database->query(
-                "SELECT id FROM booking_payment_intents WHERE booking_id=?
-                 AND status IN ('paid','review','refunded') LIMIT 1",[$id]
-            )->fetchColumn()) {
-                \abort(409,'برای تغییر زمان نوبت پرداخت‌شده ابتدا وضعیت مالی تعیین تکلیف شود.');
+            // A fully verified bank payment belongs to the booking, not its
+            // mutable time slot. Move it only within the same unit, duration,
+            // service, provider and unchanged fee; never rewrite payment rows.
+            // Any unresolved/review/refunded financial state remains blocked.
+            if ($action === 'move') {
+                $payments=$this->database->query(
+                    "SELECT id,status,total_irr,booking_id,slot_id FROM booking_payment_intents
+                     WHERE booking_id=? FOR UPDATE",[$id]
+                )->fetchAll();
+                foreach ($payments as $payment) {
+                    if ($payment['status']!=='paid' ||
+                        (int)$payment['total_irr']!==(int)$booking['fee_irr'] ||
+                        (int)$payment['booking_id']!==$id) {
+                        \abort(409,'وضعیت مالی نوبت برای انتقال امن تایید نشده است.');
+                    }
+                }
+                // Refunded or unresolved holds associated with this customer
+                // and original slot must not be silently reassociated.
             }
             // A cancellation does not refund any verified payment. Preserve the
             // payment and refund ledger for explicit operator reconciliation.

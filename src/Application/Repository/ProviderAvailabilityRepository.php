@@ -17,8 +17,21 @@ final class ProviderAvailabilityRepository
         if(!$capacity) return false;
         if($this->db->query('SELECT id FROM provider_absences WHERE provider_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',[$provider,$date,$end,$start])->fetchColumn()) return false;
         $rows=$this->db->query("SELECT s.start_time,s.end_time FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.id<>? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS (SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=a.booking_id AND newer.id>a.id)",[$provider,$booking,$date,$end,$start])->fetchAll();
+        // Include unfinished payment holds in provider occupancy. Holds are
+        // released by payment expiry/reconciliation workers, not by TTL alone.
+        $holds=$this->db->query(
+            "SELECT s.start_time,s.end_time FROM booking_payment_intents i
+             JOIN slots s ON s.id=i.slot_id
+             WHERE i.provider_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
+             AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+            [$provider,$date,$end,$start]
+        )->fetchAll();
         $events=[[$start,1],[$end,-1]];
         foreach($rows as $row){
+            $events[]=[max($start,$row['start_time']),1];
+            $events[]=[min($end,$row['end_time']),-1];
+        }
+        foreach($holds as $row){
             $events[]=[max($start,$row['start_time']),1];
             $events[]=[min($end,$row['end_time']),-1];
         }

@@ -98,7 +98,7 @@ final class BookingRepository
     }
     public function supersedeReminders(int $id): void
     {
-        $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
+        $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy','absence') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
     }
 
     // Only the most recent provider assignment may determine an absence conflict.

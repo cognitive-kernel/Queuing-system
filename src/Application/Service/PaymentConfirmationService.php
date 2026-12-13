@@ -46,6 +46,8 @@ final class PaymentConfirmationService
         try{
             $reference=$this->gateway->verify($merchant,(int)$row['payable_irr'],$authority);
             $connection->beginTransaction();
+            // Lock in the same order as booking/hold creation (organization,
+            // then payment intent and slot) to reduce lock inversion deadlocks.
             $organization=$this->db->query('SELECT o.is_active,COALESCE(p.is_active,1) AS parent_active FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id WHERE o.id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $locked=$this->db->query('SELECT * FROM booking_payment_intents WHERE id=? FOR UPDATE',[$row['id']])->fetch();
             if(!$locked||$locked['status']!=='verifying')throw new \RuntimeException('Payment state changed');

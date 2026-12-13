@@ -55,7 +55,7 @@ final class PaymentConfirmationService
                 } catch (\Throwable $exception) {
                     $choiceValid=false;
                 }
-                if (!$choiceValid) {
+                if ($choiceValid === false) {
                     $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
                     $connection->commit();
                     throw new \DomainException('Verified payment requires provider reconciliation');

@@ -105,6 +105,9 @@ final class ProviderAssignmentService
                     'INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',
                     [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id']]
                 );
+                // The booking's initial provider remains a historical snapshot.
+                // All operational consumers must use the latest assignment,
+                // including payment/hold detection and queue admission.
                 if ($current!==0) {
                     $this->db->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type='reassigned' AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$booking]);
                     $repository->supersedeReminders($booking);

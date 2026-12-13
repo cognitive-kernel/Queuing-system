@@ -97,4 +97,15 @@ if(!str_contains($displayRepository,'MAX(e.id)') ||
    !str_contains($displayRepository,'strcmp($cursor,$latest)>0')) {
     throw new RuntimeException('Display cursor must be bounded by visible events');
 }
+// Top-up payments must be distinguishable from capacity-holding deposits.
+$topupSource=file_get_contents($root.'/src/Application/Service/PaymentTopUpService.php');
+$confirmationSource=file_get_contents($root.'/src/Application/Service/PaymentConfirmationService.php');
+$expirySource=file_get_contents($root.'/bin/expire-payment-holds.php');
+$schemaSource=file_get_contents($root.'/database/schema.sql');
+if(!str_contains($topupSource,"createTopUp(")
+   || !str_contains($confirmationSource,"purpose']==='topup'")
+   || !str_contains($expirySource,"purpose']==='booking'")
+   || !str_contains($schemaSource,"purpose ENUM('booking','topup')")){
+    throw new RuntimeException('Additional payments must never reserve or release booking capacity');
+}
 echo "Architecture checks passed\n";

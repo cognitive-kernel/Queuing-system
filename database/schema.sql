@@ -204,6 +204,7 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  service_id BIGINT UNSIGNED NULL,
  provider_id BIGINT UNSIGNED NULL,
  booking_id BIGINT UNSIGNED NULL,
+ purpose ENUM('booking','topup') NOT NULL DEFAULT 'booking',
  provider_owner_id BIGINT UNSIGNED NOT NULL,
  provider VARCHAR(32) NOT NULL,
  merchant_snapshot TEXT NOT NULL,

@@ -84,7 +84,7 @@ final class ResourceAvailabilityRepository
         $held=$this->db->query(
             "SELECT s.start_time,s.end_time FROM booking_payment_intents i
              JOIN slots s ON s.id=i.slot_id
-             WHERE i.resource_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
+             WHERE i.resource_id=? AND i.purpose='booking' AND i.status IN ('held','requesting','awaiting','verifying','review')
              AND i.paid_at IS NULL
              AND (? IS NULL OR i.id<>?)
              AND s.slot_date=? AND s.start_time<? AND s.end_time>?",

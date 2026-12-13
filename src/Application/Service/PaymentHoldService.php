@@ -43,7 +43,7 @@ final class PaymentHoldService
             if($gateway['provider']!=='zarinpal')\abort(503,'درگاه پرداخت آماده نیست.');
             if ($choice && !(new \Queue\Repository\ProviderAvailabilityRepository($this->database))->available((int)$choice['provider_id'],0,$request->date,$request->time,$selected['end'])) \abort(409,'ارائه‌دهنده ظرفیت ندارد.');
             $slot=$this->bookings->slot($request,$selected);
-            if($this->bookings->exists($slot,$request->customerId)||$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$request->customerId])->fetchColumn())\abort(409,'نوبت یا پرداخت فعال وجود دارد.');
+            if($this->bookings->exists($slot,$request->customerId)||$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND purpose='booking' AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$request->customerId])->fetchColumn())\abort(409,'نوبت یا پرداخت فعال وجود دارد.');
             if(!$this->bookings->reserveCapacity($slot))\abort(409,'ظرفیت تکمیل است.');
             $token=$this->payments->create($request->organizationId,$request->customerId,$slot,$price,$gateway,$request->serviceId,$request->providerId,$request->resourceId);
             $db->commit();

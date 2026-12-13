@@ -17,6 +17,7 @@ return [
  'dashboard'=>'dashboard',
  'book'=>'book',
  'reserve'=>'reserve',
+ 'topup'=>'topup',
  'payment-return'=>'payment-return',
  'cancel'=>'cancel',
  'admin'=>'admin',

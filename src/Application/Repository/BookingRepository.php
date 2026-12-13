@@ -40,7 +40,7 @@ final class BookingRepository
 
     public function hasActivePayment(int $slot,int $customer): bool
     {
-        return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
+        return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND purpose='booking' AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
     }
 
     public function insert(int $slot, int $customer, int $fee, string $reference, ?int $service = null, ?int $provider = null, ?int $resource = null): int

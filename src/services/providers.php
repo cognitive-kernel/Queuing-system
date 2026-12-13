@@ -28,7 +28,18 @@ function manageProvider(int $org,string $action,array $input): void {
                     if(providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
                     $changed=query('DELETE FROM provider_weekly_hours WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
                 }else{
+                    $cases=query('SELECT DISTINCT booking_id FROM provider_absence_cases WHERE absence_record_id=? AND organization_id=?',[$row,$org])->fetchAll(PDO::FETCH_COLUMN);
                     $changed=query('DELETE FROM provider_absences WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
+                    if($changed===1){
+                        $bookingRepository=new \Queue\Repository\BookingRepository(new \Queue\Infrastructure\Database($pdo));
+                        foreach($cases as $bookingId){
+                            $bookingId=(int)$bookingId;
+                            if(!$bookingRepository->hasProviderAbsence($bookingId)){
+                                $bookingRepository->supersedeReminders($bookingId);
+                                $bookingRepository->scheduleReminder($bookingId);
+                            }
+                        }
+                    }
                 }
                 if($changed!==1)abort(404,'رکورد یافت نشد.');
             }else{

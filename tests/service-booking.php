@@ -52,6 +52,10 @@ try {
     $hold=(int)$pdo->lastInsertId();
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'unpaid hold consumes provider capacity');
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30',$hold),'own hold excluded from confirmation check');
+    query("UPDATE booking_payment_intents SET status='review',paid_at=UTC_TIMESTAMP() WHERE id=?",[$hold]);
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'verified payment in review does not block provider capacity');
+    query("UPDATE booking_payment_intents SET paid_at=NULL WHERE id=?",[$hold]);
+    serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'unverified review still reserves provider capacity');
     query("UPDATE booking_payment_intents SET status='failed' WHERE id=?",[$hold]);
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'released hold restores capacity');
 

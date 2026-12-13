@@ -14,6 +14,23 @@ try {
  verify(!canManage($a),'legacy session rejected');
  $_SESSION=['user_id'=>$u,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$u])->fetchColumn())];
  verify(canManage($a)&&canManage($child)&&!canManage($b),'tenant isolation');
+ // Specialty names belong to each unit, and links cannot cross tenants.
+ query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$child,'کاشت ناخن']);
+ $nails=(int)db()->lastInsertId();
+ query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$b,'کاشت ناخن']);
+ $unrelated=(int)db()->lastInsertId();
+ query('INSERT INTO service_providers(organization_id,full_name,job_title) VALUES(?,?,?)',[$child,'خانم Y','کاشت ناخن']);
+ $specialist=(int)db()->lastInsertId();
+ query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$child,$specialist,$nails]);
+ verify((int)query('SELECT COUNT(*) FROM provider_specialty_assignments WHERE organization_id=? AND provider_id=? AND specialty_id=?',[$child,$specialist,$nails])->fetchColumn()===1,'specialty assigned to specialist inside unit');
+ $crossTenantRejected=false;
+ try {
+     query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$child,$specialist,$unrelated]);
+ } catch(PDOException $exception) {
+     $crossTenantRejected=true;
+ }
+ verify($crossTenantRejected,'specialty in other business cannot be linked');
+
  // Validity of a parent organization is measured in Tehran, even when the
  // PHP host uses a timezone on the other side of midnight.
  $tehranToday=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');

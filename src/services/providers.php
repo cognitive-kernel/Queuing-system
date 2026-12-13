@@ -13,6 +13,16 @@ function manageProvider(int $org,string $action,array $input): void {
         if($action==='provider_create'){
             query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label,active) VALUES(?,?,?,?,1)',[$org,providerText($input,'full_name',150,true),providerText($input,'job_title',150),providerText($input,'location_label',150)]);
             $id=(int)$pdo->lastInsertId();
+            // The chosen specialty must belong to this unit; other specialties
+            // can be added later without changing the historical job_title.
+            $rawSpecialty=$input['specialty_id']??'';
+            if($rawSpecialty!==''){
+                $specialty=filter_var($rawSpecialty,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$specialty||!query('SELECT id FROM provider_specialties WHERE id=? AND organization_id=? AND active=1',[$specialty,$org])->fetchColumn()) {
+                    abort(422,'تخصص انتخاب‌شده متعلق به این واحد نیست.');
+                }
+                query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$id,$specialty]);
+            }
         }else{
             $id=filter_var($input['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if(!$id||!query('SELECT id FROM service_providers WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())abort(404,'ارائه‌دهنده یافت نشد.');

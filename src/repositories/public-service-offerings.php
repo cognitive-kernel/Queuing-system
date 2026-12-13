@@ -10,14 +10,19 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
 {
     $db=new \Queue\Infrastructure\Database(db());
     $offerings=$db->query(
-        'SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,
+        "SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,
                 p.id AS provider_id,p.full_name,p.job_title,p.location_label,
+                (SELECT GROUP_CONCAT(sp.name ORDER BY sp.name SEPARATOR '، ')
+                 FROM provider_specialty_assignments psa
+                 JOIN provider_specialties sp ON sp.id=psa.specialty_id
+                    AND sp.organization_id=psa.organization_id AND sp.active=1
+                 WHERE psa.organization_id=p.organization_id AND psa.provider_id=p.id) AS specialties,
                 COALESCE(ps.fee_override_irr,s.fee_irr) AS fee_irr
          FROM service_types s
          JOIN provider_services ps ON ps.service_id=s.id AND ps.active=1
          JOIN service_providers p ON p.id=ps.provider_id AND p.active=1
          WHERE s.organization_id=? AND p.organization_id=? AND s.active=1
-         ORDER BY s.name,p.full_name,s.id,p.id',[$org,$org]
+         ORDER BY s.name,p.full_name,s.id,p.id",[$org,$org]
     )->fetchAll();
 
     $capacity=new \Queue\Repository\ProviderAvailabilityRepository($db);
@@ -43,6 +48,7 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
                 'provider_id'=>$provider,
                 'service_name'=>$offering['service_name'],
                 'provider_name'=>$offering['full_name'],
+                'specialties'=>$offering['specialties']?:($offering['job_title']?:''),
                 'room'=>$offering['location_label'],
                 'duration'=>$duration,
                 'price'=>$price,

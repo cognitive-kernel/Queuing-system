@@ -10,6 +10,7 @@ function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   rateLimit('manager-booking',60,600);
+  checkCsrf(); // Gate every state-changing action, including retry_sms, move and cancel.
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
   if ($action==='refer_group') {
    checkCsrf();

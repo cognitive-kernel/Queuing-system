@@ -10,7 +10,7 @@ final class ProviderAvailabilityRepository
     public function __construct(private readonly Database $db) {}
 
     // Caller must hold the organization lock for the entire allocation transaction.
-    public function available(int $provider,int $booking,string $date,string $start,string $end): bool
+    public function available(int $provider,int $booking,string $date,string $start,string $end,?int $excludeIntent=null): bool
     {
         $weekday=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
         $capacity=$this->db->query('SELECT MIN(capacity) FROM provider_weekly_hours WHERE provider_id=? AND weekday=? AND start_time<=? AND end_time>=?',[$provider,$weekday,$start,$end])->fetchColumn();
@@ -23,8 +23,8 @@ final class ProviderAvailabilityRepository
             "SELECT s.start_time,s.end_time FROM booking_payment_intents i
              JOIN slots s ON s.id=i.slot_id
              WHERE i.provider_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
-             AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
-            [$provider,$date,$end,$start]
+             AND (? IS NULL OR i.id<>?) AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+            [$provider,$excludeIntent,$excludeIntent,$date,$end,$start]
         )->fetchAll();
         $events=[[$start,1],[$end,-1]];
         foreach($rows as $row){

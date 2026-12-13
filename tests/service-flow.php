@@ -121,10 +121,20 @@ try {
     flowAssert($paidConflict,'paid move rejects occupied provider interval');
     flowAssert((int)query('SELECT slot_id FROM bookings WHERE id=?',[$paidBooking])->fetchColumn()===$cancelSlot,
         'failed paid move preserves original slot');
-    // Free 09:30 by moving the existing confirmed appointment back to 09:00
-    // after the cancelled fixture released that interval.
-    $mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:00');
-    $mutation->change($org,$paidBooking,'move',$freeDate,'09:30');
+    // Both 09:00 and 09:30 are occupied: the paid booking is at 09:00
+    // and the original confirmed booking is at 09:30. Open a third
+    // non-overlapping interval in this fixture instead of weakening the
+    // provider capacity check or fabricating an impossible move.
+    query('UPDATE provider_weekly_hours SET end_time=? WHERE provider_id=? AND start_time=? AND end_time=?',
+        ['10:30',$provider,'09:00','10:00']);
+    $paidMoveAvailability=new Queue\Service\BookingMutationService($db,$bookings,
+        static fn(int $orgId,string $d):array=>[
+            ['start'=>'09:00','end'=>'09:30','capacity'=>2,'remaining'=>1,'price_irr'=>0],
+            ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>1,'price_irr'=>0],
+            ['start'=>'10:00','end'=>'10:30','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+        ],$audit
+    );
+    $paidMoveAvailability->change($org,$paidBooking,'move',$freeDate,'10:00');
     $paidMoved=query('SELECT slot_id,fee_irr FROM bookings WHERE id=?',[$paidBooking])->fetch();
     $bankProof=query('SELECT status,booking_id,slot_id,total_irr,payable_irr,provider_reference FROM booking_payment_intents WHERE id=?',[$paidIntent])->fetch();
     flowAssert((int)$paidMoved['slot_id']!==$cancelSlot && (int)$paidMoved['fee_irr']===500000,'paid booking can move at unchanged fee');

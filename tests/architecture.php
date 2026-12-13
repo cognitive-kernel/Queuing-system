@@ -57,4 +57,9 @@ if(substr_count($adminSubscription,'data-calendar data-allow-past data-clearable
    !str_contains($adminSubscription,'name="sub_to"')) {
     throw new RuntimeException('Admin subscription date range requires two past-enabled Persian calendar controls');
 }
+$managerBooking=file_get_contents($root.'/src/manage-bookings.php');
+if(str_contains($managerBooking,"date('Y-m-d')") ||
+   !str_contains($managerBooking,"new DateTimeZone('Asia/Tehran')")) {
+    throw new RuntimeException('Manager booking dates must follow Tehran');
+}
 echo "Architecture checks passed\n";

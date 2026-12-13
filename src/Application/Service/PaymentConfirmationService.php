@@ -12,6 +12,26 @@ final class PaymentConfirmationService
 {
     public function __construct(private readonly Database $db,private readonly BookingRepository $bookings,private readonly ZarinpalGateway $gateway){}
 
+    /**
+     * Called only with the organization, payment intent and slot rows locked.
+     * A completed bank charge is no longer a capacity hold even if the
+     * appointment needs financial/manual reconciliation.
+     */
+    private function recordVerifiedReview(array $intent,string $reference,array|false $slot): void
+    {
+        $this->db->query(
+            "UPDATE booking_payment_intents SET status='review',
+             provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP())
+             WHERE id=?",
+            [$reference,$intent['id']]
+        );
+        if ($slot && (int)$slot['booked_count']>0) {
+            if (!$this->bookings->releaseCapacity((int)$slot['id'])) {
+                throw new \RuntimeException('Verified payment hold capacity release failed');
+            }
+        }
+    }
+
     public function confirm(string $token,string $authority): int
     {
         if(!preg_match('/^[a-f0-9]{64}$/D',$token)||!preg_match('/^[A-Za-z0-9]{36}$/D',$authority))throw new \InvalidArgumentException('Invalid callback');
@@ -33,14 +53,14 @@ final class PaymentConfirmationService
             if(!$slot||$slot['booked_count']<1||$this->bookings->exists((int)$slot['id'],(int)$locked['customer_id'])){
                 // The gateway has already verified the charge: persist the proof
                 // instead of retrying verification or silently losing the money.
-                $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
+                $this->recordVerifiedReview($locked,$reference,$slot);
                 $connection->commit();
                 throw new \DomainException('Verified payment requires booking reconciliation');
             }
             $customerActive=$this->db->query('SELECT is_active FROM users WHERE id=?',[$locked['customer_id']])->fetchColumn();
             $start=new \DateTimeImmutable($slot['slot_date'].' '.$slot['start_time'],new \DateTimeZone('Asia/Tehran'));
             if(!$organization||!(int)$organization['is_active']||!(int)$organization['parent_active']||!(int)$customerActive||$start->getTimestamp()<=time()){
-                $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
+                $this->recordVerifiedReview($locked,$reference,$slot);
                 $connection->commit();
                 throw new \DomainException('Verified payment requires operator resolution');
             }
@@ -62,7 +82,7 @@ final class PaymentConfirmationService
                     $choiceValid=false;
                 }
                 if (!$choiceValid) {
-                    $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
+                    $this->recordVerifiedReview($locked,$reference,$slot);
                     $connection->commit();
                     throw new \DomainException('Verified payment requires provider reconciliation');
                 }

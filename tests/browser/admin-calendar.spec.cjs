@@ -29,13 +29,13 @@ test('admin subscription period renders two blank Persian pickers, accepts past 
  await expect(from.locator('.calendar-popup')).toBeVisible();
  await from.locator('[aria-label="سال"]').selectOption('1403');
  await from.locator('[aria-label="ماه"]').selectOption('10');
- await from.locator('.calendar-grid button').getByText('۱۲',{exact:true}).click();
+ await from.locator('.calendar-grid').getByRole('button',{name:'۱۲',exact:true}).click();
  await expect(from.locator('input[name="sub_from"]')).toHaveValue('2025-01-01');
  await expect(from.locator('[data-calendar]')).toContainText('۱۴۰۳/۱۰/۱۲');
  await to.locator('[data-calendar]').click();
  await to.locator('[aria-label="سال"]').selectOption('1403');
  await to.locator('[aria-label="ماه"]').selectOption('10');
- await to.locator('.calendar-grid button').getByText('۲۰',{exact:true}).click();
+ await to.locator('.calendar-grid').getByRole('button',{name:'۲۰',exact:true}).click();
  await expect(to.locator('input[name="sub_to"]')).toHaveValue('2025-01-09');
  const values=await page.locator('#admin-period').evaluate(form=>Object.fromEntries(new FormData(form)));
  expect(values).toMatchObject({route:'admin',sub_from:'2025-01-01',sub_to:'2025-01-09'});

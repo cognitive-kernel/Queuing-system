@@ -28,4 +28,16 @@ $managed=file_get_contents($root.'/src/repositories/managed-bookings.php');
 if (!str_contains($managed,"new DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Managed booking list must use Tehran business date');
 }
+// Domain language must stay industry neutral: medical vocabulary is permitted
+// as examples in documentation, never as mandatory booking/provider UI labels.
+$publicBooking=file_get_contents($root.'/src/views/book.php');
+$providerAdmin=file_get_contents($root.'/src/views/partials/providers.php');
+if(preg_match('/پزشک|بیمار|مطب|کلینیک/u',$publicBooking.$providerAdmin)) {
+ throw new RuntimeException('Industry-specific terminology in shared booking UI');
+}
+$readme=file_get_contents($root.'/README.md');
+$requirements=file_get_contents($root.'/docs/PROJECT_REQUIREMENTS.fa.md');
+if(!str_contains($readme,'industry-neutral') || !str_contains($requirements,'صنعت')) {
+ throw new RuntimeException('Industry-neutral domain contract is missing');
+}
 echo "Architecture checks passed\n";

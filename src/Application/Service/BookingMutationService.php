@@ -114,10 +114,11 @@ final class BookingMutationService
                     \abort(409, 'زمان جدید قابل رزرو نیست.');
                 }
                 $this->repository->move($id,$new);
+                $actor=\currentUser();
                 $this->database->query(
                     'INSERT INTO booking_move_history(organization_id,booking_id,old_slot_id,new_slot_id,provider_id,changed_by,changed_at)
                      VALUES(?,?,?,?,?,?,UTC_TIMESTAMP())',
-                    [$org,$id,$old,$new,$assignedProvider?:null,$customer]
+                    [$org,$id,$old,$new,$assignedProvider?:null,(int)$actor['id']]
                 );
             }
             if (!$this->repository->releaseCapacity($old)) {

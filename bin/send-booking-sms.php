@@ -5,13 +5,18 @@ require dirname(__DIR__).'/src/core.php';
 require dirname(__DIR__).'/src/services/sms.php';
 require dirname(__DIR__).'/src/services/sms/notification.php';
 require dirname(__DIR__).'/src/repositories/integration-policy.php';
+$bookingRepository=new \Queue\Repository\BookingRepository(new \Queue\Infrastructure\Database(db()));
 for ($i=0;$i<50;$i++) {
-    $row=query("SELECT n.id,n.mobile,n.message,n.attempts,s.organization_id FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE n.status='pending' AND n.superseded_at IS NULL AND n.next_attempt_at<=UTC_TIMESTAMP() ORDER BY n.id LIMIT 1")->fetch();
+    $row=query("SELECT n.id,n.booking_id,n.event_type,n.mobile,n.message,n.attempts,s.organization_id FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE n.status='pending' AND n.superseded_at IS NULL AND n.next_attempt_at<=UTC_TIMESTAMP() ORDER BY n.id LIMIT 1")->fetch();
     if (!$row) break;
     $id=(int)$row['id'];
     if (query("UPDATE booking_sms_outbox SET status='sending',claimed_at=UTC_TIMESTAMP(),attempts=attempts+1 WHERE id=? AND status='pending' AND superseded_at IS NULL",[$id])->rowCount()!==1) continue;
     $dispatchStarted=false;
     try {
+        if ($row['event_type']==='reminder' && $bookingRepository->hasProviderAbsence((int)$row['booking_id'])) {
+            query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP(),status='failed',claimed_at=NULL WHERE id=? AND status='sending'",[$id]);
+            continue;
+        }
         $integration=effectiveIntegration((int)$row['organization_id'],'sms');
         if ($integration['provider']==='disabled') throw new RuntimeException('Tenant SMS unavailable');
         if (query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$id])->fetchColumn()!==null) {

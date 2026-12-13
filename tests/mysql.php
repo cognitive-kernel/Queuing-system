@@ -26,7 +26,7 @@ try {
  } finally {
      date_default_timezone_set($originalTimezone);
  }
- query('UPDATE organizations SET valid_until=? WHERE id=?',[(new DateTimeImmutable($tehranToday))->modify('-1 day')->format('Y-m-d'),$a]);
+ query('UPDATE organizations SET valid_from=NULL,valid_until=? WHERE id=?',[(new DateTimeImmutable($tehranToday))->modify('-1 day')->format('Y-m-d'),$a]);
  verify(!$bookingRepository->lockOrganization($child),'expired parent blocks new booking');
  query('UPDATE organizations SET valid_from=NULL,valid_until=NULL WHERE id=?',[$a]);
  $bucket='test-'.$suffix;

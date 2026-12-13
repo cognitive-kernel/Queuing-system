@@ -42,12 +42,25 @@ try {
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
+    // Service-linked referrals must respect eligibility and immutable price.
+    query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,100)',[$org,'Referral service']);
+    $serviceId=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,0,1)',[$provider['B'],$serviceId]);
+    query('UPDATE bookings SET service_id=? WHERE id=?',[$serviceId,$booking]);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,100,1)',[$provider['A'],$serviceId]);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    query('UPDATE provider_services SET fee_override_irr=0 WHERE provider_id=? AND service_id=?',[$provider['A'],$serviceId]);
+    $service->assign($org,$booking,$provider['A'],true,$provider['B']);
+    referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'qualified same-fee service reassignment');
     echo "Provider referral checks passed\n";
 } finally {
     query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);
     query('DELETE FROM booking_reminders WHERE booking_id=?',[$booking]);
     query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$booking]);
     query('DELETE FROM bookings WHERE id=?',[$booking]);
+    query('DELETE FROM provider_services WHERE service_id IN (SELECT id FROM service_types WHERE organization_id=?)',[$org]);
+    query('DELETE FROM service_types WHERE organization_id=?',[$org]);
     foreach($provider as $id){query('DELETE FROM provider_weekly_hours WHERE provider_id=?',[$id]);}
     query('DELETE FROM service_providers WHERE organization_id=?',[$org]);
     query('DELETE FROM slots WHERE organization_id=?',[$org]);

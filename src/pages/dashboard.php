@@ -13,6 +13,8 @@ if ((int)$u['is_superadmin']) {
     return;
 }
 $rows=customerBookings((int)$u['id']);
+require_once dirname(__DIR__).'/repositories/customer-topups.php';
+attachCustomerTopUpBalances($rows);
 if(config('PAYMENT_ENABLED','0')==='1'){
     $financial=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
     $now=new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran'));

@@ -62,6 +62,31 @@ function manageBookableResource(int $org,string $action,array $input): void {
                     query('DELETE FROM resource_services WHERE organization_id=? AND resource_id=? AND service_id=?',[$org,$id,$service]);
                 }
             }
+        }elseif(in_array($action,['resource_opening_add','resource_opening_delete'],true)){
+            $id=filter_var($input['resource_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if(!$id||!query('SELECT id FROM bookable_resources WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())
+                abort(404,'منبع این واحد یافت نشد.');
+            if($action==='resource_opening_delete'){
+                $row=filter_var($input['row_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$row)abort(422,'شناسه ساعت اضافه نامعتبر است.');
+                if(resourceHasFutureAllocations($id))
+                    abort(409,'برای حذف ساعت اضافه ابتدا نوبت‌های آینده منبع را تعیین تکلیف کنید.');
+                if(query('DELETE FROM resource_date_openings WHERE id=? AND resource_id=? AND organization_id=?',[$row,$id,$org])->rowCount()!==1)
+                    abort(404,'ساعت اضافه یافت نشد.');
+            }else{
+                $date=$input['date']??null;
+                $start=$input['start']??null;
+                $end=$input['end']??null;
+                $note=$input['reason']??'';
+                if(!is_string($date)||!validDate($date)||
+                    $date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')||
+                    !is_string($start)||!is_string($end)||!validTime($start)||!validTime($end)||$start >= $end||
+                    !is_string($note)||mb_strlen(trim($note))>250)
+                    abort(422,'مشخصات ساعت اضافه نامعتبر است.');
+                if(query('SELECT id FROM resource_date_openings WHERE resource_id=? AND opening_date=? AND start_time<? AND end_time>? LIMIT 1',[$id,$date,$end,$start])->fetchColumn())
+                    abort(409,'بازه ساعت اضافه همپوشانی دارد.');
+                query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$org,$id,$date,$start,$end,trim($note)]);
+            }
         }elseif(in_array($action,['resource_hours_add','resource_hours_delete','resource_absence_add','resource_absence_delete'],true)){
             $id=filter_var($input['resource_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if(!$id||!query('SELECT id FROM bookable_resources WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())

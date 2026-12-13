@@ -52,10 +52,17 @@ final class ResourceAvailabilityRepository
         $hasSchedule=(bool)$this->db->query(
             'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? LIMIT 1',[$resource]
         )->fetchColumn();
-        if($hasSchedule && !$this->db->query(
+        // A date opening extends only the resource's own operating hours.
+        // Closures below always override the added window.
+        $weeklyAllowed=(bool)$this->db->query(
             'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? AND weekday=? AND start_time<=? AND end_time>=? LIMIT 1',
             [$resource,$weekday,$start,$end]
-        )->fetchColumn())return false;
+        )->fetchColumn();
+        $dateAllowed=(bool)$this->db->query(
+            'SELECT 1 FROM resource_date_openings WHERE resource_id=? AND opening_date=? AND start_time<=? AND end_time>=? LIMIT 1',
+            [$resource,$date,$start,$end]
+        )->fetchColumn();
+        if($hasSchedule && !$weeklyAllowed && !$dateAllowed)return false;
         if($this->db->query(
             'SELECT 1 FROM resource_absences WHERE resource_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',
             [$resource,$date,$end,$start]

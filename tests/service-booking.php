@@ -57,6 +57,18 @@ try {
     serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource becomes available after closure removal');
     $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
     serviceCheck(!$resources->available($chair,0,$otherDate,'09:00','09:30'),'dedicated calendar blocks undefined weekdays');
+    // An extra opening is permitted only on its date and only for its
+    // complete window. A resource closure takes precedence.
+    query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'10:00','11:00','Extra shift']);
+    serviceCheck($resources->available($chair,0,$date,'10:00','10:30'),'date-specific opening extends resource hours');
+    serviceCheck(!$resources->available($chair,0,$date,'09:45','10:15'),'disjoint windows cannot jointly cover interval');
+    query('INSERT INTO resource_absences(organization_id,resource_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'10:15','10:45','Maintenance']);
+    serviceCheck(!$resources->available($chair,0,$date,'10:00','10:30'),'absence overrides date-specific opening');
+    query('DELETE FROM resource_absences WHERE resource_id=?',[$chair]);
+    serviceCheck($resources->available($chair,0,$date,'10:00','10:30'),'removing closure restores dated opening');
+    serviceCheck(!$resources->available($chair,0,$otherDate,'10:00','10:30'),'date opening cannot spill into next day');
+    query('DELETE FROM resource_date_openings WHERE resource_id=?',[$chair]);
+    serviceCheck(!$resources->available($chair,0,$date,'10:00','10:30'),'removed dated opening restores weekly restrictions');
     // Verify independent capacity when two confirmed reservations overlap.
     query('UPDATE bookable_resources SET capacity=2 WHERE id=?',[$chair]);
     query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$date,'09:15','09:30',2,0,100000]);

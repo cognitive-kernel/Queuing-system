@@ -34,7 +34,8 @@ final class BookingMutationService
                 \abort(409, 'نوبت قابل تغییر نیست.');
             }
             $booking = $this->repository->lockForChange($id, $org, $customer);
-            if (!$booking || $booking['status'] !== 'confirmed' || ($booking['slot_date'].' '.substr($booking['start_time'],0,5)) <= date('Y-m-d H:i')) {
+            $tehranNow=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i');
+            if (!$booking || $booking['status'] !== 'confirmed' || ($booking['slot_date'].' '.substr($booking['start_time'],0,5)) <= $tehranNow) {
                 \abort(409, 'نوبت قابل تغییر نیست.');
             }
             if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {

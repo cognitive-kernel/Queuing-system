@@ -99,13 +99,21 @@ final class BookingMutationService
                 if (!$selected || $selected['remaining'] < 1) {
                     \abort(409, 'زمان جدید ظرفیت ندارد.');
                 }
+                // Validate the interval even for unassigned/legacy bookings.
+                // Do not trust a fabricated or stale availability callback.
+                if (!isset($selected['end']) || !is_string($selected['end'])
+                    || !\validTime($selected['end'])
+                    || \toSeconds($selected['end'])<=\toSeconds($time)
+                    || !isset($selected['capacity'],$selected['price_irr'])
+                    || (int)$selected['capacity']<1) {
+                    \abort(409,'بازه مقصد معتبر نیست.');
+                }
                 if ($assignedProvider > 0) {
                     if ($booking['service_id'] !== null) {
                         $eligible=$this->repository->selectedService(
                             (int)$booking['service_id'],$assignedProvider,$org
                         );
-                        $duration=(int)((strtotime('1970-01-01 '.$selected['end'].' UTC')
-                            -strtotime('1970-01-01 '.$time.' UTC'))/60);
+                        $duration=intdiv(\toSeconds($selected['end'])-\toSeconds($time),60);
                         if (!$eligible || (int)$eligible['duration_minutes']!==$duration) {
                             \abort(409,'مدت یا صلاحیت خدمت در زمان مقصد معتبر نیست.');
                         }

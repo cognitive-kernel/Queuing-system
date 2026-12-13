@@ -54,6 +54,19 @@ try {
             ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>2,'price_irr'=>0]
         ],$audit
     );
+    // Invalid interval reported by a stale caller must be rejected before
+    // touching the booking, slot counters or assignment.
+    $invalidMutation=new Queue\Service\BookingMutationService($db,$bookings,
+        static fn(int $orgId,string $d):array=>[
+            ['start'=>'09:30','end'=>'09:15','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+        ],$audit
+    );
+    $invalidRejected=false;
+    try{$invalidMutation->change($org,(int)$booking['id'],'move',$freeDate,'09:30');}
+    catch(RuntimeException $e){$invalidRejected=$e->getCode()===409;}
+    flowAssert($invalidRejected,'reject stale invalid destination interval');
+    flowAssert((int)query('SELECT slot_id FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===(int)$booking['slot_id'],'invalid interval preserves booking slot');
+    flowAssert((int)query('SELECT COUNT(*) FROM booking_move_history WHERE booking_id=?',[$booking['id']])->fetchColumn()===0,'invalid interval creates no move history');
     $mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:30');
     $moved=query('SELECT b.slot_id,b.fee_irr,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$booking['id']])->fetch();
     flowAssert($moved['start_time']==='09:30:00' && (int)$moved['fee_irr']===500000,'same-provider reschedule preserves fee');

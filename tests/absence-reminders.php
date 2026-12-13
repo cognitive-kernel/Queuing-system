@@ -23,7 +23,7 @@ try {
     query('INSERT INTO organization_reminders(organization_id,minutes_before) VALUES(?,60)',[$org]);
     query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider A']);
     $person=(int)$pdo->lastInsertId();
-    query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name) VALUES(?,?,?)',[$booking,$person,'Provider A']);
+    query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',[$booking,$person,'Provider A','','','Absence test','Absence test',$user]);
     $repository=new Queue\Repository\BookingRepository(new Queue\Infrastructure\Database($pdo));
     absenceAssert(!$repository->hasProviderAbsence($booking),'no absence initially');
     $repository->scheduleReminder($booking);

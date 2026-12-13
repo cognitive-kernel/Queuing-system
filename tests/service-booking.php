@@ -25,6 +25,12 @@ try {
     query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,?,?)',[$org,'Service test',30,250000]);
     $service=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',[$provider,$service,300000]);
+    query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$org,'کاشت ناخن']);
+    $specialty=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$provider,$specialty]);
+    require dirname(__DIR__).'/src/repositories/public-service-offerings.php';
+    $preview=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    serviceCheck(count($preview)===1 && $preview[0]['specialties']==='کاشت ناخن','specialty visible in customer booking choices');
     $db=new Queue\Infrastructure\Database($pdo);
     $bookings=new Queue\Repository\BookingRepository($db);
     $availability=new Queue\Repository\ProviderAvailabilityRepository($db);
@@ -83,7 +89,6 @@ try {
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'confirmed booking consumes provider capacity');
     serviceCheck($availability->available($provider,$booking,$date,'09:00','09:30'),'own booking excluded when checking a referral');
 
-    require dirname(__DIR__).'/src/repositories/public-service-offerings.php';
     $options=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($options)===0,'public page hides full provider');
     echo "Service/provider booking checks passed\n";

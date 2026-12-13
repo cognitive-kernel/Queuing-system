@@ -101,6 +101,21 @@ final class BookingRepository
         $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy','absence') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
     }
 
+    /**
+     * Invalidate unsent appointment information when the booking changes.
+     * Sent messages are immutable history; pending/failed/in-flight messages
+     * are marked superseded and skipped by workers that honor superseded_at.
+     */
+    public function supersedeAppointmentNotifications(int $id): void
+    {
+        $this->database->query(
+            "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
+             WHERE booking_id=? AND event_type IN ('created','move','reassigned','absence','reminder','legacy')
+               AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
+            [$id]
+        );
+    }
+
     // Only the most recent provider assignment may determine an absence conflict.
     // Do not allow legacy unassigned bookings when the tenant has an active
     // service offering. The posted choice is always revalidated server-side.

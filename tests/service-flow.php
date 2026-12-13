@@ -92,7 +92,12 @@ try {
     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$cancelSlot,$users['B'],$cancelReference]);
     $toCancel=(int)$pdo->lastInsertId();
     query('UPDATE slots SET booked_count=booked_count+1 WHERE id=?',[$cancelSlot]);
+    // Queue an obsolete creation notice before cancellation, and verify that
+    // the cancellation invalidates it without deleting delivery history.
+    query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,event_type,next_attempt_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[$toCancel,'09120000000','Old confirmed appointment','created']);
+    $obsoleteNotice=(int)$pdo->lastInsertId();
     $mutation->change($org,$toCancel,'cancel');
+    flowAssert(query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$obsoleteNotice])->fetchColumn()!==null,'cancellation supersedes stale creation SMS');
     $cancelMessage=query("SELECT message FROM booking_sms_outbox WHERE booking_id=? AND event_type='cancel' ORDER BY id DESC LIMIT 1",[$toCancel])->fetchColumn();
     flowAssert(is_string($cancelMessage) && str_contains($cancelMessage,$cancelReference),'manager cancellation enqueues notification for original appointment');
     flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$cancelSlot])->fetchColumn()===0,'cancellation releases original slot capacity');

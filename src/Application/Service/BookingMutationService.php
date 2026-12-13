@@ -158,16 +158,10 @@ final class BookingMutationService
             if (!$this->repository->releaseCapacity($old)) {
                 \abort(409, 'عدم تطابق ظرفیت');
             }
-            // Supersede any queued absence warning for the old appointment.
-            // This does not revoke a message already delivered by the SMS provider.
-            if ($action === 'cancel') {
-                $this->database->query(
-                    "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
-                     WHERE booking_id=? AND event_type IN ('absence','reassigned')
-                       AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
-                    [$id]
-                );
-            }
+            // A cancellation or move invalidates all unsent messages that
+            // describe the previous appointment. Already delivered SMS remain
+            // immutable; the worker must ignore superseded_at rows.
+            $this->repository->supersedeAppointmentNotifications($id);
             ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
             $this->repository->supersedeReminders($id);
             if ($customer === null) {

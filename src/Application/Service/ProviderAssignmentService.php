@@ -77,13 +77,13 @@ final class ProviderAssignmentService
                     }
                     if (!$consent) \abort(422,'رضایت مشتری برای تغییر ارائه‌دهنده الزامی است.');
                 }
-                if (!$availability->available($provider,$booking,$b['slot_date'],$b['start_time'],$b['end_time'])) {
-                    \abort(409,'شخص در این زمان ظرفیت آزاد ندارد.');
-                }
                 // Any active queue ticket is bound to the initial provider.
                 // Do not silently change its display destination during referral.
                 if ($this->db->query("SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",[$booking])->fetchColumn()) {
                     \abort(409,'نوبت در صف فعال است؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');
+                }
+                if (!$availability->available($provider,$booking,$b['slot_date'],$b['start_time'],$b['end_time'])) {
+                    \abort(409,'شخص در این زمان ظرفیت آزاد ندارد.');
                 }
                 $this->db->query(
                     'INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',

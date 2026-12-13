@@ -14,6 +14,21 @@ try {
  verify(!canManage($a),'legacy session rejected');
  $_SESSION=['user_id'=>$u,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$u])->fetchColumn())];
  verify(canManage($a)&&canManage($child)&&!canManage($b),'tenant isolation');
+ // Validity of a parent organization is measured in Tehran, even when the
+ // PHP host uses a timezone on the other side of midnight.
+ $tehranToday=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+ query('UPDATE organizations SET valid_from=?,valid_until=? WHERE id=?',[$tehranToday,$tehranToday,$a]);
+ $bookingRepository=new Queue\Repository\BookingRepository(new Queue\Infrastructure\Database(db()));
+ $originalTimezone=date_default_timezone_get();
+ date_default_timezone_set('Pacific/Honolulu');
+ try {
+     verify($bookingRepository->lockOrganization($child),'booking validity follows Tehran date regardless of host timezone');
+ } finally {
+     date_default_timezone_set($originalTimezone);
+ }
+ query('UPDATE organizations SET valid_until=DATE_SUB(?, INTERVAL 1 DAY) WHERE id=?',[$tehranToday,$a]);
+ verify(!$bookingRepository->lockOrganization($child),'expired parent blocks new booking');
+ query('UPDATE organizations SET valid_from=NULL,valid_until=NULL WHERE id=?',[$a]);
  $bucket='test-'.$suffix;
  rateLimit($bucket,2,60,'same-subject');
  rateLimit($bucket,2,60,'same-subject');

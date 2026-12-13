@@ -36,8 +36,11 @@ try{
     catch(RuntimeException $e){$duplicateRejected=$e->getCode()===409;}
     alertAssert($duplicateRejected,'overlapping absence rejected');
     alertAssert((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$booking])->fetchColumn()===1,'duplicate alert not enqueued');
-    $repository->supersedeReminders($booking);
-    alertAssert((bool)query("SELECT superseded_at FROM booking_sms_outbox WHERE id=?",[$alert['id']])->fetchColumn(),'unsent alert superseded after booking change');
+    $absenceId=(int)query('SELECT id FROM provider_absences WHERE provider_id=?',[$provider])->fetchColumn();
+    manageProvider($org,'provider_delete_absence',['provider_id'=>(string)$provider,'row_id'=>(string)$absenceId]);
+    alertAssert((bool)query("SELECT superseded_at FROM booking_sms_outbox WHERE id=?",[$alert['id']])->fetchColumn(),'unsent alert superseded after absence deletion');
+    alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder restored after absence deletion');
+    alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'original absence case preserved after deletion');
     echo "Emergency absence notification checks passed\n";
 } finally {
     query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);

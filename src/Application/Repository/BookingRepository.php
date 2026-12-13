@@ -102,11 +102,27 @@ final class BookingRepository
     }
 
     // Only the most recent provider assignment may determine an absence conflict.
+    // Do not allow legacy unassigned bookings when the tenant has an active
+    // service offering. The posted choice is always revalidated server-side.
+    public function requiresServiceSelection(int $organization): bool
+    {
+        return (bool)$this->database->query(
+            'SELECT 1 FROM provider_services ps JOIN service_types s ON s.id=ps.service_id
+             JOIN service_providers p ON p.id=ps.provider_id
+             WHERE s.organization_id=? AND p.organization_id=?
+             AND s.active=1 AND p.active=1 AND ps.active=1 LIMIT 1',
+            [$organization,$organization]
+        )->fetchColumn();
+    }
+
     // Service/provider selection must be checked while holding the organization row lock.
     // The chosen service and provider are a fixed pair; legacy bookings can omit both.
     public function selectedService(?int $service, ?int $provider, int $organization): ?array
     {
-        if ($service===null && $provider===null) return null;
+        if ($service===null && $provider===null) {
+            if ($this->requiresServiceSelection($organization)) \abort(422,'انتخاب خدمت و ارائه‌دهنده الزامی است.');
+            return null;
+        }
         if ($service===null || $provider===null) \abort(422,'خدمت و ارائه‌دهنده باید با هم انتخاب شوند.');
         $row=$this->database->query(
             'SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,

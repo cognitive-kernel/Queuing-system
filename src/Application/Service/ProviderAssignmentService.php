@@ -94,6 +94,8 @@ final class ProviderAssignmentService
                     $repository->supersedeReminders($booking);
                     $repository->enqueueNotification($booking,'reassigned',$b['slot_date'],$b['start_time']);
                     $repository->scheduleReminder($booking);
+                } else {
+                    $repository->scheduleReminder($booking);
                 }
                 \audit('booking.provider_assigned',$org,[
                     'booking'=>$booking,'provider'=>$provider,'previous'=>$current ?: null,

@@ -50,7 +50,7 @@ final class PaymentConfirmationService
                         || !(new \Queue\Repository\ProviderAvailabilityRepository($this->db))->available((int)$choice['provider_id'],0,$slot['slot_date'],$slot['start_time'],$slot['end_time'],(int)$locked['id'])) {
                         throw new \DomainException('Provider unavailable');
                     }
-                } catch (\DomainException | \RuntimeException $exception) {
+                } catch (\Throwable $exception) {
                     $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
                     $connection->commit();
                     throw new \DomainException('Verified payment requires provider reconciliation');

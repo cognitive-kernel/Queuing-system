@@ -37,6 +37,8 @@ jobs:
       - run: php tests/referral.php
       - run: php tests/service-booking.php
       - run: php tests/service-flow.php
+        env:
+          INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - run: php tests/concurrency.php
       - uses: actions/setup-node@v4
         with:

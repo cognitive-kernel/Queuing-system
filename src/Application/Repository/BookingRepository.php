@@ -16,7 +16,7 @@ final class BookingRepository
     {
         $parent=$this->database->query('SELECT parent_id FROM organizations WHERE id=?',[$id])->fetchColumn();
         if($parent===false)return false;
-        $today=date('Y-m-d');
+        $today=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d');
         $sql='SELECT id FROM organizations WHERE id=? AND is_active=1 AND (valid_from IS NULL OR valid_from<=?) AND (valid_until IS NULL OR valid_until>=?) FOR UPDATE';
         if($parent!==null && !$this->database->query($sql,[$parent,$today,$today])->fetchColumn())return false;
         return (bool)$this->database->query($sql,[$id,$today,$today])->fetchColumn();

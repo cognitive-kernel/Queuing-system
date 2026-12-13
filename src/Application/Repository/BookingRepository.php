@@ -121,6 +121,23 @@ final class BookingRepository
         return $row;
     }
 
+    // Store the initial assignment with immutable provider and unit labels.
+    public function recordProviderAssignment(int $booking, array $choice, int $actor, int $org): void
+    {
+        $names=$this->database->query(
+            'SELECT o.name AS unit_name,COALESCE(p.name,o.name) AS company_name
+             FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id WHERE o.id=?',[$org]
+        )->fetch();
+        if (!$names) \abort(409,'واحد یافت نشد.');
+        $this->database->query(
+            'INSERT INTO booking_provider_assignments
+             (booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by)
+             VALUES(?,?,?,?,?,?,?,?)',
+            [$booking,(int)$choice['provider_id'],$choice['full_name'],$choice['job_title'],$choice['location_label'],
+             $names['unit_name'],$names['company_name'],$actor]
+        );
+    }
+
     public function hasProviderAbsence(int $id): bool
     {
         return (bool)$this->database->query(

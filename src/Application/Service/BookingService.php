@@ -43,7 +43,8 @@ final class BookingService
             if ($choice && (int)$choice['duration_minutes'] !== (int)((\strtotime('1970-01-01 '.$selected['end'].' UTC')-\strtotime('1970-01-01 '.$request->time.' UTC'))/60)) {
                 \abort(409,'مدت خدمت با بازه نوبت سازگار نیست.');
             }
-            $price=\Queue\Domain\BookingPrice::calculate((int)($choice['fee_irr']??$selected['price_irr']),$policy['mode'],$policy['percent']);
+            $fee=(int)($choice['fee_irr']??$selected['price_irr']);
+            $price=\Queue\Domain\BookingPrice::calculate($fee,$fee===0?'free':$policy['mode'],$policy['percent']);
             if($price['payable_irr']>0){
                 \abort(503,'پرداخت آنلاین این مجموعه هنوز آماده نیست. ثبت رایگان نوبت پولی مجاز نیست.');
             }

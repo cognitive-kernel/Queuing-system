@@ -40,4 +40,15 @@ $requirements=file_get_contents($root.'/docs/PROJECT_REQUIREMENTS.fa.md');
 if(!str_contains($readme,'industry-neutral') || !str_contains($requirements,'صنعت')) {
  throw new RuntimeException('Industry-neutral domain contract is missing');
 }
+// Specialty management must be scoped by unit and separated from service catalog.
+$specialtyService=file_get_contents($root.'/src/services/provider-specialties.php');
+$specialtyMigration=file_get_contents($root.'/database/migrations/040_provider_specialties.sql');
+$specialtyView=file_get_contents($root.'/src/views/partials/provider-specialties.php');
+if(!str_contains($specialtyService,'organization_id=? FOR UPDATE') ||
+   !str_contains($specialtyService,'provider_specialty_assignments') ||
+   !str_contains($specialtyMigration,'uq_provider_specialty_name') ||
+   !str_contains($specialtyMigration,'FOREIGN KEY (organization_id,provider_id)') ||
+   !str_contains($specialtyView,'specialty_assign')) {
+    throw new RuntimeException('Unit-scoped specialists and specialties are not wired');
+}
 echo "Architecture checks passed\n";

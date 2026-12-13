@@ -29,7 +29,7 @@
 <?php endforeach;?>
 <h3>تعطیلی / عدم دسترسی منبع</h3>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>">
-<label>تاریخ شمسی<div class="calendar-field"><input type="hidden" class="iso-date" name="date" value=""><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div></label>
+<label>تاریخ شمسی<div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc((new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div></label>
 <label>شروع<input type="time" name="start" required></label><label>پایان<input type="time" name="end" required></label>
 <label>علت<input name="reason" maxlength="250"></label>
 <button name="action" value="resource_absence_add">ثبت تعطیلی</button></form>

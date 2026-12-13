@@ -113,6 +113,12 @@ try {
     query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,status,booking_id,paid_at,provider_reference,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,500000,100,500000,'paid',?,UTC_TIMESTAMP(),?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
         [bin2hex(random_bytes(32)),$org,$users['B'],$cancelSlot,$service,$provider,$org,'test-snapshot',$paidBooking,'verified-test-ref']);
     $paidIntent=(int)$pdo->lastInsertId();
+    // Two verified installments (250k + 250k) belong to the same booking.
+    // The historical original slot is immutable even after the time move.
+    query('UPDATE booking_payment_intents SET payable_irr=250000,deposit_percent=50 WHERE id=?',[$paidIntent]);
+    query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,status,booking_id,paid_at,provider_reference,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,500000,50,250000,'paid',?,UTC_TIMESTAMP(),?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$org,$users['B'],$cancelSlot,$service,$provider,$org,'test-snapshot',$paidBooking,'verified-installment-2']);
+    $paidIntent2=(int)$pdo->lastInsertId();
     // The existing confirmed booking already occupies 09:30. A paid
     // booking must not bypass provider capacity just because it is paid.
     $paidConflict=false;
@@ -141,6 +147,17 @@ try {
     flowAssert($bankProof['status']==='paid' && (int)$bankProof['booking_id']===$paidBooking &&
         (int)$bankProof['slot_id']===$cancelSlot && (int)$bankProof['total_irr']===500000 &&
         $bankProof['provider_reference']==='verified-test-ref','verified payment record stays immutable after move');
+    flowAssert((int)query("SELECT COUNT(*) FROM booking_payment_intents WHERE booking_id=? AND status='paid' AND slot_id=? AND payable_irr=250000",[$paidBooking,$cancelSlot])->fetchColumn()===2,
+        'two paid installments and their original bank slot remain unchanged after move');
+    // A refund on either installment must block another move without
+    // changing capacity or the existing bank proofs.
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$paidIntent2,10000,'mutation-refund-'.bin2hex(random_bytes(6)),'financial reconciliation pending']);
+    $refundMoveRejected=false;
+    try{$paidMoveAvailability->change($org,$paidBooking,'move',$freeDate,'10:00');}
+    catch(RuntimeException $e){$refundMoveRejected=$e->getCode()===409;}
+    flowAssert($refundMoveRejected,'refund blocks implicit paid booking move');
+    query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$paidIntent2]);
     query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
     flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
 
@@ -162,6 +179,7 @@ try {
     echo "Service booking and hold integration checks passed\n";
 } finally {
     if($org){
+        query('DELETE r FROM booking_payment_refunds r JOIN booking_payment_intents p ON p.id=r.payment_id WHERE p.organization_id=?',[$org]);
         query('DELETE FROM booking_payment_intents WHERE organization_id=?',[$org]);
         query('DELETE n FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE r FROM booking_reminders r JOIN bookings b ON b.id=r.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);

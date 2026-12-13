@@ -66,24 +66,47 @@ final class BookingMutationService
             )->fetchColumn()) {
                 \abort(409,'تخفیف ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
             }
-            // A fully verified bank payment belongs to the booking, not its
-            // mutable time slot. Move it only within the same unit, duration,
-            // service, provider and unchanged fee; never rewrite payment rows.
-            // Any unresolved/review/refunded financial state remains blocked.
+            // Verified bank proofs are immutable. Migration 045 permits
+            // multiple installments. Move only verified payments without
+            // refund records; never silently reassign ambiguous money.
             if ($action === 'move') {
                 $payments=$this->database->query(
-                    "SELECT id,status,total_irr,booking_id,slot_id FROM booking_payment_intents
-                     WHERE booking_id=? FOR UPDATE",[$id]
+                    "SELECT id,status,total_irr,payable_irr,booking_id,slot_id,
+                            paid_at,provider_reference,customer_id,organization_id
+                     FROM booking_payment_intents
+                     WHERE booking_id=? ORDER BY id FOR UPDATE",[$id]
                 )->fetchAll();
+                $totalPaid=0;
                 foreach ($payments as $payment) {
                     if ($payment['status']!=='paid' ||
-                        (int)$payment['total_irr']!==(int)$booking['fee_irr'] ||
-                        (int)$payment['booking_id']!==$id) {
+                        $payment['paid_at']===null ||
+                        $payment['provider_reference']===null ||
+                        (int)$payment['booking_id']!==$id ||
+                        (int)$payment['customer_id']!==(int)$booking['customer_id'] ||
+                        (int)$payment['organization_id']!==$org ||
+                        (int)$payment['payable_irr']<1) {
                         \abort(409,'وضعیت مالی نوبت برای انتقال امن تایید نشده است.');
                     }
+                    if ($this->database->query(
+                        'SELECT id FROM booking_payment_refunds WHERE payment_id=? LIMIT 1',
+                        [$payment['id']]
+                    )->fetchColumn()!==false) {
+                        \abort(409,'نوبت دارای استرداد است؛ ابتدا مغایرت مالی تعیین تکلیف شود.');
+                    }
+                    $totalPaid+=(int)$payment['payable_irr'];
+                    if ($totalPaid>(int)$booking['fee_irr']) {
+                        \abort(409,'مجموع پرداخت‌ها از تعرفه ثبت‌شده بیشتر است.');
+                    }
                 }
-                // Refunded or unresolved holds associated with this customer
-                // and original slot must not be silently reassociated.
+                if ($payments && $this->database->query(
+                    "SELECT id FROM booking_payment_intents
+                     WHERE slot_id=? AND customer_id=? AND booking_id IS NULL
+                       AND status IN ('held','requesting','awaiting','verifying','review')
+                     LIMIT 1",
+                    [(int)$booking['slot_id'],(int)$booking['customer_id']]
+                )->fetchColumn()!==false) {
+                    \abort(409,'پرداخت باز مربوط به زمان قبلی باید تعیین تکلیف شود.');
+                }
             }
             // A cancellation does not refund any verified payment. Preserve the
             // payment and refund ledger for explicit operator reconciliation.
@@ -118,6 +141,21 @@ final class BookingMutationService
                     || !isset($selected['capacity'],$selected['price_irr'])
                     || (int)$selected['capacity']<1) {
                     \abort(409,'بازه مقصد معتبر نیست.');
+                }
+                // Paid booking cannot change its duration; any different
+                // service fee still requires explicit reconciliation.
+                if ($payments) {
+                    if ($booking['service_id']===null && (int)$selected['price_irr']!==(int)$booking['fee_irr']) {
+                        \abort(409,'تعرفه نوبت بدون خدمت تغییر کرده است.');
+                    }
+                    $oldDuration=(int)$this->database->query(
+                        'SELECT TIME_TO_SEC(TIMEDIFF(end_time,start_time)) FROM slots WHERE id=?',
+                        [(int)$booking['slot_id']]
+                    )->fetchColumn();
+                    $newDuration=\toSeconds($selected['end'])-\toSeconds($time);
+                    if ($newDuration!==$oldDuration) {
+                        \abort(409,'مدت نوبت پرداخت‌شده تغییر کرده است.');
+                    }
                 }
                 if ($assignedProvider > 0) {
                     if ($booking['service_id'] !== null) {

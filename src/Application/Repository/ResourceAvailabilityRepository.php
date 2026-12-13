@@ -45,6 +45,20 @@ final class ResourceAvailabilityRepository
         $row=$this->db->query('SELECT capacity FROM bookable_resources WHERE id=? AND active=1',[$resource])->fetch();
         if(!$row) return false;
         $capacity=(int)$row['capacity'];
+        // Explicit resource schedule takes precedence over inherited unit
+        // working hours. Absence periods always block a conflicting interval.
+        $weekday=((int)(new \DateTimeImmutable($date))->format('w')+1)%7;
+        $hasSchedule=(bool)$this->db->query(
+            'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? LIMIT 1',[$resource]
+        )->fetchColumn();
+        if($hasSchedule && !$this->db->query(
+            'SELECT 1 FROM resource_weekly_hours WHERE resource_id=? AND weekday=? AND start_time<=? AND end_time>=? LIMIT 1',
+            [$resource,$weekday,$start,$end]
+        )->fetchColumn())return false;
+        if($this->db->query(
+            'SELECT 1 FROM resource_absences WHERE resource_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',
+            [$resource,$date,$end,$start]
+        )->fetchColumn())return false;
         $booked=$this->db->query(
             "SELECT s.start_time,s.end_time FROM bookings b
              JOIN slots s ON s.id=b.slot_id

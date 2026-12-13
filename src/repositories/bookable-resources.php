@@ -9,3 +9,12 @@ function managedResourceServices(int $org): array {
     requireManage($org);
     return query('SELECT rs.resource_id,rs.service_id,r.name AS resource_name,s.name AS service_name FROM resource_services rs JOIN bookable_resources r ON r.id=rs.resource_id AND r.organization_id=rs.organization_id JOIN service_types s ON s.id=rs.service_id AND s.organization_id=rs.organization_id WHERE rs.organization_id=? ORDER BY r.name,s.name',[$org])->fetchAll();
 }
+
+function managedResourceHours(int $org): array {
+    requireManage($org);
+    return query('SELECT h.id,h.resource_id,h.weekday,h.start_time,h.end_time FROM resource_weekly_hours h JOIN bookable_resources r ON r.id=h.resource_id AND r.organization_id=h.organization_id WHERE h.organization_id=? ORDER BY h.resource_id,h.weekday,h.start_time',[$org])->fetchAll();
+}
+function managedResourceAbsences(int $org): array {
+    requireManage($org);
+    return query('SELECT a.id,a.resource_id,a.absence_date,a.start_time,a.end_time,a.reason FROM resource_absences a JOIN bookable_resources r ON r.id=a.resource_id AND r.organization_id=a.organization_id WHERE a.organization_id=? AND a.absence_date >= DATE_SUB(?, INTERVAL 31 DAY) ORDER BY a.absence_date DESC,a.resource_id,a.start_time',[$org,(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')])->fetchAll();
+}

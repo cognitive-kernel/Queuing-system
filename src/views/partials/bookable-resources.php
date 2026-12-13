@@ -16,6 +16,28 @@
 <?php foreach($resourceServices as $link):if((int)$link['resource_id']!==(int)$resource['id'])continue;?>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="service_id" value="<?=esc($link['service_id'])?>"><span>خدمت: <?=esc($link['service_name'])?></span><button class="btn secondary" name="action" value="resource_service_detach">حذف ارتباط</button></form>
 <?php endforeach;?>
+<h3>ساعات کاری مستقل منبع</h3>
+<p>اگر ساعت اختصاصی تعیین نشده باشد، این منبع از تقویم واحد پیروی می‌کند. پس از تعریف اولین ساعت هفتگی، فقط بازه‌های تعریف‌شده مجاز هستند. برای بازگشت به تقویم واحد، همه ساعات اختصاصی را حذف کنید.</p>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>">
+<label>روز هفته<select name="weekday"><?php foreach([0=>'شنبه',1=>'یکشنبه',2=>'دوشنبه',3=>'سه‌شنبه',4=>'چهارشنبه',5=>'پنجشنبه',6=>'جمعه'] as $day=>$dayName):?><option value="<?=$day?>"><?=esc($dayName)?></option><?php endforeach;?></select></label>
+<label>شروع<input type="time" name="start" required></label><label>پایان<input type="time" name="end" required></label>
+<button name="action" value="resource_hours_add">افزودن ساعت کاری</button></form>
+<?php foreach($resourceHours as $hours):if((int)$hours['resource_id']!==(int)$resource['id'])continue;?>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="row_id" value="<?=esc($hours['id'])?>">
+<span><?=esc([0=>'شنبه',1=>'یکشنبه',2=>'دوشنبه',3=>'سه‌شنبه',4=>'چهارشنبه',5=>'پنجشنبه',6=>'جمعه'][(int)$hours['weekday']])?> — <?=esc(substr($hours['start_time'],0,5))?> تا <?=esc(substr($hours['end_time'],0,5))?></span>
+<button class="btn secondary" name="action" value="resource_hours_delete">حذف ساعت</button></form>
+<?php endforeach;?>
+<h3>تعطیلی / عدم دسترسی منبع</h3>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>">
+<label>تاریخ شمسی<div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc((new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div></label>
+<label>شروع<input type="time" name="start" required></label><label>پایان<input type="time" name="end" required></label>
+<label>علت<input name="reason" maxlength="250"></label>
+<button name="action" value="resource_absence_add">ثبت تعطیلی</button></form>
+<?php foreach($resourceAbsences as $absence):if((int)$absence['resource_id']!==(int)$resource['id'])continue;?>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="row_id" value="<?=esc($absence['id'])?>">
+<span><?=esc(\Queue\Domain\PersianDate::format($absence['absence_date']))?> — <?=esc(substr($absence['start_time'],0,5))?> تا <?=esc(substr($absence['end_time'],0,5))?> <?=esc($absence['reason'])?></span>
+<button class="btn secondary" name="action" value="resource_absence_delete">حذف تعطیلی</button></form>
+<?php endforeach;?>
 </details><?php endforeach;?>
 <?php if($bookableResources && $serviceTypes):?>
 <h3>اختصاص منبع به خدمت</h3><form method="post" class="inline-form"><?=csrfField()?>

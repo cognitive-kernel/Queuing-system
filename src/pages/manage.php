@@ -32,7 +32,7 @@ declare(strict_types=1);
    if($action==='referral_policy_save'){checkCsrf();saveReferralPolicy($org,$_POST);flash('ok','سیاست ارجاع ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if($action==='absence_case_contact'){checkCsrf();recordAbsenceCaseContact($org,$_POST);flash('ok','نتیجه تماس ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['specialty_create','specialty_edit','specialty_enable','specialty_disable','specialty_assign','specialty_unassign'],true)){checkCsrf();manageSpecialty($org,$action,$_POST);flash('ok','تخصص واحد ثبت شد.');redirect(route('manage',['org'=>$org]));}
-   if(in_array($action,['resource_create','resource_edit','resource_enable','resource_disable','resource_service_attach','resource_service_detach'],true)){checkCsrf();manageBookableResource($org,$action,$_POST);flash('ok','منبع قابل رزرو ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if(in_array($action,['resource_create','resource_edit','resource_enable','resource_disable','resource_service_attach','resource_service_detach','resource_hours_add','resource_hours_delete','resource_absence_add','resource_absence_delete'],true)){checkCsrf();manageBookableResource($org,$action,$_POST);flash('ok','منبع قابل رزرو ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if($action==='provider_service_save'){checkCsrf();saveProviderService($org,$_POST);flash('ok','تعرفه ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['service_create','service_edit','service_enable','service_disable'],true)){checkCsrf();manageServiceType($org,$action,$_POST);flash('ok','خدمت ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['break_create','break_edit','break_delete'],true)){checkCsrf();changeOrganizationBreak($org,$action,$_POST);flash('ok','زمان استراحت ثبت شد.');redirect(route('manage',['org'=>$org]));}
@@ -67,6 +67,8 @@ $specialties=managedSpecialties($org);
 $providerSpecialties=managedProviderSpecialties($org);
 $bookableResources=managedBookableResources($org);
 $resourceServices=managedResourceServices($org);
+$resourceHours=managedResourceHours($org);
+$resourceAbsences=managedResourceAbsences($org);
 $referralPolicy=referralPolicy($org);
 $providerServices=managedProviderServices($org);
 $providerSchedules=managedProviderSchedules($org);

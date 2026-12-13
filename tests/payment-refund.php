@@ -20,6 +20,9 @@ $organization=0;
 $customer=0;
 $slot=0;
 $payment=0;
+$paidBooking=0;
+$paidPayment=0;
+$orphanPayment=0;
 try {
     query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Refund regression','refund-'.$suffix]);
     $organization=(int)$pdo->lastInsertId();
@@ -65,10 +68,74 @@ try {
     refundAssert($runRefund($payment,30000,'final-'.$suffix)!==0,'duplicate full refund rejected');
     refundAssert((int)query('SELECT COUNT(*) FROM booking_payment_refunds WHERE payment_id=?',[$payment])->fetchColumn()===2,
         'duplicate refund leaves immutable ledger unchanged');
+    // Paid bookings retain their appointment and occupied slot when money
+    // is refunded: financial status is independent from booking cancellation.
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',
+        [$slot,$customer,50000,strtoupper(bin2hex(random_bytes(8)))]);
+    $paidBooking=(int)$pdo->lastInsertId();
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,booking_id,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,'zarinpal',?,50000,100,50000,'paid',?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$organization,$customer,$slot,$organization,
+         'test-only-no-key',$paidBooking,'paid-verified-ref']);
+    $paidPayment=(int)$pdo->lastInsertId();
+    refundAssert($runRefund($paidPayment,20000,'paid-partial-'.$suffix)===0,
+        'partial paid-booking refund recorded');
+    refundAssert(query('SELECT status FROM booking_payment_intents WHERE id=?',[$paidPayment])->fetchColumn()==='paid',
+        'partially refunded booked payment remains paid with separate refund ledger');
+    refundAssert($runRefund($paidPayment,30000,'paid-final-'.$suffix)===0,
+        'full paid-booking refund recorded');
+    refundAssert(query('SELECT status FROM booking_payment_intents WHERE id=?',[$paidPayment])->fetchColumn()==='refunded',
+        'full refund of a booked payment changes financial status');
+    refundAssert(query('SELECT status FROM bookings WHERE id=?',[$paidBooking])->fetchColumn()==='confirmed',
+        'external refund does not silently cancel the appointment');
+    refundAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,
+        'full booked refund does not silently release capacity');
+    refundAssert($runRefund($paidPayment,1,'paid-extra-'.$suffix)!==0,
+        'additional refund rejected after full paid-booking refund');
+
+    $runAudit=static function(int $id): array {
+        $command=escapeshellarg(PHP_BINARY).' '.
+            escapeshellarg(dirname(__DIR__).'/bin/audit-booking-finances.php').' '.
+            escapeshellarg((string)$id).' 2>&1';
+        $output=[];
+        exec($command,$output,$exitCode);
+        refundAssert($exitCode===0,'tenant finance audit command exits successfully');
+        $result=json_decode(implode("\n",$output),true,512,JSON_THROW_ON_ERROR);
+        refundAssert(is_array($result),'finance audit returns valid JSON');
+        return $result;
+    };
+    $report=$runAudit($organization);
+    refundAssert($report['organization_id']===$organization && $report['read_only']===true,
+        'finance audit scopes the report to the requested organization');
+    refundAssert($report['summary']['refunded_count']===2 &&
+        $report['summary']['critical_count']===0 &&
+        $report['amounts']['refunded_irr']===100000 &&
+        $report['amounts']['net_verified_irr']===0,
+        'finance audit reconciles full verified refunds');
+
+    // Flag verified charges without a booking for operator reconciliation.
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,'zarinpal',?,25000,100,25000,'paid',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$organization,$customer,$slot,$organization,
+         'test-only-no-key','orphan-ref']);
+    $orphanPayment=(int)$pdo->lastInsertId();
+    $report=$runAudit($organization);
+    refundAssert($report['summary']['critical_count']===1 &&
+        in_array('paid_without_booking',$report['findings'][0]['critical'],true),
+        'finance audit highlights verified payment lacking booking');
     echo "Payment refund capacity and ledger checks passed\n";
 } finally {
-    if($payment)query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$payment]);
-    if($payment)query('DELETE FROM booking_payment_intents WHERE id=?',[$payment]);
+    foreach([$payment,$paidPayment,$orphanPayment] as $paymentToDelete) {
+        if($paymentToDelete)query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$paymentToDelete]);
+    }
+    foreach([$payment,$paidPayment,$orphanPayment] as $paymentToDelete) {
+        if($paymentToDelete)query('DELETE FROM booking_payment_intents WHERE id=?',[$paymentToDelete]);
+    }
+    if($paidBooking)query('DELETE FROM bookings WHERE id=?',[$paidBooking]);
     if($organization)query("DELETE FROM audit_logs WHERE organization_id=? AND action='payment.refund.recorded'",[$organization]);
     if($slot)query('DELETE FROM slots WHERE id=?',[$slot]);
     if($customer)query('DELETE FROM users WHERE id=?',[$customer]);

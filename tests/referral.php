@@ -11,7 +11,7 @@ $suffix=bin2hex(random_bytes(6));
 $date=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
 query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Referral test','referral-test-'.$suffix]);
 $org=(int)$pdo->lastInsertId();
-query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',[$suffix,'Test','Manager',password_hash($suffix,PASSWORD_DEFAULT)]);
+query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix,'0912'.substr($suffix,0,7),'Test','Manager',password_hash($suffix,PASSWORD_DEFAULT)]);
 $user=(int)$pdo->lastInsertId();
 $_SESSION=['user_id'=>$user,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$user])->fetchColumn())];
 query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$user,$org]);
@@ -39,8 +39,7 @@ try {
     referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,'rejected changes do not write');
     $service->assign($org,$booking,$provider['B'],true,$provider['A']);
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
-    // A mobile number is required to enqueue an outbound SMS.
-    referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===0,'no SMS for customer without mobile');
+    referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
     echo "Provider referral checks passed\n";
 } finally {

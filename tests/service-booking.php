@@ -1,0 +1,72 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/core.php';
+
+function serviceCheck(bool $ok, string $label): void
+{
+    if (!$ok) throw new RuntimeException($label);
+}
+
+$pdo=db();
+$pdo->beginTransaction();
+try {
+    $suffix=bin2hex(random_bytes(6));
+    $date=(new DateTimeImmutable('+5 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Service A','service-a-'.$suffix]);
+    $org=(int)$pdo->lastInsertId();
+    query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Service B','service-b-'.$suffix]);
+    $otherOrg=(int)$pdo->lastInsertId();
+    query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix,'0912'.substr($suffix,0,7),'Customer','Test',password_hash($suffix,PASSWORD_DEFAULT)]);
+    $user=(int)$pdo->lastInsertId();
+    query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$org,'Provider A','Doctor','Room 1']);
+    $provider=(int)$pdo->lastInsertId();
+    $weekday=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
+    query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$provider,$weekday,'09:00','10:00',1]);
+    query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,?,?)',[$org,'Service test',30,250000]);
+    $service=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',[$provider,$service,300000]);
+    $db=new Queue\Infrastructure\Database($pdo);
+    $bookings=new Queue\Repository\BookingRepository($db);
+    $availability=new Queue\Repository\ProviderAvailabilityRepository($db);
+
+    serviceCheck($bookings->requiresServiceSelection($org),'service selection is required');
+    serviceCheck(!$bookings->requiresServiceSelection($otherOrg),'tenant without offerings uses legacy flow');
+    $selected=$bookings->selectedService($service,$provider,$org);
+    serviceCheck((int)$selected['fee_irr']===300000,'overridden provider fee');
+    serviceCheck((int)$selected['duration_minutes']===30,'service duration');
+    $wrongTenant=false;
+    try{$bookings->selectedService($service,$provider,$otherOrg);}
+    catch(RuntimeException $e){$wrongTenant=$e->getCode()===409;}
+    serviceCheck($wrongTenant,'cross-tenant choice rejected');
+    $missing=false;
+    try{$bookings->selectedService(null,null,$org);}
+    catch(RuntimeException $e){$missing=$e->getCode()===422;}
+    serviceCheck($missing,'missing offering rejected');
+
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$date,'09:00','09:30',2,1,100000]);
+    $slot=(int)$pdo->lastInsertId();
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'provider initially available');
+    $token=bin2hex(random_bytes(32));
+    query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,300000,100,300000,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+        [$token,$org,$user,$slot,$service,$provider,$org,'test-only-encrypted-merchant']);
+    $hold=(int)$pdo->lastInsertId();
+    serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'unpaid hold consumes provider capacity');
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30',$hold),'own hold excluded from confirmation check');
+    query("UPDATE booking_payment_intents SET status='failed' WHERE id=?",[$hold]);
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'released hold restores capacity');
+
+    $ref=strtoupper(bin2hex(random_bytes(8)));
+    $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider);
+    $bookings->recordProviderAssignment($booking,$selected,$user,$org);
+    $stored=query('SELECT fee_irr,service_id,provider_id FROM bookings WHERE id=?',[$booking])->fetch();
+    serviceCheck((int)$stored['fee_irr']===300000 && (int)$stored['service_id']===$service && (int)$stored['provider_id']===$provider,'booking selection and fee persisted');
+    serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'confirmed booking consumes provider capacity');
+    serviceCheck($availability->available($provider,$booking,$date,'09:00','09:30'),'own booking excluded when checking a referral');
+
+    require dirname(__DIR__).'/src/repositories/public-service-offerings.php';
+    $options=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    serviceCheck(count($options)===0,'public page hides full provider');
+    echo "Service/provider booking checks passed\n";
+} finally {
+    $pdo->rollBack();
+}

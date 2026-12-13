@@ -20,9 +20,12 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/provider-services.php';
   require_once dirname(__DIR__).'/services/provider-services.php';
   require_once dirname(__DIR__).'/services/provider-absence-cases.php';
+  require_once dirname(__DIR__).'/repositories/referral-policies.php';
+  require_once dirname(__DIR__).'/services/referral-policies.php';
   $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
   if($method==='POST'){
    rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
+   if($action==='referral_policy_save'){checkCsrf();saveReferralPolicy($org,$_POST);flash('ok','سیاست ارجاع ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if($action==='absence_case_contact'){checkCsrf();recordAbsenceCaseContact($org,$_POST);flash('ok','نتیجه تماس ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if($action==='provider_service_save'){checkCsrf();saveProviderService($org,$_POST);flash('ok','تعرفه ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['service_create','service_edit','service_enable','service_disable'],true)){checkCsrf();manageServiceType($org,$action,$_POST);flash('ok','خدمت ثبت شد.');redirect(route('manage',['org'=>$org]));}
@@ -54,6 +57,7 @@ $scheduling=schedulingPolicy($org);
 $tariffs=organizationTariffs($org);
 $serviceTypes=managedServiceTypes($org);
 $providers=managedProviders($org);
+$referralPolicy=referralPolicy($org);
 $providerServices=managedProviderServices($org);
 $providerSchedules=managedProviderSchedules($org);
 $providerAbsences=managedProviderAbsences($org);

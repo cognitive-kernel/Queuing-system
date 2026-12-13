@@ -46,6 +46,12 @@ function manageProvider(int $org,string $action,array $input): void {
                 if(!is_string($date)||!validDate($date)||$date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))abort(422,'تاریخ نامعتبر است.');
                 query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,providerText($input,'reason',250)]);
                 $absenceId=(int)$pdo->lastInsertId();
+                // Existing queued reminders must be invalidated in the same unit transaction.
+                $impacted=query("SELECT b.id FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN booking_provider_assignments a ON a.booking_id=b.id WHERE s.organization_id=? AND a.provider_id=? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=b.id AND newer.id>a.id) FOR UPDATE",[$org,$id,$date,$end,$start])->fetchAll(PDO::FETCH_COLUMN);
+                foreach($impacted as $bookingId){
+                    query('DELETE FROM booking_reminders WHERE booking_id=?',[(int)$bookingId]);
+                    query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[(int)$bookingId]);
+                }
                 query("INSERT INTO provider_absence_cases(organization_id,booking_id,provider_id,absence_record_id,original_date,original_start,original_end,created_at) SELECT s.organization_id,b.id,a.provider_id,x.id,s.slot_date,s.start_time,s.end_time,UTC_TIMESTAMP() FROM provider_absences x JOIN booking_provider_assignments a ON a.provider_id=x.provider_id JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id JOIN service_providers p ON p.id=a.provider_id AND p.organization_id=s.organization_id WHERE b.status='confirmed' AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id) AND x.id=? AND s.organization_id=?",[$absenceId,$org]);
             }else abort(400,'عملیات نامعتبر');
             }

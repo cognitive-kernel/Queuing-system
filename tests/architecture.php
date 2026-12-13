@@ -75,4 +75,12 @@ if(!str_contains($resourceRepo,'resource_services') ||
    !str_contains($resourceForm,'resource_service_attach')) {
     throw new RuntimeException('Resources must be tenant-scoped and capacity-aware');
 }
+// The SMS worker must check the supersession marker and current appointment
+// state immediately before attempting any external provider dispatch.
+$smsWorker=file_get_contents($root.'/bin/send-booking-sms.php');
+if(!str_contains($smsWorker,'booking_status') ||
+   !str_contains($smsWorker,"'superseded_at'") && !str_contains($smsWorker,"n.superseded_at") ||
+   !str_contains($smsWorker,'$dispatchStarted=true;')) {
+    throw new RuntimeException('SMS worker must revalidate cancellation and supersession before dispatch');
+}
 echo "Architecture checks passed\n";

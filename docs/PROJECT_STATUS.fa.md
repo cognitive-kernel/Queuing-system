@@ -266,3 +266,8 @@ migration 023، نسخه‌های افزایشی تعرفه واحد با تار
 ## M06/M07 — جلوگیری از ارسال اعلان قدیمی پس از لغو یا انتقال (۱۳ دسامبر ۲۰۲۶)
 - BookingRepository::supersedeAppointmentNotifications در تراکنش رزرو، اعلان‌های ارسال‌نشده created/move/reassigned/absence/reminder/legacy را با superseded_at غیرقابل ارسال می‌کند؛ اعلان‌های قبلاً ارسال‌شده حذف یا بازنویسی نمی‌شوند. BookingMutationService آن را برای cancel و move صدا می‌زند و پیام جدید در لغو مدیر پس از بی‌اعتبارسازی ثبت می‌شود.
 - تست MySQL service-flow برای صف شدن اعلان created و لغو نوبت، بررسی superseded_at اضافه شد. هیچ migration لازم نیست؛ فرض لازم این است که worker پیامک ستون superseded_at را رعایت کند (طبق قرارداد موجود). ارسال واقعی SMS و تمام سناریوهای همزمانی/درگاه پرداخت همچنان نیازمند آزمون است و نسخه نهایی اعلام نمی‌شود. نتیجه CI این commit باید بررسی شود.
+
+
+## M07 — بازبینی وضعیت نوبت پیش از ارسال پیامک (۱۳ دسامبر ۲۰۲۶)
+- در bin/send-booking-sms.php پس از resolve کردن integration و بلافاصله پیش از آغاز فراخوانی سرویس بیرونی، وضعیت superseded_at اعلان و وضعیت فعلی نوبت دوباره خوانده می‌شود؛ اعلان created/move/reassigned/reminder برای نوبت غیرتأییدشده و cancel برای نوبت غیرلغوشده بدون ارسال fail/supersede می‌شود. از شمارنده تلاش همان claim استفاده می‌شود و وضعیت ارسال نامشخص بعد از آغاز درخواست همچنان به reconciliation سپرده می‌شود.
+- تست معماری برای وجود guard وضعیت صف و booking افزوده شد؛ تست CI بعد از commit لازم است. این بازبینی، race کامل در فاصله کوتاه بین آخرین SELECT و dispatch بیرونی را حذف نمی‌کند؛ تحقق تضمین قوی‌تر به lease/transactional dispatch protocol و هماهنگی provider نیاز دارد. تست واقعی SMS و بار و امنیت هنوز باز هستند. بدون migration.

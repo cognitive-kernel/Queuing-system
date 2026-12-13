@@ -44,6 +44,19 @@ try {
     $bookings=new Queue\Repository\BookingRepository($db);
     $availability=new Queue\Repository\ProviderAvailabilityRepository($db);
     $resources=new Queue\Repository\ResourceAvailabilityRepository($db);
+    // Dedicated operating hours and dated closures must limit the physical
+    // resource independently of the provider's general schedule.
+    $weekdayResource=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'no resource schedule inherits unit hours');
+    query('INSERT INTO resource_weekly_hours(organization_id,resource_id,weekday,start_time,end_time) VALUES(?,?,?,?,?)',[$org,$chair,$weekdayResource,'09:00','09:30']);
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource available inside its own work interval');
+    serviceCheck(!$resources->available($chair,0,$date,'09:30','10:00'),'resource unavailable outside dedicated hours');
+    query('INSERT INTO resource_absences(organization_id,resource_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'09:15','09:45','Maintenance']);
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'partial closure blocks overlap');
+    query('DELETE FROM resource_absences WHERE resource_id=?',[$chair]);
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource becomes available after closure removal');
+    $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
+    serviceCheck(!$resources->available($chair,0,$otherDate,'09:00','09:30'),'dedicated calendar blocks undefined weekdays');
     serviceCheck($resources->requiresResource($org,$service),'service requires linked resource');
     serviceCheck($resources->qualified($org,$service,$chair)!==null,'local service resource qualified');
     $wrongResource=false;

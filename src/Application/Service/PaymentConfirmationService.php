@@ -25,7 +25,7 @@ final class PaymentConfirmationService
              WHERE id=?",
             [$reference,$intent['id']]
         );
-        if ($intent['purpose']==='booking' && $slot && (int)$slot['booked_count']>0) {
+        if (($intent['purpose']??'booking')==='booking' && $slot && (int)$slot['booked_count']>0) {
             if (!$this->bookings->releaseCapacity((int)$slot['id'])) {
                 throw new \RuntimeException('Verified payment hold capacity release failed');
             }

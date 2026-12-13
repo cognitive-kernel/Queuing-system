@@ -41,6 +41,7 @@ final class PaymentConfirmationService
             // Provider checks are enforced at settlement, retaining the already verified bank amount.
             $choice=null;
             if ($locked['service_id']!==null || $locked['provider_id']!==null) {
+                $choiceValid=true;
                 try {
                     $choice=$this->bookings->selectedService(
                         $locked['service_id']===null?null:(int)$locked['service_id'],
@@ -52,6 +53,9 @@ final class PaymentConfirmationService
                         throw new \DomainException('Provider unavailable');
                     }
                 } catch (\Throwable $exception) {
+                    $choiceValid=false;
+                }
+                if (!$choiceValid) {
                     $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
                     $connection->commit();
                     throw new \DomainException('Verified payment requires provider reconciliation');

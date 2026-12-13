@@ -141,8 +141,10 @@ try {
     $balance=$reception->balance($paidBooking,50000);
     refundAssert($balance['received_irr']===30000 && $balance['balance_irr']===20000,
         'multiple verified installments and full refund are aggregated correctly');
-    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason,actor_id) VALUES(?,?,?,?,?)',
-        [$secondPayment,10000,'second-partial-'.$suffix,'test second refund',$customer]);
+    // Financial event ledger deliberately does not store a user actor_id;
+    // the external refund proof is its unique provider reference.
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$secondPayment,10000,'second-partial-'.$suffix,'test second refund']);
     $balance=$reception->balance($paidBooking,50000);
     refundAssert($balance['received_irr']===20000 && $balance['balance_irr']===30000,
         'refund of second installment is counted exactly once');

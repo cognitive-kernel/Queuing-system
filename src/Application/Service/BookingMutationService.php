@@ -55,6 +55,17 @@ final class BookingMutationService
                     \abort(409,'سابقه تخصیص ارائه‌دهنده ناقص است.');
                 }
             }
+            // No implicit migration of monetary receipts or discounts.
+            if ($action === 'move' && $this->database->query(
+                'SELECT id FROM reception_receipts WHERE booking_id=? LIMIT 1',[$id]
+            )->fetchColumn()) {
+                \abort(409,'دریافت ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
+            }
+            if ($action === 'move' && $this->database->query(
+                'SELECT id FROM reception_discounts WHERE booking_id=? LIMIT 1',[$id]
+            )->fetchColumn()) {
+                \abort(409,'تخفیف ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
+            }
             // Moves cannot migrate an outstanding payment or settled amount to a
             // different time without a financial re-authorization protocol.
             if ($action === 'move' && $this->database->query(

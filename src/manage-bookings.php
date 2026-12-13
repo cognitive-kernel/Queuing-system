@@ -22,14 +22,26 @@ function manageBooking(int $org): void {
     if(!$id)abort(422,'شناسه نوبت نامعتبر است.');
     $bookings[]=$id;
    }
-   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assignMany($org,$bookings,$provider);
+   $expected=$_POST['expected_provider']??null;
+   if(!is_array($expected))abort(422,'نسخه تخصیص نامعتبر است.');
+   $expectedIds=[];
+   foreach($bookings as $bookingId){
+    $raw=$expected[$bookingId]??null;
+    if(!is_scalar($raw) || !preg_match('/^(0|[1-9][0-9]*)$/D',(string)$raw))abort(422,'نسخه تخصیص نامعتبر است.');
+    $expectedIds[$bookingId]=(int)$raw;
+   }
+   $consent=($_POST['customer_consent']??'')==='1';
+   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assignMany($org,$bookings,$provider,true,$consent,$expectedIds);
    flash('ok','ارجاع گروهی ثبت شد.');redirect(route('manage-bookings',['org'=>$org]));
   }
   if ($action==='assign_provider') {
    checkCsrf();
    $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
    if(!$provider)abort(422,'ارائه‌دهنده نامعتبر است.');
-   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign($org,$id,$provider);
+   $expected=filter_var($_POST['expected_provider']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
+   if($expected===false || $expected===null)abort(422,'نسخه تخصیص نامعتبر است.');
+   $consent=($_POST['customer_consent']??'')==='1';
+   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign($org,$id,$provider,$consent,(int)$expected);
    flash('ok','ارائه‌دهنده تخصیص یافت.');redirect(route('manage-bookings',['org'=>$org]));
   }
   if ($action==='discount_policy') {

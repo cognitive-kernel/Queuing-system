@@ -17,12 +17,14 @@ final class ProviderAvailabilityRepository
         if(!$capacity) return false;
         if($this->db->query('SELECT id FROM provider_absences WHERE provider_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',[$provider,$date,$end,$start])->fetchColumn()) return false;
         $rows=$this->db->query("SELECT s.start_time,s.end_time FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.id<>? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS (SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=a.booking_id AND newer.id>a.id)",[$provider,$booking,$date,$end,$start])->fetchAll();
-        // Include unfinished payment holds in provider occupancy. Holds are
-        // released by payment expiry/reconciliation workers, not by TTL alone.
+        // A verified payment in review remains a liability but its capacity
+        // must not be reserved forever. Only unresolved, unverified holds
+        // occupy the provider's future schedule.
         $holds=$this->db->query(
             "SELECT s.start_time,s.end_time FROM booking_payment_intents i
              JOIN slots s ON s.id=i.slot_id
              WHERE i.provider_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
+             AND i.paid_at IS NULL
              AND (? IS NULL OR i.id<>?) AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
             [$provider,$excludeIntent,$excludeIntent,$date,$end,$start]
         )->fetchAll();

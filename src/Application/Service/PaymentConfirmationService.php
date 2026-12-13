@@ -38,7 +38,14 @@ final class PaymentConfirmationService
                 $connection->commit();
                 throw new \DomainException('Verified payment requires operator resolution');
             }
-            $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))));
+            $choice=$this->bookings->selectedService($locked['service_id']===null?null:(int)$locked['service_id'],$locked['provider_id']===null?null:(int)$locked['provider_id'],(int)$locked['organization_id']);
+            if ($choice && ((int)$choice['duration_minutes'] !== (int)((strtotime('1970-01-01 '.$slot['end_time'].' UTC')-strtotime('1970-01-01 '.$slot['start_time'].' UTC'))/60) || !(new \Queue\Repository\ProviderAvailabilityRepository($this->db))->available((int)$choice['provider_id'],0,$slot['slot_date'],$slot['start_time'],$slot['end_time']))) {
+                $this->db->query("UPDATE booking_payment_intents SET status='review',provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP()) WHERE id=?",[$reference,$locked['id']]);
+                $connection->commit();
+                throw new \DomainException('Verified payment requires provider reconciliation');
+            }
+            $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))),$choice?(int)$choice['service_id']:null,$choice?(int)$choice['provider_id']:null);
+            if ($choice) $this->bookings->recordProviderAssignment($booking,$choice,(int)$locked['customer_id'],(int)$locked['organization_id']);
             $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
             $this->bookings->enqueueNotification($booking,'created',$slot['slot_date'],$slot['start_time']);
             $this->bookings->scheduleReminder($booking);

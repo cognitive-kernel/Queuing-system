@@ -62,6 +62,48 @@ function manageBookableResource(int $org,string $action,array $input): void {
                     query('DELETE FROM resource_services WHERE organization_id=? AND resource_id=? AND service_id=?',[$org,$id,$service]);
                 }
             }
+        }elseif(in_array($action,['resource_hours_add','resource_hours_delete','resource_absence_add','resource_absence_delete'],true)){
+            $id=filter_var($input['resource_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+            if(!$id||!query('SELECT id FROM bookable_resources WHERE id=? AND organization_id=? FOR UPDATE',[$id,$org])->fetchColumn())
+                abort(404,'منبع این واحد یافت نشد.');
+            if(str_ends_with($action,'_delete')){
+                $row=filter_var($input['row_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$row)abort(422,'شناسه بازه نامعتبر است.');
+                if(resourceHasFutureAllocations($id))abort(409,'برای حذف زمان منبع ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
+                if($action==='resource_hours_delete')
+                    $changed=query('DELETE FROM resource_weekly_hours WHERE id=? AND resource_id=? AND organization_id=?',[$row,$id,$org])->rowCount();
+                else
+                    $changed=query('DELETE FROM resource_absences WHERE id=? AND resource_id=? AND organization_id=?',[$row,$id,$org])->rowCount();
+                if($changed!==1)abort(404,'بازه یافت نشد.');
+            }else{
+                $start=$input['start']??null;
+                $end=$input['end']??null;
+                if(!is_string($start)||!is_string($end)||!validTime($start)||!validTime($end)||$start >= $end)
+                    abort(422,'بازه زمانی منبع نامعتبر است.');
+                if($action==='resource_hours_add'){
+                    $day=filter_var($input['weekday']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>6]]);
+                    if($day===false)abort(422,'روز هفته نامعتبر است.');
+                    if(resourceHasFutureAllocations($id))abort(409,'برای تغییر برنامه هفتگی ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
+                    if(query('SELECT id FROM resource_weekly_hours WHERE resource_id=? AND weekday=? AND start_time<? AND end_time>? LIMIT 1',[$id,$day,$end,$start])->fetchColumn())
+                        abort(409,'ساعات منبع همپوشانی دارند.');
+                    query('INSERT INTO resource_weekly_hours(organization_id,resource_id,weekday,start_time,end_time) VALUES(?,?,?,?,?)',[$org,$id,$day,$start,$end]);
+                }else{
+                    $date=$input['date']??null;
+                    if(!is_string($date)||!validDate($date)||
+                        $date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))
+                        abort(422,'تاریخ تعطیلی منبع نامعتبر است.');
+                    if(query('SELECT id FROM resource_absences WHERE resource_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',[$id,$date,$end,$start])->fetchColumn())
+                        abort(409,'بازه تعطیلی منبع تکراری یا همپوشان است.');
+                    // Prevent silently invalidating already confirmed appointments
+                    // or unresolved bank holds. Emergency closure workflow remains separate.
+                    if(query("SELECT 1 FROM bookings bk JOIN slots sl ON sl.id=bk.slot_id WHERE bk.resource_id=? AND bk.status='confirmed' AND sl.slot_date=? AND sl.start_time<? AND sl.end_time>? LIMIT 1",[$id,$date,$end,$start])->fetchColumn()
+                       ||query("SELECT 1 FROM booking_payment_intents i JOIN slots sl ON sl.id=i.slot_id WHERE i.resource_id=? AND i.status IN ('held','requesting','awaiting','verifying','review') AND i.paid_at IS NULL AND sl.slot_date=? AND sl.start_time<? AND sl.end_time>? LIMIT 1",[$id,$date,$end,$start])->fetchColumn())
+                        abort(409,'منبع دارای نوبت در این بازه است؛ ابتدا نوبت‌ها را تعیین تکلیف کنید.');
+                    $reason=$input['reason']??'';
+                    if(!is_string($reason)||mb_strlen(trim($reason))>250)abort(422,'علت تعطیلی نامعتبر است.');
+                    query('INSERT INTO resource_absences(organization_id,resource_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?,?)',[$org,$id,$date,$start,$end,trim($reason)]);
+                }
+            }
         }else abort(422,'عملیات منبع نامعتبر است.');
         audit('resource.'.$action,$org,['resource_id'=>$id]);
         $pdo->commit();

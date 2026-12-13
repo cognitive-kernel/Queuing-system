@@ -85,20 +85,23 @@ final class ReceptionService
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
         $manual=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_receipts WHERE booking_id=?',[$booking])->fetchColumn();
         // Include every server-verified bank payment linked to this booking,
-        // not an arbitrary first intent. Refunds remain immutable rows and
-        // must be deducted from the corresponding verified payment only.
+        // not an arbitrary first intent. Group refunds by payment before
+        // totaling, so multiple refund rows cannot multiply a bank charge.
+        // Apply booking scope before grouping instead of aggregating the
+        // entire refund ledger for every reception balance request.
         $payment=$this->db->query(
-            "SELECT COALESCE(SUM(p.payable_irr),0) AS online_irr,
-                    COALESCE(SUM(COALESCE(r.refunded_irr,0)),0) AS refunded_irr
-             FROM booking_payment_intents p
-             LEFT JOIN (
-                 SELECT payment_id,SUM(amount_irr) AS refunded_irr
-                 FROM booking_payment_refunds
-                 GROUP BY payment_id
-             ) r ON r.payment_id=p.id
-             WHERE p.booking_id=? AND p.paid_at IS NOT NULL
-               AND p.provider_reference IS NOT NULL
-               AND p.status IN ('paid','refunded')",[$booking]
+            "SELECT COALESCE(SUM(t.payable_irr),0) AS online_irr,
+                    COALESCE(SUM(t.refunded_irr),0) AS refunded_irr
+             FROM (
+                 SELECT p.id,p.payable_irr,
+                        COALESCE(SUM(r.amount_irr),0) AS refunded_irr
+                 FROM booking_payment_intents p
+                 LEFT JOIN booking_payment_refunds r ON r.payment_id=p.id
+                 WHERE p.booking_id=? AND p.paid_at IS NOT NULL
+                   AND p.provider_reference IS NOT NULL
+                   AND p.status IN ('paid','refunded')
+                 GROUP BY p.id,p.payable_irr
+             ) t",[$booking]
         )->fetch();
         return SettlementBalance::calculate(
             $fee,$discount,(int)$payment['online_irr'],$manual,(int)$payment['refunded_irr']

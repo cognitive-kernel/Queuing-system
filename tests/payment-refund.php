@@ -116,6 +116,18 @@ try {
         $report['amounts']['net_verified_irr']===0,
         'finance audit reconciles full verified refunds');
 
+    // Financial installments are allowed per booking; each payment keeps
+    // its own immutable proof and refund ledger. Guard the schema contract.
+    refundAssert((int)query(
+        "SELECT COUNT(*) FROM information_schema.statistics
+         WHERE table_schema=DATABASE() AND table_name='booking_payment_intents'
+           AND column_name='booking_id' AND non_unique=0"
+    )->fetchColumn()===0,'booking payment foreign key no longer unique');
+    refundAssert((int)query(
+        "SELECT COUNT(*) FROM information_schema.statistics
+         WHERE table_schema=DATABASE() AND table_name='booking_payment_intents'
+           AND column_name='booking_id' AND non_unique=1"
+    )->fetchColumn()>=1,'booking payment lookup remains indexed');
     // A second verified bank installment on the same booking must be included
     // in the reception ledger without multiplying the refund from the first.
     query("INSERT INTO booking_payment_intents

@@ -89,4 +89,12 @@ if(!str_contains($smsWorker,"IF(superseded_at IS NOT NULL OR attempts>=5,'failed
    !str_contains($smsWorker,'WHERE id=? AND status=\'sending\'')) {
     throw new RuntimeException('Superseded SMS must not be requeued after pre-dispatch failures');
 }
+// Display cursors are tenant/display-scoped and must never be allowed to
+// advance beyond the maximum committed event for this display.
+$displayRepository=file_get_contents($root.'/src/Application/Repository/DisplayRepository.php');
+if(!str_contains($displayRepository,'MAX(e.id)') ||
+   !str_contains($displayRepository,'strlen($cursor)>strlen($latest)') ||
+   !str_contains($displayRepository,'strcmp($cursor,$latest)>0')) {
+    throw new RuntimeException('Display cursor must be bounded by visible events');
+}
 echo "Architecture checks passed\n";

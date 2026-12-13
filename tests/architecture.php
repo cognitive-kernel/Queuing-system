@@ -24,4 +24,8 @@ foreach(glob($root.'/public/assets/pages/*.css') as $path){
 foreach(glob($root.'/src/views/partials/*.php') as $path){
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',file_get_contents($path)))throw new RuntimeException("Data access in partial: ".$path);
 }
+$managed=file_get_contents($root.'/src/repositories/managed-bookings.php');
+if (!str_contains($managed,"new DateTimeZone('Asia/Tehran')")) {
+    throw new RuntimeException('Managed booking list must use Tehran business date');
+}
 echo "Architecture checks passed\n";

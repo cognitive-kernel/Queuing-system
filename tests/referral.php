@@ -38,6 +38,7 @@ try {
     $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,0),409);
     referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,'rejected changes do not write');
     $service->assign($org,$booking,$provider['B'],true,$provider['A']);
+    // Replayed stale assignment must not create another history row.
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);

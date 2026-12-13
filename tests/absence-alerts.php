@@ -41,6 +41,18 @@ try{
     alertAssert((bool)query("SELECT superseded_at FROM booking_sms_outbox WHERE id=?",[$alert['id']])->fetchColumn(),'unsent alert superseded after absence deletion');
     alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder restored after absence deletion');
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'original absence case preserved after deletion');
+    // A customer cancellation invalidates stale notifications without
+    // erasing the persisted absence case or inventing a bank refund.
+    require_once dirname(__DIR__).'/src/services/customer-cancellation.php';
+    $repository->enqueueNotification($booking,'reassigned',$date,'09:00');
+    $reassignment=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
+    $warning=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
+    query("UPDATE booking_sms_outbox SET superseded_at=NULL,status='pending' WHERE id=?",[$warning]);
+    cancelCustomerBooking($booking,$user);
+    alertAssert((bool)query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$reassignment])->fetchColumn(),'cancellation supersedes reassignment message');
+    alertAssert((bool)query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$warning])->fetchColumn(),'cancellation supersedes absence message');
+    alertAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===0,'cancellation releases slot capacity');
+    alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'cancellation preserves historical absence case');
     echo "Emergency absence notification checks passed\n";
 } finally {
     query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);

@@ -1,4 +1,4 @@
-<section class="panel"><h2>انواع خدمات</h2><p>تعریف اولیه خدمات؛ هنوز در محاسبه رزرو مشتری اعمال نمی‌شود.</p>
+<section class="panel"><h2>انواع خدمات</h2><p>خدمت فعال، پس از اتصال به ارائه‌دهنده فعال، در رزرو جدید نمایش داده می‌شود. در نسخه فعلی مدت خدمت باید با مدت بازه تقویم واحد برابر باشد؛ تغییر تعرفه روی سوابق ثبت‌شده اثر ندارد.</p>
 <form method="post" class="inline-form"><?=csrfField()?>
 <label>نام خدمت<input name="name" maxlength="150" required></label>
 <label>مدت (دقیقه)<input type="number" name="duration_minutes" min="5" max="240" required></label>

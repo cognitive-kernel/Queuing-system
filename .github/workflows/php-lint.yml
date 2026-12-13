@@ -38,6 +38,15 @@ jobs:
           mysql --default-character-set=utf8mb4 -h 127.0.0.1 -u root -ptest-root-only queue_specialty_upgrade < database/migrations/040_provider_specialties.sql
           actual=$(mysql --default-character-set=utf8mb4 -N -B -h 127.0.0.1 -u root -ptest-root-only queue_specialty_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM provider_specialties),':',(SELECT COUNT(*) FROM provider_specialty_assignments),':',(SELECT COUNT(*) FROM provider_specialties WHERE name='کاشت ناخن'))")
           test "$actual" = "3:4:2"
+      - name: Validate migration 045 against legacy linked payment data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/045_booking_payment_legacy_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/012_payment_intents.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "INSERT INTO booking_payment_intents (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(REPEAT('a',64),1,1,1,1,1,'zarinpal','fixture',100,100,100,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/045_multiple_booking_payments.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "INSERT INTO booking_payment_intents (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(REPEAT('b',64),1,1,1,1,1,'zarinpal','fixture',100,100,100,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM booking_payment_intents WHERE booking_id=1),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='queue_payment_upgrade' AND table_name='booking_payment_intents' AND column_name='booking_id' AND non_unique=0),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema='queue_payment_upgrade' AND table_name='booking_payment_intents' AND column_name='booking_id' AND non_unique=1))")
+          test "$actual" = "2:0:1"
       - run: php tests/mysql.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php

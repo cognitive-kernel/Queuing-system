@@ -59,6 +59,22 @@ try {
     query("UPDATE booking_payment_intents SET status='failed' WHERE id=?",[$hold]);
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'released hold restores capacity');
 
+    // Exercise the post-verification reconciliation path independently of
+    // the external bank HTTP call: the verified charge must be recorded,
+    // and both slot and provider capacity must be released atomically.
+    query("UPDATE booking_payment_intents SET status='verifying' WHERE id=?",[$hold]);
+    query('UPDATE slots SET booked_count=2 WHERE id=?',[$slot]);
+    $confirmation=new Queue\Service\PaymentConfirmationService(
+        $db,$bookings,new Queue\Payment\ZarinpalGateway()
+    );
+    $reviewMethod=(new ReflectionClass($confirmation))->getMethod('recordVerifiedReview');
+    $reviewMethod->invoke($confirmation,['id'=>$hold],'123456789',['id'=>$slot,'booked_count'=>2]);
+    $verified=query('SELECT status,provider_reference,paid_at FROM booking_payment_intents WHERE id=?',[$hold])->fetch();
+    serviceCheck($verified['status']==='review' && $verified['provider_reference']==='123456789' && $verified['paid_at']!==null,'verified review preserves bank proof');
+    serviceCheck((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,'verified review releases its slot hold');
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'verified review releases provider occupancy');
+
+
     $ref=strtoupper(bin2hex(random_bytes(8)));
     $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider);
     $bookings->recordProviderAssignment($booking,$selected,$user,$org);

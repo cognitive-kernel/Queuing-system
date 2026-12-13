@@ -126,6 +126,7 @@ final class BookingMutationService
                 }
                 $this->repository->move($id,$new);
                 $actor=\currentUser();
+                if (!$actor || !isset($actor['id'])) \abort(403,'کاربر مجاز یافت نشد.');
                 $this->database->query(
                     'INSERT INTO booking_move_history(organization_id,booking_id,old_slot_id,new_slot_id,provider_id,changed_by,changed_at)
                      VALUES(?,?,?,?,?,?,UTC_TIMESTAMP())',

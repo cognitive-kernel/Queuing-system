@@ -98,7 +98,6 @@ CREATE TABLE bookings (
  FOREIGN KEY(slot_id) REFERENCES slots(id) ON DELETE RESTRICT,
  FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE RESTRICT,
  INDEX idx_customer (customer_id, status),
- INDEX idx_booking_service_provider (provider_id,service_id),
  INDEX idx_bookings_slot (slot_id, status)
 ) ENGINE=InnoDB;
 
@@ -555,6 +554,14 @@ CREATE TABLE provider_services (
  FOREIGN KEY(service_id) REFERENCES service_types(id),
  CHECK(fee_override_irr<=1000000000000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE bookings
+ ADD CONSTRAINT fk_booking_service FOREIGN KEY (service_id) REFERENCES service_types(id),
+ ADD CONSTRAINT fk_booking_provider FOREIGN KEY (provider_id) REFERENCES service_providers(id);
+ALTER TABLE booking_payment_intents
+ ADD CONSTRAINT fk_payment_service FOREIGN KEY (service_id) REFERENCES service_types(id),
+ ADD CONSTRAINT fk_payment_provider FOREIGN KEY (provider_id) REFERENCES service_providers(id);
+
 
 CREATE TABLE provider_absence_cases (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

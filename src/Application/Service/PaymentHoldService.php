@@ -28,6 +28,15 @@ final class PaymentHoldService
             $policy=($this->policy)($request->organizationId);
             $choice=$this->bookings->selectedService($request->serviceId,$request->providerId,$request->organizationId);
             if ($choice && (int)$choice['duration_minutes'] !== (int)((strtotime('1970-01-01 '.$selected['end'].' UTC')-strtotime('1970-01-01 '.$request->time.' UTC'))/60)) \abort(409,'مدت خدمت با بازه نوبت سازگار نیست.');
+            $resources=new \Queue\Repository\ResourceAvailabilityRepository($this->database);
+            if ($choice) {
+                $resources->qualified($request->organizationId,(int)$choice['service_id'],$request->resourceId);
+                if ($request->resourceId!==null && !$resources->available($request->resourceId,0,$request->date,$request->time,$selected['end'])) {
+                    \abort(409,'منبع انتخاب‌شده در این زمان ظرفیت ندارد.');
+                }
+            } elseif ($request->resourceId!==null) {
+                \abort(422,'منبع بدون انتخاب خدمت معتبر نیست.');
+            }
             $price=BookingPrice::calculate((int)($choice['fee_irr']??$selected['price_irr']),$policy['mode'],$policy['percent']);
             if($price['payable_irr']===0)\abort(409,'این نوبت نیاز به پرداخت ندارد.');
             $gateway=($this->gateway)($request->organizationId,'payment');
@@ -36,7 +45,7 @@ final class PaymentHoldService
             $slot=$this->bookings->slot($request,$selected);
             if($this->bookings->exists($slot,$request->customerId)||$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$request->customerId])->fetchColumn())\abort(409,'نوبت یا پرداخت فعال وجود دارد.');
             if(!$this->bookings->reserveCapacity($slot))\abort(409,'ظرفیت تکمیل است.');
-            $token=$this->payments->create($request->organizationId,$request->customerId,$slot,$price,$gateway,$request->serviceId,$request->providerId);
+            $token=$this->payments->create($request->organizationId,$request->customerId,$slot,$price,$gateway,$request->serviceId,$request->providerId,$request->resourceId);
             $db->commit();
             return $token;
         }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}

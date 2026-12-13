@@ -102,6 +102,25 @@ final class BookingRepository
     }
 
     // Only the most recent provider assignment may determine an absence conflict.
+    // Service/provider selection must be checked while holding the organization row lock.
+    // The chosen service and provider are a fixed pair; legacy bookings can omit both.
+    public function selectedService(?int $service, ?int $provider, int $organization): ?array
+    {
+        if ($service===null && $provider===null) return null;
+        if ($service===null || $provider===null) \abort(422,'خدمت و ارائه‌دهنده باید با هم انتخاب شوند.');
+        $row=$this->database->query(
+            'SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,
+                    p.id AS provider_id,p.full_name,p.job_title,p.location_label,
+                    COALESCE(ps.fee_override_irr,s.fee_irr) AS fee_irr
+             FROM service_types s JOIN provider_services ps ON ps.service_id=s.id AND ps.active=1
+             JOIN service_providers p ON p.id=ps.provider_id AND p.active=1
+             WHERE s.id=? AND p.id=? AND s.organization_id=? AND p.organization_id=? AND s.active=1',
+            [$service,$provider,$organization,$organization]
+        )->fetch();
+        if (!$row) \abort(409,'خدمت یا ارائه‌دهنده در این واحد فعال نیست.');
+        return $row;
+    }
+
     public function hasProviderAbsence(int $id): bool
     {
         return (bool)$this->database->query(

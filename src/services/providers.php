@@ -44,7 +44,6 @@ function manageProvider(int $org,string $action,array $input): void {
             }elseif($action==='provider_absence'){
                 $date=$input['date']??'';
                 if(!is_string($date)||!validDate($date)||$date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))abort(422,'تاریخ نامعتبر است.');
-                if(query("SELECT b.id FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$id,$date,$end,$start])->fetchColumn())abort(409,'ابتدا نوبت‌های موجود را تعیین تکلیف کنید.');
                 query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,providerText($input,'reason',250)]);
             }else abort(400,'عملیات نامعتبر');
             }

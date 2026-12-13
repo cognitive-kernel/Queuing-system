@@ -55,6 +55,7 @@ $providers=managedProviders($org);
 $providerServices=managedProviderServices($org);
 $providerSchedules=managedProviderSchedules($org);
 $providerAbsences=managedProviderAbsences($org);
+$providerAbsenceConflicts=providerAbsenceConflicts($org);
 $displayProviders=displayProviders($org);
 $displays=organizationDisplays($org);
 $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);

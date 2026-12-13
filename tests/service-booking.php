@@ -57,6 +57,15 @@ try {
     serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource becomes available after closure removal');
     $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
     serviceCheck(!$resources->available($chair,0,$otherDate,'09:00','09:30'),'dedicated calendar blocks undefined weekdays');
+    // A resource inheriting unit hours must not treat a dated opening as
+    // unrestricted availability outside the explicitly opened windows.
+    query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$otherOrg,$foreignChair,$date,'10:00','10:30','Date-only schedule']);
+    serviceCheck($resources->available($foreignChair,0,$date,'10:00','10:30'),'date-only window admits its full range');
+    serviceCheck(!$resources->available($foreignChair,0,$date,'09:00','09:30'),'date-only window rejects unspecified interval');
+    serviceCheck(!$resources->available($foreignChair,0,$date,'10:15','10:45'),'date-only opening rejects partial coverage');
+    serviceCheck($resources->available($foreignChair,0,$otherDate,'09:00','09:30'),'other dates still inherit unit hours when no weekly rules');
+    query('DELETE FROM resource_date_openings WHERE resource_id=?',[$foreignChair]);
+    serviceCheck($resources->available($foreignChair,0,$date,'09:00','09:30'),'deleting sole date window restores inherited hours');
     // An extra opening is permitted only on its date and only for its
     // complete window. A resource closure takes precedence.
     query('INSERT INTO resource_date_openings(organization_id,resource_id,opening_date,start_time,end_time,note) VALUES(?,?,?,?,?,?)',[$org,$chair,$date,'10:00','11:00','Extra shift']);

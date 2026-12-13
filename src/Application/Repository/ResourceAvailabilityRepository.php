@@ -62,7 +62,14 @@ final class ResourceAvailabilityRepository
             'SELECT 1 FROM resource_date_openings WHERE resource_id=? AND opening_date=? AND start_time<=? AND end_time>=? LIMIT 1',
             [$resource,$date,$start,$end]
         )->fetchColumn();
-        if($hasSchedule && !$weeklyAllowed && !$dateAllowed)return false;
+        // A resource with no weekly schedule inherits unit hours unless a
+        // date-specific opening is explicitly set for this date. Once dated
+        // windows are defined, those windows constrain this date as well.
+        $hasDateOpenings=(bool)$this->db->query(
+            'SELECT 1 FROM resource_date_openings WHERE resource_id=? AND opening_date=? LIMIT 1',
+            [$resource,$date]
+        )->fetchColumn();
+        if(($hasSchedule || $hasDateOpenings) && !$weeklyAllowed && !$dateAllowed)return false;
         if($this->db->query(
             'SELECT 1 FROM resource_absences WHERE resource_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',
             [$resource,$date,$end,$start]

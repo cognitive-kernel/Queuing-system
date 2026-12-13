@@ -83,4 +83,10 @@ if(!str_contains($smsWorker,'booking_status') ||
    !str_contains($smsWorker,'$dispatchStarted=true;')) {
     throw new RuntimeException('SMS worker must revalidate cancellation and supersession before dispatch');
 }
+// A pre-dispatch SMS exception may happen after a booking change has
+// superseded the claimed message. Such messages must never be retried.
+if(!str_contains($smsWorker,"IF(superseded_at IS NOT NULL OR attempts>=5,'failed','pending')") ||
+   !str_contains($smsWorker,'WHERE id=? AND status=\'sending\'')) {
+    throw new RuntimeException('Superseded SMS must not be requeued after pre-dispatch failures');
+}
 echo "Architecture checks passed\n";

@@ -37,7 +37,13 @@ for ($i=0;$i<50;$i++) {
         query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=? AND status='sending'",[$id]);
     } catch (Throwable $e) {
         if (!$dispatchStarted) {
-            query("UPDATE booking_sms_outbox SET status=IF(attempts>=5,'failed','pending'),claimed_at=NULL,next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE id=? AND status='sending'",[$id]);
+            // A booking mutation may supersede this notice after claim.
+            // Never requeue obsolete content on a pre-dispatch failure.
+            query("UPDATE booking_sms_outbox
+                   SET status=IF(superseded_at IS NOT NULL OR attempts>=5,'failed','pending'),
+                       claimed_at=NULL,
+                       next_attempt_at=DATE_ADD(UTC_TIMESTAMP(),INTERVAL 5 MINUTE)
+                   WHERE id=? AND status='sending'",[$id]);
         }
         // Ambiguous dispatch outcomes remain claimed for reconciliation.
         fwrite(STDERR,"SMS attempt failed for queue ID ".$id.PHP_EOL);

@@ -11,6 +11,20 @@ function manageBooking(int $org): void {
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   rateLimit('manager-booking',60,600);
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
+  if ($action==='refer_group') {
+   checkCsrf();
+   $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   $ids=$_POST['booking_ids']??null;
+   if(!$provider||!is_array($ids)||!$ids||count($ids)>100)abort(422,'انتخاب نامعتبر است.');
+   $bookings=[];
+   foreach($ids as $raw){
+    $id=filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    if(!$id)abort(422,'شناسه نوبت نامعتبر است.');
+    $bookings[]=$id;
+   }
+   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assignMany($org,$bookings,$provider);
+   flash('ok','ارجاع گروهی ثبت شد.');redirect(route('manage-bookings',['org'=>$org]));
+  }
   if ($action==='assign_provider') {
    checkCsrf();
    $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
@@ -54,6 +68,8 @@ function manageBooking(int $org): void {
  }
  $rows=managedBookings($org);
  $providers=managedProviders($org);
+ require_once __DIR__.'/repositories/referral-policies.php';
+ $referralPolicy=referralPolicy($org);
  $notifications=organizationNotifications($org);
  $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
  if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر');

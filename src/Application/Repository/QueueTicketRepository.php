@@ -35,6 +35,21 @@ final class QueueTicketRepository
         $this->event((int)$ticket['id'],$action,$actor);
     }
 
+    // Keep the original queue position when an emergency interrupts a call.
+    public function withdrawCalls(int $org, int $absence, int $actor): void
+    {
+        $tickets = $this->db->query(
+            "SELECT q.id FROM queue_tickets q JOIN provider_absence_cases c
+             ON c.booking_id=q.booking_id AND c.organization_id=q.organization_id AND c.provider_id=q.provider_id
+             WHERE q.organization_id=? AND c.absence_record_id=? AND q.status='called' FOR UPDATE",
+            [$org, $absence]
+        )->fetchAll();
+        foreach ($tickets as $ticket) {
+            $this->db->query("UPDATE queue_tickets SET status='waiting',called_at=NULL WHERE id=?", [$ticket['id']]);
+            $this->event((int)$ticket['id'], 'absence_requeue', $actor);
+        }
+    }
+
     private function event(int $ticket,string $event,int $actor): void
     {
         $this->db->query('INSERT INTO queue_events(ticket_id,event_type,actor_id,occurred_at) VALUES(?,?,?,UTC_TIMESTAMP())',[$ticket,$event,$actor]);

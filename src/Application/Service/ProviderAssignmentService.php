@@ -9,7 +9,7 @@ final class ProviderAssignmentService
 {
     public function __construct(private readonly Database $db) {}
 
-    public function assign(int $org,int $booking,int $provider): void
+    public function assign(int $org,int $booking,int $provider, bool $consent=false, int $expectedProvider=0): void
     {
         $actor=\requireManage($org);
         $pdo=$this->db->connection();
@@ -24,8 +24,20 @@ final class ProviderAssignmentService
             if(!(new \Queue\Repository\ProviderAvailabilityRepository($this->db))->available($provider,$booking,$b['slot_date'],$b['start_time'],$b['end_time'])) \abort(409,'شخص در این زمان ظرفیت آزاد ندارد.');
             $previous=$this->db->query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn();
             if($previous!==false && (int)$previous===$provider){$pdo->commit();return;}
+            if ((int)$previous !== $expectedProvider) {
+                \abort(409, 'تخصیص تغییر کرده است. صفحه را تازه‌سازی کنید.');
+            }
+            if ($previous !== false && !$consent) {
+                \abort(422, 'برای تغییر ارائه‌دهنده، رضایت مشتری را ثبت کنید.');
+            }
             $this->db->query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',[$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id']]);
-            \audit('booking.provider_assigned',$org,['booking'=>$booking,'provider'=>$provider,'previous'=>$previous===false?null:(int)$previous]);
+            if ($previous !== false) {
+                $repository = new \Queue\Repository\BookingRepository($this->db);
+                $repository->supersedeReminders($booking);
+                $repository->enqueueNotification($booking, 'reassigned', $b['slot_date'], $b['start_time']);
+                $repository->scheduleReminder($booking);
+            }
+            \audit('booking.provider_assigned',$org,['customer_consent'=>$previous !== false && $consent,'booking'=>$booking,'provider'=>$provider,'previous'=>$previous===false?null:(int)$previous]);
             $pdo->commit();
         } catch(Throwable $e){
             if($pdo->inTransaction()) $pdo->rollBack();

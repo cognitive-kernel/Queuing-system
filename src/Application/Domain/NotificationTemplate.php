@@ -6,6 +6,9 @@ namespace Queue\Domain;
 final class NotificationTemplate
 {
     public const DEFAULTS = [
+        'absence'=>'{organization} - نوبت {reference} تاریخ {date} ساعت {time}؛ ارائه‌دهنده حضور ندارد. پیش از مراجعه با مجموعه هماهنگ کنید. نوبت لغو نشده است.',
+        'restored'=>'{organization} - نوبت {reference} تاریخ {date} ساعت {time}؛ تداخل غیبت برطرف شد. نوبت شما برقرار است.',
+        'reassigned'=>'{organization} - نوبت {reference} تاریخ {date} ساعت {time}؛ ارائه‌دهنده نوبت شما تغییر کرد.',
         'reminder'=>'{organization} - یادآوری نوبت {reference} در تاریخ {date} ساعت {time}.',
         'created'=>'{organization} - نوبت {reference} برای تاریخ {date} ساعت {time} ثبت شد.',
         'move'=>'{organization} - نوبت {reference} به تاریخ {date} ساعت {time} منتقل شد.',

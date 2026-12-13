@@ -22,9 +22,10 @@ final class BookingService
     public function create(BookingRequest $request): string
     {
         $connection = $this->database->connection();
+        $parent = $this->repository->parentForLock($request->organizationId);
         $connection->beginTransaction();
         try {
-            if (!$this->repository->lockOrganization($request->organizationId)) {
+            if (!$this->repository->lockOrganization($request->organizationId, $parent)) {
                 \abort(404, 'مجموعه فعال پیدا نشد.');
             }
             $selected = null;

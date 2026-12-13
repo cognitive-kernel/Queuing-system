@@ -9,27 +9,27 @@ require_once __DIR__.'/repositories/providers.php';
 function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
+  checkCsrf();
   rateLimit('manager-booking',60,600);
   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
   if ($action==='assign_provider') {
-   checkCsrf();
    $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
    if(!$provider)abort(422,'ارائه‌دهنده نامعتبر است.');
-   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign($org,$id,$provider);
+   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign(
+       $org,$id,$provider,($_POST['consent']??'')==='1',(int)($_POST['previous_provider']??0)
+   );
    flash('ok','ارائه‌دهنده تخصیص یافت.');redirect(route('manage-bookings',['org'=>$org]));
   }
   if ($action==='discount_policy') {
-   checkCsrf();saveDiscountPolicy($org,$_POST);
+   saveDiscountPolicy($org,$_POST);
    flash('ok','سقف تخفیف ذخیره شد.');redirect(route('manage-bookings',['org'=>$org]));
   }
   if (str_starts_with($action,'account_')) {
-   checkCsrf();
    manageReceptionAccount($org,$action,$_POST);
    flash('ok','تنظیمات مقصد دریافت ذخیره شد.');
    redirect(route('manage-bookings',['org'=>$org]));
   }
   if (str_starts_with($action,'reception_')) {
-   checkCsrf();
    $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
    $service->execute($org,$id,substr($action,10),$_POST);
    flash('ok','عملیات پذیرش ثبت شد.');
@@ -45,14 +45,17 @@ function manageBooking(int $org): void {
   flash('ok','تغییر نوبت ثبت شد؛ اطلاع‌رسانی پیامکی در صف ارسال قرار گرفت.');redirect(route('manage-bookings',['org'=>$org]));
  }
  $date=(string)($_GET['date']??date('Y-m-d'));if(!validDate($date))abort(422,'تاریخ نامعتبر');
- $slots=availableSlots($org,$date);
+ $range=$_GET['range']??'week';
+ $days=match($range){'day'=>1,'week'=>7,'month'=>30,default=>abort(422,'بازه تقویم نامعتبر است.')};
  $calendarDays=[];
  $base=new DateTimeImmutable($date,new DateTimeZone('Asia/Tehran'));
- for($i=0;$i<7;$i++){
+ for($i=0;$i<$days;$i++){
   $day=$base->modify('+'.$i.' days')->format('Y-m-d');
-  $calendarDays[$day]=availableSlots($org,$day);
+  $calendarDays[$day]=array_filter(availableSlots($org,$day),static fn(array $slot):bool=>$slot['remaining']>0);
  }
- $rows=managedBookings($org);
+ $slots=$calendarDays[$date];
+ $focus=filter_var($_GET['booking']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+ $rows=managedBookings($org,$focus?:null);
  $providers=managedProviders($org);
  $notifications=organizationNotifications($org);
  $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));

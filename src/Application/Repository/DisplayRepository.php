@@ -22,8 +22,12 @@ final class DisplayRepository
         foreach($providers as $p){
             $groups[(int)$p['id']]=['id'=>(int)$p['id'],'name'=>$p['full_name'],'room'=>$p['location_label'],'tickets'=>[]];
         }
-        $rows=$this->db->query("SELECT q.provider_id,q.public_number,q.status FROM queue_tickets q JOIN queue_display_providers dp ON dp.provider_id=q.provider_id AND dp.display_id=? JOIN service_providers p ON p.id=q.provider_id AND p.organization_id=q.organization_id AND p.active=1 JOIN bookings b ON b.id=q.booking_id JOIN slots s ON s.id=b.slot_id AND s.organization_id=q.organization_id WHERE q.organization_id=? AND b.status='confirmed' AND q.status IN ('waiting','called','serving') ORDER BY CASE q.status WHEN 'called' THEN 0 WHEN 'serving' THEN 1 ELSE 2 END,q.queued_at,q.id",[$id,$org])->fetchAll();
+        $rows=$this->db->query("SELECT q.provider_id,q.public_number,q.status FROM queue_tickets q JOIN queue_display_providers dp ON dp.provider_id=q.provider_id AND dp.display_id=? JOIN service_providers p ON p.id=q.provider_id AND p.organization_id=q.organization_id AND p.active=1 JOIN bookings b ON b.id=q.booking_id JOIN slots s ON s.id=b.slot_id AND s.organization_id=q.organization_id WHERE q.organization_id=? AND b.status='confirmed' AND q.status IN ('waiting','called','serving')
+            AND (q.status='serving' OR NOT EXISTS(SELECT 1 FROM provider_absences x WHERE x.provider_id=q.provider_id
+                AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time)) ORDER BY CASE q.status WHEN 'called' THEN 0 WHEN 'serving' THEN 1 ELSE 2 END,q.queued_at,q.id",[$id,$org])->fetchAll();
+        $visibleCalls=[];
         foreach($rows as $row){
+            if($row['status']==='called') $visibleCalls[$row['public_number']]=true;
             $key=(int)$row['provider_id'];
             if(isset($groups[$key]))$groups[$key]['tickets'][]=['number'=>$row['public_number'],'status'=>$row['status']];
         }
@@ -37,7 +41,7 @@ final class DisplayRepository
         }else{
             $events=$this->db->query('SELECT CAST(e.id AS CHAR) event_id,q.public_number number,p.full_name provider,p.location_label room, TIMESTAMPDIFF(SECOND,e.occurred_at,UTC_TIMESTAMP()) age_seconds, q.status ticket_status'.$scope.' AND e.id>? ORDER BY e.id LIMIT 100',[$id,$org,$cursor])->fetchAll();
             if($events)$cursor=(string)$events[count($events)-1]['event_id'];
-            $events=array_values(array_filter($events,static fn(array $e):bool=>(int)$e['age_seconds']<=60 && $e['ticket_status']==='called'));
+            $events=array_values(array_filter($events,static fn(array $e):bool=>isset($visibleCalls[$e['number']]) && (int)$e['age_seconds']<=60 && $e['ticket_status']==='called'));
             foreach($events as &$event){unset($event['ticket_status']);$event['age_seconds']=(int)$event['age_seconds'];}unset($event);
         }
         return ['cursor'=>$cursor,'events'=>$events,'title'=>$display['title'],'mode'=>$display['mode'],'refresh_seconds'=>(int)$display['refresh_seconds'],'slide_seconds'=>(int)$display['slide_seconds'],'announcement_seconds'=>(int)$display['announcement_seconds'],'groups'=>array_values($groups),'server_time'=>gmdate('c')];

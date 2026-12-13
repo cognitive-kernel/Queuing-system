@@ -11,8 +11,18 @@ declare(strict_types=1);
 
   if (!$rows) echo '<tr><td colspan="7">هنوز نوبتی ثبت نشده است.</td></tr>';
   foreach($rows as $b){
-   echo '<tr><td>'.esc($b['name']).'</td><td data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</td><td>'.esc(substr($b['start_time'],0,5)).'</td><td>'.number_format((int)$b['fee_irr']).'</td><td>'.esc($b['reference_code']).'</td><td>'.($b['status']==='confirmed'?'تأیید':'لغو').'</td><td>';
-   if($b['status']==='confirmed'&&($b['slot_date'].' '.substr($b['start_time'],0,5))>date('Y-m-d H:i'))echo '<form method="post" action="'.esc(route('cancel')).'">'.csrfField().'<input type="hidden" name="booking_id" value="'.$b['id'].'"><button class="link-button" data-confirm="این نوبت لغو شود؟">لغو</button></form>';
+   echo '<tr><td>'.esc($b['name']).'</td><td data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</td><td>'.esc(substr($b['start_time'],0,5)).'</td><td>'.number_format((int)$b['fee_irr']).'</td><td>'.esc($b['reference_code']).'</td><td>'.($b['status']==='confirmed'?'تأیید':'لغو');
+   if ($b['status']==='confirmed') {
+       if ($b['provider_name']) echo '<br>'.esc($b['provider_name'].' '.$b['location_label']);
+       if ($b['public_number']) echo '<br>شماره صف <bdi>'.esc($b['public_number']).'</bdi>';
+       if ($b['absent'] && !in_array($b['queue_status'],['serving','finished','missed'],true)) {
+           echo '<br><strong>غیبت ارائه‌دهنده، لطفاً با پذیرش هماهنگ کنید.</strong>';
+       } elseif ($b['queue_status']) {
+           echo '<br>'.esc(['waiting'=>'در انتظار','called'=>'فراخوان شده','serving'=>'در حال خدمت','finished'=>'پایان خدمت','missed'=>'عدم حضور'][$b['queue_status']]??'');
+       }
+   }
+   echo '</td><td>';
+   if($b['status']==='confirmed'&&!$b['public_number']&&($b['slot_date'].' '.substr($b['start_time'],0,5))>date('Y-m-d H:i'))echo '<form method="post" action="'.esc(route('cancel')).'">'.csrfField().'<input type="hidden" name="booking_id" value="'.$b['id'].'"><button class="link-button" data-confirm="این نوبت لغو شود؟">لغو</button></form>';
    echo '</td></tr>';
   }
   echo '</table></div></div>';

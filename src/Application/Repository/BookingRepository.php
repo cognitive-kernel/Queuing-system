@@ -12,14 +12,20 @@ final class BookingRepository
     {
     }
 
-    public function lockOrganization(int $id): bool
+    public function parentForLock(int $id): ?int
     {
         $parent=$this->database->query('SELECT parent_id FROM organizations WHERE id=?',[$id])->fetchColumn();
-        if($parent===false)return false;
+        return $parent === null || $parent === false ? null : (int)$parent;
+    }
+
+    // Read the hierarchy before BEGIN so the first consistent read follows both locks.
+    public function lockOrganization(int $id, ?int $parent): bool
+    {
         $today=date('Y-m-d');
         $sql='SELECT id FROM organizations WHERE id=? AND is_active=1 AND (valid_from IS NULL OR valid_from<=?) AND (valid_until IS NULL OR valid_until>=?) FOR UPDATE';
         if($parent!==null && !$this->database->query($sql,[$parent,$today,$today])->fetchColumn())return false;
-        return (bool)$this->database->query($sql,[$id,$today,$today])->fetchColumn();
+        if (!$this->database->query($sql,[$id,$today,$today])->fetchColumn()) return false;
+        return $this->parentForLock($id) === $parent;
     }
 
     public function slot(BookingRequest $request, array $selected): int
@@ -98,7 +104,7 @@ final class BookingRepository
     }
     public function supersedeReminders(int $id): void
     {
-        $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
+        $this->database->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type IN ('reminder','legacy','absence','restored','reassigned') AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$id]);
     }
 
     public function scheduleReminder(int $id): void

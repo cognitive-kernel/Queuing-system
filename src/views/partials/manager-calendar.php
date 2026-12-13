@@ -1,6 +1,6 @@
 <section class="panel" id="manager-calendar" data-endpoint="<?=esc(route('manage-bookings',['org'=>$org]))?>">
-<h2>تقویم جابه‌جایی هفتگی</h2>
-<p>نوبت را انتخاب کنید یا بکشید و روی ساعت آزاد رها کنید.</p>
+<h2>تقویم جابه‌جایی</h2>
+<p>نوبت را انتخاب کنید یا بکشید و روی ساعت آزاد رها کنید. ظرفیت ارائه‌دهنده و یکسان بودن تعرفه هنگام ثبت بررسی می‌شود.</p>
 <form method="post" id="calendar-move-form"><?=csrfField()?><input type="hidden" name="action" value="move"><input type="hidden" name="id"><input type="hidden" name="date"><input type="hidden" name="time"></form>
 <div class="calendar-bookings">
 <?php foreach($rows as $booking):?>

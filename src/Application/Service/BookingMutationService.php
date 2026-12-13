@@ -40,9 +40,6 @@ final class BookingMutationService
             if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {
                 \abort(409, 'پذیرش نوبت آغاز شده است.');
             }
-            if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
-                \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
-            }
             $old = (int)$booking['slot_id'];
             $new = null;
             if ($action === 'cancel') {
@@ -58,6 +55,18 @@ final class BookingMutationService
                 }
                 if (!$selected || $selected['remaining'] < 1) {
                     \abort(409, 'زمان جدید ظرفیت ندارد.');
+                }
+                if ((int)$selected['price_irr'] !== (int)$booking['fee_irr']) {
+                    \abort(409, 'تعرفه مقصد متفاوت است. انتقال بدون تعیین تکلیف اختلاف مبلغ مجاز نیست.');
+                }
+                $person = $this->database->query(
+                    'SELECT p.id,p.active FROM booking_provider_assignments a JOIN service_providers p ON p.id=a.provider_id
+                     WHERE a.booking_id=? AND p.organization_id=? ORDER BY a.id DESC LIMIT 1 FOR UPDATE',
+                    [$id, $org]
+                )->fetch();
+                if ($person && (!$person['active'] || !(new \Queue\Repository\ProviderAvailabilityRepository($this->database))
+                    ->available((int)$person['id'], $id, $date, $time.':00', $selected['end'].':00'))) {
+                    \abort(409, 'ارائه‌دهنده در زمان مقصد ظرفیت آزاد ندارد.');
                 }
                 $new = $this->repository->slot($request,$selected);
                 if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {

@@ -6,7 +6,8 @@ function providerText(array $input,string $key,int $max,bool $required=false): s
     return trim($v);
 }
 function manageProvider(int $org,string $action,array $input): void {
-    requireManage($org);
+    $actor=requireManage($org);
+    $notifications=new \Queue\Service\AbsenceNotificationService(new \Queue\Infrastructure\Database(db()));
     $pdo=db();$pdo->beginTransaction();
     try {
         query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
@@ -28,7 +29,9 @@ function manageProvider(int $org,string $action,array $input): void {
                     if(providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
                     $changed=query('DELETE FROM provider_weekly_hours WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
                 }else{
+                    $affected=$notifications->affected($org,$row);
                     $changed=query('DELETE FROM provider_absences WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
+                    if($changed===1)$notifications->notify($affected,false);
                 }
                 if($changed!==1)abort(404,'رکورد یافت نشد.');
             }else{
@@ -47,6 +50,9 @@ function manageProvider(int $org,string $action,array $input): void {
                 query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,providerText($input,'reason',250)]);
                 $absenceId=(int)$pdo->lastInsertId();
                 query("INSERT INTO provider_absence_cases(organization_id,booking_id,provider_id,absence_record_id,original_date,original_start,original_end,created_at) SELECT s.organization_id,b.id,a.provider_id,x.id,s.slot_date,s.start_time,s.end_time,UTC_TIMESTAMP() FROM provider_absences x JOIN booking_provider_assignments a ON a.provider_id=x.provider_id JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id JOIN service_providers p ON p.id=a.provider_id AND p.organization_id=s.organization_id WHERE b.status='confirmed' AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id) AND x.id=? AND s.organization_id=?",[$absenceId,$org]);
+                $queue=new \Queue\Repository\QueueTicketRepository(new \Queue\Infrastructure\Database($pdo));
+                $queue->withdrawCalls($org,$absenceId,(int)$actor['id']);
+                $notifications->notify($notifications->affected($org,$absenceId),true);
             }else abort(400,'عملیات نامعتبر');
             }
         }

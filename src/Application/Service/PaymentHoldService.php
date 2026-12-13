@@ -17,9 +17,10 @@ final class PaymentHoldService
     public function hold(BookingRequest $request): string
     {
         $db=$this->database->connection();
+        $parent = $this->bookings->parentForLock($request->organizationId);
         $db->beginTransaction();
         try {
-            if(!$this->bookings->lockOrganization($request->organizationId)) \abort(404,'مجموعه غیرفعال است.');
+            if(!$this->bookings->lockOrganization($request->organizationId, $parent)) \abort(404,'مجموعه غیرفعال است.');
             $selected=null;
             foreach(($this->availability)($request->organizationId,$request->date) as $slot){
                 if($slot['start']===$request->time){$selected=$slot;break;}

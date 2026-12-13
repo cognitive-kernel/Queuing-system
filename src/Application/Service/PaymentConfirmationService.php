@@ -38,6 +38,7 @@ final class PaymentConfirmationService
                 $connection->commit();
                 throw new \DomainException('Verified payment requires operator resolution');
             }
+            // Provider checks are enforced at settlement, retaining the already verified bank amount.
             $choice=null;
             if ($locked['service_id']!==null || $locked['provider_id']!==null) {
                 try {

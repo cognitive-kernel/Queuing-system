@@ -57,6 +57,7 @@ function manageBookableResource(int $org,string $action,array $input): void {
                 if($action==='resource_service_attach'){
                     query('INSERT IGNORE INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$id,$service]);
                 }else{
+                    if(resourceHasFutureAllocations($id))abort(409,'برای حذف ارتباط منبع با خدمت ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
                     query('DELETE FROM resource_services WHERE organization_id=? AND resource_id=? AND service_id=?',[$org,$id,$service]);
                 }
             }

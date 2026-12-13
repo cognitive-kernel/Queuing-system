@@ -161,9 +161,13 @@ try {
          'test-only-no-key','orphan-ref']);
     $orphanPayment=(int)$pdo->lastInsertId();
     $report=$runAudit($organization);
+    $orphanFindings=array_values(array_filter(
+        $report['findings'],
+        static fn(array $finding):bool=>in_array('paid_without_booking',$finding['critical'],true)
+    ));
     refundAssert($report['summary']['critical_count']===1 &&
-        in_array('paid_without_booking',$report['findings'][0]['critical'],true),
-        'finance audit highlights verified payment lacking booking');
+        count($orphanFindings)===1 && $orphanFindings[0]['payment_id']===$orphanPayment,
+        'finance audit highlights verified payment lacking booking even after partial refunds');
     echo "Payment refund capacity and ledger checks passed\n";
 } finally {
     foreach([$payment,$paidPayment,$orphanPayment,$secondPayment] as $paymentToDelete) {

@@ -248,3 +248,8 @@
 ## M08/M10 — اصلاح fixture استرداد دوم پس از CI (۱۳ دسامبر ۲۰۲۶)
 - CI commit `03aae03` پس از عبور از اسکریپت نصب schema و ساخت دو پرداخت، در `tests/payment-refund.php` با خطای MySQL `Unknown column actor_id` شکست خورد. ستون `actor_id` در جدول `booking_payment_refunds` وجود ندارد و تست جدید به اشتباه آن را در INSERT استفاده کرده بود.
 - تست با چهار ستون واقعی `payment_id`، `amount_irr`، `external_reference` و `reason` هماهنگ شد. قرارداد دیتابیس/منطق مالی production تغییر نکرده؛ Migration 045 از مرحله خطای اولیه عبور کرده، اما آزمون CI این commit باید دوباره تأیید شود. بررسی واقعی انتقال وجه و باقی الزامات M08/M10 همچنان بازند.
+
+
+## M08/M10 — رفع فرض نادرست ترتیب ردیف‌های گزارش در آزمون مالی (۱۳ دسامبر ۲۰۲۶)
+- CI commit `d495e3a` در سناریوی `payment-refund.php` با پیام `finance audit highlights verified payment lacking booking` شکست خورد؛ پس از ثبت استرداد جزئی دوم، نخستین سطر گزارش به `partial_refund` اختصاص دارد و لزوماً خطای `paid_without_booking` نیست.
+- آزمون اصلاح شد تا در کل `findings` به دنبال `paid_without_booking` مربوط به شناسه پرداخت آزمایشی بگردد، نه اندیس صفر؛ همچنان دقیقاً یک مغایرت بحرانی لازم است. کد گزارش، Schema و محاسبات مالی تغییر نکردند. نتیجه CI اصلاح جدید نیازمند تایید است.

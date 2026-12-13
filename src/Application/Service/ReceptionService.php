@@ -22,6 +22,10 @@ final class ReceptionService
             $accountContext=$accounts->context($org,true);
             $b=$this->db->query('SELECT b.*,s.slot_date,s.start_time,s.end_time,s.price_irr FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND s.organization_id=? FOR UPDATE',[$booking,$org])->fetch();
             if(!$b || $b['status']!=='confirmed') \abort(409,'نوبت قابل پذیرش نیست.');
+            if(in_array($action,['arrive','no_show','call','recall','serve'],true)){
+                $conflict=$this->db->query("SELECT a.id FROM booking_provider_assignments a JOIN provider_absences x ON x.provider_id=a.provider_id WHERE a.booking_id=? AND x.absence_date=? AND x.start_time<? AND x.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$booking,$b['slot_date'],$b['end_time'],$b['start_time']])->fetchColumn();
+                if($conflict!==false) \abort(409,'خدمت‌دهنده حضور ندارد؛ ابتدا نوبت را تعیین تکلیف کنید.');
+            }
             $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
             $start=new DateTimeImmutable($b['slot_date'].' '.$b['start_time'],new DateTimeZone('Asia/Tehran'));
             $end=new DateTimeImmutable($b['slot_date'].' '.$b['end_time'],new DateTimeZone('Asia/Tehran'));

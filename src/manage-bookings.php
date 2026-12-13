@@ -59,7 +59,7 @@ function manageBooking(int $org): void {
    $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
    $service->execute($org,$id,substr($action,10),$_POST);
    flash('ok','عملیات پذیرش ثبت شد.');
-   redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??date('Y-m-d'))]));
+   redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
   }
   if ($action==='retry_sms') {
    if (!retryOrganizationNotification($org,$id)) abort(409,'پیام قابل ارسال مجدد نیست.');
@@ -70,7 +70,8 @@ function manageBooking(int $org): void {
   changeManagedBooking($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''));
   flash('ok','تغییر نوبت ثبت شد؛ اطلاع‌رسانی پیامکی در صف ارسال قرار گرفت.');redirect(route('manage-bookings',['org'=>$org]));
  }
- $date=(string)($_GET['date']??date('Y-m-d'));if(!validDate($date))abort(422,'تاریخ نامعتبر');
+ $tehranToday=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+ $date=(string)($_GET['date']??$tehranToday);if(!validDate($date))abort(422,'تاریخ نامعتبر');
  $slots=availableSlots($org,$date);
  $calendarDays=[];
  $base=new DateTimeImmutable($date,new DateTimeZone('Asia/Tehran'));

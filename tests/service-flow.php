@@ -85,6 +85,17 @@ try {
     query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$blocker]);
     query('DELETE FROM bookings WHERE id=?',[$blocker]);
     query('UPDATE slots SET booked_count=0 WHERE id=?',[$booking['slot_id']]);
+    // Manager cancellation must use the existing appointment's date/time,
+    // even when the caller provides no destination values.
+    $cancelSlot=(int)$booking['slot_id'];
+    $cancelReference=strtoupper(bin2hex(random_bytes(8)));
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$cancelSlot,$users['B'],$cancelReference]);
+    $toCancel=(int)$pdo->lastInsertId();
+    query('UPDATE slots SET booked_count=booked_count+1 WHERE id=?',[$cancelSlot]);
+    $mutation->change($org,$toCancel,'cancel');
+    $cancelMessage=query("SELECT message FROM booking_sms_outbox WHERE booking_id=? AND event_type='cancel' ORDER BY id DESC LIMIT 1",[$toCancel])->fetchColumn();
+    flowAssert(is_string($cancelMessage) && str_contains($cancelMessage,$cancelReference),'manager cancellation enqueues notification for original appointment');
+    flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$cancelSlot])->fetchColumn()===0,'cancellation releases original slot capacity');
     query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
     flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
 

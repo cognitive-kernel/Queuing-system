@@ -171,7 +171,11 @@ final class BookingMutationService
             ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
             $this->repository->supersedeReminders($id);
             if ($customer === null) {
-                $this->repository->enqueueNotification($id,$action,$date,$time);
+                // An unchanged or cancelled booking has no destination date/time
+                // in the request; always capture the actual stored appointment.
+                $notifyDate=$action==='cancel' ? $booking['slot_date'] : $date;
+                $notifyTime=$action==='cancel' ? substr($booking['start_time'],0,5) : $time;
+                $this->repository->enqueueNotification($id,$action,$notifyDate,$notifyTime);
             }
             $this->repository->scheduleReminder($id);
             $connection->commit();

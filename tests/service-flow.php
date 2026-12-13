@@ -44,6 +44,34 @@ try {
     flowAssert($duplicateBlocked,'provider capacity prevents second confirmed booking');
     flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$booking['slot_id']])->fetchColumn()===1,'rejected booking does not leak slot capacity');
 
+    // Manager reschedules the same specialist without losing the booking
+    // snapshot or assignment. A conflicting provider booking must block it.
+    query('INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,"manager")',[$users['A'],$org]);
+    $_SESSION=['user_id'=>$users['A'],'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$users['A']])->fetchColumn())];
+    $mutation=new Queue\Service\BookingMutationService($db,$bookings,
+        static fn(int $orgId,string $d):array=>[
+            ['start'=>'09:00','end'=>'09:30','capacity'=>2,'remaining'=>1,'price_irr'=>0],
+            ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+        ],$audit
+    );
+    $mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:30');
+    $moved=query('SELECT b.slot_id,b.fee_irr,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$booking['id']])->fetch();
+    flowAssert($moved['start_time']==='09:30:00' && (int)$moved['fee_irr']===500000,'same-provider reschedule preserves fee');
+    flowAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking['id']])->fetchColumn()===1,'same provider stays assigned');
+    flowAssert((int)query('SELECT COUNT(*) FROM booking_move_history WHERE booking_id=?',[$booking['id']])->fetchColumn()===1,'move history written');
+    flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$booking['slot_id']])->fetchColumn()===0,'old slot capacity released');
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',
+        [$booking['slot_id'],$users['B'],strtoupper(bin2hex(random_bytes(8)))]);
+    $blocker=(int)$pdo->lastInsertId();
+    $bookings->recordProviderAssignment($blocker,$bookings->selectedService($service,$provider,$org),$users['B'],$org);
+    query('UPDATE slots SET booked_count=1 WHERE id=?',[$booking['slot_id']]);
+    $blockedMove=false;
+    try{$mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:00');}
+    catch(RuntimeException $e){$blockedMove=$e->getCode()===409;}
+    flowAssert($blockedMove,'reschedule rejects provider collision');
+    query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$blocker]);
+    query('DELETE FROM bookings WHERE id=?',[$blocker]);
+    query('UPDATE slots SET booked_count=0 WHERE id=?',[$booking['slot_id']]);
     query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
     flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
 
@@ -68,6 +96,7 @@ try {
         query('DELETE FROM booking_payment_intents WHERE organization_id=?',[$org]);
         query('DELETE n FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE r FROM booking_reminders r JOIN bookings b ON b.id=r.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE h FROM booking_move_history h JOIN bookings b ON b.id=h.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE a FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE b FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE FROM slots WHERE organization_id=?',[$org]);
@@ -75,6 +104,7 @@ try {
         query('DELETE FROM provider_weekly_hours WHERE provider_id IN (SELECT id FROM service_providers WHERE organization_id=?)',[$org]);
         query('DELETE FROM service_types WHERE organization_id=?',[$org]);
         query('DELETE FROM service_providers WHERE organization_id=?',[$org]);
+        query('DELETE FROM organization_users WHERE organization_id=?',[$org]);
         query('DELETE FROM organizations WHERE id=?',[$org]);
         foreach($users??[] as $id)query('DELETE FROM users WHERE id=?',[$id]);
     }

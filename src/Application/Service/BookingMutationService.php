@@ -41,8 +41,30 @@ final class BookingMutationService
             if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {
                 \abort(409, 'پذیرش نوبت آغاز شده است.');
             }
-            if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
-                \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
+            // The latest assignment remains valid during a same-unit time move;
+            // availability will be checked against the destination interval.
+            $assignedProvider=0;
+            if ($action === 'move') {
+                $latest=$this->database->query(
+                    'SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',
+                    [$id]
+                )->fetchColumn();
+                $assignedProvider=$latest===false?0:(int)$latest;
+                // Refuse ambiguous historic records rather than silently dropping the specialist.
+                if ((int)($booking['provider_id']??0)>0 && $assignedProvider===0) {
+                    \abort(409,'سابقه تخصیص ارائه‌دهنده ناقص است.');
+                }
+            }
+            // No implicit migration of monetary receipts or discounts.
+            if ($action === 'move' && $this->database->query(
+                'SELECT id FROM reception_receipts WHERE booking_id=? LIMIT 1',[$id]
+            )->fetchColumn()) {
+                \abort(409,'دریافت ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
+            }
+            if ($action === 'move' && $this->database->query(
+                'SELECT id FROM reception_discounts WHERE booking_id=? LIMIT 1',[$id]
+            )->fetchColumn()) {
+                \abort(409,'تخفیف ثبت‌شده نیازمند بررسی مالی پیش از جابه‌جایی است.');
             }
             // Moves cannot migrate an outstanding payment or settled amount to a
             // different time without a financial re-authorization protocol.
@@ -77,11 +99,39 @@ final class BookingMutationService
                 if (!$selected || $selected['remaining'] < 1) {
                     \abort(409, 'زمان جدید ظرفیت ندارد.');
                 }
+                if ($assignedProvider > 0) {
+                    if ($booking['service_id'] !== null) {
+                        $eligible=$this->repository->selectedService(
+                            (int)$booking['service_id'],$assignedProvider,$org
+                        );
+                        $duration=(int)((strtotime('1970-01-01 '.$selected['end'].' UTC')
+                            -strtotime('1970-01-01 '.$time.' UTC'))/60);
+                        if (!$eligible || (int)$eligible['duration_minutes']!==$duration) {
+                            \abort(409,'مدت یا صلاحیت خدمت در زمان مقصد معتبر نیست.');
+                        }
+                        if ((int)$eligible['fee_irr']!==(int)$booking['fee_irr']) {
+                            \abort(409,'تعرفه تغییر کرده است؛ ابتدا اختلاف مالی تعیین تکلیف شود.');
+                        }
+                    }
+                    $providerAvailability=new \Queue\Repository\ProviderAvailabilityRepository($this->database);
+                    if (!$providerAvailability->available(
+                        $assignedProvider,$id,$date,$time,$selected['end']
+                    )) {
+                        \abort(409,'ارائه‌دهنده در ساعت مقصد ظرفیت آزاد ندارد.');
+                    }
+                }
                 $new = $this->repository->slot($request,$selected);
                 if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
                     \abort(409, 'زمان جدید قابل رزرو نیست.');
                 }
                 $this->repository->move($id,$new);
+                $actor=\currentUser();
+                if (!$actor || !isset($actor['id'])) \abort(403,'کاربر مجاز یافت نشد.');
+                $this->database->query(
+                    'INSERT INTO booking_move_history(organization_id,booking_id,old_slot_id,new_slot_id,provider_id,changed_by,changed_at)
+                     VALUES(?,?,?,?,?,?,UTC_TIMESTAMP())',
+                    [$org,$id,$old,$new,$assignedProvider?:null,(int)$actor['id']]
+                );
             }
             if (!$this->repository->releaseCapacity($old)) {
                 \abort(409, 'عدم تطابق ظرفیت');

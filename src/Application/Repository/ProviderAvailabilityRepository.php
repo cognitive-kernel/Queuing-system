@@ -23,8 +23,8 @@ final class ProviderAvailabilityRepository
             "SELECT s.start_time,s.end_time FROM booking_payment_intents i
              JOIN slots s ON s.id=i.slot_id
              WHERE i.provider_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
-             AND (i.id<>? OR ? IS NULL) AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
-            [$provider,$excludeIntent??0,$excludeIntent,$date,$end,$start]
+             AND (? IS NULL OR i.id<>?) AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+            [$provider,$excludeIntent,$excludeIntent,$date,$end,$start]
         )->fetchAll();
         $events=[[$start,1],[$end,-1]];
         foreach($rows as $row){

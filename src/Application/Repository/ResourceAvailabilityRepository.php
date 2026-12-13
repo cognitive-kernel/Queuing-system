@@ -45,6 +45,7 @@ final class ResourceAvailabilityRepository
         $row=$this->db->query('SELECT capacity FROM bookable_resources WHERE id=? AND active=1',[$resource])->fetch();
         if(!$row) return false;
         $capacity=(int)$row['capacity'];
+        if($capacity<1) return false;
         // Explicit resource schedule takes precedence over inherited unit
         // working hours. Absence periods always block a conflicting interval.
         $weekday=((int)(new \DateTimeImmutable($date))->format('w')+1)%7;

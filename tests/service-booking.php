@@ -57,6 +57,17 @@ try {
     serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'resource becomes available after closure removal');
     $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
     serviceCheck(!$resources->available($chair,0,$otherDate,'09:00','09:30'),'dedicated calendar blocks undefined weekdays');
+    // Verify independent capacity when two confirmed reservations overlap.
+    query('UPDATE bookable_resources SET capacity=2 WHERE id=?',[$chair]);
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$date,'09:15','09:30',2,0,100000]);
+    $overlapSlot=(int)$pdo->lastInsertId();
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,resource_id) VALUES(?,?,?,?,?)',[$overlapSlot,$user,0,strtoupper(bin2hex(random_bytes(8))),$chair]);
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'capacity-two resource allows one more overlap');
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,resource_id) VALUES(?,?,?,?,?)',[$overlapSlot,$user,0,strtoupper(bin2hex(random_bytes(8))),$chair]);
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'capacity-two resource rejects a third overlap');
+    query('DELETE FROM bookings WHERE slot_id=?',[$overlapSlot]);
+    query('DELETE FROM slots WHERE id=?',[$overlapSlot]);
+    query('UPDATE bookable_resources SET capacity=1 WHERE id=?',[$chair]);
     serviceCheck($resources->requiresResource($org,$service),'service requires linked resource');
     serviceCheck($resources->qualified($org,$service,$chair)!==null,'local service resource qualified');
     $wrongResource=false;

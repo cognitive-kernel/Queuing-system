@@ -35,7 +35,7 @@
 <button name="action" value="resource_absence_add">ثبت تعطیلی</button></form>
 <?php foreach($resourceAbsences as $absence):if((int)$absence['resource_id']!==(int)$resource['id'])continue;?>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="row_id" value="<?=esc($absence['id'])?>">
-<span><?=esc($absence['absence_date'])?> — <?=esc(substr($absence['start_time'],0,5))?> تا <?=esc(substr($absence['end_time'],0,5))?> <?=esc($absence['reason'])?></span>
+<span><?=esc(\Queue\Domain\PersianDate::format($absence['absence_date']))?> — <?=esc(substr($absence['start_time'],0,5))?> تا <?=esc(substr($absence['end_time'],0,5))?> <?=esc($absence['reason'])?></span>
 <button class="btn secondary" name="action" value="resource_absence_delete">حذف تعطیلی</button></form>
 <?php endforeach;?>
 </details><?php endforeach;?>

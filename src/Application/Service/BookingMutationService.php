@@ -142,8 +142,9 @@ final class BookingMutationService
                     || (int)$selected['capacity']<1) {
                     \abort(409,'بازه مقصد معتبر نیست.');
                 }
-                // Paid booking cannot change its duration; any different
-                // service fee still requires explicit reconciliation.
+                // A verified payment cannot be moved to a different
+                // duration or, for legacy bookings without service, a
+                // different stored slot tariff. Never rewrite a bank proof.
                 if ($payments) {
                     if ($booking['service_id']===null && (int)$selected['price_irr']!==(int)$booking['fee_irr']) {
                         \abort(409,'تعرفه نوبت بدون خدمت تغییر کرده است.');

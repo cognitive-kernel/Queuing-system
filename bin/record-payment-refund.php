@@ -21,7 +21,10 @@ try{
     query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',[$id,$amount,$reference,$reason]);
     query('INSERT INTO audit_logs(actor_id,action,organization_id,payload_json) VALUES(NULL,?,?,?)',['payment.refund.recorded',$payment['organization_id'],json_encode(['payment_id'=>$id,'amount_irr'=>$amount],JSON_THROW_ON_ERROR)]);
     if($payment['status']==='review' && $payment['booking_id']===null && $refunded+$amount===(int)$payment['payable_irr']){
-        if(query('UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0',[$payment['slot_id']])->rowCount()!==1)throw new RuntimeException('Capacity inconsistency');
+        // A verified payment in review already released its reservation hold
+        // in PaymentConfirmationService::recordVerifiedReview(). Refunding it
+        // is financial bookkeeping only: decrementing slot.booked_count here
+        // could steal another customer's confirmed booking or pending hold.
         query("UPDATE booking_payment_intents SET status='refunded' WHERE id=?",[$id]);
     }
     db()->commit();

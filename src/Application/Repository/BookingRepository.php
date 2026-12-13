@@ -43,9 +43,9 @@ final class BookingRepository
         return (bool)$this->database->query("SELECT 1 FROM booking_payment_intents WHERE slot_id=? AND customer_id=? AND status IN ('held','requesting','awaiting','verifying','review')",[$slot,$customer])->fetchColumn();
     }
 
-    public function insert(int $slot, int $customer, int $fee, string $reference, ?int $service = null, ?int $provider = null): int
+    public function insert(int $slot, int $customer, int $fee, string $reference, ?int $service = null, ?int $provider = null, ?int $resource = null): int
     {
-        $this->database->query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,service_id,provider_id) VALUES(?,?,?,?,?,?)', [$slot,$customer,$fee,$reference,$service,$provider]);
+        $this->database->query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,service_id,provider_id,resource_id) VALUES(?,?,?,?,?,?,?)', [$slot,$customer,$fee,$reference,$service,$provider,$resource]);
         return (int)$this->database->connection()->lastInsertId();
     }
     public function organizationForCustomer(int $id, int $customer): int

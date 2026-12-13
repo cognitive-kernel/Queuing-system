@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+
+namespace Queue\Controller;
+
+final class ControllerFactory
+{
+    public function create(string $module): Controller
+    {
+        return match ($module) {
+            'home' => new HomeController(),
+            'subscription' => new SubscriptionController(),
+            'subscription-return' => new SubscriptionReturnController(),
+            'queue-display' => new QueueDisplayController(),
+            'queue-snapshot' => new QueueSnapshotController(),
+            'reset' => new ResetController(),
+            'otp' => new OtpController(),
+            'auth' => new AuthController(),
+            'logout' => new LogoutController(),
+            'account' => new AccountController(),
+            'users' => new UsersController(),
+            'manage-bookings' => new ManageBookingsController(),
+            'reports' => new ReportsController(),
+            'dashboard' => new DashboardController(),
+            'book' => new BookController(),
+            'reserve' => new ReserveController(),
+            'payment-return' => new PaymentReturnController(),
+            'cancel' => new CancelController(),
+            'admin' => new AdminController(),
+            'manage' => new ManageController(),
+            default => throw new \LogicException('Unknown controller'),
+        };
+    }
+}

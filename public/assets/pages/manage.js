@@ -1,0 +1,1 @@
+document.querySelectorAll('input[name=closed]').forEach(box=>{const sync=()=>{for(const name of ['start','end','minutes','capacity','price']){const field=box.form.elements.namedItem(name);if(field)field.disabled=box.checked;}};box.addEventListener('change',sync);sync();});

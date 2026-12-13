@@ -1,0 +1,12 @@
+.page-manage-bookings .inline-form{align-items:flex-end}
+.page-manage-bookings .panel{border-inline-start:4px solid #d5e0ec}
+.page-manage-bookings .calendar-week{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;overflow-x:auto}
+.page-manage-bookings .calendar-day{border:1px solid #aab5c3;border-radius:8px;padding:8px;min-width:0}
+.page-manage-bookings .calendar-bookings{display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.page-manage-bookings .calendar-booking,.page-manage-bookings .calendar-target{font:inherit;border:1px solid #5279a8;border-radius:6px;padding:8px;cursor:pointer;background:#e8f1fc;color:#18395c}
+.page-manage-bookings .calendar-booking{cursor:grab}
+.page-manage-bookings .calendar-booking[aria-pressed=true]{outline:3px solid #2563eb}
+.page-manage-bookings .calendar-target{display:block;width:100%;margin-block:5px;background:#edf9ef;color:#14532d;border-color:#86b991}
+.page-manage-bookings .calendar-target small{display:block}
+.page-manage-bookings .calendar-target.drag-over{outline:3px solid #15803d}
+

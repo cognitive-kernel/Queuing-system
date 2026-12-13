@@ -1,0 +1,113 @@
+<?php
+declare(strict_types=1);
+
+namespace Queue\Service;
+
+use Closure;
+use Throwable;
+use Queue\Domain\BookingRequest;
+use Queue\Infrastructure\Database;
+use Queue\Repository\BookingRepository;
+
+final class BookingMutationService
+{
+    public function __construct(
+        private readonly Database $database,
+        private readonly BookingRepository $repository,
+        private readonly Closure $availability,
+        private readonly Closure $audit
+    ) {
+    }
+
+    public function change(int $org, int $id, string $action, string $date = '', string $time = '', ?int $customer = null): void
+    {
+        if (!in_array($action, ['cancel','move'], true) || ($customer !== null && $action !== 'cancel')) {
+            \abort(422, 'عملیات نامعتبر');
+        }
+        $connection = $this->database->connection();
+        $connection->beginTransaction();
+        try {
+            if ($customer !== null) {
+                $org = $this->repository->organizationForCustomer($id, $customer);
+            }
+            if (!$org || !$this->repository->lockForMutation($org)) {
+                \abort(409, 'نوبت قابل تغییر نیست.');
+            }
+            $booking = $this->repository->lockForChange($id, $org, $customer);
+            $tehranNow=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i');
+            if (!$booking || $booking['status'] !== 'confirmed' || ($booking['slot_date'].' '.substr($booking['start_time'],0,5)) <= $tehranNow) {
+                \abort(409, 'نوبت قابل تغییر نیست.');
+            }
+            if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {
+                \abort(409, 'پذیرش نوبت آغاز شده است.');
+            }
+            if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
+                \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
+            }
+            // Moves cannot migrate an outstanding payment or settled amount to a
+            // different time without a financial re-authorization protocol.
+            if ($action === 'move' && $this->database->query(
+                "SELECT id FROM booking_payment_intents WHERE booking_id=?
+                 AND status IN ('paid','review','refunded') LIMIT 1",[$id]
+            )->fetchColumn()) {
+                \abort(409,'برای تغییر زمان نوبت پرداخت‌شده ابتدا وضعیت مالی تعیین تکلیف شود.');
+            }
+            // A cancellation does not refund any verified payment. Preserve the
+            // payment and refund ledger for explicit operator reconciliation.
+            // Active queue tickets cannot be detached from a live display.
+            if ($this->database->query(
+                "SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",
+                [$id]
+            )->fetchColumn()) {
+                \abort(409,'نوبت در صف فعال است؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');
+            }
+            $old = (int)$booking['slot_id'];
+            $new = null;
+            if ($action === 'cancel') {
+                $this->repository->cancel($id);
+            } else {
+                $request = new BookingRequest($org, (int)$booking['customer_id'], $date, $time);
+                $selected = null;
+                foreach (($this->availability)($org,$date) as $slot) {
+                    if ($slot['start'] === $time) {
+                        $selected = $slot;
+                        break;
+                    }
+                }
+                if (!$selected || $selected['remaining'] < 1) {
+                    \abort(409, 'زمان جدید ظرفیت ندارد.');
+                }
+                $new = $this->repository->slot($request,$selected);
+                if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
+                    \abort(409, 'زمان جدید قابل رزرو نیست.');
+                }
+                $this->repository->move($id,$new);
+            }
+            if (!$this->repository->releaseCapacity($old)) {
+                \abort(409, 'عدم تطابق ظرفیت');
+            }
+            // Supersede any queued absence warning for the old appointment.
+            // This does not revoke a message already delivered by the SMS provider.
+            if ($action === 'cancel') {
+                $this->database->query(
+                    "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
+                     WHERE booking_id=? AND event_type IN ('absence','reassigned')
+                       AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
+                    [$id]
+                );
+            }
+            ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
+            $this->repository->supersedeReminders($id);
+            if ($customer === null) {
+                $this->repository->enqueueNotification($id,$action,$date,$time);
+            }
+            $this->repository->scheduleReminder($id);
+            $connection->commit();
+        } catch (Throwable $error) {
+            if ($connection->inTransaction()) {
+                $connection->rollBack();
+            }
+            throw $error;
+        }
+    }
+}

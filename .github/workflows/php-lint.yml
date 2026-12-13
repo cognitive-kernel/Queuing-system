@@ -1,0 +1,65 @@
+name: PHP, calendar and MySQL checks
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-only
+          MYSQL_DATABASE: queuing_system
+          MYSQL_USER: queue
+          MYSQL_PASSWORD: test-password-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+    env:
+      DB_HOST: 127.0.0.1
+      DB_NAME: queuing_system
+      DB_USER: queue
+      DB_PASS: test-password-only
+      APP_KEY: test-only-key-not-for-production-123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+      - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - run: php tests/core.php
+      - run: php tests/otp.php
+      - run: php tests/architecture.php
+      - run: node tests/calendar.cjs
+      - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
+      - run: php tests/mysql.php
+      - run: php tests/absence-reminders.php
+      - run: php tests/absence-alerts.php
+      - run: php tests/referral.php
+      - run: php tests/service-booking.php
+      - run: php tests/service-flow.php
+        env:
+          INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - run: php tests/concurrency.php
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts
+      - run: |
+          if command -v google-chrome >/dev/null; then
+            echo "PLAYWRIGHT_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            npx playwright install chromium
+          fi
+      - run: |
+          APP_ENV=development php -S 127.0.0.1:8080 -t public > /tmp/queue-http.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/ >/dev/null
+          npm run test:browser
+      - run: if test -f /tmp/queue-http.log; then cat /tmp/queue-http.log; fi
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-screenshots
+          path: test-results/

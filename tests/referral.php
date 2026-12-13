@@ -1,0 +1,80 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/core.php';
+
+function referralCheck(bool $valid,string $label): void {
+    if (!$valid) throw new RuntimeException($label);
+}
+
+$pdo=db();
+$suffix=bin2hex(random_bytes(6));
+$date=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Referral test','referral-test-'.$suffix]);
+$org=(int)$pdo->lastInsertId();
+query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix,'0912'.substr($suffix,0,7),'Test','Manager',password_hash($suffix,PASSWORD_DEFAULT)]);
+$user=(int)$pdo->lastInsertId();
+$_SESSION=['user_id'=>$user,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$user])->fetchColumn())];
+query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$user,$org]);
+query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,0)',[$org,$date,'09:00','09:30']);
+$slot=(int)$pdo->lastInsertId();
+query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$slot,$user,strtoupper(bin2hex(random_bytes(8)))]);
+$booking=(int)$pdo->lastInsertId();
+query('INSERT INTO organization_referral_policies(organization_id,enabled,allow_single,allow_group,allow_direct) VALUES(?,1,1,1,1)',[$org]);
+foreach(['A','B'] as $name){
+    query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider '.$name]);
+    $provider[$name]=(int)$pdo->lastInsertId();
+    $weekday=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
+    query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?, ?,1)',[$provider[$name],$weekday,'09:00','10:00']);
+}
+$service=new Queue\Service\ProviderAssignmentService(new Queue\Infrastructure\Database($pdo));
+$reject=static function(callable $action,int $status):void {
+    try{$action();}catch(RuntimeException $e){if($e->getCode()===$status)return;throw $e;}
+    throw new RuntimeException('Expected rejection '.$status);
+};
+try {
+    $service->assign($org,$booking,$provider['A'],false,0);
+    referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'initial assignment');
+    $reject(fn()=>$service->assign($org,$booking,$provider['B'],false,$provider['A']),422);
+    $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,0),409);
+    referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,'rejected changes do not write');
+    // Provider referral time checks must be anchored to Tehran even when PHP
+    // runs with a different default server timezone.
+    $beforeTimezone=date_default_timezone_get();
+    date_default_timezone_set('Pacific/Honolulu');
+    try {
+        $service->assign($org,$booking,$provider['B'],true,$provider['A']);
+    } finally {
+        date_default_timezone_set($beforeTimezone);
+    }
+    // Replayed stale assignment must not create another history row.
+    referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
+    referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
+    // Service-linked referrals must respect eligibility and immutable price.
+    query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,100)',[$org,'Referral service']);
+    $serviceId=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,0,1)',[$provider['B'],$serviceId]);
+    query('UPDATE bookings SET service_id=? WHERE id=?',[$serviceId,$booking]);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,100,1)',[$provider['A'],$serviceId]);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    query('UPDATE provider_services SET fee_override_irr=0 WHERE provider_id=? AND service_id=?',[$provider['A'],$serviceId]);
+    $service->assign($org,$booking,$provider['A'],true,$provider['B']);
+    referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'qualified same-fee service reassignment');
+    echo "Provider referral checks passed\n";
+} finally {
+    query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);
+    query('DELETE FROM booking_reminders WHERE booking_id=?',[$booking]);
+    query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$booking]);
+    query('DELETE FROM bookings WHERE id=?',[$booking]);
+    query('DELETE FROM provider_services WHERE service_id IN (SELECT id FROM service_types WHERE organization_id=?)',[$org]);
+    query('DELETE FROM service_types WHERE organization_id=?',[$org]);
+    foreach($provider as $id){query('DELETE FROM provider_weekly_hours WHERE provider_id=?',[$id]);}
+    query('DELETE FROM service_providers WHERE organization_id=?',[$org]);
+    query('DELETE FROM slots WHERE organization_id=?',[$org]);
+    query('DELETE FROM organization_referral_policies WHERE organization_id=?',[$org]);
+    query('DELETE FROM audit_logs WHERE organization_id=?',[$org]);
+    query('DELETE FROM organization_users WHERE organization_id=?',[$org]);
+    query('DELETE FROM organizations WHERE id=?',[$org]);
+    query('DELETE FROM users WHERE id=?',[$user]);
+}

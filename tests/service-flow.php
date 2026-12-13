@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/core.php';
+
+function flowAssert(bool $ok,string $label): void {
+    if (!$ok) throw new RuntimeException($label);
+}
+$suffix=bin2hex(random_bytes(6));
+$pdo=db();
+$org=0;
+try {
+    query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Service flow','flow-'.$suffix]);
+    $org=(int)$pdo->lastInsertId();
+    $users=[];
+    foreach(['A','B'] as $name){
+        query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':'2'),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
+        $users[$name]=(int)$pdo->lastInsertId();
+    }
+    query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider '.$suffix]);
+    $provider=(int)$pdo->lastInsertId();
+    query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,500000)',[$org,'Test service']);
+    $service=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_services(provider_id,service_id,active) VALUES(?,?,1)',[$provider,$service]);
+    $freeDate=(new DateTimeImmutable('+5 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    $paidDate=(new DateTimeImmutable('+7 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    foreach([$freeDate,$paidDate] as $date){
+        $day=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
+        query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,1)',[$provider,$day,'09:00','10:00']);
+    }
+    $db=new Queue\Infrastructure\Database($pdo);
+    $bookings=new Queue\Repository\BookingRepository($db);
+    $availability=static fn(int $orgId,string $date):array=>[
+        ['start'=>'09:00','end'=>'09:30','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+    ];
+    $audit=static function(string $action,int $organization,array $data):void{};
+    $bookingService=new Queue\Service\BookingService($db,$bookings,$availability,$audit);
+    $reference=$bookingService->create(new Queue\Domain\BookingRequest($org,$users['A'],$freeDate,'09:00',$service,$provider));
+    $booking=query('SELECT * FROM bookings WHERE reference_code=?',[$reference])->fetch();
+    flowAssert((int)$booking['fee_irr']===500000 && (int)$booking['provider_id']===$provider,'free-policy booking snapshots service fee');
+    flowAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking['id']])->fetchColumn()===1,'initial provider assignment created');
+    $duplicateBlocked=false;
+    try{$bookingService->create(new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'09:00',$service,$provider));}
+    catch(RuntimeException $e){$duplicateBlocked=$e->getCode()===409;}
+    flowAssert($duplicateBlocked,'provider capacity prevents second confirmed booking');
+    flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$booking['slot_id']])->fetchColumn()===1,'rejected booking does not leak slot capacity');
+
+    query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
+    flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
+
+    $holds=new Queue\Service\PaymentHoldService(
+        $db,$bookings,new Queue\Repository\PaymentIntentRepository($db),
+        $availability,
+        static fn(int $orgId):array=>['mode'=>'deposit','percent'=>40],
+        static fn(int $orgId,string $kind):array=>['provider'=>'zarinpal','owner'=>$orgId,'secret'=>'test-merchant-value-not-a-live-key']
+    );
+    $token=$holds->hold(new Queue\Domain\BookingRequest($org,$users['A'],$paidDate,'09:00',$service,$provider));
+    $intent=query('SELECT * FROM booking_payment_intents WHERE public_token=?',[$token])->fetch();
+    flowAssert((int)$intent['total_irr']===700000 && (int)$intent['payable_irr']===280000,'payment hold snapshots service total and deposit');
+    flowAssert((int)$intent['service_id']===$service && (int)$intent['provider_id']===$provider,'payment hold keeps service and provider');
+    $holdBlocked=false;
+    try{$holds->hold(new Queue\Domain\BookingRequest($org,$users['B'],$paidDate,'09:00',$service,$provider));}
+    catch(RuntimeException $e){$holdBlocked=$e->getCode()===409;}
+    flowAssert($holdBlocked,'provider capacity blocks overlapping second payment hold');
+    flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$intent['slot_id']])->fetchColumn()===1,'failed hold does not leak slot capacity');
+    echo "Service booking and hold integration checks passed\n";
+} finally {
+    if($org){
+        query('DELETE FROM booking_payment_intents WHERE organization_id=?',[$org]);
+        query('DELETE n FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE r FROM booking_reminders r JOIN bookings b ON b.id=r.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE a FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE b FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE FROM slots WHERE organization_id=?',[$org]);
+        query('DELETE FROM provider_services WHERE provider_id IN (SELECT id FROM service_providers WHERE organization_id=?)',[$org]);
+        query('DELETE FROM provider_weekly_hours WHERE provider_id IN (SELECT id FROM service_providers WHERE organization_id=?)',[$org]);
+        query('DELETE FROM service_types WHERE organization_id=?',[$org]);
+        query('DELETE FROM service_providers WHERE organization_id=?',[$org]);
+        query('DELETE FROM organizations WHERE id=?',[$org]);
+        foreach($users??[] as $id)query('DELETE FROM users WHERE id=?',[$id]);
+    }
+}

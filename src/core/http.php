@@ -1,0 +1,29 @@
+<?php
+declare(strict_types=1);
+function esc(string|int|null $v): string {
+    return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+function basePath(): string {
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
+    $dir = rtrim(dirname($script), '/');
+    return $dir === '.' ? '' : $dir;
+}
+function assetUrl(string $path): string {
+    return basePath().'/'.ltrim($path, '/');
+}
+function route(string $name, array $params = []): string {
+    return basePath().'/?'.http_build_query(array_merge(['route'=>$name], $params));
+}
+function redirect(string $to): never { header('Location: '.$to, true, 303); exit; }
+function flash(string $type, string $message): void { $_SESSION['flash'] = ['type'=>$type,'message'=>$message]; }
+function csrf(): string {
+    return \Queue\Security\Csrf::token();
+}
+function csrfField(): string { return '<input type="hidden" name="csrf" value="'.esc(csrf()).'">'; }
+function checkCsrf(): void {
+    if (!\Queue\Security\Csrf::verify($_POST['csrf'] ?? null)) abort(419, 'درخواست نامعتبر است؛ صفحه را تازه‌سازی کنید.');
+}
+function abort(int $status, string $message): never {
+    if (PHP_SAPI !== 'cli' && !headers_sent()) http_response_code($status);
+    throw new RuntimeException($message, $status);
+}

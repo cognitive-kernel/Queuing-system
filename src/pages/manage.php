@@ -1,0 +1,74 @@
+<?php
+declare(strict_types=1);
+  require_once dirname(__DIR__).'/services/organization-management.php';
+  require_once dirname(__DIR__).'/services/social-links.php';
+  require_once dirname(__DIR__).'/services/sms-templates.php';
+  require_once dirname(__DIR__).'/services/integrations.php';
+  require_once dirname(__DIR__).'/services/integration-policy.php';
+  require_once dirname(__DIR__).'/services/reminder-settings.php';
+  require_once dirname(__DIR__).'/services/organization-profile.php';
+  require_once dirname(__DIR__).'/services/organization-logo.php';
+  require_once dirname(__DIR__).'/repositories/schedule-rules.php';
+  require_once dirname(__DIR__).'/repositories/organization.php';
+  require_once dirname(__DIR__).'/services/queue-displays.php';
+  require_once dirname(__DIR__).'/repositories/queue-displays.php';
+  require_once dirname(__DIR__).'/repositories/providers.php';
+  require_once dirname(__DIR__).'/services/providers.php';
+  require_once dirname(__DIR__).'/services/organization-breaks.php';
+  require_once dirname(__DIR__).'/repositories/service-types.php';
+  require_once dirname(__DIR__).'/services/service-types.php';
+  require_once dirname(__DIR__).'/repositories/provider-services.php';
+  require_once dirname(__DIR__).'/services/provider-services.php';
+  require_once dirname(__DIR__).'/services/provider-absence-cases.php';
+  require_once dirname(__DIR__).'/repositories/referral-policies.php';
+  require_once dirname(__DIR__).'/services/referral-policies.php';
+  $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
+  if($method==='POST'){
+   rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
+   if($action==='referral_policy_save'){checkCsrf();saveReferralPolicy($org,$_POST);flash('ok','سیاست ارجاع ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if($action==='absence_case_contact'){checkCsrf();recordAbsenceCaseContact($org,$_POST);flash('ok','نتیجه تماس ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if($action==='provider_service_save'){checkCsrf();saveProviderService($org,$_POST);flash('ok','تعرفه ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if(in_array($action,['service_create','service_edit','service_enable','service_disable'],true)){checkCsrf();manageServiceType($org,$action,$_POST);flash('ok','خدمت ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if(in_array($action,['break_create','break_edit','break_delete'],true)){checkCsrf();changeOrganizationBreak($org,$action,$_POST);flash('ok','زمان استراحت ثبت شد.');redirect(route('manage',['org'=>$org]));}
+   if(in_array($action,['provider_create','provider_hours','provider_absence','provider_edit','provider_enable','provider_disable','provider_delete_hours','provider_delete_absence'],true)){
+    checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
+   }
+   if($action==='display_create'){
+    checkCsrf();$_SESSION['new_display_token']=createQueueDisplay($org,$_POST);redirect(route('manage',['org'=>$org]));
+   }
+   if($action==='display_revoke'){
+    checkCsrf();revokeQueueDisplay($org,(int)($_POST['display_id']??0));redirect(route('manage',['org'=>$org]));
+   }
+   $message=manageOrganizationAction($org,$action,$_POST,$_FILES);
+   flash('ok',$message);
+   redirect(route('manage',['org'=>$org]));
+  }
+$integrations=integrationSettings($org);
+$integrationPolicy=integrationPolicyContext($org);
+foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
+$reminderMinutes=reminderMinutes($org);
+$smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
+$publicProfile=organizationProfile($org);
+$profileFields=profileFields();
+$mapLinks=organizationMapLinks($publicProfile);
+$socialLinks=organizationSocialLinks($org);
+$socialPlatforms=socialPlatforms();
+$scheduling=schedulingPolicy($org);
+$tariffs=organizationTariffs($org);
+$serviceTypes=managedServiceTypes($org);
+$providers=managedProviders($org);
+$referralPolicy=referralPolicy($org);
+$providerServices=managedProviderServices($org);
+$providerSchedules=managedProviderSchedules($org);
+$providerAbsences=managedProviderAbsences($org);
+$providerAbsenceConflicts=providerAbsenceConflicts($org);
+$providerAbsenceCases=providerAbsenceCases($org);
+$displayProviders=displayProviders($org);
+$displays=organizationDisplays($org);
+$newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
+$breaks=managedBreaks($org);
+$breakConflicts=breakConflicts($org);
+$weeklyRules=weeklyRules($org);
+$dateOverrides=dateOverrides($org);
+$recentBookings=recentBookings($org);
+require dirname(__DIR__).'/views/manage.php';

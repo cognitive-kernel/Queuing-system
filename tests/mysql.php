@@ -1,0 +1,34 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/src/core.php';
+function verify(bool $ok,string $label): void {if(!$ok)throw new RuntimeException($label);echo "OK: $label\n";}
+db()->beginTransaction();
+try {
+ $suffix=bin2hex(random_bytes(6));
+ query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Test A','a-'.$suffix]);$a=(int)db()->lastInsertId();
+ query('INSERT INTO organizations(parent_id,name,slug) VALUES(?,?,?)',[$a,'Child','child-'.$suffix]);$child=(int)db()->lastInsertId();
+ query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Test B','b-'.$suffix]);$b=(int)db()->lastInsertId();
+ query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',[$suffix,'Test','Manager',password_hash('test-password-only',PASSWORD_DEFAULT)]);$u=(int)db()->lastInsertId();
+ query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$a]);
+ $_SESSION=['user_id'=>$u,'last_activity'=>time()];
+ verify(!canManage($a),'legacy session rejected');
+ $_SESSION=['user_id'=>$u,'last_activity'=>time(),'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$u])->fetchColumn())];
+ verify(canManage($a)&&canManage($child)&&!canManage($b),'tenant isolation');
+ $bucket='test-'.$suffix;
+ rateLimit($bucket,2,60,'same-subject');
+ rateLimit($bucket,2,60,'same-subject');
+ $blocked=false;
+ try {rateLimit($bucket,2,60,'same-subject');} catch(RuntimeException $e){if($e->getCode()!==429)throw $e;$blocked=true;}
+ verify($blocked,'rate limit rejects third request');
+ rateLimit($bucket,2,60,'different-subject');
+ $date=date('Y-m-d',strtotime('+2 days'));
+ query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,weekday($date),'09:00','10:00',30,2,10000]);
+ $slots=availableSlots($child,$date);
+ verify(count($slots)===2&&$slots[0]['remaining']===2&&$slots[0]['price_irr']===10000,'weekly schedule');
+ query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,price_irr,booked_count) VALUES(?,?,?,?,?,?,?)',[$child,$date,'09:00','09:30',2,10000,2]);
+ verify(availableSlots($child,$date)[0]['remaining']===0,'full slot');
+ query('INSERT INTO date_overrides(organization_id,work_date,is_closed) VALUES(?,?,1)',[$child,$date]);
+ verify(availableSlots($child,$date)===[],'holiday override');
+ query('UPDATE organizations SET is_active=0 WHERE id=?',[$a]);
+ verify(availableSlots($child,date('Y-m-d',strtotime('+9 days')))===[],'inactive parent');
+} finally {db()->rollBack();}

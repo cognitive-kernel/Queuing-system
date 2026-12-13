@@ -1,0 +1,9 @@
+.page-book .booking-form{display:grid;gap:1.2rem}.page-book .slot-choice{display:flex;align-items:center;gap:.7rem;border:1px solid #ccd9e5;border-radius:12px;padding:1rem;cursor:pointer}.page-book .slot-choice:has(input:checked){border-color:#087e82;background:#e6f5f4}.page-book .slot-choice input{width:auto}.page-book .slot-choice span{display:grid;gap:.3rem}.page-book .slot-choice:has(input:disabled){opacity:.5;cursor:not-allowed}.page-book .slot-choice small{display:block}
+
+.page-book .social-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-block:1rem}
+.page-book .social-links a{border:1px solid currentColor;border-radius:1rem;padding:.45rem .8rem;text-decoration:none}
+
+.page-book .public-profile dd{margin:0 0 .8rem;overflow-wrap:anywhere;white-space:pre-wrap}
+.page-book .public-profile dt{font-weight:700}
+.page-book .about-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.page-book .map-links{display:flex;flex-wrap:wrap;gap:.6rem}

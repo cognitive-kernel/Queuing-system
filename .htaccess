@@ -1,0 +1,11 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+# Only the front controller and explicitly permitted static files are public.
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^(?:public/)?(?:assets|uploads)/.*\.(?:css|js|png|jpe?g|webp|ico|woff2)$ - [E=QUEUE_STATIC:1,NC]
+RewriteCond %{ENV:QUEUE_STATIC} =1
+RewriteRule ^(assets|uploads)/(.*)$ public/$1/$2 [L]
+RewriteRule ^public/(?:assets|uploads)/.*\.(?:css|js|png|jpe?g|webp|ico|woff2)$ - [L,NC]
+RewriteRule ^(?:index\.php|public/index\.php|public/)?$ - [L]
+RewriteRule ^ - [F,L]

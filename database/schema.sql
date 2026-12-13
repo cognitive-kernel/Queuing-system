@@ -1,0 +1,593 @@
+CREATE DATABASE IF NOT EXISTS queuing_system CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE queuing_system;
+
+CREATE TABLE users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ username VARCHAR(80) NOT NULL UNIQUE,
+ phone VARCHAR(20) NULL UNIQUE,
+ first_name VARCHAR(90) NOT NULL,
+ last_name VARCHAR(90) NOT NULL,
+ password_hash VARCHAR(255) NOT NULL,
+ session_version BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ must_change_password TINYINT(1) NOT NULL DEFAULT 0,
+ recovery_expires_at DATETIME NULL,
+ is_superadmin TINYINT(1) NOT NULL DEFAULT 0,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+CREATE TABLE organizations (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ parent_id BIGINT UNSIGNED NULL,
+ name VARCHAR(150) NOT NULL,
+ slug VARCHAR(110) NOT NULL UNIQUE,
+ logo_path VARCHAR(255) NULL,
+ description TEXT NULL,
+ is_active TINYINT(1) NOT NULL DEFAULT 1,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(parent_id) REFERENCES organizations(id) ON DELETE RESTRICT,
+ INDEX idx_org_parent (parent_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE organization_users (
+ user_id BIGINT UNSIGNED NOT NULL,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ role ENUM('manager','staff') NOT NULL DEFAULT 'staff',
+ PRIMARY KEY(user_id, organization_id),
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Weekdays: 0=Saturday ... 6=Friday; time zone: Asia/Tehran.
+CREATE TABLE weekly_hours (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ weekday TINYINT UNSIGNED NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ slot_minutes SMALLINT UNSIGNED NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL,
+ price_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+ INDEX idx_weekly (organization_id, weekday),
+ CONSTRAINT chk_weekday CHECK (weekday BETWEEN 0 AND 6),
+ CONSTRAINT chk_hours CHECK (end_time > start_time),
+ CONSTRAINT chk_slot CHECK (slot_minutes BETWEEN 5 AND 240),
+ CONSTRAINT chk_capacity CHECK (capacity BETWEEN 1 AND 1000)
+) ENGINE=InnoDB;
+
+CREATE TABLE date_overrides (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ work_date DATE NOT NULL,
+ is_closed TINYINT(1) NOT NULL DEFAULT 0,
+ start_time TIME NULL,
+ end_time TIME NULL,
+ slot_minutes SMALLINT UNSIGNED NULL,
+ capacity SMALLINT UNSIGNED NULL,
+ price_irr BIGINT UNSIGNED NULL,
+ UNIQUE KEY uq_org_day(organization_id, work_date),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE slots (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ slot_date DATE NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL,
+ booked_count SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ price_irr BIGINT UNSIGNED NOT NULL,
+ UNIQUE KEY uq_slot (organization_id,slot_date,start_time),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE RESTRICT,
+ CONSTRAINT chk_slot_count CHECK(booked_count <= capacity)
+) ENGINE=InnoDB;
+
+CREATE TABLE bookings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ slot_id BIGINT UNSIGNED NOT NULL,
+ customer_id BIGINT UNSIGNED NOT NULL,
+ fee_irr BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NULL,
+ provider_id BIGINT UNSIGNED NULL,
+ status ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
+ reference_code CHAR(16) NOT NULL UNIQUE,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ cancelled_at TIMESTAMP NULL,
+ FOREIGN KEY(slot_id) REFERENCES slots(id) ON DELETE RESTRICT,
+ FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE RESTRICT,
+ INDEX idx_customer (customer_id, status),
+ INDEX idx_bookings_slot (slot_id, status)
+) ENGINE=InnoDB;
+
+CREATE TABLE rate_limits (
+ bucket VARCHAR(120) NOT NULL PRIMARY KEY,
+ hits SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+ expires_at DATETIME NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE audit_logs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ actor_id BIGINT UNSIGNED NULL,
+ action VARCHAR(90) NOT NULL,
+ organization_id BIGINT UNSIGNED NULL,
+ payload_json JSON NULL,
+ created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ INDEX idx_audit_time (created_at),
+ FOREIGN KEY(actor_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_social_links (
+ organization_id BIGINT UNSIGNED NOT NULL,
+ platform VARCHAR(32) NOT NULL,
+ url VARCHAR(500) NOT NULL,
+ PRIMARY KEY (organization_id, platform),
+ FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_profiles (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ legal_name VARCHAR(150) NOT NULL DEFAULT '',
+ registration_number VARCHAR(50) NOT NULL DEFAULT '',
+ phone VARCHAR(50) NOT NULL DEFAULT '',
+ email VARCHAR(254) NOT NULL DEFAULT '',
+ province VARCHAR(100) NOT NULL DEFAULT '',
+ city VARCHAR(100) NOT NULL DEFAULT '',
+ address VARCHAR(1000) NOT NULL DEFAULT '',
+ postal_code VARCHAR(20) NOT NULL DEFAULT '',
+ about TEXT NOT NULL,
+ latitude DECIMAL(9,6) NULL,
+ longitude DECIMAL(9,6) NULL,
+ FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+ CHECK ((latitude IS NULL AND longitude IS NULL) OR (latitude IS NOT NULL AND longitude IS NOT NULL AND latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180))
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS booking_sms_outbox (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ mobile VARCHAR(20) NOT NULL,
+ message TEXT NOT NULL,
+ event_type VARCHAR(16) NOT NULL DEFAULT 'legacy',
+ superseded_at DATETIME NULL,
+ INDEX idx_sms_booking_event(booking_id,event_type,status),
+ status ENUM('pending','sending','sent','failed') NOT NULL DEFAULT 'pending',
+ attempts SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ next_attempt_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ claimed_at DATETIME NULL,
+ sent_at DATETIME NULL,
+ INDEX idx_sms_queue(status,next_attempt_at),
+ FOREIGN KEY (booking_id) REFERENCES bookings(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_sms_templates (
+ organization_id BIGINT UNSIGNED NOT NULL,
+ event_type ENUM('move','cancel','created','reminder','reassigned','absence') NOT NULL,
+ template VARCHAR(500) NOT NULL,
+ PRIMARY KEY(organization_id,event_type),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_reminders (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ minutes_before SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS booking_reminders (
+ booking_id BIGINT UNSIGNED PRIMARY KEY,
+ due_at DATETIME NOT NULL,
+ INDEX idx_reminder_due(due_at),
+ FOREIGN KEY(booking_id) REFERENCES bookings(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS organization_integrations (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ sms_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed',
+ payment_child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'mixed',
+ sms_provider ENUM('inherit','disabled','kavenegar') NOT NULL DEFAULT 'inherit',
+ sms_secret TEXT NULL,
+ sms_sender VARCHAR(40) NOT NULL DEFAULT '',
+ payment_provider ENUM('inherit','disabled','zarinpal') NOT NULL DEFAULT 'inherit',
+ payment_secret TEXT NULL,
+ booking_mode ENUM('inherit','free','deposit','full') NOT NULL DEFAULT 'inherit',
+ deposit_percent TINYINT UNSIGNED NOT NULL DEFAULT 30,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+ CHECK(deposit_percent BETWEEN 1 AND 100)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS booking_payment_intents (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ public_token CHAR(64) NOT NULL UNIQUE,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ customer_id BIGINT UNSIGNED NOT NULL,
+ slot_id BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NULL,
+ provider_id BIGINT UNSIGNED NULL,
+ booking_id BIGINT UNSIGNED NULL UNIQUE,
+ provider_owner_id BIGINT UNSIGNED NOT NULL,
+ provider VARCHAR(32) NOT NULL,
+ merchant_snapshot TEXT NOT NULL,
+ state_changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ total_irr BIGINT UNSIGNED NOT NULL,
+ deposit_percent TINYINT UNSIGNED NOT NULL,
+ payable_irr BIGINT UNSIGNED NOT NULL,
+ status ENUM('held','requesting','awaiting','verifying','paid','expired','failed','review','refunded') NOT NULL DEFAULT 'held',
+ authority VARCHAR(128) NULL,
+ provider_reference VARCHAR(128) NULL,
+ expires_at DATETIME NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ paid_at DATETIME NULL,
+ UNIQUE KEY uq_payment_authority(provider,authority),
+ INDEX idx_payment_expiry(status,expires_at),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(customer_id) REFERENCES users(id),
+ FOREIGN KEY(slot_id) REFERENCES slots(id),
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(provider_owner_id) REFERENCES organizations(id),
+ CHECK(deposit_percent BETWEEN 1 AND 100),
+ CHECK(payable_irr>0 AND payable_irr<=total_irr)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS booking_payment_refunds (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ payment_id BIGINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ external_reference VARCHAR(128) NOT NULL,
+ reason VARCHAR(500) NOT NULL,
+ recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_refund_reference(payment_id,external_reference),
+ FOREIGN KEY(payment_id) REFERENCES booking_payment_intents(id),
+ CHECK(amount_irr>0)
+) ENGINE=InnoDB;
+
+CREATE TABLE booking_receptions (
+ booking_id BIGINT UNSIGNED PRIMARY KEY,
+ attendance ENUM('waiting','arrived','serving','completed','no_show') NOT NULL DEFAULT 'waiting',
+ service_fee_irr BIGINT UNSIGNED NOT NULL,
+ arrived_at DATETIME NULL,
+ closed_at DATETIME NULL,
+ updated_by BIGINT UNSIGNED NOT NULL,
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(updated_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE reception_payment_accounts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ method ENUM('pos','transfer') NOT NULL,
+ label VARCHAR(150) NOT NULL,
+ destination_identifier VARCHAR(80) NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ UNIQUE KEY uq_reception_destination(organization_id,method,destination_identifier),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE reception_discounts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ reason VARCHAR(500) NOT NULL,
+ actor_id BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(booking_id) REFERENCES booking_receptions(booking_id),
+ FOREIGN KEY(actor_id) REFERENCES users(id),
+ CHECK(amount_irr>0)
+) ENGINE=InnoDB;
+
+CREATE TABLE reception_receipts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ method ENUM('cash','pos','transfer') NOT NULL,
+ account_id BIGINT UNSIGNED NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ transaction_reference VARCHAR(128) NULL,
+ bank_reference VARCHAR(128) NULL,
+ paid_at DATETIME NOT NULL,
+ recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ actor_id BIGINT UNSIGNED NOT NULL,
+ request_token CHAR(64) NOT NULL UNIQUE,
+ UNIQUE KEY uq_receipt_reference(account_id,transaction_reference,paid_at),
+ FOREIGN KEY(booking_id) REFERENCES booking_receptions(booking_id),
+ FOREIGN KEY(account_id) REFERENCES reception_payment_accounts(id),
+ FOREIGN KEY(actor_id) REFERENCES users(id),
+ CHECK(amount_irr>0),
+ CHECK((method='cash' AND account_id IS NULL) OR (method IN ('pos','transfer') AND account_id IS NOT NULL AND transaction_reference IS NOT NULL AND CHAR_LENGTH(transaction_reference)>0))
+) ENGINE=InnoDB;
+
+CREATE TABLE service_providers (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ full_name VARCHAR(180) NOT NULL,
+ job_title VARCHAR(150) NOT NULL DEFAULT '',
+ location_label VARCHAR(250) NOT NULL DEFAULT '',
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ INDEX idx_provider_org(organization_id,active)
+) ENGINE=InnoDB;
+
+CREATE TABLE booking_provider_assignments (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ provider_name VARCHAR(180) NOT NULL,
+ provider_title VARCHAR(150) NOT NULL,
+ location_label VARCHAR(250) NOT NULL,
+ unit_name VARCHAR(150) NOT NULL,
+ company_name VARCHAR(150) NOT NULL,
+ assigned_by BIGINT UNSIGNED NOT NULL,
+ assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id),
+ FOREIGN KEY(assigned_by) REFERENCES users(id),
+ INDEX idx_assignment_booking(booking_id,id)
+) ENGINE=InnoDB;
+
+CREATE TABLE issued_receipts (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ receipt_number CHAR(32) NOT NULL UNIQUE,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ receipt_type ENUM('booking','payment','settlement','refund','change','cancellation') NOT NULL,
+ snapshot_json JSON NOT NULL,
+ issued_by BIGINT UNSIGNED NULL,
+ issued_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(issued_by) REFERENCES users(id),
+ INDEX idx_receipt_booking(booking_id,id)
+) ENGINE=InnoDB;
+
+CREATE TABLE provider_weekly_hours (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ weekday TINYINT UNSIGNED NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ capacity SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id),
+ INDEX idx_provider_week(provider_id,weekday),
+ CHECK(weekday BETWEEN 0 AND 6),
+ CHECK(end_time>start_time),
+ CHECK(capacity BETWEEN 1 AND 1000)
+) ENGINE=InnoDB;
+CREATE TABLE provider_absences (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ absence_date DATE NOT NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ reason VARCHAR(250) NOT NULL DEFAULT '',
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id),
+ INDEX idx_provider_absence(provider_id,absence_date),
+ CHECK(end_time>start_time)
+) ENGINE=InnoDB;
+
+CREATE TABLE organization_scheduling_policy (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ horizon_value SMALLINT UNSIGNED NOT NULL DEFAULT 90,
+ horizon_unit ENUM('hour','day','week','month') NOT NULL DEFAULT 'day',
+ minimum_notice_minutes INT UNSIGNED NOT NULL DEFAULT 0,
+ gap_minutes SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ CHECK(horizon_value BETWEEN 1 AND 8760),
+ CHECK(gap_minutes<=240)
+) ENGINE=InnoDB;
+
+CREATE TABLE reception_account_policies (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ child_policy ENUM('central','independent','mixed') NOT NULL DEFAULT 'independent',
+ FOREIGN KEY(organization_id) REFERENCES organizations(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE reception_discount_policies (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ max_percent TINYINT UNSIGNED NOT NULL DEFAULT 100,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ CHECK(max_percent<=100)
+) ENGINE=InnoDB;
+ALTER TABLE reception_discounts ADD request_token CHAR(64) NULL UNIQUE;
+
+CREATE TABLE organization_tariffs (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ valid_from DATE NOT NULL,
+ valid_to DATE NOT NULL,
+ weekday TINYINT UNSIGNED NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ fee_irr BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ INDEX ix_tariff_lookup(organization_id,valid_from,valid_to,id),
+ CHECK(valid_from<=valid_to),
+ CHECK(weekday IS NULL OR weekday<=6),
+ CHECK(start_time<end_time)
+) ENGINE=InnoDB;
+
+CREATE TABLE queue_tickets (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ booking_id BIGINT UNSIGNED NOT NULL UNIQUE,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ provider_id BIGINT UNSIGNED NULL,
+ public_number CHAR(12) NOT NULL UNIQUE,
+ status ENUM('waiting','called','serving','finished','missed') NOT NULL DEFAULT 'waiting',
+ queued_at DATETIME NOT NULL,
+ called_at DATETIME NULL,
+ started_at DATETIME NULL,
+ finished_at DATETIME NULL,
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id),
+ INDEX ix_queue_scope(organization_id,provider_id,status,queued_at,id)
+) ENGINE=InnoDB;
+CREATE TABLE queue_events (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ ticket_id BIGINT UNSIGNED NOT NULL,
+ event_type VARCHAR(24) NOT NULL,
+ actor_id BIGINT UNSIGNED NOT NULL,
+ occurred_at DATETIME NOT NULL,
+ FOREIGN KEY(ticket_id) REFERENCES queue_tickets(id),
+ FOREIGN KEY(actor_id) REFERENCES users(id),
+ INDEX ix_queue_event(ticket_id,id)
+) ENGINE=InnoDB;
+
+CREATE TABLE queue_displays (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ token_hash CHAR(64) NOT NULL UNIQUE,
+ mode ENUM('grid','slide','hybrid','single') NOT NULL DEFAULT 'grid',
+ refresh_seconds SMALLINT UNSIGNED NOT NULL DEFAULT 5,
+ slide_seconds SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+ announcement_seconds SMALLINT UNSIGNED NOT NULL DEFAULT 8,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ CHECK(refresh_seconds BETWEEN 2 AND 60),
+ CHECK(slide_seconds BETWEEN 5 AND 60),
+ CHECK(announcement_seconds BETWEEN 3 AND 30)
+) ENGINE=InnoDB;
+CREATE TABLE queue_display_providers (
+ display_id BIGINT UNSIGNED NOT NULL,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ sort_order INT UNSIGNED NOT NULL DEFAULT 0,
+ PRIMARY KEY(display_id,provider_id),
+ FOREIGN KEY(display_id) REFERENCES queue_displays(id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id)
+) ENGINE=InnoDB;
+
+ALTER TABLE organizations ADD COLUMN valid_from DATE NULL, ADD COLUMN valid_until DATE NULL, ADD COLUMN manual_enabled TINYINT(1) NOT NULL DEFAULT 1;
+UPDATE organizations SET manual_enabled=is_active;
+ALTER TABLE organizations ADD CONSTRAINT chk_org_validity CHECK(valid_until IS NULL OR valid_from IS NULL OR valid_until>=valid_from);
+
+CREATE TABLE subscription_plans (
+ months TINYINT UNSIGNED PRIMARY KEY,
+ price_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+ active TINYINT(1) NOT NULL DEFAULT 0,
+ CHECK(months IN (1,3,6,12))
+) ENGINE=InnoDB;
+INSERT INTO subscription_plans(months) VALUES(1),(3),(6),(12);
+CREATE TABLE subscription_payments (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ months TINYINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ token CHAR(64) NOT NULL UNIQUE,
+ merchant_snapshot TEXT NOT NULL,
+ authority CHAR(36) NULL UNIQUE,
+ provider_reference VARCHAR(128) NULL UNIQUE,
+ status ENUM('requesting','awaiting','review','paid') NOT NULL DEFAULT 'requesting',
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ paid_at DATETIME NULL,
+ previous_until DATE NULL,
+ extended_until DATE NULL,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(user_id) REFERENCES users(id),
+ FOREIGN KEY(months) REFERENCES subscription_plans(months),
+ CHECK(amount_irr>0)
+) ENGINE=InnoDB;
+
+UPDATE organizations SET is_active=manual_enabled WHERE is_active<>manual_enabled;
+
+ALTER TABLE subscription_payments MODIFY status ENUM('requesting','awaiting','review','paid','closed') NOT NULL DEFAULT 'requesting', ADD COLUMN last_attempt_at DATETIME NULL, ADD INDEX idx_subscription_recovery(status,last_attempt_at,id);
+
+CREATE TABLE subscription_refunds (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ payment_id BIGINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ external_reference VARCHAR(128) NOT NULL,
+ reason VARCHAR(250) NOT NULL,
+ actor_id BIGINT UNSIGNED NOT NULL,
+ recorded_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_subscription_refund_reference(payment_id,external_reference),
+ FOREIGN KEY(payment_id) REFERENCES subscription_payments(id),
+ FOREIGN KEY(actor_id) REFERENCES users(id),
+ CHECK(amount_irr>0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE organization_breaks (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ weekday TINYINT UNSIGNED NULL,
+ break_date DATE NULL,
+ start_time TIME NOT NULL,
+ end_time TIME NOT NULL,
+ title VARCHAR(150) NOT NULL,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ INDEX idx_break_scope(organization_id,break_date,weekday),
+ CHECK ((weekday IS NOT NULL AND weekday<=6 AND break_date IS NULL) OR (weekday IS NULL AND break_date IS NOT NULL)),
+ CHECK (start_time<end_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE subscription_receipts (
+ payment_id BIGINT UNSIGNED PRIMARY KEY,
+ company_name VARCHAR(150) NOT NULL,
+ months TINYINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ provider_reference VARCHAR(128) NOT NULL,
+ paid_at DATETIME NOT NULL,
+ previous_until DATE NULL,
+ extended_until DATE NULL,
+ captured_at DATETIME NOT NULL,
+ historical_backfill TINYINT(1) NOT NULL DEFAULT 0,
+ FOREIGN KEY(payment_id) REFERENCES subscription_payments(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE service_types (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ name VARCHAR(150) NOT NULL,
+ duration_minutes SMALLINT UNSIGNED NOT NULL,
+ fee_irr BIGINT UNSIGNED NOT NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ UNIQUE KEY uq_service_name(organization_id,name),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ CHECK(duration_minutes BETWEEN 5 AND 240),
+ CHECK(fee_irr<=1000000000000)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE provider_services (
+ provider_id BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NOT NULL,
+ fee_override_irr BIGINT UNSIGNED NULL,
+ active TINYINT(1) NOT NULL DEFAULT 1,
+ PRIMARY KEY(provider_id,service_id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id),
+ FOREIGN KEY(service_id) REFERENCES service_types(id),
+ CHECK(fee_override_irr<=1000000000000)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE bookings
+ ADD CONSTRAINT fk_booking_service FOREIGN KEY (service_id) REFERENCES service_types(id),
+ ADD CONSTRAINT fk_booking_provider FOREIGN KEY (provider_id) REFERENCES service_providers(id);
+ALTER TABLE booking_payment_intents
+ ADD CONSTRAINT fk_payment_service FOREIGN KEY (service_id) REFERENCES service_types(id),
+ ADD CONSTRAINT fk_payment_provider FOREIGN KEY (provider_id) REFERENCES service_providers(id);
+
+
+CREATE TABLE provider_absence_cases (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ absence_record_id BIGINT UNSIGNED NOT NULL,
+ original_date DATE NOT NULL,
+ original_start TIME NOT NULL,
+ original_end TIME NOT NULL,
+ created_at DATETIME NOT NULL,
+ contact_note VARCHAR(250) NULL,
+ contacted_at DATETIME NULL,
+ UNIQUE KEY uq_absence_booking(absence_record_id,booking_id),
+ KEY idx_absence_case_org(organization_id,id),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE organization_referral_policies (
+ organization_id BIGINT UNSIGNED PRIMARY KEY,
+ enabled TINYINT(1) NOT NULL DEFAULT 0,
+ allow_single TINYINT(1) NOT NULL DEFAULT 0,
+ allow_group TINYINT(1) NOT NULL DEFAULT 0,
+ allow_direct TINYINT(1) NOT NULL DEFAULT 0,
+ allow_consent TINYINT(1) NOT NULL DEFAULT 0,
+ FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

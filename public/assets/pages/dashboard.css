@@ -1,0 +1,9 @@
+.page-dashboard .chips{flex-wrap:wrap}.page-dashboard .table-wrap{overflow-x:auto}
+
+.page-dashboard .system-dashboard{display:grid;grid-template-columns: minmax(0,1fr) minmax(0,3fr);gap:1rem;align-items:start}
+.page-dashboard .dashboard-sidebar{display:grid;gap:.75rem}
+.page-dashboard .dashboard-sidebar a{padding:.75rem;border-radius:.5rem;background:#eef4fa}
+.page-dashboard .dashboard-content{min-width:0}
+.page-dashboard .dashboard-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.75rem}
+.page-dashboard .dashboard-metrics strong{display:block;font-size:1.6rem;overflow-wrap:anywhere}
+.page-dashboard .system-dashboard{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}

@@ -1,0 +1,3 @@
+# Architecture
+
+Front controller: public/index.php. Bootstrap and HTTP security: src/bootstrap.php. Explicit route allowlist: src/routes.php. Each route has a separate page handler in src/pages. Shared layout: src/views/layout.php. Shared browser assets: public/assets/shared; route-specific assets: public/assets/pages, loaded only for the selected route. No jQuery dependency; native browser APIs are used. This is an incremental modularization, not yet full MVC: page handlers still combine data access and rendering. Next step is separating application services, repositories and view templates, especially manage, admin and booking.

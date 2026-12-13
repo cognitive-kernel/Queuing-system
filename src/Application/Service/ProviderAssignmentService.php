@@ -84,6 +84,11 @@ final class ProviderAssignmentService
                     'INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',
                     [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id']]
                 );
+                // Any active queue ticket is bound to the initial provider.
+                // Do not silently change its display destination during referral.
+                if ($this->db->query("SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",[$booking])->fetchColumn()) {
+                    \abort(409,'نوبت در صف فعال است؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');
+                }
                 if ($current!==0) {
                     $this->db->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type='reassigned' AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$booking]);
                     $repository->supersedeReminders($booking);

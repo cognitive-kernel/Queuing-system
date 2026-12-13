@@ -43,6 +43,14 @@ final class BookingMutationService
             if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
                 \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
             }
+            // Moves cannot migrate an outstanding payment or settled amount to a
+            // different time without a financial re-authorization protocol.
+            if ($action === 'move' && $this->database->query(
+                "SELECT id FROM booking_payment_intents WHERE booking_id=?
+                 AND status IN ('paid','review','refunded') LIMIT 1",[$id]
+            )->fetchColumn()) {
+                \abort(409,'برای تغییر زمان نوبت پرداخت‌شده ابتدا وضعیت مالی تعیین تکلیف شود.');
+            }
             // A cancellation does not refund any verified payment. Preserve the
             // payment and refund ledger for explicit operator reconciliation.
             // Active queue tickets cannot be detached from a live display.

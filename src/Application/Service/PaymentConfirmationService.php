@@ -89,7 +89,29 @@ final class PaymentConfirmationService
                     throw new \DomainException('Verified payment requires provider reconciliation');
                 }
             }
-            $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))),$choice?(int)$choice['service_id']:null,$choice?(int)$choice['provider_id']:null);
+            $resourceValid=true;
+            try {
+                $resourceId=$locked['resource_id']===null?null:(int)$locked['resource_id'];
+                $resources=new \Queue\Repository\ResourceAvailabilityRepository($this->db);
+                if ($choice) {
+                    $resources->qualified((int)$locked['organization_id'],(int)$choice['service_id'],$resourceId);
+                    if ($resourceId!==null && !$resources->available(
+                        $resourceId,0,$slot['slot_date'],$slot['start_time'],$slot['end_time'],(int)$locked['id']
+                    )) {
+                        $resourceValid=false;
+                    }
+                } elseif ($resourceId!==null) {
+                    $resourceValid=false;
+                }
+            } catch (\Throwable $exception) {
+                $resourceValid=false;
+            }
+            if (!$resourceValid) {
+                $this->recordVerifiedReview($locked,$reference,$slot);
+                $connection->commit();
+                throw new \DomainException('Verified payment requires resource reconciliation');
+            }
+            $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))),$choice?(int)$choice['service_id']:null,$choice?(int)$choice['provider_id']:null,$resourceId);
             if ($choice) $this->bookings->recordProviderAssignment($booking,$choice,(int)$locked['customer_id'],(int)$locked['organization_id']);
             $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
             $this->bookings->enqueueNotification($booking,'created',$slot['slot_date'],$slot['start_time']);

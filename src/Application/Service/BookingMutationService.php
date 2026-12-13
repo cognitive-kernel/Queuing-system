@@ -43,6 +43,15 @@ final class BookingMutationService
             if ($action === 'move' && $this->database->query('SELECT id FROM booking_provider_assignments WHERE booking_id=? LIMIT 1',[$id])->fetchColumn()) {
                 \abort(409, 'تغییر زمان نوبت دارای شخص تخصیص یافته هنوز مجاز نیست.');
             }
+            // A cancellation does not refund any verified payment. Preserve the
+            // payment and refund ledger for explicit operator reconciliation.
+            // Active queue tickets cannot be detached from a live display.
+            if ($this->database->query(
+                "SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",
+                [$id]
+            )->fetchColumn()) {
+                \abort(409,'نوبت در صف فعال است؛ ابتدا وضعیت صف را تعیین تکلیف کنید.');
+            }
             $old = (int)$booking['slot_id'];
             $new = null;
             if ($action === 'cancel') {
@@ -67,6 +76,16 @@ final class BookingMutationService
             }
             if (!$this->repository->releaseCapacity($old)) {
                 \abort(409, 'عدم تطابق ظرفیت');
+            }
+            // Supersede any queued absence warning for the old appointment.
+            // This does not revoke a message already delivered by the SMS provider.
+            if ($action === 'cancel') {
+                $this->database->query(
+                    "UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP()
+                     WHERE booking_id=? AND event_type IN ('absence','reassigned')
+                       AND status IN ('pending','failed','sending') AND superseded_at IS NULL",
+                    [$id]
+                );
             }
             ($this->audit)($customer === null ? 'manager.booking.'.$action : 'booking.cancelled', $org, ['booking'=>$id,'old_slot'=>$old,'new_slot'=>$new]);
             $this->repository->supersedeReminders($id);

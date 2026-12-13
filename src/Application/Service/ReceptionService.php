@@ -84,9 +84,25 @@ final class ReceptionService
     {
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
         $manual=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_receipts WHERE booking_id=?',[$booking])->fetchColumn();
-        $online=$this->db->query('SELECT id,payable_irr FROM booking_payment_intents WHERE booking_id=? AND paid_at IS NOT NULL AND provider_reference IS NOT NULL',[$booking])->fetch();
-        $refund=$online?(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?',[$online['id']])->fetchColumn():0;
-        return SettlementBalance::calculate($fee,$discount,(int)($online['payable_irr']??0),$manual,$refund);
+        // Include every server-verified bank payment linked to this booking,
+        // not an arbitrary first intent. Refunds remain immutable rows and
+        // must be deducted from the corresponding verified payment only.
+        $payment=$this->db->query(
+            "SELECT COALESCE(SUM(p.payable_irr),0) AS online_irr,
+                    COALESCE(SUM(COALESCE(r.refunded_irr,0)),0) AS refunded_irr
+             FROM booking_payment_intents p
+             LEFT JOIN (
+                 SELECT payment_id,SUM(amount_irr) AS refunded_irr
+                 FROM booking_payment_refunds
+                 GROUP BY payment_id
+             ) r ON r.payment_id=p.id
+             WHERE p.booking_id=? AND p.paid_at IS NOT NULL
+               AND p.provider_reference IS NOT NULL
+               AND p.status IN ('paid','refunded')",[$booking]
+        )->fetch();
+        return SettlementBalance::calculate(
+            $fee,$discount,(int)$payment['online_irr'],$manual,(int)$payment['refunded_irr']
+        );
     }
 
     private function discount(int $org,int $booking,int $actor,int $fee,array $input): void

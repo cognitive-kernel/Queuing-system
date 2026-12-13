@@ -23,6 +23,7 @@ $payment=0;
 $paidBooking=0;
 $paidPayment=0;
 $orphanPayment=0;
+$secondPayment=0;
 try {
     query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Refund regression','refund-'.$suffix]);
     $organization=(int)$pdo->lastInsertId();
@@ -115,6 +116,28 @@ try {
         $report['amounts']['net_verified_irr']===0,
         'finance audit reconciles full verified refunds');
 
+    // A second verified bank installment on the same booking must be included
+    // in the reception ledger without multiplying the refund from the first.
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,booking_id,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,'zarinpal',?,30000,100,30000,'paid',?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$organization,$customer,$slot,$organization,
+         'test-only-no-key',$paidBooking,'second-installment-ref']);
+    $secondPayment=(int)$pdo->lastInsertId();
+    $reception=new Queue\Service\ReceptionService(new Queue\Infrastructure\Database($pdo));
+    $balance=$reception->balance($paidBooking,50000);
+    refundAssert($balance['received_irr']===30000 && $balance['balance_irr']===20000,
+        'multiple verified installments and full refund are aggregated correctly');
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason,actor_id) VALUES(?,?,?,?,?)',
+        [$secondPayment,10000,'second-partial-'.$suffix,'test second refund',$customer]);
+    $balance=$reception->balance($paidBooking,50000);
+    refundAssert($balance['received_irr']===20000 && $balance['balance_irr']===30000,
+        'refund of second installment is counted exactly once');
+    $report=$runAudit($organization);
+    refundAssert($report['amounts']['net_verified_irr']===20000,
+        'finance audit agrees with the reception net verified amount');
+
     // Flag verified charges without a booking for operator reconciliation.
     query("INSERT INTO booking_payment_intents
         (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
@@ -129,10 +152,10 @@ try {
         'finance audit highlights verified payment lacking booking');
     echo "Payment refund capacity and ledger checks passed\n";
 } finally {
-    foreach([$payment,$paidPayment,$orphanPayment] as $paymentToDelete) {
+    foreach([$payment,$paidPayment,$orphanPayment,$secondPayment] as $paymentToDelete) {
         if($paymentToDelete)query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$paymentToDelete]);
     }
-    foreach([$payment,$paidPayment,$orphanPayment] as $paymentToDelete) {
+    foreach([$payment,$paidPayment,$orphanPayment,$secondPayment] as $paymentToDelete) {
         if($paymentToDelete)query('DELETE FROM booking_payment_intents WHERE id=?',[$paymentToDelete]);
     }
     if($paidBooking)query('DELETE FROM bookings WHERE id=?',[$paidBooking]);

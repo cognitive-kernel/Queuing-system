@@ -89,6 +89,8 @@ CREATE TABLE bookings (
  slot_id BIGINT UNSIGNED NOT NULL,
  customer_id BIGINT UNSIGNED NOT NULL,
  fee_irr BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NULL,
+ provider_id BIGINT UNSIGNED NULL,
  status ENUM('confirmed','cancelled') NOT NULL DEFAULT 'confirmed',
  reference_code CHAR(16) NOT NULL UNIQUE,
  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -96,6 +98,7 @@ CREATE TABLE bookings (
  FOREIGN KEY(slot_id) REFERENCES slots(id) ON DELETE RESTRICT,
  FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE RESTRICT,
  INDEX idx_customer (customer_id, status),
+ INDEX idx_booking_service_provider (provider_id,service_id),
  INDEX idx_bookings_slot (slot_id, status)
 ) ENGINE=InnoDB;
 
@@ -199,6 +202,8 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  organization_id BIGINT UNSIGNED NOT NULL,
  customer_id BIGINT UNSIGNED NOT NULL,
  slot_id BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NULL,
+ provider_id BIGINT UNSIGNED NULL,
  booking_id BIGINT UNSIGNED NULL UNIQUE,
  provider_owner_id BIGINT UNSIGNED NOT NULL,
  provider VARCHAR(32) NOT NULL,

@@ -13,7 +13,7 @@ foreach($rows as $row){
         $booking=$repository->lockForChange($id,(int)$row['organization_id']);
         $due=query('SELECT due_at FROM booking_reminders WHERE booking_id=? AND due_at<=UTC_TIMESTAMP() FOR UPDATE',[$id])->fetchColumn();
         if($due!==false){
-            if($booking && $booking['status']==='confirmed' && new DateTimeImmutable($booking['slot_date'].' '.$booking['start_time'],new DateTimeZone('Asia/Tehran'))>new DateTimeImmutable('now')){
+            if($booking && $booking['status']==='confirmed' && !$repository->hasProviderAbsence($id) && new DateTimeImmutable($booking['slot_date'].' '.$booking['start_time'],new DateTimeZone('Asia/Tehran'))>new DateTimeImmutable('now')){
                 $repository->enqueueNotification($id,'reminder',$booking['slot_date'],$booking['start_time']);
             }
             query('DELETE FROM booking_reminders WHERE booking_id=?',[$id]);

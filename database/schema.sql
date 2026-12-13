@@ -550,3 +550,22 @@ CREATE TABLE provider_services (
  FOREIGN KEY(service_id) REFERENCES service_types(id),
  CHECK(fee_override_irr<=1000000000000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE provider_absence_cases (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ provider_id BIGINT UNSIGNED NOT NULL,
+ absence_record_id BIGINT UNSIGNED NOT NULL,
+ original_date DATE NOT NULL,
+ original_start TIME NOT NULL,
+ original_end TIME NOT NULL,
+ created_at DATETIME NOT NULL,
+ contact_note VARCHAR(250) NULL,
+ contacted_at DATETIME NULL,
+ UNIQUE KEY uq_absence_booking(absence_record_id,booking_id),
+ KEY idx_absence_case_org(organization_id,id),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(booking_id) REFERENCES bookings(id),
+ FOREIGN KEY(provider_id) REFERENCES service_providers(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

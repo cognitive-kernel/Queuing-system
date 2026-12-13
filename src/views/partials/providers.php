@@ -11,3 +11,8 @@
 <?php if(!$providerAbsenceConflicts):?><p>نوبت متداخل ثبت نشده است.</p><?php else:?><div class="table-wrap"><table><thead><tr><th>مرجع نوبت</th><th>ارائه‌دهنده</th><th>تاریخ</th><th>ساعت</th><th>رسیدگی</th></tr></thead><tbody>
 <?php foreach($providerAbsenceConflicts as $conflict):?><tr><td><?=esc($conflict['reference'])?></td><td><?=esc($conflict['full_name'])?></td><td><span data-jdate="<?=esc($conflict['slot_date'])?>"><?=esc($conflict['slot_date'])?></span></td><td><?=esc($conflict['start_time'])?> تا <?=esc($conflict['end_time'])?></td><td><a href="<?=esc(route('manage-bookings',['org'=>$org,'date'=>$conflict['slot_date']]))?>">مدیریت نوبت‌ها</a></td></tr><?php endforeach;?>
 </tbody></table></div><?php endif;?></section>
+
+<section class="panel"><h2>سوابق پایدار عدم حضور</h2><p>رفع تداخل یا حذف عدم حضور به معنی تایید مشتری یا تسویه مالی نیست.</p>
+<div class="table-wrap"><table><thead><tr><th>پرونده</th><th>نوبت</th><th>ارائه‌دهنده اولیه</th><th>زمان اولیه</th><th>وضعیت فعلی</th></tr></thead><tbody>
+<?php foreach($providerAbsenceCases as $case):?><tr><td><?=esc($case['id'])?></td><td><a href="<?=esc(route('manage-bookings',['org'=>$org,'date'=>$case['current_date']]))?>"><?=esc($case['reference'])?></a></td><td><?=esc($case['full_name'])?></td><td><span data-jdate="<?=esc($case['original_date'])?>"><?=esc($case['original_date'])?></span> <?=esc($case['original_start'])?> تا <?=esc($case['original_end'])?></td><td><?=esc(['cancelled'=>'لغو شده؛ بررسی مالی لازم است','conflict'=>'تداخل فعال','review'=>'نیازمند تایید نتیجه رسیدگی'][$case['current_state']])?></td></tr><?php endforeach;?>
+</tbody></table></div></section>

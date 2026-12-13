@@ -17,3 +17,8 @@ function providerAbsenceConflicts(int $org): array {
     requireManage($org);
     return query("SELECT b.id,b.reference,s.slot_date,s.start_time,s.end_time,p.full_name FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN booking_provider_assignments a ON a.booking_id=b.id JOIN service_providers p ON p.id=a.provider_id WHERE s.organization_id=? AND p.organization_id=? AND b.status='confirmed' AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id) AND EXISTS(SELECT 1 FROM provider_absences x WHERE x.provider_id=p.id AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time) ORDER BY s.slot_date,s.start_time,b.id",[$org,$org])->fetchAll();
 }
+
+function providerAbsenceCases(int $org): array {
+    requireManage($org);
+    return query("SELECT c.*,b.reference,b.status AS booking_status,p.full_name,s.slot_date AS current_date, CASE WHEN b.status='cancelled' THEN 'cancelled' WHEN EXISTS(SELECT 1 FROM booking_provider_assignments a WHERE a.booking_id=b.id AND a.provider_id=c.provider_id AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id)) AND EXISTS(SELECT 1 FROM provider_absences x WHERE x.provider_id=c.provider_id AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time) THEN 'conflict' ELSE 'review' END AS current_state FROM provider_absence_cases c JOIN bookings b ON b.id=c.booking_id JOIN slots s ON s.id=b.slot_id JOIN service_providers p ON p.id=c.provider_id WHERE c.organization_id=? AND s.organization_id=? ORDER BY c.id DESC",[$org,$org])->fetchAll();
+}

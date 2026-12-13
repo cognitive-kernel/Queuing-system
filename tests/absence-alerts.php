@@ -48,7 +48,7 @@ try{
     alertAssert((bool)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn(),'reassignment message is pending before cancellation');
     $reassignment=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
     $warning=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
-    // Re-open this pending test warning to verify the cancellation invalidation branch.
+    // Restore a queued, unsent alert for cancellation-path regression testing.
     query("UPDATE booking_sms_outbox SET superseded_at=NULL,status='pending' WHERE id=?",[$warning]);
     cancelCustomerBooking($booking,$user);
     alertAssert((bool)query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$reassignment])->fetchColumn(),'cancellation supersedes reassignment message');

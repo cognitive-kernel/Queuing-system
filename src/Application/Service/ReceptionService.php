@@ -18,6 +18,11 @@ final class ReceptionService
         $pdo=$this->db->connection();
         $pdo->beginTransaction();
         try {
+            // All reception and queue mutations for a unit share the same
+            // organization lock. This serializes admissions, calls and starts,
+            // including concurrent requests for different bookings.
+            $unit=$this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn();
+            if($unit===false) \abort(404,'واحد یافت نشد.');
             $accounts=new \Queue\Repository\ReceptionAccountRepository($this->db);
             $accountContext=$accounts->context($org,true);
             $b=$this->db->query('SELECT b.*,s.slot_date,s.start_time,s.end_time,s.price_irr FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND s.organization_id=? FOR UPDATE',[$booking,$org])->fetch();

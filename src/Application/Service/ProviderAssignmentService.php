@@ -85,6 +85,7 @@ final class ProviderAssignmentService
                     [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id']]
                 );
                 if ($current!==0) {
+                    $this->db->query("UPDATE booking_sms_outbox SET superseded_at=UTC_TIMESTAMP() WHERE booking_id=? AND event_type='reassigned' AND status IN ('pending','failed','sending') AND superseded_at IS NULL",[$booking]);
                     $repository->supersedeReminders($booking);
                     $repository->enqueueNotification($booking,'reassigned',$b['slot_date'],$b['start_time']);
                     $repository->scheduleReminder($booking);

@@ -9,7 +9,9 @@
   echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form>';
   echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';
   foreach($providers as $p)if($p['active'])echo '<option value="'.esc($p['id']).'">'.esc($p['full_name']).'</option>';
-  echo '</select><button class="btn" name="action" value="assign_provider">تخصیص</button></form></div>';
+  echo '</select><input type="hidden" name="expected_provider" value="'.esc($b['provider_id']??0).'">';
+  if(!empty($b['provider_id']))echo '<label><input type="checkbox" name="customer_consent" value="1" required> رضایت مشتری برای تغییر ارائه‌دهنده دریافت شده است</label>';
+  echo '<button class="btn" name="action" value="assign_provider">تخصیص</button></form></div>';
  }
 
  require __DIR__.'/partials/reception-accounts.php';

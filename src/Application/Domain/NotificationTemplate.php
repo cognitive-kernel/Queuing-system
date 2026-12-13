@@ -10,6 +10,7 @@ final class NotificationTemplate
         'created'=>'{organization} - نوبت {reference} برای تاریخ {date} ساعت {time} ثبت شد.',
         'move'=>'{organization} - نوبت {reference} به تاریخ {date} ساعت {time} منتقل شد.',
         'cancel'=>'{organization} - نوبت {reference} لغو شد.',
+        'reassigned'=>'{organization} - ارائه‌دهنده نوبت {reference} در تاریخ {date} ساعت {time} تغییر کرد. جزئیات را با واحد هماهنگ کنید.',
     ];
 
     public static function valid(string $event,string $template): bool

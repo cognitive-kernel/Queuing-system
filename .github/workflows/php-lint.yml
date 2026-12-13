@@ -34,6 +34,7 @@ jobs:
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - run: php tests/mysql.php
       - run: php tests/absence-reminders.php
+      - run: php tests/absence-alerts.php
       - run: php tests/referral.php
       - run: php tests/service-booking.php
       - run: php tests/service-flow.php

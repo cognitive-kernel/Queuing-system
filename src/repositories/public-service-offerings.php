@@ -26,6 +26,17 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
     )->fetchAll();
 
     $capacity=new \Queue\Repository\ProviderAvailabilityRepository($db);
+    $resourceCapacity=new \Queue\Repository\ResourceAvailabilityRepository($db);
+    $resourceRows=$db->query(
+        'SELECT rs.service_id,r.id AS resource_id,r.name AS resource_name
+         FROM resource_services rs JOIN bookable_resources r
+           ON r.id=rs.resource_id AND r.organization_id=rs.organization_id
+         WHERE rs.organization_id=? AND r.active=1 ORDER BY r.name,r.id',[$org]
+    )->fetchAll();
+    $resourcesByService=[];
+    foreach($resourceRows as $resourceRow){
+        $resourcesByService[(int)$resourceRow['service_id']][]=$resourceRow;
+    }
     $options=[];
     foreach($slots as $slot){
         if ((int)$slot['remaining']<1) continue;
@@ -42,10 +53,21 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
                 );
             }catch(\DomainException | \InvalidArgumentException $exception){continue;}
             $payable=(int)$price['payable_irr'];
+            $serviceResources=$resourcesByService[(int)$offering['service_id']]??[];
+            // An inactive-only resource service must not fall through to a
+            // resource-free reservation.
+            $requiresResource=$resourceCapacity->requiresResource($org,(int)$offering['service_id']);
+            if ($requiresResource && !$serviceResources) continue;
+            $choices=$requiresResource?$serviceResources:[['resource_id'=>null,'resource_name'=>'']];
+            foreach($choices as $resourceChoice){
+                $resourceId=$resourceChoice['resource_id']===null?null:(int)$resourceChoice['resource_id'];
+                if($resourceId!==null && !$resourceCapacity->available($resourceId,0,$date,$slot['start'],$slot['end']))continue;
             $options[]=[
                 'time'=>$slot['start'],
                 'service_id'=>(int)$offering['service_id'],
                 'provider_id'=>$provider,
+                'resource_id'=>$resourceId,
+                'resource_name'=>$resourceChoice['resource_name'],
                 'service_name'=>$offering['service_name'],
                 'provider_name'=>$offering['full_name'],
                 'specialties'=>$offering['specialties']?:($offering['job_title']?:''),
@@ -54,6 +76,7 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
                 'price'=>$price,
                 'checkout_available'=>$payable===0 || config('PAYMENT_ENABLED','0')==='1'
             ];
+            }
         }
     }
     return $options;

@@ -33,6 +33,7 @@ jobs:
       - run: node tests/calendar.cjs
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - run: php tests/mysql.php
+      - run: php tests/absence-reminders.php
       - run: php tests/concurrency.php
       - uses: actions/setup-node@v4
         with:

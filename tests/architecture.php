@@ -62,4 +62,17 @@ if(str_contains($managerBooking,"??date(") ||
    !str_contains($managerBooking,"new DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Manager booking dates must follow Tehran');
 }
+// Resource selection is independent of the specialist and must be enforced at
+// both booking and payment confirmation, not only in the public form.
+$resourceRepo=file_get_contents($root.'/src/Application/Repository/ResourceAvailabilityRepository.php');
+$resourceManagement=file_get_contents($root.'/src/services/bookable-resources.php');
+$resourceSchema=file_get_contents($root.'/database/schema.sql');
+$resourceForm=file_get_contents($root.'/src/views/partials/bookable-resources.php');
+if(!str_contains($resourceRepo,'resource_services') ||
+   !str_contains($resourceRepo,'booking_payment_intents') ||
+   !str_contains($resourceManagement,'organization_id=? FOR UPDATE') ||
+   !str_contains($resourceSchema,'uq_resource_scoped') ||
+   !str_contains($resourceForm,'resource_service_attach')) {
+    throw new RuntimeException('Resources must be tenant-scoped and capacity-aware');
+}
 echo "Architecture checks passed\n";

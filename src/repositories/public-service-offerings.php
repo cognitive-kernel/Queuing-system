@@ -10,7 +10,7 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
 {
     $db=new \Queue\Infrastructure\Database(db());
     $offerings=$db->query(
-        'SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,
+        "SELECT s.id AS service_id,s.name AS service_name,s.duration_minutes,
                 p.id AS provider_id,p.full_name,p.job_title,p.location_label,
                 (SELECT GROUP_CONCAT(sp.name ORDER BY sp.name SEPARATOR '، ')
                  FROM provider_specialty_assignments psa
@@ -22,7 +22,7 @@ function publicBookingOfferings(int $org, string $date, array $slots, array $pol
          JOIN provider_services ps ON ps.service_id=s.id AND ps.active=1
          JOIN service_providers p ON p.id=ps.provider_id AND p.active=1
          WHERE s.organization_id=? AND p.organization_id=? AND s.active=1
-         ORDER BY s.name,p.full_name,s.id,p.id',[$org,$org]
+         ORDER BY s.name,p.full_name,s.id,p.id",[$org,$org]
     )->fetchAll();
 
     $capacity=new \Queue\Repository\ProviderAvailabilityRepository($db);

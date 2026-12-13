@@ -1,4 +1,4 @@
-<section class="panel"><h2>خدمات و تعرفه اختصاصی ارائه‌دهندگان</h2><p>تعرفه خالی یعنی تعرفه پایه خدمت؛ صفر یعنی رایگان. این تنظیمات هنوز در رزرو اعمال نمی‌شوند.</p>
+<section class="panel"><h2>خدمات و تعرفه اختصاصی ارائه‌دهندگان</h2><p>تعرفه خالی یعنی تعرفه پایه خدمت؛ صفر یعنی رایگان. این تنظیمات در رزرو جدید خدمت و ارائه‌دهنده اعمال می‌شوند؛ تغییر تعرفه، نوبت‌های ثبت‌شده را بازنویسی نمی‌کند.</p>
 <form method="post" class="inline-form"><?=csrfField()?>
 <label>ارائه‌دهنده<select name="provider_id" required><?php foreach($providers as $p):?><option value="<?=esc($p['id'])?>"><?=esc($p['full_name'])?></option><?php endforeach;?></select></label>
 <label>خدمت<select name="service_id" required><?php foreach($serviceTypes as $s):?><option value="<?=esc($s['id'])?>"><?=esc($s['name'])?></option><?php endforeach;?></select></label>

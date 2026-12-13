@@ -113,6 +113,17 @@ try {
     query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,status,booking_id,paid_at,provider_reference,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,500000,100,500000,'paid',?,UTC_TIMESTAMP(),?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
         [bin2hex(random_bytes(32)),$org,$users['B'],$cancelSlot,$service,$provider,$org,'test-snapshot',$paidBooking,'verified-test-ref']);
     $paidIntent=(int)$pdo->lastInsertId();
+    // The existing confirmed booking already occupies 09:30. A paid
+    // booking must not bypass provider capacity just because it is paid.
+    $paidConflict=false;
+    try{$mutation->change($org,$paidBooking,'move',$freeDate,'09:30');}
+    catch(RuntimeException $e){$paidConflict=$e->getCode()===409;}
+    flowAssert($paidConflict,'paid move rejects occupied provider interval');
+    flowAssert((int)query('SELECT slot_id FROM bookings WHERE id=?',[$paidBooking])->fetchColumn()===$cancelSlot,
+        'failed paid move preserves original slot');
+    // Free 09:30 by moving the existing confirmed appointment back to 09:00
+    // after the cancelled fixture released that interval.
+    $mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:00');
     $mutation->change($org,$paidBooking,'move',$freeDate,'09:30');
     $paidMoved=query('SELECT slot_id,fee_irr FROM bookings WHERE id=?',[$paidBooking])->fetch();
     $bankProof=query('SELECT status,booking_id,slot_id,total_irr,payable_irr,provider_reference FROM booking_payment_intents WHERE id=?',[$paidIntent])->fetch();

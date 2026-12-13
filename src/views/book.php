@@ -11,9 +11,10 @@
 <?=csrfField()?><input type="hidden" name="org" value="<?=$orgId?>"><input type="hidden" name="date" value="<?=esc($date)?>">
 <div class="slots">
 <?php foreach($serviceOptions as $option):?>
-<label class="slot-choice"><input type="radio" name="selection" value="<?=esc($option['time'].'|'.$option['service_id'].'|'.$option['provider_id'])?>" <?= $option['checkout_available']?'required':'disabled'?>>
+<label class="slot-choice"><input type="radio" name="selection" value="<?=esc($option['time'].'|'.$option['service_id'].'|'.$option['provider_id'].'|'.($option['resource_id']??0))?>" <?= $option['checkout_available']?'required':'disabled'?>>
 <span><strong><?=esc($option['time'])?> — <?=esc($option['service_name'])?></strong>
 <small>ارائه‌دهنده: <?=esc($option['provider_name'])?><?= $option['room']!==''?' | '.esc($option['room']):'' ?></small>
+<?php if($option['resource_id']!==null):?><small>منبع رزرو: <?=esc($option['resource_name'])?></small><?php endif;?>
 <?php if($option['specialties']!==''):?><small>تخصص: <?=esc($option['specialties'])?></small><?php endif;?>
 <small>مدت خدمت: <?=esc($option['duration'])?> دقیقه</small>
 <small>تعرفه خدمت: <?=number_format((int)$option['price']['total_irr'])?> ریال</small>

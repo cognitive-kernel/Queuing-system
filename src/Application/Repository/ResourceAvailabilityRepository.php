@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+
+namespace Queue\Repository;
+
+use Queue\Infrastructure\Database;
+
+/** Shared physical-resource capacity. Caller locks the unit row for mutation. */
+final class ResourceAvailabilityRepository
+{
+    public function __construct(private readonly Database $db) {}
+
+    /** A service without resource links is intentionally resource-free. */
+    public function requiresResource(int $org,int $service): bool
+    {
+        return (bool)$this->db->query(
+            'SELECT 1 FROM resource_services WHERE organization_id=? AND service_id=? LIMIT 1',[$org,$service]
+        )->fetchColumn();
+    }
+
+    /** Throws if this resource does not belong to the unit or cannot serve the service. */
+    public function qualified(int $org,int $service,?int $resource): ?array
+    {
+        $requires=$this->requiresResource($org,$service);
+        if($resource===null){
+            if($requires) \abort(422,'انتخاب منبع خدمت الزامی است.');
+            return null;
+        }
+        if(!$requires) \abort(422,'این خدمت به منبع اختصاصی نیاز ندارد.');
+        $row=$this->db->query(
+            'SELECT r.id,r.name,r.capacity,r.active
+             FROM bookable_resources r JOIN resource_services rs
+               ON rs.organization_id=r.organization_id AND rs.resource_id=r.id
+             JOIN service_types s ON s.id=rs.service_id AND s.organization_id=rs.organization_id
+             WHERE r.id=? AND r.organization_id=? AND rs.service_id=? AND s.active=1',
+            [$resource,$org,$service]
+        )->fetch();
+        if(!$row || !(int)$row['active']) \abort(409,'منبع انتخاب‌شده فعال یا متعلق به این خدمت نیست.');
+        return $row;
+    }
+
+    public function available(int $resource,int $booking,string $date,string $start,string $end,?int $excludeIntent=null): bool
+    {
+        if($start >= $end) return false;
+        $row=$this->db->query('SELECT capacity FROM bookable_resources WHERE id=? AND active=1',[$resource])->fetch();
+        if(!$row) return false;
+        $capacity=(int)$row['capacity'];
+        $booked=$this->db->query(
+            "SELECT s.start_time,s.end_time FROM bookings b
+             JOIN slots s ON s.id=b.slot_id
+             WHERE b.resource_id=? AND b.id<>? AND b.status='confirmed'
+             AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+            [$resource,$booking,$date,$end,$start]
+        )->fetchAll();
+        $held=$this->db->query(
+            "SELECT s.start_time,s.end_time FROM booking_payment_intents i
+             JOIN slots s ON s.id=i.slot_id
+             WHERE i.resource_id=? AND i.status IN ('held','requesting','awaiting','verifying','review')
+             AND i.paid_at IS NULL
+             AND (? IS NULL OR i.id<>?)
+             AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+            [$resource,$excludeIntent,$excludeIntent,$date,$end,$start]
+        )->fetchAll();
+        $events=[[$start,1],[$end,-1]];
+        foreach(array_merge($booked,$held) as $used){
+            $events[]=[max($start,$used['start_time']),1];
+            $events[]=[min($end,$used['end_time']),-1];
+        }
+        usort($events,static fn(array $a,array $b):int=>($a[0]<=>$b[0])?:($a[1]<=>$b[1]));
+        $count=0;
+        foreach($events as [$time,$delta]){
+            $count+=$delta;
+            if($count>$capacity)return false;
+        }
+        return true;
+    }
+}

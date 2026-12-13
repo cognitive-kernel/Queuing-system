@@ -31,9 +31,30 @@ try {
     require dirname(__DIR__).'/src/repositories/public-service-offerings.php';
     $preview=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($preview)===1 && $preview[0]['specialties']==='کاشت ناخن','specialty visible in customer booking choices');
+    // Shared resource capacity is independent from provider capacity and
+    // scoped to the current business unit.
+    query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,?,?)',[$org,'صندلی ۱','chair',1]);
+    $chair=(int)$pdo->lastInsertId();
+    query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,?,?)',[$otherOrg,'صندلی ۱','chair',1]);
+    $foreignChair=(int)$pdo->lastInsertId();
+    query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$chair,$service]);
+    $preview=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    serviceCheck(count($preview)===1 && (int)$preview[0]['resource_id']===$chair,'public service displays resource choice');
     $db=new Queue\Infrastructure\Database($pdo);
     $bookings=new Queue\Repository\BookingRepository($db);
     $availability=new Queue\Repository\ProviderAvailabilityRepository($db);
+    $resources=new Queue\Repository\ResourceAvailabilityRepository($db);
+    serviceCheck($resources->requiresResource($org,$service),'service requires linked resource');
+    serviceCheck($resources->qualified($org,$service,$chair)!==null,'local service resource qualified');
+    $wrongResource=false;
+    try{$resources->qualified($org,$service,$foreignChair);}
+    catch(RuntimeException $e){$wrongResource=$e->getCode()===409;}
+    serviceCheck($wrongResource,'cross-unit resource rejected');
+    $required=false;
+    try{$resources->qualified($org,$service,null);}
+    catch(RuntimeException $e){$required=$e->getCode()===422;}
+    serviceCheck($required,'resource required for linked service');
+
 
     serviceCheck($bookings->requiresServiceSelection($org),'service selection is required');
     serviceCheck(!$bookings->requiresServiceSelection($otherOrg),'tenant without offerings uses legacy flow');
@@ -52,16 +73,22 @@ try {
     query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$org,$date,'09:00','09:30',2,1,100000]);
     $slot=(int)$pdo->lastInsertId();
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'provider initially available');
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'empty chair available');
     $token=bin2hex(random_bytes(32));
-    query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,?,'zarinpal',?,300000,100,300000,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
-        [$token,$org,$user,$slot,$service,$provider,$org,'test-only-encrypted-merchant']);
+    query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,resource_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,?,?,'zarinpal',?,300000,100,300000,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+        [$token,$org,$user,$slot,$service,$provider,$chair,$org,'test-only-encrypted-merchant']);
     $hold=(int)$pdo->lastInsertId();
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'unpaid hold consumes provider capacity');
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'hold consumes chair across providers');
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30',$hold),'own resource hold excluded');
+
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30',$hold),'own hold excluded from confirmation check');
     query("UPDATE booking_payment_intents SET status='review',paid_at=UTC_TIMESTAMP() WHERE id=?",[$hold]);
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'verified payment in review does not block provider capacity');
+    serviceCheck($resources->available($chair,0,$date,'09:00','09:30'),'verified review releases chair capacity');
     query("UPDATE booking_payment_intents SET paid_at=NULL WHERE id=?",[$hold]);
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'unverified review still reserves provider capacity');
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'unverified review preserves chair hold');
     query("UPDATE booking_payment_intents SET status='failed' WHERE id=?",[$hold]);
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'released hold restores capacity');
 
@@ -82,11 +109,13 @@ try {
 
 
     $ref=strtoupper(bin2hex(random_bytes(8)));
-    $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider);
+    $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider,$chair);
     $bookings->recordProviderAssignment($booking,$selected,$user,$org);
-    $stored=query('SELECT fee_irr,service_id,provider_id FROM bookings WHERE id=?',[$booking])->fetch();
-    serviceCheck((int)$stored['fee_irr']===300000 && (int)$stored['service_id']===$service && (int)$stored['provider_id']===$provider,'booking selection and fee persisted');
+    $stored=query('SELECT fee_irr,service_id,provider_id,resource_id FROM bookings WHERE id=?',[$booking])->fetch();
+    serviceCheck((int)$stored['fee_irr']===300000 && (int)$stored['service_id']===$service && (int)$stored['provider_id']===$provider && (int)$stored['resource_id']===$chair,'booking selection and fee persisted');
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'confirmed booking consumes provider capacity');
+    serviceCheck(!$resources->available($chair,0,$date,'09:00','09:30'),'confirmed booking consumes chair');
+    serviceCheck($resources->available($chair,$booking,$date,'09:00','09:30'),'same booking excludes its resource allocation');
     serviceCheck($availability->available($provider,$booking,$date,'09:00','09:30'),'own booking excluded when checking a referral');
 
     $options=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);

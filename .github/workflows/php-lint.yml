@@ -37,6 +37,9 @@ jobs:
       - run: node tests/ajax-manage.cjs
       - run: node tests/ajax-account.cjs
       - run: node tests/ajax-customer.cjs
+      - run: node tests/ajax-admin.cjs
+      - run: node --check public/assets/pages/admin.js
+      - run: node --check tests/browser/admin-partial.spec.cjs
       - run: node --check public/assets/pages/book.js
       - run: node --check public/assets/pages/dashboard.js
       - run: node --check tests/browser/customer-partial.spec.cjs

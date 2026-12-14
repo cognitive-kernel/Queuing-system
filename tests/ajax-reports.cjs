@@ -24,7 +24,7 @@ assert.match(configReports,/onlyGet:true/);
 assert.match(configReports,/blockedQueryKeys:\['format'\]/);
 assert.match(configReports,/report-filter','report-results/);
 const configAdmin=read('public/assets/pages/admin.js');
-assert.match(configAdmin,/onlyGet:true/);
+assert.match(configAdmin,/actionRegions/,'admin POSTs update only allowlisted dependent regions');
 assert.match(configAdmin,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
 assert.match(configAdmin,/regions:\['subscription-revenue'\]/);
 const reportView=read('src/views/reports.php');

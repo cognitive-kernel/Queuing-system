@@ -18,7 +18,7 @@ try {
   header('Cache-Control: no-store');
   $notice=$_SESSION['flash']??null;
   unset($_SESSION['flash']);
-  echo json_encode(['html'=>$screen,'notice'=>$notice['message']??null],
+  echo json_encode(['html'=>$screen,'notice'=>$notice['message']??null,'notice_type'=>$notice['type']??null],
       JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
   exit;
  }

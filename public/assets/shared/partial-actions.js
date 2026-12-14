@@ -93,6 +93,12 @@ function initialize(config){
      const offset=new URL(location.href).searchParams.get('offset');
      if(offset)target.searchParams.set('offset',offset);
     }
+    if(config.route==='admin'&&method==='POST'){
+     const current=new URL(location.href);
+     for(const key of ['sub_from','sub_to'])
+      if(!target.searchParams.has(key)&&current.searchParams.has(key))
+       target.searchParams.set(key,current.searchParams.get(key));
+    }
     view=await request(target);
    }
    update(view.html,regions,focusKey);
@@ -102,7 +108,8 @@ function initialize(config){
      history.pushState(null,'',address);
     else history.replaceState(null,'',address);
    }
-   announce(view.notice||result.notice||'اطلاعات به‌روز شد.');
+   announce(view.notice||result.notice||'اطلاعات به‌روز شد.',
+    (view.notice_type||result.notice_type)==='error');
   }catch(e){
    // Avoid resending a potentially committed financial/queue mutation.
    announce(e.message||'خطای شبکه؛ وضعیت عملیات را بررسی کنید.',true);
@@ -155,6 +162,14 @@ function initialize(config){
     regions=config.actionRegions?.[action]|| (own?[own]:[]);
     // Never intercept an unknown operation without a known local region.
     if(!regions.length)return;
+   }
+   if(config.route==='admin'){
+    const mapped=config.actionRegions?.[action];
+    if(!Array.isArray(mapped)||!mapped.length){
+     announce('عملیات برای به‌روزرسانی جزئی مجاز نیست.',true);
+     return;
+    }
+    regions=mapped;
    }
    const bookingId=data.get('id');
    const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;

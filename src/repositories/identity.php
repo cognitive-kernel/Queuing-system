@@ -47,7 +47,9 @@ function operatorOrganizations(int $user): array
         'SELECT DISTINCT o.id,o.parent_id,o.name,o.slug FROM organizations o
          JOIN reception_operator_roles a ON a.organization_id=o.id
          LEFT JOIN organizations p ON p.id=o.parent_id
-         WHERE a.user_id=? AND o.is_active=1 AND COALESCE(p.is_active,1)=1 ORDER BY o.name',
+         JOIN users u ON u.id=a.user_id
+         WHERE a.user_id=? AND u.is_active=1 AND u.must_change_password=0
+           AND o.is_active=1 AND COALESCE(p.is_active,1)=1 ORDER BY o.name',
         [$user]
     )->fetchAll();
 }

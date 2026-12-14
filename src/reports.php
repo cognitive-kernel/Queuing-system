@@ -9,6 +9,7 @@ require_once __DIR__.'/repositories/reports.php';
 require_once __DIR__.'/repositories/sms-reports.php';
 require_once __DIR__.'/repositories/payment-reports.php';
 require_once __DIR__.'/repositories/payment-history.php';
+require_once __DIR__.'/repositories/manual-receipt-reports.php';
 require_once __DIR__.'/services/report-export.php';
 function reportPage(int $org): void {
  $from=(string)($_GET['from']??date('Y-m-d',strtotime('-30 days')));
@@ -20,6 +21,10 @@ function reportPage(int $org): void {
   rateLimit('report-export',20,600);
   exportPayments(paymentExportRows($org,$from,$to));
  }
+ if(($_GET['format']??'')==='manual-receipts-csv'){
+  rateLimit('report-export',20,600);
+  exportManualReceipts(manualReceiptReportRows($org,$from,$to));
+ }
  $r=reportData($org,$from,$to);
  if(($_GET['format']??'')==='csv'){
   rateLimit('report-export',20,600);
@@ -28,6 +33,7 @@ function reportPage(int $org): void {
  $smsReport=smsReportData($org,$from,$to);
  $paymentReport=paymentReportData($org,$from,$to);
  $paymentHistory=managerPaymentHistory($org,$from,$to);
+ $manualReceiptReport=manualReceiptReportSummary($org,$from,$to);
  $managerPaymentView=true;
  require __DIR__.'/views/reports.php';
 }

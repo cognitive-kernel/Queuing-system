@@ -85,7 +85,8 @@ final class ReceptionService
     public function balance(int $booking,int $fee): array
     {
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
-        $manual=(new ManualCollectionLedger($this->db))->totals($booking)['accepted_irr'];
+        $ledger=(new ManualCollectionLedger($this->db))->totals($booking);
+        $manual=$ledger['accepted_irr'];
         // Include every server-verified bank payment linked to this booking,
         // not an arbitrary first intent. Group refunds by payment before
         // totaling, so multiple refund rows cannot multiply a bank charge.
@@ -105,9 +106,11 @@ final class ReceptionService
                  GROUP BY p.id,p.payable_irr
              ) t",[$booking]
         )->fetch();
-        return SettlementBalance::calculate(
+        $balance=SettlementBalance::calculate(
             $fee,$discount,(int)$payment['online_irr'],$manual,(int)$payment['refunded_irr']
         );
+        $balance['pending_manual_irr']=$ledger['pending_irr'];
+        return $balance;
     }
 
     private function discount(int $org,int $booking,int $actor,int $fee,array $input): void

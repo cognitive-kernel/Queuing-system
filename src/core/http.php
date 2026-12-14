@@ -14,7 +14,19 @@ function assetUrl(string $path): string {
 function route(string $name, array $params = []): string {
     return basePath().'/?'.http_build_query(array_merge(['route'=>$name], $params));
 }
-function redirect(string $to): never { header('Location: '.$to, true, 303); exit; }
+function redirect(string $to): never {
+    // POST/Redirect/GET remains the non-JavaScript fallback. For opted-in
+    // manager AJAX the client fetches the validated destination fragment.
+    if(($_SERVER['HTTP_X_QUEUE_PARTIAL']??'')==='manager-workspace'
+      && (($_GET['route']??'')==='manage-bookings')){
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode(['redirect'=>$to], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        exit;
+    }
+    header('Location: '.$to, true, 303);
+    exit;
+}
 function flash(string $type, string $message): void { $_SESSION['flash'] = ['type'=>$type,'message'=>$message]; }
 function csrf(): string {
     return \Queue\Security\Csrf::token();

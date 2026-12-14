@@ -1,8 +1,9 @@
 <?php
- echo '<h1>مدیریت نوبت‌ها</h1><div class="panel"><form method="get" class="inline-form"><input type="hidden" name="route" value="manage-bookings"><input type="hidden" name="org" value="'.$org.'"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="'.esc($date).'"><button type="button" class="date-trigger" data-calendar>تاریخ مقصد</button></div><button class="btn">نمایش زمان‌های مقصد</button></form></div>';
+ echo '<div id="manager-workspace" data-partial-root><h1>مدیریت نوبت‌ها</h1><div class="panel" data-ajax-region="date-filter"><form method="get" class="inline-form"><input type="hidden" name="route" value="manage-bookings"><input type="hidden" name="org" value="'.$org.'"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="'.esc($date).'"><button type="button" class="date-trigger" data-calendar>تاریخ مقصد</button></div><button class="btn">نمایش زمان‌های مقصد</button></form></div>';
 
  require __DIR__.'/partials/manager-calendar.php';
  require __DIR__.'/partials/group-referral.php';
+ echo '<section data-ajax-region="bookings">';
  foreach($rows as $b){
   echo '<div class="panel"><strong>'.esc($b['first_name'].' '.$b['last_name']).'</strong> | <span data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</span> | '.esc($b['start_time']).' | '.esc($b['reference_code']).'<form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.$b['id'].'"><input type="hidden" name="date" value="'.esc($date).'"><label>زمان مقصد<select name="time">';
   foreach($slots as $s)if($s['remaining']>0)echo '<option value="'.esc($s['start']).'">'.esc($s['start']).'</option>';
@@ -14,6 +15,7 @@
   echo '<button class="btn" name="action" value="assign_provider">تخصیص</button></form></div>';
  }
 
+ echo '</section>';
  require __DIR__.'/partials/operator-roles.php';
  require __DIR__.'/partials/reception-accounts.php';
  require __DIR__.'/partials/bank-statement-import.php';
@@ -22,3 +24,5 @@
  require __DIR__.'/partials/manual-receipt-corrections.php';
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';
+
+ echo '</div>';

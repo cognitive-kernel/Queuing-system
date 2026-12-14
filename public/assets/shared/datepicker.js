@@ -8,7 +8,10 @@ const tehranToday=()=>{
  const parts=new Intl.DateTimeFormat('en',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  return ['year','month','day'].map(k=>parts.find(p=>p.type===k).value).join('-');
 };
-document.querySelectorAll('[data-calendar]').forEach(button=>{
+function enhance(root=document){
+root.querySelectorAll('[data-calendar]').forEach(button=>{
+ if(button.dataset.calendarBound==='1')return;
+ button.dataset.calendarBound='1';
  const parent=button.closest('.calendar-field'),field=parent?.querySelector('.iso-date');
  if(!field)return;
  const placeholder=button.dataset.placeholder||button.textContent.trim()||'انتخاب تاریخ';
@@ -60,4 +63,7 @@ document.querySelectorAll('[data-calendar]').forEach(button=>{
  document.addEventListener('click',e=>{if(popup&&!e.composedPath().includes(parent))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 });
+}
+window.queueDatepickerEnhance=enhance;
+enhance();
 })();

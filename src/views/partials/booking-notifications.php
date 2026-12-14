@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); ?>
-<section class="panel">
+<section class="panel" data-ajax-region="notifications">
 <h2>وضعیت اطلاع‌رسانی پیامکی</h2>
 <?php if (!$notifications): ?><p>هنوز پیامکی در صف ثبت نشده است.</p><?php else: ?>
 <div class="table-wrap"><table>

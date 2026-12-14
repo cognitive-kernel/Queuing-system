@@ -1,4 +1,4 @@
-<section class="panel" id="manager-calendar" data-endpoint="<?=esc(route('manage-bookings',['org'=>$org]))?>">
+<section class="panel" data-ajax-region="calendar" id="manager-calendar" data-endpoint="<?=esc(route('manage-bookings',['org'=>$org]))?>">
 <h2>تقویم جابه‌جایی هفتگی</h2>
 <p>نوبت را انتخاب کنید یا بکشید و روی ساعت آزاد رها کنید.</p>
 <form method="post" id="calendar-move-form"><?=csrfField()?><input type="hidden" name="action" value="move"><input type="hidden" name="id"><input type="hidden" name="date"><input type="hidden" name="time"></form>

@@ -1,35 +1,205 @@
 'use strict';
 document.addEventListener('DOMContentLoaded',()=>{
- const root=document.getElementById('manager-calendar');
- if(!root)return;
- const form=document.getElementById('calendar-move-form'), status=document.getElementById('calendar-status');
- let selected=null,busy=false;
- function select(button){
+ const workspace=document.getElementById('manager-workspace');
+ if(!workspace)return;
+ const partialHeader='X-Queue-Partial';
+ let busy=false;
+ let lastSubmitter=null;
+ const notices=()=>{
+  let el=document.getElementById('manager-ajax-status');
+  if(!el){
+   el=document.createElement('div');
+   el.id='manager-ajax-status';
+   el.setAttribute('role','status');
+   el.setAttribute('aria-live','polite');
+   workspace.parentNode.insertBefore(el,workspace);
+  }
+  return el;
+ };
+ const notify=(message,error=false)=>{
+  const el=notices();
+  el.textContent=message||'';
+  el.className=error?'notice error':'notice';
+ };
+ const urlForForm=(form)=>{
+  const target=new URL(form.getAttribute('action')||window.location.href,window.location.href);
+  if(target.origin!==window.location.origin)return null;
+  if(target.searchParams.get('route')!=='manage-bookings')return null;
+  return target;
+ };
+ const readJson=async(response)=>{
+  const type=response.headers.get('content-type')||'';
+  if(!type.includes('application/json'))throw new Error('نشست یا پاسخ سرور تغییر کرده است. وضعیت عملیات را بررسی کنید.');
+  const result=await response.json();
+  if(!response.ok||result.error)throw new Error(result.error||'عملیات ناموفق بود.');
+  return result;
+ };
+ const regionsFor=(form,data)=>{
+  const action=String(data.get('action')||'');
+  if((form.getAttribute('method')||'get').toLowerCase()==='get'){
+   return data.has('reception_date')?['reception']:['date-filter','calendar','bookings','group-referral'];
+  }
+  if(['move','cancel','assign_provider','refer_group'].includes(action)){
+   return ['calendar','bookings','group-referral','reception','notifications'];
+  }
+  if(action==='statement_import')return ['bank-statements','statement-disputes'];
+  if(action==='statement_dispute')return ['statement-disputes'];
+  if(action==='manual_receipt_review')return ['manual-reviews','reception'];
+  if(action==='receipt_correction')return ['manual-corrections','reception','manual-reviews'];
+  if(action==='operator_role')return ['operator-roles'];
+  if(action==='issue_receipt')return ['reception'];
+  if(action==='discount_policy'||action==='discount_decision')return ['reception'];
+  if(action.startsWith('account_'))return ['reception-accounts','reception','bank-statements'];
+  if(action.startsWith('reception_'))return ['reception','manual-reviews','manual-corrections','notifications'];
+  if(action==='retry_sms')return ['notifications'];
+  const nearest=form.closest('[data-ajax-region]');
+  return nearest?[nearest.dataset.ajaxRegion]:[];
+ };
+ const replaceRegions=(html,keys)=>{
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const nextRoot=doc.querySelector('#manager-workspace');
+  if(!nextRoot)throw new Error('بخش مدیریت در پاسخ سرور یافت نشد.');
+  if(!keys.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
+  const changes=[];
+  for(const key of keys){
+   const selector='[data-ajax-region="'+key+'"]';
+   const old=workspace.querySelector(selector);
+   const next=nextRoot.querySelector(selector);
+   // An optional panel may appear or disappear with a changed policy.
+   if(!old&&!next)continue;
+   if(!old&&next)continue;
+   if(old&&!next){changes.push([old,null]);continue;}
+   changes.push([old,next]);
+  }
+  if(!changes.length)throw new Error('بخش مرتبط در پاسخ سرور پیدا نشد.');
+  for(const [old,next] of changes){
+   if(next)old.replaceWith(document.importNode(next,true));
+   else old.remove();
+  }
+  if(window.queueEnhance)window.queueEnhance(workspace);
+  if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(workspace);
+  initializeCalendar();
+ };
+ const getFragment=async(url)=>{
+  if(url.origin!==window.location.origin||url.searchParams.get('route')!=='manage-bookings')
+   throw new Error('آدرس به‌روزرسانی معتبر نیست.');
+  const response=await fetch(url.toString(),{
+   method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
+   credentials:'same-origin',cache:'no-store'
+  });
+  return readJson(response);
+ };
+ async function submitPartial(form,submitter){
   if(busy)return;
-  selected=button;
-  root.querySelectorAll('.calendar-booking').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-  status.textContent='زمان آزاد مقصد را انتخاب کنید.';
- }
- function move(target){
-  if(!selected||busy)return;
-  if(!window.confirm('نوبت انتخابی به تاریخ '+target.dataset.date+' ساعت '+target.dataset.time+' منتقل شود؟'))return;
+  const target=urlForForm(form);
+  if(!target)return;
   busy=true;
-  form.elements.namedItem('id').value=selected.dataset.booking;
-  form.elements.namedItem('date').value=target.dataset.date;
-  form.elements.namedItem('time').value=target.dataset.time;
-  form.action=root.dataset.endpoint;
-  status.textContent='در حال ثبت جابه‌جایی…';
-  form.requestSubmit();
+  const controls=Array.from(form.querySelectorAll('button[type="submit"],button:not([type]),input[type="submit"]'));
+  const disabledBefore=controls.map(el=>el.disabled);
+  for(const el of controls)el.disabled=true;
+  notify('در حال ثبت و به‌روزرسانی قسمت مرتبط…');
+  try{
+   const method=(form.getAttribute('method')||'get').toUpperCase();
+   const data=new FormData(form);
+   if(submitter&&submitter.name)data.set(submitter.name,submitter.value);
+   const regions=regionsFor(form,data);
+   let requestUrl=target,response;
+   if(method==='GET'){
+    requestUrl=new URL(target);
+    for(const [key,value] of data.entries()){
+     if(typeof value==='string')requestUrl.searchParams.set(key,value);
+    }
+    response=await fetch(requestUrl.toString(),{
+     method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
+     credentials:'same-origin',cache:'no-store'
+    });
+   }else{
+    response=await fetch(target.toString(),{
+     method:'POST',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
+     body:data,credentials:'same-origin',cache:'no-store'
+    });
+   }
+   const result=await readJson(response);
+   if(result.redirect){
+    const redirect=new URL(result.redirect,window.location.href);
+    const previous=new URL(window.location.href);
+    // Keep an unrelated calendar/filter date stable across a successful POST.
+    for(const key of ['date','reception_date']){
+     if(!redirect.searchParams.has(key)&&previous.searchParams.has(key))
+      redirect.searchParams.set(key,previous.searchParams.get(key));
+    }
+    const fresh=await getFragment(redirect);
+    replaceRegions(fresh.html,regions);
+    history.replaceState(null,'',redirect.pathname+redirect.search);
+    notify(fresh.notice||'تغییرات ثبت شد.');
+   }else if(typeof result.html==='string'){
+    replaceRegions(result.html,regions);
+    if(method==='GET')history.replaceState(null,'',requestUrl.pathname+requestUrl.search);
+    notify(result.notice||'اطلاعات به‌روز شد.');
+   }else throw new Error('پاسخ سرور قابل استفاده نیست.');
+  }catch(error){
+   // Do not automatically retry financial POSTs: the server may have committed
+   // before a network interruption, and replay might duplicate an operation.
+   notify(error.message||'خطای ارتباط با سرور؛ قبل از تلاش دوباره وضعیت ثبت را بررسی کنید.',true);
+  }finally{
+   busy=false;
+   controls.forEach((el,i)=>{if(el.isConnected)el.disabled=disabledBefore[i]});
+  }
  }
- root.querySelectorAll('.calendar-booking').forEach(b=>{
-  b.setAttribute('aria-pressed','false');
-  b.addEventListener('click',()=>select(b));
-  b.addEventListener('dragstart',e=>{select(b);e.dataTransfer.setData('text/plain',b.dataset.booking);e.dataTransfer.effectAllowed='move';});
+ workspace.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(button&&button.form)lastSubmitter=button;
  });
- root.querySelectorAll('.calendar-target').forEach(t=>{
-  t.addEventListener('click',()=>move(t));
-  t.addEventListener('dragover',e=>{if(selected&&!busy){e.preventDefault();e.dataTransfer.dropEffect='move';t.classList.add('drag-over');}});
-  t.addEventListener('dragleave',()=>t.classList.remove('drag-over'));
-  t.addEventListener('drop',e=>{e.preventDefault();t.classList.remove('drag-over');if(selected&&e.dataTransfer.getData('text/plain')===selected.dataset.booking)move(t);});
+ workspace.addEventListener('submit',event=>{
+  const form=event.target;
+  if(!(form instanceof HTMLFormElement)||form.target||form.dataset.fullNavigation==='true')return;
+  const submitter=event.submitter||((lastSubmitter&&lastSubmitter.form===form)?lastSubmitter:null);
+  lastSubmitter=null;
+  if(event.defaultPrevented)return;
+  if(!urlForForm(form))return;
+  event.preventDefault();
+  submitPartial(form,submitter);
  });
+ function initializeCalendar(){
+  const root=workspace.querySelector('#manager-calendar');
+  if(!root)return;
+  const form=workspace.querySelector('#calendar-move-form'),status=workspace.querySelector('#calendar-status');
+  let selected=null;
+  if(!form||!status)return;
+  function select(button){
+   if(busy)return;
+   selected=button;
+   root.querySelectorAll('.calendar-booking').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   status.textContent='زمان آزاد مقصد را انتخاب کنید.';
+  }
+  function move(target){
+   if(!selected||busy)return;
+   if(!window.confirm('نوبت انتخابی به تاریخ '+target.dataset.date+' ساعت '+target.dataset.time+' منتقل شود؟'))return;
+   form.elements.namedItem('id').value=selected.dataset.booking;
+   form.elements.namedItem('date').value=target.dataset.date;
+   form.elements.namedItem('time').value=target.dataset.time;
+   status.textContent='در حال ثبت جابه‌جایی…';
+   submitPartial(form,null);
+  }
+  root.querySelectorAll('.calendar-booking').forEach(button=>{
+   button.setAttribute('aria-pressed','false');
+   button.addEventListener('click',()=>select(button));
+   button.addEventListener('dragstart',e=>{
+    select(button);e.dataTransfer.setData('text/plain',button.dataset.booking);
+    e.dataTransfer.effectAllowed='move';
+   });
+  });
+  root.querySelectorAll('.calendar-target').forEach(target=>{
+   target.addEventListener('click',()=>move(target));
+   target.addEventListener('dragover',e=>{
+    if(selected&&!busy){e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('drag-over');}
+   });
+   target.addEventListener('dragleave',()=>target.classList.remove('drag-over'));
+   target.addEventListener('drop',e=>{
+    e.preventDefault();target.classList.remove('drag-over');
+    if(selected&&e.dataTransfer.getData('text/plain')===selected.dataset.booking)move(target);
+   });
+  });
+ }
+ initializeCalendar();
 });

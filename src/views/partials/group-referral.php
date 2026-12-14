@@ -1,5 +1,5 @@
 <?php if(!empty($referralPolicy['enabled']) && !empty($referralPolicy['allow_group']) && !empty($referralPolicy['allow_direct'])): ?>
-<section class="panel">
+<section class="panel" data-ajax-region="group-referral">
 <h2>ارجاع گروهی مستقیم</h2>
 <p>زمان و تعرفه اولیه حفظ می‌شود. در صورت نامعتبر بودن حتی یک نوبت، هیچ انتقالی ثبت نمی‌شود. صلاحیت تخصصی مقصد باید توسط مدیر بررسی شود.</p>
 <form method="post">

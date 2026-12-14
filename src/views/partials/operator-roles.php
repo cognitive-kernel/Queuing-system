@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel" data-ajax-region="operator-roles">
 <h2>نقش‌های پذیرش و مالی واحد</h2>
 <p>نقش پذیرش فقط عملیات حضور و صف را انجام می‌دهد؛ نقش مالی علاوه بر آن دریافت و تخفیف ثبت می‌کند. هیچ‌کدام مجوز مدیریت عمومی نمی‌دهند.</p>
 <form method="post">

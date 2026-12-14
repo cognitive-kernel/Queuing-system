@@ -73,3 +73,9 @@
 - فرم‌های `login` و `register` در خطا باید POST fetch همان‌مبدا با `X-Queue-Partial: auth-workspace` و پیام aria-live نزدیک همان فرم داشته باشند. هیچ رفرش کامل سند یا پاک‌کردن پنل‌های نامرتبط در خطای اعتبارسنجی مجاز نیست. `src/core/http.php::partialRoute()` برای این دو مسیر **فقط POST** را می‌پذیرد. بدون JS مسیر PRG معمولی باقی می‌ماند.
 - در ورود/ثبت‌نام موفق، سرور session را regenerate و توکن CSRF را invalidate می‌کند؛ client فقط redirect همان‌مبدا به `dashboard` یا `account` را می‌پذیرد. این پیمایش به صفحه دیگر از معیار no-reload مستثنا است. CAPTCHA و OTP سمت سرور باید به شکل قبلی validate شوند؛ برای خطای معتبر CAPTCHA reset شود. برای وضعیت نامشخص بعد از POST، replay خودکار یا کلیک دوم سریع ممنوع است.
 - آزمون `tests/ajax-auth.cjs` و `tests/browser/auth-partial.spec.cjs` الزام no-refresh خطا و کنترل‌ها را پوشش می‌دهند. E2E با داده/حساب/OTP/Turnstile واقعی و فرم‌های recovery هنوز جزو پذیرش باز P2-01/M02 است.
+
+
+## M02 — ارسال OTP و فرم دومرحله‌ای بازیابی (۱۴ دسامبر ۲۰۲۶)
+- `otp` برای POST، و `reset` برای GET/POST با `X-Queue-Partial: identity-workspace` پاسخ JSON محدود دارند؛ بقیه routeها یا هدرهای نامعتبر نباید fragment دریافت کنند. خطاهای ارسال کد و تغییر رمز داخل همان پنل با aria-live نمایش داده شوند و هیچ POST یا SMS در خطای نامشخص به‌صورت خودکار تکرار نشود. فرم‌های بدون JavaScript همچنان کار کنند.
+- POST موفق `reset?action=send` باید فقط یک GET مجاز به `reset` بزند و `identity-form` را با فرم ورود کد/رمز جایگزین کند؛ سایر صفحه، تمرکز و هشدار حفظ شود و CAPTCHA جدید قابل استفاده باشد. OTP موفق برای ثبت‌نام به `register` و تغییر رمز موفق به `login` **صفحه جدید** می‌روند، بنابراین این دو navigation استثناهای صریح‌اند. مجوز سمت سرور، CSRF، CAPTCHA، verifyOtp و رمزنگاری/چرخش نشست نباید تضعیف شوند.
+- `tests/ajax-identity.cjs` و `tests/browser/identity-flow-partial.spec.cjs` در CI اجباری‌اند. تست روی سرویس پیامک، OTP، Turnstile و نشست واقعی و تست امنیت و موبایل همچنان برای P2-01/M02 ضروری است.

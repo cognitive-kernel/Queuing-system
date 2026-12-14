@@ -6,6 +6,7 @@ function resetPage(): void {
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
   checkChallenge();$mobile=phone((string)($_POST['mobile']??''));
   if(!$mobile)abort(422,'موبایل نامعتبر است.');
+  if(!in_array($_POST['action']??null,['send','reset'],true))abort(422,'عملیات نامعتبر است.');
   if(($_POST['action']??'')==='send'){
    sendOtp($mobile,'reset');flash('ok','درخواست ارسال کد ثبت شد.');redirect(route('reset'));
   }

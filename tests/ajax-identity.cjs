@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+
+new vm.Script(read('public/assets/shared/identity-forms.js'),{filename:'identity-forms.js'});
+const client=read('public/assets/shared/identity-forms.js');
+for(const snippet of ["'otp','reset'","'X-Queue-Partial':'identity-workspace'","new FormData(form)","if(busy)return","identity-form","'GET'","'POST'","window.location.assign","committed||disabled[i]","resetCaptcha()"])
+ assert.ok(client.includes(snippet),'missing guarded identity behavior '+snippet);
+assert.doesNotMatch(client,/location\.reload\s*\(/);
+assert.match(client,/\['reset','login'\]/,'recovery navigation only to reset or login');
+assert.match(client,/\['register'\]/,'OTP send navigates only to register');
+assert.match(client,/current\.replaceWith\(document\.importNode\(fresh,true\)\)/,'only identity form is replaced');
+for(const p of ['src/views/otp.php','src/views/reset.php']){
+ const view=read(p);
+ assert.match(view,/id="identity-workspace"/);
+ assert.match(view,/data-ajax-region="identity-form"/);
+ assert.match(view,/csrfField\(\)/);
+}
+assert.match(read('src/views/layout.php'),/identity-forms\.js/);
+assert.match(read('public/index.php'),/'book','reset','reception'/);
+const otp=read('src/controllers/otp.php');
+const reset=read('src/controllers/reset.php');
+assert.match(otp,/checkChallenge\(\)/);
+assert.match(reset,/checkChallenge\(\)/);
+assert.match(reset,/in_array\(\$_POST\['action'\]\?\?null,\['send','reset'\],true\)/,'explicit action allowlist before verification');
+assert.match(reset,/verifyOtp\(/);
+assert.match(reset,/session_regenerate_id\(true\)/);
+assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method === 'POST'\)[\s\S]*?checkCsrf\(\)/);
+const php=(route,header,method)=>{
+ const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
+ return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;
+};
+assert.equal(php('otp','identity-workspace','POST'),'otp');
+assert.equal(php('otp','identity-workspace','GET'),null);
+assert.equal(php('reset','identity-workspace','POST'),'reset');
+assert.equal(php('reset','identity-workspace','GET'),'reset');
+assert.equal(php('reset','auth-workspace','GET'),null);
+assert.equal(php('login','identity-workspace','POST'),null);
+assert.equal(php('subscription','identity-workspace','POST'),null);
+console.log('OTP and recovery same-origin POST/GET fragments, CSRF, challenge and action security validated');

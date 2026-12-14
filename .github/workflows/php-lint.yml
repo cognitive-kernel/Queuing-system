@@ -33,6 +33,9 @@ jobs:
       - run: node tests/calendar.cjs
       - run: node tests/queue-display-reconnect.cjs
       - run: node --check public/assets/pages/queue-display.js
+      - run: node tests/ajax-identity.cjs
+      - run: node --check public/assets/shared/identity-forms.js
+      - run: node --check tests/browser/identity-flow-partial.spec.cjs
       - run: node tests/ajax-manager.cjs
       - run: node tests/ajax-reception-users.cjs
       - run: node tests/ajax-reports.cjs

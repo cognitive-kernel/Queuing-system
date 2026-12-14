@@ -68,6 +68,7 @@ const actionRegions={
  resource_opening_delete:['bookable-resources'],
  referral_policy_save:['referral-policy'],
  display_create:['queue-displays'],
+ display_edit:['queue-displays'],
  display_revoke:['queue-displays']
 };
 window.queuePartialActions?.({

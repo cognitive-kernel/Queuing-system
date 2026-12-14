@@ -1,4 +1,4 @@
-<div id="reception-workspace" data-partial-root>
+<div id="reception-workspace" data-partial-root data-org="<?=esc($org)?>">
 <section class="panel" data-ajax-region="reception-date">
 <h1>پذیرش واحد</h1>
 <p>عملیات دریافت و تخفیف فقط برای مسئول مالی یا مدیر واحد فعال است.</p>

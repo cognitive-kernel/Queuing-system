@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-$org=(int)($_GET['org']??$_POST['org']??0);
+$org=(int)(($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? ($_POST['org']??0) : ($_GET['org']??0));
 $actor=requireReception($org);
 $canFinance=canOperateFinance($org);
 if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {

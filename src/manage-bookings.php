@@ -65,8 +65,6 @@ function manageBooking(int $org): void {
    redirect(route('manage-bookings',['org'=>$org]));
   }
   if (str_starts_with($action,'reception_')) {
-   if (in_array(substr($action,10),['discount','receipt'],true)) requireFinance($org);
-   else requireReception($org);
    checkCsrf();
    $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
    $service->execute($org,$id,substr($action,10),$_POST);

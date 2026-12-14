@@ -1,0 +1,130 @@
+(function(){
+'use strict';
+/** General-purpose narrow opt-in partial navigation for selected routes.
+ * Server authorization, CSRF, tenant separation and mutation semantics do not
+ * depend on this script. No automatic replay of a POST on network failure. */
+function initialize(config){
+ const root=document.getElementById(config.root);
+ if(!root)return;
+ const header={'X-Queue-Partial':config.root,'Accept':'application/json'};
+ let active=false,submitter=null;
+ const status=document.createElement('p');
+ status.setAttribute('role','status');
+ status.setAttribute('aria-live','polite');
+ status.className='notice';
+ root.before(status);
+ function announce(message,error=false){
+  status.textContent=message;
+  status.className=error?'notice error':'notice';
+ }
+ function routeUrl(raw){
+  const u=new URL(raw||location.href,location.href);
+  if(u.origin!==location.origin||u.searchParams.get('route')!==config.route)return null;
+  if(config.route==='reception'&&
+    u.searchParams.get('org')!==root.dataset.org)return null;
+  return u;
+ }
+ async function request(url,method='GET',body){
+  const response=await fetch(url.toString(),{
+   method,headers:header,credentials:'same-origin',cache:'no-store',
+   ...(body?{body}:{})
+  });
+  if(!(response.headers.get('content-type')||'').includes('application/json'))
+   throw new Error('پاسخ سرور معتبر نیست؛ قبل از تلاش دوباره وضعیت عملیات را بررسی کنید.');
+  const result=await response.json();
+  if(!response.ok||result.error)throw new Error(result.error||'عملیات ناموفق بود.');
+  return result;
+ }
+ function update(html,focusKey){
+  if(typeof html!=='string')throw new Error('پاسخ خالی دریافت شد.');
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const next=doc.getElementById(config.root);
+  if(!next)throw new Error('بخش مورد نظر در پاسخ سرور موجود نیست.');
+  let count=0;
+  for(const name of config.regions){
+   const old=root.querySelector('[data-ajax-region="'+name+'"]');
+   const fresh=next.querySelector('[data-ajax-region="'+name+'"]');
+   if(old&&fresh){
+    // No scripts, no inline event listeners; only server-rendered fragments.
+    old.replaceWith(document.importNode(fresh,true));
+    count++;
+   }else if(old&&!fresh){
+    old.remove();count++;
+   }
+  }
+  if(!count)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');
+  if(window.queueEnhance)window.queueEnhance(root);
+  if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);
+  if(focusKey){
+   const choice=root.querySelector('[data-focus-key="'+focusKey+'"]');
+   if(choice&&choice.focus)choice.focus({preventScroll:true});
+  }
+ }
+ async function navigate(u,method,body,keys,focusKey){
+  if(active)return;
+  active=true;
+  const buttons=Array.from(root.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'));
+  const disabled=buttons.map(b=>b.disabled);
+  for(const b of buttons)b.disabled=true;
+  announce('در حال ثبت و به‌روزرسانی قسمت مرتبط…');
+  try{
+   const result=await request(u,method,body);
+   let target=u,view=result;
+   if(result.redirect){
+    target=routeUrl(result.redirect);
+    if(!target)throw new Error('مقصد بازگشت سرور معتبر نیست.');
+    if(config.route==='reception'&&u.searchParams.has('reception_date')
+      && !target.searchParams.has('reception_date'))
+      target.searchParams.set('reception_date',u.searchParams.get('reception_date'));
+    view=await request(target);
+   }
+   update(view.html,keys?.[0]||null);
+   if(method==='GET'||result.redirect)
+    history.replaceState(null,'',target.pathname+target.search);
+   announce(view.notice||result.notice||'اطلاعات به‌روز شد.');
+  }catch(e){
+   // Avoid resending a potentially committed financial/queue mutation.
+   announce(e.message||'خطای شبکه؛ وضعیت عملیات را بررسی کنید.',true);
+  }finally{
+   active=false;
+   buttons.forEach((v,i)=>{if(v.isConnected)v.disabled=disabled[i]});
+  }
+ }
+ root.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(button?.form)submitter=button;
+  const link=event.target.closest('a[href]');
+  if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey
+     ||event.button!==0||link.target||link.hasAttribute('download'))return;
+  const url=routeUrl(link.getAttribute('href'));
+  if(!url)return;
+  event.preventDefault();
+  navigate(url,'GET',null,[]);
+ });
+ root.addEventListener('submit',event=>{
+  const form=event.target;
+  if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;
+  const method=(form.getAttribute('method')||'GET').toUpperCase();
+  const url=routeUrl(form.getAttribute('action')||location.href);
+  if(!url)return;
+  event.preventDefault();
+  const pressed=event.submitter||(submitter?.form===form?submitter:null);
+  submitter=null;
+  const data=new FormData(form);
+  if(pressed?.name)data.set(pressed.name,pressed.value);
+  if(method==='GET'){
+   for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
+   navigate(url,'GET',null,[]);
+  }else if(method==='POST'){
+   if(config.route==='reception'&&!url.searchParams.has('org'))
+    url.searchParams.set('org',root.dataset.org);
+   if(config.route==='reception'){
+    const date=data.get('reception_date');
+    if(typeof date==='string')url.searchParams.set('reception_date',date);
+   }
+   navigate(url,'POST',data,[]);
+  }
+ });
+}
+window.queuePartialActions=initialize;
+})();

@@ -7,10 +7,10 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-for(const p of ['public/assets/shared/partial-actions.js','public/assets/pages/reception.js','public/assets/pages/users.js'])
+for(const p of ['public/assets/shared/js/partial-actions.js','public/assets/modules/reception/js/reception.js','public/assets/modules/users/js/users.js'])
  new vm.Script(read(p),{filename:p});
 
-const core=read('public/assets/shared/partial-actions.js');
+const core=read('public/assets/shared/js/partial-actions.js');
 assert.match(core,/root\.addEventListener\('submit'/,'delegate dynamically rendered forms');
 assert.match(core,/event\.preventDefault\(\)/,'prevent browser navigation');
 assert.match(core,/window\.queuePartialActions=initialize/);

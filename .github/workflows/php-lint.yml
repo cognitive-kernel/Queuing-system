@@ -30,11 +30,12 @@ jobs:
       - run: php tests/core.php
       - run: php tests/otp.php
       - run: php tests/architecture.php
+      - run: node tests/asset-layout.cjs
       - run: node tests/calendar.cjs
       - run: node tests/queue-display-reconnect.cjs
-      - run: node --check public/assets/pages/queue-display.js
+      - run: node --check public/assets/modules/queue-display/js/queue-display.js
       - run: node tests/ajax-identity.cjs
-      - run: node --check public/assets/shared/identity-forms.js
+      - run: node --check public/assets/shared/js/identity-forms.js
       - run: node --check tests/browser/identity-flow-partial.spec.cjs
       - run: node tests/ajax-manager.cjs
       - run: node tests/ajax-reception-users.cjs
@@ -43,29 +44,29 @@ jobs:
       - run: node tests/ajax-account.cjs
       - run: node tests/ajax-customer.cjs
       - run: node tests/ajax-auth.cjs
-      - run: node --check public/assets/pages/auth.js
+      - run: node --check public/assets/modules/auth/js/auth.js
       - run: node --check tests/browser/auth-partial.spec.cjs
       - run: node --check tests/browser/free-reservation-partial.spec.cjs
       - run: node tests/ajax-admin.cjs
-      - run: node --check public/assets/pages/admin.js
+      - run: node --check public/assets/modules/admin/js/admin.js
       - run: node --check tests/browser/admin-partial.spec.cjs
-      - run: node --check public/assets/pages/book.js
-      - run: node --check public/assets/pages/dashboard.js
+      - run: node --check public/assets/modules/book/js/book.js
+      - run: node --check public/assets/modules/dashboard/js/dashboard.js
       - run: node --check tests/browser/customer-partial.spec.cjs
-      - run: node --check public/assets/pages/account.js
+      - run: node --check public/assets/modules/account/js/account.js
       - run: node --check tests/browser/account-partial.spec.cjs
-      - run: node --check public/assets/pages/manage.js
-      - run: node --check public/assets/shared/location-map.js
-      - run: node --check public/assets/shared/location-picker.js
+      - run: node --check public/assets/modules/manage/js/manage.js
+      - run: node --check public/assets/shared/js/location-map.js
+      - run: node --check public/assets/shared/js/location-picker.js
       - run: node --check tests/browser/manage-partial.spec.cjs
-      - run: node --check public/assets/pages/reports.js
-      - run: node --check public/assets/pages/admin.js
+      - run: node --check public/assets/modules/reports/js/reports.js
+      - run: node --check public/assets/modules/admin/js/admin.js
       - run: node --check tests/browser/report-partial.spec.cjs
-      - run: node --check public/assets/shared/partial-actions.js
-      - run: node --check public/assets/pages/reception.js
-      - run: node --check public/assets/pages/users.js
-      - run: node --check public/assets/pages/manage-bookings.js
-      - run: node --check public/assets/shared/datepicker.js
+      - run: node --check public/assets/shared/js/partial-actions.js
+      - run: node --check public/assets/modules/reception/js/reception.js
+      - run: node --check public/assets/modules/users/js/users.js
+      - run: node --check public/assets/modules/manage-bookings/js/manage-bookings.js
+      - run: node --check public/assets/shared/js/datepicker.js
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - name: Validate migration 040 on legacy tenant data
         run: |

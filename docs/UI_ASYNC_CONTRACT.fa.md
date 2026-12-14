@@ -85,3 +85,8 @@
 - `otp` برای POST، و `reset` برای GET/POST با `X-Queue-Partial: identity-workspace` پاسخ JSON محدود دارند؛ بقیه routeها یا هدرهای نامعتبر نباید fragment دریافت کنند. خطاهای ارسال کد و تغییر رمز داخل همان پنل با aria-live نمایش داده شوند و هیچ POST یا SMS در خطای نامشخص به‌صورت خودکار تکرار نشود. فرم‌های بدون JavaScript همچنان کار کنند.
 - POST موفق `reset?action=send` باید فقط یک GET مجاز به `reset` بزند و `identity-form` را با فرم ورود کد/رمز جایگزین کند؛ سایر صفحه، تمرکز و هشدار حفظ شود و CAPTCHA جدید قابل استفاده باشد. OTP موفق برای ثبت‌نام به `register` و تغییر رمز موفق به `login` **صفحه جدید** می‌روند، بنابراین این دو navigation استثناهای صریح‌اند. مجوز سمت سرور، CSRF، CAPTCHA، verifyOtp و رمزنگاری/چرخش نشست نباید تضعیف شوند.
 - `tests/ajax-identity.cjs` و `tests/browser/identity-flow-partial.spec.cjs` در CI اجباری‌اند. تست روی سرویس پیامک، OTP، Turnstile و نشست واقعی و تست امنیت و موبایل همچنان برای P2-01/M02 ضروری است.
+
+
+## محل اجباری Asset در تمام توسعه‌های جدید (۱۴ دسامبر ۲۰۲۶)
+- برای هر ماژول مسیر `public/assets/modules/<module>/css/<module>.css` و `.../js/<module>.js` و برای فایل مشترک `public/assets/shared/css` یا `shared/js` لازم است. `layout.php` فقط Asset همان صفحه و ابزارهای مشترک ضروری را بارگذاری می‌کند. تست `tests/asset-layout.cjs` وجود فایل، عدم ارجاع قدیمی و عدم استفاده از `location.reload()` در اسکریپت‌های صفحه را کنترل می‌کند. جزئیات و مراحل رفع باگ: `docs/ASSET_MODULE_LAYOUT.fa.md`.
+- کلیک‌ها و فیلترها باید تنها `data-ajax-region` مرتبط و وابستگان آن را تغییر دهند؛ از reload کامل خودداری شود. خطای شبکه و POSTهای حساس نباید خودکار تکرار شوند، و CSRF/tenant/idempotency/focus/scroll حفظ شوند. تست با مرورگر/کاربر واقعی همچنان معیار باز P2-01 است.

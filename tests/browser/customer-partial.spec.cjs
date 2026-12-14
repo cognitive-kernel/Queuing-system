@@ -44,7 +44,7 @@ test('cancel updates booking and payment panels without document navigation, nev
   }
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:dashboardScreen('لغوشده','نیازمند بررسی استرداد'),notice:'وضعیت جدید دریافت شد.'})});
  });
- await page.addScriptTag({url:server+'/assets/pages/dashboard.js'});
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
  await page.getByRole('button',{name:'لغو نوبت'}).click();
  await expect(page.locator('#booking-status')).toHaveText('لغوشده');
  await expect(page.locator('#payment-status')).toHaveText('نیازمند بررسی استرداد');
@@ -71,8 +71,8 @@ test('booking day filter only updates date and slots, preserves other panels and
   const date=u.searchParams.get('date')||'2026-12-14';
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:bookScreen(date,'ساعت‌های '+date)})});
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/book.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/book/js/book.js'});
  await page.getByLabel('تاریخ').fill('2026-12-20');
  await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
  await expect(page.locator('#slot-status')).toHaveText('ساعت‌های 2026-12-20');

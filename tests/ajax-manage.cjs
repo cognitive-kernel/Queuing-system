@@ -7,8 +7,8 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-for(const p of ['public/assets/shared/partial-actions.js','public/assets/pages/manage.js',
- 'public/assets/shared/location-map.js','public/assets/shared/location-picker.js']){
+for(const p of ['public/assets/shared/js/partial-actions.js','public/assets/modules/manage/js/manage.js',
+ 'public/assets/shared/js/location-map.js','public/assets/shared/js/location-picker.js']){
  new vm.Script(read(p),{filename:p});
 }
 const view=read('src/views/manage.php');
@@ -21,7 +21,7 @@ const panels=[
 assert.ok(view.includes('id="manage-workspace"'), 'must have a stable manager root');
 assert.ok(view.includes('data-org="'), 'must bind manager tenant to the root');
 for(const panel of panels)assert.ok(view.includes('data-ajax-region="'+panel+'"'),panel);
-const code=read('public/assets/pages/manage.js');
+const code=read('public/assets/modules/manage/js/manage.js');
 for(const action of ['profile','logo','public_profile','weekly','override','delete_weekly',
  'break_create','sms_templates','integrations','tariff_create','service_create',
  'specialty_assign','provider_enable','provider_absence','resource_create',
@@ -30,9 +30,9 @@ for(const action of ['profile','logo','public_profile','weekly','override','dele
 }
 assert.match(code,/window\.queueManageEnhance=enhance/);
 assert.match(code,/actionRegions,focusRegion:true/);
-assert.match(read('public/assets/shared/location-map.js'),/window\.queueLocationMapEnhance=enhance/);
-assert.match(read('public/assets/shared/location-picker.js'),/window\.queueLocationPickerEnhance=enhance/);
-const partial=read('public/assets/shared/partial-actions.js');
+assert.match(read('public/assets/shared/js/location-map.js'),/window\.queueLocationMapEnhance=enhance/);
+assert.match(read('public/assets/shared/js/location-picker.js'),/window\.queueLocationPickerEnhance=enhance/);
+const partial=read('public/assets/shared/js/partial-actions.js');
 assert.match(partial,/config\.route==='manage'/);
 assert.match(partial,/config\.actionRegions\?\.\[action\]/);
 assert.match(partial,/form\.closest\('\[data-ajax-region\]'\)/);

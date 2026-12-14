@@ -7,10 +7,10 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-for(const p of ['public/assets/shared/partial-actions.js','public/assets/pages/reports.js','public/assets/pages/admin.js']){
+for(const p of ['public/assets/shared/js/partial-actions.js','public/assets/modules/reports/js/reports.js','public/assets/modules/admin/js/admin.js']){
  new vm.Script(read(p),{filename:p});
 }
-const browser=read('public/assets/shared/partial-actions.js');
+const browser=read('public/assets/shared/js/partial-actions.js');
 assert.match(browser,/root\.addEventListener\('submit'/,'intercepts locally managed GET forms');
 assert.match(browser,/config\.onlyGet && method!=='GET'/,'financial POST remains normal navigation');
 assert.match(browser,/blockedQueryKeys/,'export and receipt navigation is not intercepted');
@@ -19,11 +19,11 @@ assert.match(browser,/addEventListener\('popstate'/,'browser back works without 
 assert.match(browser,/document\.importNode\(fresh,true\)/,'affected panels replaced locally');
 assert.doesNotMatch(browser,/location\.reload\s*\(/);
 assert.match(browser,/u\.searchParams\.get\('org'\)\|\|'0'/,'report tenant identity cannot change within the same page');
-const configReports=read('public/assets/pages/reports.js');
+const configReports=read('public/assets/modules/reports/js/reports.js');
 assert.match(configReports,/onlyGet:true/);
 assert.match(configReports,/blockedQueryKeys:\['format'\]/);
 assert.match(configReports,/report-filter','report-results/);
-const configAdmin=read('public/assets/pages/admin.js');
+const configAdmin=read('public/assets/modules/admin/js/admin.js');
 assert.match(configAdmin,/actionRegions/,'admin POSTs update only allowlisted dependent regions');
 assert.match(configAdmin,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
 assert.match(configAdmin,/regions:\['subscription-revenue'\]/);

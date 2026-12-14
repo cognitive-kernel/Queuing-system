@@ -22,6 +22,11 @@ function partialRoute(): ?string {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
         'manage' => $header==='manage-workspace' ? $route : null,
         'account' => $header==='account-workspace' ? $route : null,
+        'dashboard' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
+        'book' => $header==='book-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
+        // Cancellation is a POST-only mutation; the partial response redirects
+        // to an authenticated dashboard GET, never directly returns financial HTML.
+        'cancel' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,
         'reception' => $header==='reception-workspace' ? $route : null,
         'users' => $header==='users-workspace' ? $route : null,
         'reports' => $header==='reports-workspace'

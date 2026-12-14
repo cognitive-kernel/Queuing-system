@@ -24,7 +24,7 @@ function initialize(config){
   if((config.blockedQueryKeys||[]).some(key=>u.searchParams.has(key)))return null;
   if(config.route==='reception'&&
     u.searchParams.get('org')!==root.dataset.org)return null;
-  if(config.route==='reports'&&
+  if((config.route==='reports'||config.route==='manage')&&
     (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }
@@ -60,9 +60,15 @@ function initialize(config){
   if(!count)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');
   if(window.queueEnhance)window.queueEnhance(root);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);
+  if(window.queueManageEnhance)window.queueManageEnhance(root);
+  if(window.queueLocationMapEnhance)window.queueLocationMapEnhance(root);
+  if(window.queueLocationPickerEnhance)window.queueLocationPickerEnhance(root);
   if(focusKey){
    const choice=root.querySelector('[data-focus-key="'+focusKey+'"]');
    if(choice&&choice.focus)choice.focus({preventScroll:true});
+  }else if(config.focusRegion){
+   const first=root.querySelector('[data-ajax-region="'+regions[0]+'"]');
+   if(first?.focus)first.focus({preventScroll:true});
   }
  }
  async function navigate(u,method,body,regions,focusKey,updateHistory=true){
@@ -123,6 +129,7 @@ function initialize(config){
   if(config.onlyGet && method!=='GET')return;
   const url=routeUrl(form.getAttribute('action')||location.href);
   if(!url)return;
+  if(config.route==='manage'&&!form.closest('[data-ajax-region]'))return;
   event.preventDefault();
   const pressed=event.submitter||(submitter?.form===form?submitter:null);
   submitter=null;
@@ -139,9 +146,15 @@ function initialize(config){
     if(typeof date==='string')url.searchParams.set('reception_date',date);
    }
    const action=String(data.get('action')||'');
-   const regions=config.route==='reception'&&action.startsWith('reception_')
+   let regions=config.route==='reception'&&action.startsWith('reception_')
      ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
      : config.regions;
+   if(config.route==='manage'){
+    const own=form.closest('[data-ajax-region]')?.dataset.ajaxRegion;
+    regions=config.actionRegions?.[action]|| (own?[own]:[]);
+    // Never intercept an unknown operation without a known local region.
+    if(!regions.length)return;
+   }
    const bookingId=data.get('id');
    const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;
    navigate(url,'POST',data,regions,focusKey);

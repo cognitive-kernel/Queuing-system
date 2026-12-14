@@ -79,7 +79,7 @@ test('booking day filter only updates date and slots, preserves other panels and
  expect(page.url()).toContain('date=2026-12-20');
  expect(requests[0].headers['x-queue-partial']).toBe('book-workspace');
  expect(await page.evaluate(()=>document===window.originalDocument&&document.getElementById('unrelated')===window.other)).toBe(true);
- await page.locator('input[name=org]').fill('3');
+ await page.locator('input[name=org]').evaluate(node=>{node.value='3';});
  await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
  await expect(page.locator('[role=status]')).toContainText('مجموعه');
  expect(requests).toHaveLength(1);

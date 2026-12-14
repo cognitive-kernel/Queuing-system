@@ -35,7 +35,8 @@ function hasReceptionOperatorRole(int $org,int $user,string $role): bool
          JOIN organizations o ON o.id=a.organization_id
          LEFT JOIN organizations parent ON parent.id=o.parent_id
          WHERE a.organization_id=? AND a.user_id=? AND a.role=?
-           AND o.is_active=1 AND COALESCE(parent.is_active,1)=1 LIMIT 1',
+           AND o.is_active=1 AND COALESCE(parent.is_active,1)=1
+           AND EXISTS(SELECT 1 FROM users u WHERE u.id=a.user_id AND u.is_active=1 AND u.must_change_password=0) LIMIT 1',
         [$org,$user,$role]
     )->fetchColumn();
 }

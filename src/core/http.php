@@ -21,6 +21,7 @@ function partialRoute(): ?string {
     return match($route) {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
         'manage' => $header==='manage-workspace' ? $route : null,
+        'account' => $header==='account-workspace' ? $route : null,
         'reception' => $header==='reception-workspace' ? $route : null,
         'users' => $header==='users-workspace' ? $route : null,
         'reports' => $header==='reports-workspace'

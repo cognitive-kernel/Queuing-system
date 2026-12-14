@@ -36,7 +36,7 @@ declare(strict_types=1);
    if($action==='provider_service_save'){checkCsrf();saveProviderService($org,$_POST);flash('ok','تعرفه ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['service_create','service_edit','service_enable','service_disable'],true)){checkCsrf();manageServiceType($org,$action,$_POST);flash('ok','خدمت ثبت شد.');redirect(route('manage',['org'=>$org]));}
    if(in_array($action,['break_create','break_edit','break_delete'],true)){checkCsrf();changeOrganizationBreak($org,$action,$_POST);flash('ok','زمان استراحت ثبت شد.');redirect(route('manage',['org'=>$org]));}
-   if(in_array($action,['provider_create','provider_hours','provider_absence','provider_edit','provider_enable','provider_disable','provider_delete_hours','provider_delete_absence'],true)){
+   if(in_array($action,['provider_create','provider_hours','provider_absence','provider_edit','provider_enable','provider_disable','provider_delete_hours','provider_delete_absence','provider_opening','provider_delete_opening'],true)){
     checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
    }
    if($action==='display_create'){
@@ -73,6 +73,7 @@ $resourceDateOpenings=managedResourceDateOpenings($org);
 $referralPolicy=referralPolicy($org);
 $providerServices=managedProviderServices($org);
 $providerSchedules=managedProviderSchedules($org);
+$providerDateOpenings=managedProviderDateOpenings($org);
 $providerAbsences=managedProviderAbsences($org);
 $providerAbsenceConflicts=providerAbsenceConflicts($org);
 $providerAbsenceCases=providerAbsenceCases($org);

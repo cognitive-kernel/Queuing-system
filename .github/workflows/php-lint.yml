@@ -54,6 +54,11 @@ jobs:
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php
+      - name: Validate provider dated opening migration on an existing schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queuing_system < database/migrations/047_provider_date_openings.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queuing_system -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='provider_date_openings'")
+          test "$actual" = "1"
       - run: php tests/service-booking.php
       - run: php tests/service-flow.php
         env:

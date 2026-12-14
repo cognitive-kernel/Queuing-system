@@ -44,6 +44,47 @@ try {
     $bookings=new Queue\Repository\BookingRepository($db);
     $availability=new Queue\Repository\ProviderAvailabilityRepository($db);
     $resources=new Queue\Repository\ResourceAvailabilityRepository($db);
+    // One-off provider opening is independent of the weekly schedule.
+    $otherDate=(new DateTimeImmutable($date))->modify('+1 day')->format('Y-m-d');
+    serviceCheck(!$availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'provider outside weekly hours is unavailable before date opening');
+    query('INSERT INTO provider_date_openings(organization_id,provider_id,opening_date,start_time,end_time,capacity,note) VALUES(?,?,?,?,?,?,?)',
+        [$org,$provider,$otherDate,'10:00','11:00',1,'Extra shift']);
+    serviceCheck($availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'date-specific shift enables provider only on selected date');
+    serviceCheck(!$availability->available($provider,0,$otherDate,'09:45','10:15'),
+        'partial coverage cannot cross the date opening boundary');
+    serviceCheck(!$availability->available($provider,0,$date,'10:00','10:30'),
+        'extra shift cannot spill to a different date');
+    query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',
+        [$provider,$otherDate,'10:15','10:45','Emergency']);
+    serviceCheck(!$availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'provider absence always overrides date opening');
+    query('DELETE FROM provider_absences WHERE provider_id=? AND absence_date=?',[$provider,$otherDate]);
+    serviceCheck($availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'removing absence restores date opening');
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',
+        [$org,$otherDate,'10:00','10:30',2,1,300000]);
+    $extraSlot=(int)$pdo->lastInsertId();
+    query('INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,provider_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,"zarinpal",?,300000,100,300000,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))',
+        [bin2hex(random_bytes(32)),$org,$user,$extraSlot,$provider,$org,'test-only-no-key']);
+    serviceCheck(!$availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'initial bank hold occupies one-off provider capacity');
+    query('DELETE FROM booking_payment_intents WHERE slot_id=?',[$extraSlot]);
+    query('DELETE FROM slots WHERE id=?',[$extraSlot]);
+    serviceCheck($availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'provider availability restored after hold removal');
+    query('DELETE FROM provider_date_openings WHERE provider_id=?',[$provider]);
+    serviceCheck(!$availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'deleting date opening restores weekly schedule');
+    // A one-off opening of another tenant must never enable this provider.
+    query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',
+        [$otherOrg,'Foreign provider']);
+    $foreignProvider=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_date_openings(organization_id,provider_id,opening_date,start_time,end_time,capacity) VALUES(?,?,?,?,?,?)',
+        [$otherOrg,$foreignProvider,$otherDate,'10:00','10:30',1]);
+    serviceCheck(!$availability->available($provider,0,$otherDate,'10:00','10:30'),
+        'cross-unit provider opening has no effect on another provider');
     // Dedicated operating hours and dated closures must limit the physical
     // resource independently of the provider's general schedule.
     $weekdayResource=((int)(new DateTimeImmutable($date))->format('w')+1)%7;

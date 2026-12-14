@@ -21,6 +21,7 @@ final class ControllerFactory
             'users' => new UsersController(),
             'manage-bookings' => new ManageBookingsController(),
             'reports' => new ReportsController(),
+            'receipt' => new ReceiptController(),
             'dashboard' => new DashboardController(),
             'book' => new BookController(),
             'reserve' => new ReserveController(),

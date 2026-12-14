@@ -82,7 +82,13 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_receipt_corrections'")
           test "$actual" = "1"
       - run: php tests/discount-approval.php
+      - name: Validate migration 053 on existing receipt schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade < database/migrations/053_manual_receipt_reviews.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_receipt_reviews'")
+          test "$actual" = "1"
       - run: php tests/manual-receipt-corrections.php
+      - run: php tests/manual-receipt-reviews.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php

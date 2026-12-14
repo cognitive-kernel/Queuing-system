@@ -51,4 +51,15 @@ const redir=php.replace(`echo json_encode(['validated'=>partialRoute()]);`,`redi
 assert.equal(JSON.parse(execFileSync('php',['-r',redir],{cwd:root,encoding:'utf8'})).redirect,'/?route=reception&org=4');
 for(const doc of ['AGENTS.md','docs/UI_ASYNC_CONTRACT.fa.md','docs/PROJECT_REQUIREMENTS.fa.md'])
  assert.match(read(doc),/AJAX|بدون رفرش|partial/i);
+const queueUi=read('src/views/partials/reception-operations.php');
+const queueBackend=read('src/Application/Repository/QueueTicketRepository.php');
+const queueService=read('src/Application/Service/ReceptionService.php');
+const receptionRouter=read('src/pages/reception.php');
+for(const action of ['mark_missed','requeue_missed']){
+ assert.ok(queueUi.includes('value="reception_'+action+'"'),'queue UI action '+action);
+ assert.ok(queueBackend.includes("'"+action+"'"),'backend queue transition '+action);
+ assert.ok(queueService.includes("'"+action+"'"),'reception service action '+action);
+ assert.ok(receptionRouter.includes("'"+action+"'"),'reception route action '+action);
+}
+assert.match(queueUi,/queue_status'\]==='called'\):\?><button class="btn" name="action" value="reception_serve"/,'serve button is displayed only after call');
 console.log('Reception and users scoped partial navigation contract checks passed');

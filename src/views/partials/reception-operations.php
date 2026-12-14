@@ -6,9 +6,10 @@
 <form method="post"><?=csrfField()?><input type="hidden" name="id" value="<?=esc($entry['id'])?>"><input type="hidden" name="org" value="<?=esc($org)?>"><input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>">
 <?php if($state==='waiting'):?><button class="btn" name="action" value="reception_arrive">ثبت حضور</button><button class="btn secondary" name="action" value="reception_no_show" data-confirm="عدم مراجعه ثبت شود؟">عدم مراجعه</button><?php endif;?>
 <?php if($state==='arrived' && $entry['queue_status']==='waiting'):?><button class="btn" name="action" value="reception_call">فراخوان</button><?php endif;?>
-<?php if($state==='arrived' && $entry['queue_status']==='called'):?><button class="btn" name="action" value="reception_recall">فراخوان مجدد</button><button class="btn secondary" name="action" value="reception_requeue">انتهای صف</button><?php endif;?>
+<?php if($state==='arrived' && $entry['queue_status']==='called'):?><button class="btn" name="action" value="reception_recall">فراخوان مجدد</button><button class="btn secondary" name="action" value="reception_requeue">انتهای صف</button><button class="btn secondary" name="action" value="reception_mark_missed" data-confirm="عدم پاسخ پس از فراخوان ثبت شود؟">عدم پاسخ به فراخوان</button><?php endif;?>
+<?php if($state==='arrived' && $entry['queue_status']==='missed'):?><p>مشتری هنگام فراخوان پاسخ نداده است؛ وضعیت حضور و سوابق مالی محفوظ است.</p><button class="btn" name="action" value="reception_requeue_missed">بازگرداندن به صف</button><?php endif;?>
 <?php if($state==='serving' && $entry['queue_status']==='serving'):?><button class="btn" name="action" value="reception_finish_service">پایان خدمت</button><?php endif;?>
-<?php if($state==='arrived'):?><button class="btn" name="action" value="reception_serve">شروع خدمت</button><?php endif;?>
+<?php if($state==='arrived' && $entry['queue_status']==='called'):?><button class="btn" name="action" value="reception_serve">شروع خدمت</button><?php endif;?>
 <?php if($state==='serving'&&$entry['queue_status']==='finished'&&$balance['balance_irr']===0):?><button class="btn" name="action" value="reception_complete">تسویه و بستن پذیرش</button><?php endif;?></form>
 <?php if($canFinance):?>
 <?php if(in_array($state,['arrived','serving'],true)&&$balance['balance_irr']>0):?>

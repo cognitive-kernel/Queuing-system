@@ -40,6 +40,12 @@ final class QueueTicketRepository
             $this->db->query("UPDATE queue_tickets SET status='called',called_at=UTC_TIMESTAMP() WHERE id=?",[$ticket['id']]);
         }elseif($action==='recall' && $state==='called'){
             $this->db->query('UPDATE queue_tickets SET called_at=UTC_TIMESTAMP() WHERE id=?',[$ticket['id']]);
+        }elseif($action==='mark_missed' && $state==='called'){
+            // No response to a call is not the same as never attending.
+            // Keep reception and financial records intact; append queue event.
+            $this->db->query("UPDATE queue_tickets SET status='missed' WHERE id=?",[$ticket['id']]);
+        }elseif($action==='requeue_missed' && $state==='missed'){
+            $this->db->query("UPDATE queue_tickets SET status='waiting',queued_at=UTC_TIMESTAMP(),called_at=NULL WHERE id=?",[$ticket['id']]);
         }elseif($action==='requeue' && $state==='called'){
             $this->db->query("UPDATE queue_tickets SET status='waiting',queued_at=UTC_TIMESTAMP(),called_at=NULL WHERE id=?",[$ticket['id']]);
         }elseif($action==='serve' && $state==='called'){

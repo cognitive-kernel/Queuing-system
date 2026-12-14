@@ -8,3 +8,20 @@ expect(validTime('23:59')&&!validTime('24:00'),'time bounds');
 expect(weekday('2026-12-12')===0,'Saturday');
 expect(toSeconds('09:30')===34200 && timeOf(34200)==='09:30','time conversion');
 expect(esc('<script>')==='&lt;script&gt;' && esc(42)==='42','escaping');
+
+$period = new \Queue\Domain\ReportPeriod('2024-02-29', '2025-03-01');
+expect($period->from === '2024-02-29' && $period->to === '2025-03-01', 'report period accepts exactly 366 days');
+foreach ([
+    ['2025-02-29', '2025-03-01'],
+    ['2025-01-01', '2024-12-31'],
+    ['2024-02-29', '2025-03-02'],
+    ['not-a-date', 'not-a-date'],
+] as [$from, $to]) {
+    $rejected = false;
+    try {
+        new \Queue\Domain\ReportPeriod($from, $to);
+    } catch (RuntimeException $exception) {
+        $rejected = $exception->getCode() === 422;
+    }
+    expect($rejected, 'report period rejects invalid or overlong date range: '.$from.' / '.$to);
+}

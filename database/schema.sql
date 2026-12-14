@@ -38,6 +38,19 @@ CREATE TABLE organization_users (
  FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE reception_operator_roles (
+ organization_id BIGINT UNSIGNED NOT NULL,
+ user_id BIGINT UNSIGNED NOT NULL,
+ role ENUM('reception','finance') NOT NULL,
+ granted_by BIGINT UNSIGNED NOT NULL,
+ granted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ PRIMARY KEY(organization_id,user_id,role),
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(granted_by) REFERENCES users(id) ON DELETE RESTRICT,
+ INDEX idx_reception_operator_user(user_id,organization_id)
+) ENGINE=InnoDB;
+
 -- Weekdays: 0=Saturday ... 6=Friday; time zone: Asia/Tehran.
 CREATE TABLE weekly_hours (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -45,6 +45,7 @@ function manageBooking(int $org): void {
    flash('ok','ارائه‌دهنده تخصیص یافت.');redirect(route('manage-bookings',['org'=>$org]));
   }
   if ($action==='issue_receipt') {
+   requireFinance($org);
    checkCsrf();
    $type=(string)($_POST['receipt_type']??'booking');
    $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
@@ -52,6 +53,13 @@ function manageBooking(int $org): void {
    audit('receipt.issue',$org,['booking'=>$id,'number'=>$number,'type'=>$type]);
    flash('ok','رسید صادر شد: '.$number);
    redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
+  }
+  if ($action==='operator_role') {
+   checkCsrf();
+   require_once __DIR__.'/services/operator-roles.php';
+   changeReceptionOperatorRole($org,$_POST);
+   flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
+   redirect(route('manage-bookings',['org'=>$org]));
   }
   if ($action==='discount_policy') {
    checkCsrf();saveDiscountPolicy($org,$_POST);
@@ -102,6 +110,8 @@ function manageBooking(int $org): void {
  $receptionAccounts=$accountRepository->activeAccounts($org);
  $discountLimit=query('SELECT max_percent FROM reception_discount_policies WHERE organization_id=?',[$org])->fetchColumn();
  $discountLimit=$discountLimit===false?100:(int)$discountLimit;
+ require_once __DIR__.'/services/operator-roles.php';
+ $assignedOperators=assignedReceptionOperators($org);
  $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){

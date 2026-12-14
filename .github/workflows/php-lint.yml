@@ -59,7 +59,13 @@ jobs:
           test "$actual" = "3:1:2"
       - run: php tests/mysql.php
       - run: php tests/report-finance.php
+      - name: Validate operator role migration 050 on existing schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/050_reception_finance_roles.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_operator_roles'")
+          test "$actual" = "1"
       - run: php tests/issued-receipts.php
+      - run: php tests/reception-roles.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php

@@ -13,6 +13,7 @@ return [
  'account'=>'account',
  'users'=>'users',
  'manage-bookings'=>'manage-bookings',
+ 'reception'=>'reception',
  'reports'=>'reports',
  'receipt'=>'receipt',
  'dashboard'=>'dashboard',

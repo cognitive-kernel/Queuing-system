@@ -20,6 +20,7 @@ final class ControllerFactory
             'account' => new AccountController(),
             'users' => new UsersController(),
             'manage-bookings' => new ManageBookingsController(),
+            'reception' => new ReceptionController(),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),
             'dashboard' => new DashboardController(),

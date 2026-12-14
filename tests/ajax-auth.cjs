@@ -7,8 +7,8 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-new vm.Script(read('public/assets/pages/auth.js'),{filename:'auth.js'});
-const client=read('public/assets/pages/auth.js');
+new vm.Script(read('public/assets/modules/auth/js/auth.js'),{filename:'auth.js'});
+const client=read('public/assets/modules/auth/js/auth.js');
 for(const snippet of ["'login'","'register'","'auth-workspace'","new FormData(form)","credentials:'same-origin'","window.location.assign","if(busy)return","turnstile.reset()"])
  assert.ok(client.includes(snippet),'auth client missing '+snippet);
 assert.doesNotMatch(client,/location\.reload\s*\(/);

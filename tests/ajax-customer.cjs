@@ -7,7 +7,7 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-for(const p of ['public/assets/pages/book.js','public/assets/pages/dashboard.js','public/assets/shared/partial-actions.js'])
+for(const p of ['public/assets/modules/book/js/book.js','public/assets/modules/dashboard/js/dashboard.js','public/assets/shared/js/partial-actions.js'])
  new vm.Script(read(p),{filename:p});
 const dashboard=read('src/views/dashboard.php');
 assert.match(dashboard,/id="dashboard-workspace"/);
@@ -18,7 +18,7 @@ const cancel=read('src/pages/cancel.php');
 assert.ok(cancel.indexOf('checkCsrf();')>cancel.indexOf('$u = requireUser();'),'CSRF is validated');
 assert.ok(cancel.indexOf('checkCsrf();')<cancel.indexOf('cancelCustomerBooking('),'CSRF before mutation');
 assert.match(cancel,/cancelCustomerBooking\(/,'preserve transactional mutation');
-const client=read('public/assets/pages/dashboard.js');
+const client=read('public/assets/modules/dashboard/js/dashboard.js');
 for(const phrase of ["['cancel']","['dashboard']","'customer-bookings','customer-payments'","credentials:'same-origin'","'X-Queue-Partial':'dashboard-workspace'",'new FormData(form)','event.preventDefault()'])
  assert.ok(client.includes(phrase),'missing '+phrase);
 assert.doesNotMatch(client,/location\.reload\s*\(/);
@@ -29,10 +29,10 @@ assert.match(booking,/data-org=/);
 assert.match(booking,/data-ajax-region="booking-date"/);
 assert.match(booking,/data-ajax-region="booking-slots"/);
 assert.match(booking,/route\('reserve'\)/,'checkout remains standard navigation');
-const filter=read('public/assets/pages/book.js');
+const filter=read('public/assets/modules/book/js/book.js');
 assert.match(filter,/onlyGet:true,historyPush:true/,'only GET date filters become AJAX');
-assert.match(read('public/assets/shared/partial-actions.js'),/config\.route==='book'/);
-assert.match(read('public/assets/shared/partial-actions.js'),/if\(!routeUrl\(url\)\)/,'recheck tenant after GET form inputs');
+assert.match(read('public/assets/shared/js/partial-actions.js'),/config\.route==='book'/);
+assert.match(read('public/assets/shared/js/partial-actions.js'),/if\(!routeUrl\(url\)\)/,'recheck tenant after GET form inputs');
 const php=(route,header,method)=>{
  const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;
@@ -56,7 +56,7 @@ assert.match(free,/policy\['mode'\]!=='free' && !\$freeService/,
  'server revalidates the pricing policy and free selection');
 const choices=read('src/views/book.php');
 assert.match(choices,/data-ajax-free=/,'each selectable time declares whether AJAX is free');
-const reserveClient=read('public/assets/pages/book.js');
+const reserveClient=read('public/assets/modules/book/js/book.js');
 for(const snippet of ["dataset.ajaxFree!=='1'","'X-Queue-Partial':'book-workspace'","new FormData(form)","'booking-slots'","'book'","'reserve'","if(busy)return","committed||uncertain"])
  assert.ok(reserveClient.includes(snippet),'missing free reservation guard '+snippet);
 assert.doesNotMatch(reserveClient,/location\.reload\s*\(/);

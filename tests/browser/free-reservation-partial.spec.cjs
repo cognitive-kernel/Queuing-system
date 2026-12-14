@@ -21,8 +21,8 @@ function bookScreen(free=true,label='ظرفیت اولیه'){
   </div></div>`;
 }
 async function boot(page){
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/book.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/book/js/book.js'});
 }
 test('free reservation commits once, updates only slots, shows reference, preserves unrelated panels and document',async({page})=>{
  await onOrigin(page);

@@ -32,7 +32,7 @@ test('invalid login stays on the page with local error, captcha reset, then succ
    return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<html lang="fa"><head><meta charset="utf-8"></head><body><h1 id="dashboard-loaded">داشبورد</h1></body></html>'});
   return route.continue();
  });
- await page.addScriptTag({url:server+'/assets/pages/auth.js'});
+ await page.addScriptTag({url:server+'/assets/modules/auth/js/auth.js'});
  await page.getByRole('button',{name:'ورود'}).click();
  await expect(page.locator('#auth-workspace [role=status]')).toHaveText('اطلاعات ورود صحیح نیست.');
  await expect(page.locator('#auth-workspace [role=status]')).toBeFocused();
@@ -56,7 +56,7 @@ test('registration validation error preserves document and controls without form
   posts++;
   return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'این موبایل قبلاً ثبت شده است.'})});
  });
- await page.addScriptTag({url:server+'/assets/pages/auth.js'});
+ await page.addScriptTag({url:server+'/assets/modules/auth/js/auth.js'});
  await page.getByRole('button',{name:'ثبت‌نام'}).click();
  await expect(page.locator('#auth-workspace [role=status]')).toHaveText('این موبایل قبلاً ثبت شده است.');
  await expect(page.getByRole('button',{name:'ثبت‌نام'})).toBeEnabled();
@@ -71,7 +71,7 @@ test('registration network uncertainty is not blindly retried and disables the o
   if(new URL(route.request().url()).searchParams.get('route')!=='register')return route.continue();
   posts++;return route.abort('failed');
  });
- await page.addScriptTag({url:server+'/assets/pages/auth.js'});
+ await page.addScriptTag({url:server+'/assets/modules/auth/js/auth.js'});
  await page.getByRole('button',{name:'ثبت‌نام'}).click();
  await expect(page.locator('#auth-workspace [role=status]')).toContainText('پیش از ارسال مجدد');
  await expect(page.getByRole('button',{name:'ثبت‌نام'})).toBeDisabled();

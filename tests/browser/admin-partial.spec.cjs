@@ -35,8 +35,8 @@ test('superadmin local POST updates only affected company settings and leaves fi
   if(req.method()==='POST')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=admin'})});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen('جدید','مانده جدید'),notice:'ثبت شد.'})});
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/admin.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/admin/js/admin.js'});
  await page.getByLabel('نام مجموعه').fill('جدید');
  await page.getByRole('button',{name:'ایجاد مجموعه'}).click();
  await expect(page.locator('#org-result')).toHaveText('جدید');
@@ -63,8 +63,8 @@ test('failed financial POST does not modify financial history, navigate or blind
   requests.push({method:req.method(),body:req.postData()||''});
   return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'مدرک بانکی معتبر نیست.'})});
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/admin.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/admin/js/admin.js'});
  await page.getByRole('button',{name:'ثبت استرداد'}).click();
  await expect(page.locator('[role=status]')).toHaveText('مدرک بانکی معتبر نیست.');
  await expect(page.locator('#financial-result')).toHaveText('مالی قبلی');

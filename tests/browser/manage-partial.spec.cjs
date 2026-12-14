@@ -44,8 +44,8 @@ test('manage updates only changed settings and their dependent region without re
   }
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen(newName,newWeekly),notice:'ذخیره شد.'})});
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/manage.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
  await page.getByLabel('نام واحد').fill('نام جدید');
  await page.getByRole('button',{name:'ذخیره مشخصات'}).click();
  await expect(page.getByLabel('نام واحد')).toHaveValue('نام جدید');
@@ -81,8 +81,8 @@ test('manage does not capture another organization or other route navigation',as
   }
   return route.continue();
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/manage.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
  await page.getByRole('button',{name:'ذخیره مشخصات'}).click();
  await expect(page.locator('[role=status]')).toContainText('مقصد بازگشت سرور معتبر نیست');
  expect(seen).toHaveLength(1);

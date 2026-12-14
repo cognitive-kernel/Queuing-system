@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
-const src=fs.readFileSync(path.join(__dirname,'../public/assets/pages/queue-display.js'),'utf8');
+const src=fs.readFileSync(path.join(__dirname,'../public/assets/modules/queue-display/js/queue-display.js'),'utf8');
 new vm.Script(src,{filename:'queue-display.js'});
 assert.match(src,/root\.replaceChildren\(fragment\)/,'queue content updates in place');
 assert.doesNotMatch(src,/location\.reload\s*\(|window\.location\s*=/,'polling must not navigate');

@@ -1,0 +1,55 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const modules='public/assets/modules';
+const shared='public/assets/shared';
+const rootFiles=fs.readdirSync(path.join(root,modules),{withFileTypes:true}).filter(x=>x.isDirectory()).map(x=>x.name);
+assert(rootFiles.length>=10,'module assets must be separated');
+const found=new Set();
+for(const name of rootFiles){
+ assert(/^[a-z0-9-]+$/.test(name),'invalid module name '+name);
+ for(const kind of ['css','js']){
+  const dir=path.join(root,modules,name,kind);
+  if(!fs.existsSync(dir))continue;
+  const files=fs.readdirSync(dir);
+  assert.deepEqual(files,[name+'.'+kind],'one scoped module asset per type: '+name);
+  found.add(name+'.'+kind);
+ }
+}
+for(const kind of ['css','js']){
+ const dir=path.join(root,shared,kind);
+ assert(fs.statSync(dir).isDirectory());
+ for(const file of fs.readdirSync(dir))assert(file.endsWith('.'+kind),'wrong shared asset category '+file);
+}
+const layout=read('src/views/layout.php');
+assert.match(layout,/assets\/modules\//);
+assert.match(layout,/assets\/shared\/css\/base\.css/);
+assert.match(layout,/assets\/shared\/js\/partial-actions\.js/);
+const tv=read('src/views/queue-display.php');
+assert.match(tv,/assets\/modules\/queue-display\/css\/queue-display\.css/);
+assert.match(tv,/assets\/modules\/queue-display\/js\/queue-display\.js/);
+const allPaths=[];
+function walk(dir){for(const x of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())walk(p);else allPaths.push(p);}}
+for(const d of ['src','public','tests','.github'])walk(path.join(root,d));
+let old=[];
+for(const abs of allPaths){
+ if(!/\.(php|js|cjs|css|yml|yaml|html)$/.test(abs))continue;
+ const rel=path.relative(root,abs).replaceAll(path.sep,'/');
+ if(rel.startsWith(modules+'/')||rel.startsWith(shared+'/'))continue;
+ const content=fs.readFileSync(abs,'utf8');
+ if(/assets\/pages\/|assets\/shared\/(?!css\/|js\/)/.test(content))old.push(rel);
+ if(rel.startsWith('tests/')||rel.startsWith('src/')||rel.startsWith('.github/')){
+  for(const match of content.matchAll(/assets\/(?:modules\/[a-z0-9-]+\/(?:css|js)\/[a-z0-9-]+\.(?:css|js)|shared\/(?:css|js)\/[a-z0-9-]+\.(?:css|js))/g)){
+   const asset='public/'+match[0];assert(fs.existsSync(path.join(root,asset)),rel+' points to absent '+asset);
+  }
+ }
+}
+assert.deepEqual(old,[],'legacy asset paths found');
+const jsDirs=[path.join(root,modules),path.join(root,shared,'js')];
+const jsFiles=[];function addJs(dir){for(const x of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())addJs(p);else if(p.endsWith('.js'))jsFiles.push(p);}}
+for(const d of jsDirs)addJs(d);
+for(const file of jsFiles)assert(!/\blocation\.reload\s*\(/.test(read(path.relative(root,file))),'full reload in '+file);
+console.log('Modular assets, missing paths, and no-full-reload contracts passed ('+found.size+' module files; '+jsFiles.length+' scripts)');

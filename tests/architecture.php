@@ -10,7 +10,7 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  $source=file_get_contents($root.'/src/pages/'.$name.'.php');
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
-foreach(glob($root.'/public/assets/pages/*.css') as $path){
+foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');
  $css=file_get_contents($path);
  foreach(explode('}', $css) as $rule){

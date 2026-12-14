@@ -7,9 +7,9 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-new vm.Script(read('public/assets/pages/admin.js'),{filename:'admin.js'});
-new vm.Script(read('public/assets/shared/partial-actions.js'),{filename:'partial-actions.js'});
-const view=read('src/views/admin.php'),client=read('public/assets/pages/admin.js');
+new vm.Script(read('public/assets/modules/admin/js/admin.js'),{filename:'admin.js'});
+new vm.Script(read('public/assets/shared/js/partial-actions.js'),{filename:'partial-actions.js'});
+const view=read('src/views/admin.php'),client=read('public/assets/modules/admin/js/admin.js');
 assert.match(view,/id="admin-workspace"/);
 for(const region of ['admin-onboarding','admin-org-list','admin-validity','admin-subscription-plans'])
  assert.ok(view.includes('data-ajax-region="'+region+'"'),region);
@@ -19,7 +19,7 @@ for(const action of ['org','manager','toggle','validity','subscription_plan','su
 assert.match(client,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
 assert.match(client,/historyPush:true/);
 assert.match(client,/actionRegions/);
-const shared=read('public/assets/shared/partial-actions.js');
+const shared=read('public/assets/shared/js/partial-actions.js');
 assert.match(shared,/config\.route==='admin'/);
 assert.match(shared,/config\.actionRegions\?\.\[action\]/);
 assert.match(shared,/\['sub_from','sub_to'\]/,'POST preserves report period');

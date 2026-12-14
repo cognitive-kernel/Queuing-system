@@ -7,9 +7,9 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-const js=read('public/assets/pages/manage-bookings.js');
-const shared=read('public/assets/shared/app.js');
-const picker=read('public/assets/shared/datepicker.js');
+const js=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
+const shared=read('public/assets/shared/js/app.js');
+const picker=read('public/assets/shared/js/datepicker.js');
 for(const [name,source] of [['manager',js],['shared',shared],['datepicker',picker]]){
  new vm.Script(source,{filename:name+'.js'});
 }

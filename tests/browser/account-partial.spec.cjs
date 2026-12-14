@@ -25,8 +25,8 @@ test('password update stays on same document and renews security form and CSRF',
   }
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:accountHtml('rotated-token'),notice:'رمز تغییر کرد.'})});
  });
- await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
- await page.addScriptTag({url:server+'/assets/pages/account.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/account/js/account.js'});
  await page.locator('input[name=old]').fill('old-password');
  await page.locator('input[name=new]').fill('strong-new-password');
  await page.locator('input[name=confirm]').fill('strong-new-password');

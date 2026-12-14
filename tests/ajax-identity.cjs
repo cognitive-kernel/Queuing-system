@@ -7,8 +7,8 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-new vm.Script(read('public/assets/shared/identity-forms.js'),{filename:'identity-forms.js'});
-const client=read('public/assets/shared/identity-forms.js');
+new vm.Script(read('public/assets/shared/js/identity-forms.js'),{filename:'identity-forms.js'});
+const client=read('public/assets/shared/js/identity-forms.js');
 for(const snippet of ["'otp','reset'","'X-Queue-Partial':'identity-workspace'","new FormData(form)","if(busy)return","identity-form","'GET'","'POST'","window.location.assign","committed||disabled[i]","resetCaptcha()"])
  assert.ok(client.includes(snippet),'missing guarded identity behavior '+snippet);
 assert.doesNotMatch(client,/location\.reload\s*\(/);

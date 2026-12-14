@@ -37,6 +37,7 @@ jobs:
       - run: node tests/ajax-manage.cjs
       - run: node tests/ajax-account.cjs
       - run: node tests/ajax-customer.cjs
+      - run: node --check tests/browser/free-reservation-partial.spec.cjs
       - run: node tests/ajax-admin.cjs
       - run: node --check public/assets/pages/admin.js
       - run: node --check tests/browser/admin-partial.spec.cjs

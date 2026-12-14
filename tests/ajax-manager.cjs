@@ -1,0 +1,55 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+
+const js=read('public/assets/pages/manage-bookings.js');
+const shared=read('public/assets/shared/app.js');
+const picker=read('public/assets/shared/datepicker.js');
+for(const [name,source] of [['manager',js],['shared',shared],['datepicker',picker]]){
+ new vm.Script(source,{filename:name+'.js'});
+}
+assert.match(js,/workspace\.addEventListener\('submit'/,'intercepts delegated manager forms');
+assert.match(js,/event\.preventDefault\(\)/,'prevents full-page form navigation');
+assert.match(js,/window\.location\.origin/,'same-origin boundary');
+assert.match(js,/readJson\(response\)/,'JSON response validation');
+assert.match(js,/data\.set\(submitter\.name,submitter\.value\)/,'multi-action submit buttons retain pressed action');
+assert.match(js,/document\.importNode\(next,true\)/,'localized DOM replacement');
+assert.match(js,/old\.replaceWith/,'only the affected region is replaced');
+assert.doesNotMatch(js,/location\.reload\s*\(/,'no reload of entire page');
+assert.doesNotMatch(js,/workspace\.innerHTML\s*=/,'no wholesale workspace reset');
+assert.match(js,/busy=true/,'guard duplicate submit');
+assert.match(js,/credentials:'same-origin'/,'carry session cookies to same-origin only');
+assert.match(js,/method:'POST'/,'POSTs retain server CSRF validation');
+assert.match(shared,/window\.queueEnhance=enhance/,'confirmation and date render handlers can be rebound');
+assert.match(picker,/window\.queueDatepickerEnhance=enhance/,'Jalali calendar is reinitialized after a partial update');
+
+const panels={
+ 'src/views/partials/manager-calendar.php':'calendar',
+ 'src/views/partials/operator-roles.php':'operator-roles',
+ 'src/views/partials/reception-accounts.php':'reception-accounts',
+ 'src/views/partials/bank-statement-import.php':'bank-statements',
+ 'src/views/partials/statement-disputes.php':'statement-disputes',
+ 'src/views/partials/manual-receipt-reviews.php':'manual-reviews',
+ 'src/views/partials/manual-receipt-corrections.php':'manual-corrections',
+ 'src/views/partials/reception.php':'reception',
+ 'src/views/partials/booking-notifications.php':'notifications'
+};
+for(const [file,region] of Object.entries(panels)){
+ assert.ok(read(file).includes('data-ajax-region="'+region+'"'),file+' must have a stable AJAX region');
+}
+const view=read('src/views/manage-bookings.php');
+assert.match(view,/id="manager-workspace"/);
+assert.match(view,/data-ajax-region="bookings"/);
+assert.match(read('public/index.php'),/HTTP_X_QUEUE_PARTIAL/,'returns JSON fragments only on opt-in requests');
+assert.match(read('src/core/http.php'),/JSON_UNESCAPED_UNICODE/,'partial redirects preserve Persian messages');
+const php="$_SERVER['HTTP_X_QUEUE_PARTIAL']='manager-workspace';$_GET['route']='manage-bookings';require 'src/core/http.php';redirect('/?route=manage-bookings&org=1');";
+const output=execFileSync('php',['-r',php],{cwd:root,encoding:'utf8'});
+assert.equal(JSON.parse(output).redirect,'/?route=manage-bookings&org=1');
+assert.match(read('AGENTS.md'),/partial|بدون رفرش|AJAX/i,'future development contract enforces partial updates');
+assert.match(read('docs/PROJECT_REQUIREMENTS.fa.md'),/AJAX/i);
+console.log('AJAX manager region, submitter, redirect, security and documentation checks passed');

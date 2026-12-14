@@ -13,7 +13,7 @@
   status.setAttribute('aria-live','polite');
   status.setAttribute('tabindex','-1');
   (root.querySelector('h1')||root).after(status);
-  let busy=false;
+  let busy=false,navigating=false;
   function announce(message,error=false){
    status.textContent=message;
    status.className=error?'notice error':'notice';
@@ -58,6 +58,7 @@
     }
     // Navigation to a different authenticated page is explicitly permitted.
     // The server already regenerated the session and rotated CSRF.
+    navigating=true;
     window.location.assign(next.pathname+next.search);
    }catch(error){
     announce(error.message||'خطا در بررسی اطلاعات.',true);
@@ -66,9 +67,9 @@
     }
    }finally{
     controls.forEach((button,i)=>{
-     if(button.isConnected)button.disabled=uncertain||disabled[i];
+     if(button.isConnected)button.disabled=navigating||uncertain||disabled[i];
     });
-    busy=false;
+    busy=navigating;
    }
   });
  }

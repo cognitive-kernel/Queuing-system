@@ -1,5 +1,5 @@
 <?php foreach($receptionRows as $entry): $state=$entry['attendance']??'waiting';$balance=$entry['balance'];?>
-<article class="panel"><h3><?=esc($entry['first_name'].' '.$entry['last_name'])?> — <?=esc($entry['start_time'])?></h3>
+<article class="panel" tabindex="-1" data-focus-key="booking-<?=esc($entry['id'])?>"><h3><?=esc($entry['first_name'].' '.$entry['last_name'])?> — <?=esc($entry['start_time'])?></h3>
 <?php if($entry['public_number']):?><p>شماره عمومی صف: <?=esc($entry['public_number'])?></p><?php endif;?>
 <p>کد نوبت: <?=esc($entry['reference_code'])?> | وضعیت: <?=esc(['waiting'=>'رزروشده','arrived'=>'حاضر','serving'=>'در حال خدمت','completed'=>'پایان یافته','no_show'=>'عدم مراجعه'][$state])?></p>
 <p>هزینه: <?=number_format($balance['fee_irr'])?> | تخفیف: <?=number_format($balance['discount_irr'])?> | دریافتی پذیرفته‌شده: <?=number_format($balance['received_irr'])?> | مانده: <?=number_format($balance['balance_irr'])?> | در انتظار بررسی غیرنقدی: <?=number_format($balance['pending_manual_irr']??0)?> ریال</p>

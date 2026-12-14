@@ -14,11 +14,21 @@ function assetUrl(string $path): string {
 function route(string $name, array $params = []): string {
     return basePath().'/?'.http_build_query(array_merge(['route'=>$name], $params));
 }
+function partialRoute(): ?string {
+    $route=$_GET['route']??null;
+    $header=$_SERVER['HTTP_X_QUEUE_PARTIAL']??null;
+    if(!is_string($route) || !is_string($header))return null;
+    return match($route) {
+        'manage-bookings' => $header==='manager-workspace' ? $route : null,
+        'reception' => $header==='reception-workspace' ? $route : null,
+        'users' => $header==='users-workspace' ? $route : null,
+        default => null,
+    };
+}
 function redirect(string $to): never {
-    // POST/Redirect/GET remains the non-JavaScript fallback. For opted-in
-    // manager AJAX the client fetches the validated destination fragment.
-    if(($_SERVER['HTTP_X_QUEUE_PARTIAL']??'')==='manager-workspace'
-      && (($_GET['route']??'')==='manage-bookings')){
+    // PRG remains the non-JavaScript fallback. AJAX only opts in on a
+    // validated per-route header and the destination is revalidated by JS.
+    if(partialRoute()!==null){
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: no-store');
         echo json_encode(['redirect'=>$to], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);

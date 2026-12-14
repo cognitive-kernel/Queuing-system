@@ -1,4 +1,5 @@
-<section class="panel">
+<div id="reception-workspace" data-partial-root data-org="<?=esc($org)?>">
+<section class="panel" data-ajax-region="reception-date">
 <h1>پذیرش واحد</h1>
 <p>عملیات دریافت و تخفیف فقط برای مسئول مالی یا مدیر واحد فعال است.</p>
 <form method="get">
@@ -9,10 +10,13 @@
 </form>
 </section>
 <?php if($canFinance):?>
-<section class="panel"><h2>وضعیت درخواست‌های تخفیف</h2>
+<section class="panel" data-ajax-region="discount-requests"><h2>وضعیت درخواست‌های تخفیف</h2>
 <?php foreach($discountRequests as $request): ?>
 <p>نوبت <?=esc($request['reference_code'])?> — <?=number_format((int)$request['requested_irr'])?> ریال — <?=esc(['pending'=>'در انتظار تأیید مدیر','approved'=>'تأیید شده','rejected'=>'رد شده'][$request['status']]??$request['status'])?></p>
 <?php endforeach;?>
 </section>
 <?php endif;?>
+<section data-ajax-region="reception-operations">
 <?php require __DIR__.'/partials/reception-operations.php'; ?>
+</section>
+</div>

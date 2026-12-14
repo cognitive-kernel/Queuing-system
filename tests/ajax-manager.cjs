@@ -45,7 +45,8 @@ for(const [file,region] of Object.entries(panels)){
 const view=read('src/views/manage-bookings.php');
 assert.match(view,/id="manager-workspace"/);
 assert.match(view,/data-ajax-region="bookings"/);
-assert.match(read('public/index.php'),/HTTP_X_QUEUE_PARTIAL/,'returns JSON fragments only on opt-in requests');
+assert.match(read('public/index.php'),/partialRoute\(\)/,'only validated per-route opt-in requests receive JSON fragments');
+assert.match(read('src/core/http.php'),/HTTP_X_QUEUE_PARTIAL/,'opt-in is validated by the HTTP helper');
 assert.match(read('src/core/http.php'),/JSON_UNESCAPED_UNICODE/,'partial redirects preserve Persian messages');
 const php="$_SERVER['HTTP_X_QUEUE_PARTIAL']='manager-workspace';$_GET['route']='manage-bookings';require 'src/core/http.php';redirect('/?route=manage-bookings&org=1');";
 const output=execFileSync('php',['-r',php],{cwd:root,encoding:'utf8'});

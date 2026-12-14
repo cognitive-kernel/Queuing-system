@@ -12,7 +12,8 @@ try {
  (new \Queue\Controller\ControllerFactory())->create($module)->render($request, $title);
 
  $screen=ob_get_clean();
- if($module==='manage-bookings' && ($_SERVER['HTTP_X_QUEUE_PARTIAL']??'')==='manager-workspace'){
+ if(in_array($module,['manage-bookings','reception','users'],true)
+   && partialRoute()===$module){
   header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store');
   $notice=$_SESSION['flash']??null;
@@ -26,8 +27,7 @@ try {
  $status=$e instanceof RuntimeException?(int)$e->getCode():500;if($status<400||$status>599)$status=500;
  http_response_code($status);error_log((string)$e);
  $screen='<div class="panel narrow"><h1>خطا '.$status.'</h1><p>'.esc($status===500?'خطای داخلی؛ با مدیر تماس بگیرید.':$e->getMessage()).'</p><a href="'.esc(route('home')).'">صفحه اصلی</a></div>';
- if(($_SERVER['HTTP_X_QUEUE_PARTIAL']??'')==='manager-workspace'
-   && (($_GET['route']??'')==='manage-bookings')){
+ if(partialRoute()!==null){
   header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store');
   echo json_encode(['error'=>$status===500?'خطای داخلی؛ با مدیر تماس بگیرید.':$e->getMessage()],

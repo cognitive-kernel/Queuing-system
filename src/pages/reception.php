@@ -10,7 +10,7 @@ if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {
     $action=(string)($_POST['action']??'');
     if (!str_starts_with($action,'reception_')) abort(403,'عملیات مدیریتی از مسیر پذیرش مجاز نیست.');
     $kind=substr($action,10);
-    if (!in_array($kind,['arrive','no_show','call','recall','requeue','serve','finish_service','complete','discount','receipt'],true)) {
+    if (!in_array($kind,['arrive','no_show','call','recall','requeue','mark_missed','requeue_missed','serve','finish_service','complete','discount','receipt'],true)) {
         abort(422,'عملیات پذیرش نامعتبر است.');
     }
     if (in_array($kind,['discount','receipt'],true)) requireFinance($org);

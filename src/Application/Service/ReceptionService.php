@@ -50,7 +50,7 @@ final class ReceptionService
                 $queue->admit($org,$booking,(int)$actor['id']);
             } elseif($action==='no_show' && $status==='waiting' && $now >= $end){
                 $this->db->query("UPDATE booking_receptions SET attendance='no_show',closed_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
-            } elseif(in_array($action,['call','recall','requeue'],true) && $status==='arrived'){
+            } elseif(in_array($action,['call','recall','requeue','mark_missed','requeue_missed'],true) && $status==='arrived'){
                 $queue->transition($org,$booking,(int)$actor['id'],$action);
             } elseif($action==='serve' && $status==='arrived'){
                 $queue->transition($org,$booking,(int)$actor['id'],'serve');

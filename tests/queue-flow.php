@@ -51,6 +51,25 @@ try{
         'blocked second call keeps ticket waiting');
     queueAssert((int)query("SELECT COUNT(*) FROM queue_events WHERE ticket_id=? AND event_type='call'",[$tickets[1]['ticket']])->fetchColumn()===0,
         'blocked second call writes no event');
+    $rejected=false;
+    try{$repository->transition($org,$tickets[1]['booking'],$user,'mark_missed');}
+    catch(RuntimeException $e){$rejected=$e->getCode()===409;}
+    queueAssert($rejected,'cannot mark an uncalled waiting ticket as missed');
+    $repository->transition($org,$tickets[0]['booking'],$user,'mark_missed');
+    queueAssert(query('SELECT status FROM queue_tickets WHERE id=?',[$tickets[0]['ticket']])->fetchColumn()==='missed',
+        'called ticket becomes missed without altering reception');
+    queueAssert((int)query("SELECT COUNT(*) FROM queue_events WHERE ticket_id=? AND event_type='mark_missed'",[$tickets[0]['ticket']])->fetchColumn()===1,
+        'missed queue event is persisted');
+    $rejected=false;
+    try{$repository->transition($org,$tickets[0]['booking'],$user,'serve');}
+    catch(RuntimeException $e){$rejected=$e->getCode()===409;}
+    queueAssert($rejected,'cannot serve a missed ticket without another call');
+    $repository->transition($org,$tickets[0]['booking'],$user,'requeue_missed');
+    queueAssert(query('SELECT status FROM queue_tickets WHERE id=?',[$tickets[0]['ticket']])->fetchColumn()==='waiting',
+        'missed ticket returns to waiting without new booking');
+    queueAssert(query('SELECT called_at FROM queue_tickets WHERE id=?',[$tickets[0]['ticket']])->fetchColumn()===null,
+        'returning missed ticket clears previous call timestamp');
+    $repository->transition($org,$tickets[0]['booking'],$user,'call');
     $repository->transition($org,$tickets[0]['booking'],$user,'requeue');
     $repository->transition($org,$tickets[1]['booking'],$user,'call');
     queueAssert(query('SELECT status FROM queue_tickets WHERE id=?',[$tickets[1]['ticket']])->fetchColumn()==='called',

@@ -1,7 +1,10 @@
+<div id="book-workspace" data-partial-root data-org="<?=esc($orgId)?>">
 <div class="page-head"><h1><?=esc($o['name'])?></h1><?php if($o['logo_path']):?><img class="logo" src="<?=esc(assetUrl($o['logo_path']))?>" alt="لوگو"><?php endif;?></div>
 <p><?=esc($o['description'])?></p>
 <?php require __DIR__.'/partials/social-public.php';?>
+<div data-ajax-region="booking-date" tabindex="-1">
 <div class="panel"><h2>انتخاب روز</h2><form method="get" class="inline-form"><input type="hidden" name="route" value="book"><input type="hidden" name="org" value="<?=$orgId?>"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="<?=esc($date)?>"><button type="button" class="date-trigger" data-calendar>انتخاب تاریخ شمسی</button></div><button class="btn">نمایش ساعت‌ها</button></form></div>
+</div><div data-ajax-region="booking-slots" tabindex="-1">
 <div class="panel"><h2>ساعت‌های قابل رزرو</h2>
 <?php if(!$customer):?><p class="notice">برای رزرو <a href="<?=esc(route('login'))?>">وارد شوید</a> یا <a href="<?=esc(route('register'))?>">ثبت‌نام کنید</a>.</p><?php endif;?>
 <?php if($serviceSelectionRequired):?>
@@ -33,4 +36,6 @@
 <?php else:?><div class="empty">برای این روز ساعتی تعریف نشده است.</div><?php endif;?>
 </div>
 
+</div>
 <?php require __DIR__.'/partials/profile-public.php';?>
+</div>

@@ -24,7 +24,7 @@ function initialize(config){
   if((config.blockedQueryKeys||[]).some(key=>u.searchParams.has(key)))return null;
   if(config.route==='reception'&&
     u.searchParams.get('org')!==root.dataset.org)return null;
-  if((config.route==='reports'||config.route==='manage')&&
+  if((config.route==='reports'||config.route==='manage'||config.route==='book')&&
     (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }
@@ -137,6 +137,7 @@ function initialize(config){
   if(pressed?.name)data.set(pressed.name,pressed.value);
   if(method==='GET'){
    for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
+   if(!routeUrl(url)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}
    navigate(url,'GET',null,config.regions,config.filterFocusKey||null);
   }else if(method==='POST'){
    if(config.route==='reception'&&!url.searchParams.has('org'))

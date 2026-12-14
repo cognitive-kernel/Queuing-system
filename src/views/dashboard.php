@@ -15,6 +15,7 @@ declare(strict_types=1);
     }
     echo '</div></div>';
   }
+  echo '<div id="dashboard-workspace" data-partial-root><div data-ajax-region="customer-bookings" tabindex="-1">';
   echo '<div class="panel"><h2>نوبت‌های من</h2><div class="table-wrap"><table><tr><th>مجموعه</th><th>تاریخ</th><th>ساعت</th><th>هزینه ریال</th><th>کد رهگیری</th><th>وضعیت</th><th>عملیات</th></tr>';
 
   if (!$rows) echo '<tr><td colspan="7">هنوز نوبتی ثبت نشده است.</td></tr>';
@@ -25,7 +26,9 @@ declare(strict_types=1);
    echo '</td></tr>';
   }
   echo '</table></div></div>';
+  echo '</div><div data-ajax-region="customer-payments" tabindex="-1">';
 
 require __DIR__.'/partials/payment-history.php';
+  echo '</div></div>';
 
 foreach($subscriptionCompanies as $company)echo '<p>'.esc($company['name']).' — '.(organizationAcceptsBookings((int)$company['id'])?'رزرو جدید مجاز':'رزرو جدید متوقف؛ سوابق نوبت محفوظ است'). ' <a class="btn" href="'.esc(route('subscription',['org'=>$company['id']])).'">مدیریت اشتراک</a></p>';

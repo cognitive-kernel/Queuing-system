@@ -1,0 +1,88 @@
+const {test,expect}=require('@playwright/test');
+const server='http://127.0.0.1:8080';
+async function onOrigin(page,query){
+ await page.goto(server+'/?route=home');
+ await page.evaluate(q=>history.replaceState(null,'','/?'+q),query);
+}
+function dashboardScreen(booking,payment){
+ return `<div id="dashboard-workspace" data-partial-root>
+ <div data-ajax-region="customer-bookings" tabindex="-1">
+ <p id="booking-status">${booking}</p>
+ <form method="post" action="/?route=cancel">
+ <input type="hidden" name="csrf" value="valid-token">
+ <input type="hidden" name="booking_id" value="14">
+ <button>لغو نوبت</button></form></div>
+ <div data-ajax-region="customer-payments" tabindex="-1">
+ <p id="payment-status">${payment}</p></div></div>`;
+}
+function bookScreen(date,slots){
+ return `<div id="book-workspace" data-partial-root data-org="2">
+ <div data-ajax-region="booking-date" tabindex="-1">
+ <form method="get" action="/?route=book&org=2">
+ <input type="hidden" name="route" value="book">
+ <input type="hidden" name="org" value="2">
+ <input aria-label="تاریخ" name="date" value="${date}">
+ <button>نمایش ساعت‌ها</button></form></div>
+ <div data-ajax-region="booking-slots" tabindex="-1">
+ <p id="slot-status">${slots}</p>
+ <form method="post" action="/?route=reserve">
+ <input type="hidden" name="csrf" value="valid-token">
+ <button>ادامه رزرو نوبت</button></form></div></div>`;
+}
+test('cancel updates booking and payment panels without document navigation, never retries a failed POST',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ await page.setContent(`<html lang="fa" dir="rtl"><body><div id="unrelated">پروفایل ثابت</div>${dashboardScreen('تأیید','پرداخت ثبت‌شده')}</body></html>`);
+ await page.evaluate(()=>{window.originalDocument=document;window.other=document.getElementById('unrelated')});
+ const requests=[];let fail=false;
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),req=route.request();
+  if(!['dashboard','cancel'].includes(u.searchParams.get('route')))return route.continue();
+  requests.push({url:u.href,method:req.method(),headers:req.headers(),body:req.postData()||''});
+  if(u.searchParams.get('route')==='cancel'){
+   if(fail)return route.fulfill({status:419,contentType:'application/json',body:JSON.stringify({error:'توکن نامعتبر است.'})});
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=dashboard'})});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:dashboardScreen('لغوشده','نیازمند بررسی استرداد'),notice:'وضعیت جدید دریافت شد.'})});
+ });
+ await page.addScriptTag({url:server+'/assets/pages/dashboard.js'});
+ await page.getByRole('button',{name:'لغو نوبت'}).click();
+ await expect(page.locator('#booking-status')).toHaveText('لغوشده');
+ await expect(page.locator('#payment-status')).toHaveText('نیازمند بررسی استرداد');
+ await expect(page.locator('[data-ajax-region="customer-bookings"]')).toBeFocused();
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
+ expect(requests[0].headers['x-queue-partial']).toBe('dashboard-workspace');
+ expect(requests[0].body).toContain('csrf');
+ expect(await page.evaluate(()=>document===window.originalDocument&&document.getElementById('unrelated')===window.other)).toBe(true);
+ fail=true;await page.getByRole('button',{name:'لغو نوبت'}).click();
+ await expect(page.locator('[role=status]')).toHaveText('توکن نامعتبر است.');
+ await expect(page.locator('#booking-status')).toHaveText('لغوشده');
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET','POST']);
+ expect(await page.evaluate(()=>document===window.originalDocument)).toBe(true);
+});
+test('booking day filter only updates date and slots, preserves other panels and blocks cross-tenant input',async({page})=>{
+ await onOrigin(page,'route=book&org=2');
+ await page.setContent(`<html lang="fa" dir="rtl"><body><aside id="unrelated">مشخصات مجموعه</aside>${bookScreen('2026-12-14','ساعت قبلی')}</body></html>`);
+ await page.evaluate(()=>{window.originalDocument=document;window.other=document.getElementById('unrelated')});
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.searchParams.get('route')!=='book')return route.continue();
+  requests.push({url:u.href,headers:route.request().headers()});
+  const date=u.searchParams.get('date')||'2026-12-14';
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:bookScreen(date,'ساعت‌های '+date)})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/pages/book.js'});
+ await page.getByLabel('تاریخ').fill('2026-12-20');
+ await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
+ await expect(page.locator('#slot-status')).toHaveText('ساعت‌های 2026-12-20');
+ expect(page.url()).toContain('date=2026-12-20');
+ expect(requests[0].headers['x-queue-partial']).toBe('book-workspace');
+ expect(await page.evaluate(()=>document===window.originalDocument&&document.getElementById('unrelated')===window.other)).toBe(true);
+ await page.locator('input[name=org]').evaluate(node=>{node.value='3';});
+ await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
+ await expect(page.locator('[role=status]')).toContainText('مجموعه');
+ expect(requests).toHaveLength(1);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.originalDocument)).toBe(true);
+});

@@ -26,3 +26,24 @@ function exportPayments(PDOStatement $rows): never
     fclose($out);
     exit;
 }
+
+/** Stream all authorized manual receipt entries, with spreadsheet-safe values. */
+function exportManualReceipts(PDOStatement $rows): never
+{
+    header('Content-Type: text/csv; charset=utf-8');
+    header('Content-Disposition: attachment; filename="manual-receipts.csv"');
+    header('Cache-Control: no-store');
+    $out=fopen('php://output','wb');
+    fwrite($out,"\xEF\xBB\xBF");
+    fputcsv($out,['شناسه دریافت','واحد','تاریخ نوبت','کد نوبت','روش دریافت',
+        'حساب/پایانه','مبلغ اولیه ریال','مبلغ اصلاحی ریال','مبلغ خالص ریال',
+        'وضعیت بررسی داخلی','پذیرفته‌شده داخلی ریال','در انتظار بررسی ریال',
+        'ردشده ریال','شناسه تراکنش','شناسه تکمیلی بانک','زمان واقعی دریافت UTC',
+        'زمان ثبت UTC','شناسه سند بررسی','دلیل بررسی','زمان بررسی UTC',
+        'ثبت‌کننده','بررسی‌کننده'],',','"','');
+    while($row=$rows->fetch(PDO::FETCH_NUM)){
+        fputcsv($out,array_map(static fn($v)=>csvSafe((string)($v??'')),$row),',','"','');
+    }
+    fclose($out);
+    exit;
+}

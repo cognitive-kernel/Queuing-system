@@ -35,6 +35,6 @@ for(const route of ['account','manage','reports']){
  const r=JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'}));
  assert.equal(r.route,route==='account'?'account':null,route+' auth header');
 }
-assert.match(read('public/index.php'),/'manage','account','reception'/);
-assert.match(read('src/views/layout.php'),/'manage','account','reception'/);
+assert.match(read('public/index.php'),/'manage','account','dashboard','book','reception'/);
+assert.match(read('src/views/layout.php'),/'manage','account','dashboard','book','reception'/);
 console.log('Account CSRF validation, token rotation and no-reload route verified');

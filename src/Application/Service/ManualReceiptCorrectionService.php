@@ -84,7 +84,9 @@ final class ManualReceiptCorrectionService
         return $this->db->query(
             "SELECT r.id,r.booking_id,r.method,r.amount_irr,r.transaction_reference,r.paid_at,
                     r.recorded_at,COALESCE(c.corrected_irr,0) corrected_irr,
-                    r.amount_irr-COALESCE(c.corrected_irr,0) net_irr
+                    r.amount_irr-COALESCE(c.corrected_irr,0) net_irr,
+                    CASE WHEN r.method='cash' THEN 'cash_recorded'
+                         ELSE COALESCE(d.decision,'pending') END review_state
              FROM reception_receipts r
              JOIN bookings b ON b.id=r.booking_id
              JOIN slots s ON s.id=b.slot_id
@@ -92,6 +94,7 @@ final class ManualReceiptCorrectionService
                 SELECT receipt_id,SUM(amount_irr) corrected_irr
                 FROM reception_receipt_corrections GROUP BY receipt_id
              ) c ON c.receipt_id=r.id
+             LEFT JOIN reception_receipt_reviews d ON d.receipt_id=r.id
              WHERE s.organization_id=?".$scope."
              ORDER BY r.id DESC LIMIT 100",
             $booking===null?[$org]:[$org,$booking]

@@ -46,8 +46,9 @@ final class DiscountApprovalService
         $balance=(new ReceptionService($this->db))->balance($booking,$fee);
         $policy=$this->policy($org);
         $limit=DiscountPolicy::percentage($fee,$policy['max_percent']);
+        $pending=(new ManualCollectionLedger($this->db))->totals($booking)['pending_irr'];
         if($data['amount']>max(0,$limit-$balance['discount_irr'])
-            || $data['amount']>$balance['balance_irr']) {
+            || $data['amount']>max(0,$balance['balance_irr']-$pending)) {
             \abort(422,'مبلغ درخواست بیش از مانده یا سقف تخفیف واحد است.');
         }
         if($this->db->query('SELECT id FROM reception_discount_requests WHERE request_token=?',[$data['token']])->fetchColumn()
@@ -107,8 +108,9 @@ final class DiscountApprovalService
                 $balance=(new ReceptionService($this->db))->balance((int)$req['booking_id'],$fee);
                 $policy=$this->policy($org);
                 $remaining=DiscountPolicy::percentage($fee,$policy['max_percent'])-$balance['discount_irr'];
+                $pending=(new ManualCollectionLedger($this->db))->totals((int)$req['booking_id'])['pending_irr'];
                 if((int)$req['requested_irr']>max(0,$remaining)
-                    || (int)$req['requested_irr']>$balance['balance_irr']) {
+                    || (int)$req['requested_irr']>max(0,$balance['balance_irr']-$pending)) {
                     \abort(409,'مانده یا سقف فعلی برای تأیید تخفیف کافی نیست.');
                 }
                 $this->db->query(

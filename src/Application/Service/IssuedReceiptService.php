@@ -43,14 +43,8 @@ final class IssuedReceiptService
             if (!$b) \abort(404, 'نوبت در این واحد یافت نشد.');
 
             $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
-            $manual=(int)$this->db->query(
-                'SELECT COALESCE(SUM(r.amount_irr),0)-
-                        COALESCE((SELECT SUM(c.amount_irr)
-                                  FROM reception_receipt_corrections c
-                                  JOIN reception_receipts cr ON cr.id=c.receipt_id
-                                  WHERE cr.booking_id=?),0)
-                 FROM reception_receipts r WHERE r.booking_id=?',[$booking,$booking]
-            )->fetchColumn();
+            $ledger=(new ManualCollectionLedger($this->db))->totals($booking);
+            $manual=$ledger['accepted_irr'];
             $paid=$this->db->query(
                 "SELECT COALESCE(SUM(p.payable_irr),0) AS collected,
                         COALESCE(SUM(p.refunded),0) AS refunded
@@ -68,6 +62,7 @@ final class IssuedReceiptService
             $fee=$fee===false?(int)$b['fee_irr']:(int)$fee;
             $balance=SettlementBalance::calculate($fee,$discount,(int)$paid['collected'],$manual,(int)$paid['refunded']);
             if ($type==='payment' && $balance['received_irr']<=0) \abort(409,'دریافت تاییدشده برای صدور رسید وجود ندارد.');
+            if ($type==='settlement' && $ledger['pending_irr']>0) \abort(409,'دریافت در انتظار بررسی مالی است.');
             if ($type==='settlement' && ($balance['balance_irr']>0 || $balance['overpayment_irr']>0)) {
                 \abort(409, 'تسویه کامل و بدون اضافه دریافت نیست.');
             }
@@ -89,6 +84,8 @@ final class IssuedReceiptService
                 'appointment_start'=>$b['start_time'],
                 'appointment_end'=>$b['end_time'],
                 'amounts'=>$balance,
+                'pending_manual_irr'=>$ledger['pending_irr'],
+                'manual_review_is_bank_verification'=>false,
                 'issued_at_utc'=>gmdate('Y-m-d H:i:s'),
             ];
             $number=bin2hex(random_bytes(16));

@@ -16,6 +16,7 @@
 
  require __DIR__.'/partials/operator-roles.php';
  require __DIR__.'/partials/reception-accounts.php';
+ require __DIR__.'/partials/manual-receipt-reviews.php';
  require __DIR__.'/partials/manual-receipt-corrections.php';
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';

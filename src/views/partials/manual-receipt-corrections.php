@@ -6,7 +6,8 @@
 <p>دریافت شماره <?=esc($receipt['id'])?> — نوبت <?=esc($receipt['booking_id'])?>
  — <?=esc($receipt['method'])?> — مبلغ اولیه <?=number_format((int)$receipt['amount_irr'])?> ریال
  — اصلاح‌شده <?=number_format((int)$receipt['corrected_irr'])?> ریال
- — خالص <?=number_format((int)$receipt['net_irr'])?> ریال</p>
+ — خالص <?=number_format((int)$receipt['net_irr'])?> ریال
+ — وضعیت: <?=esc(['cash_recorded'=>'نقد ثبت‌شده','pending'=>'غیرنقدی در انتظار بررسی','accepted'=>'پذیرفته‌شده توسط مدیر (تأیید بانکی نیست)','rejected'=>'ردشده'][$receipt['review_state']]??$receipt['review_state'])?></p>
 <?php if((int)$receipt['net_irr']>0):?>
 <form method="post" class="inline-form"><?=csrfField()?>
 <input type="hidden" name="action" value="receipt_correction">

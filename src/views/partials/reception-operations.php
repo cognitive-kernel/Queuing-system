@@ -2,7 +2,7 @@
 <article class="panel"><h3><?=esc($entry['first_name'].' '.$entry['last_name'])?> — <?=esc($entry['start_time'])?></h3>
 <?php if($entry['public_number']):?><p>شماره عمومی صف: <?=esc($entry['public_number'])?></p><?php endif;?>
 <p>کد نوبت: <?=esc($entry['reference_code'])?> | وضعیت: <?=esc(['waiting'=>'رزروشده','arrived'=>'حاضر','serving'=>'در حال خدمت','completed'=>'پایان یافته','no_show'=>'عدم مراجعه'][$state])?></p>
-<p>هزینه: <?=number_format($balance['fee_irr'])?> | تخفیف: <?=number_format($balance['discount_irr'])?> | دریافتی: <?=number_format($balance['received_irr'])?> | مانده: <?=number_format($balance['balance_irr'])?> ریال</p>
+<p>هزینه: <?=number_format($balance['fee_irr'])?> | تخفیف: <?=number_format($balance['discount_irr'])?> | دریافتی پذیرفته‌شده: <?=number_format($balance['received_irr'])?> | مانده: <?=number_format($balance['balance_irr'])?> | در انتظار بررسی غیرنقدی: <?=number_format($balance['pending_manual_irr']??0)?> ریال</p>
 <form method="post"><?=csrfField()?><input type="hidden" name="id" value="<?=esc($entry['id'])?>"><input type="hidden" name="org" value="<?=esc($org)?>"><input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>">
 <?php if($state==='waiting'):?><button class="btn" name="action" value="reception_arrive">ثبت حضور</button><button class="btn secondary" name="action" value="reception_no_show" data-confirm="عدم مراجعه ثبت شود؟">عدم مراجعه</button><?php endif;?>
 <?php if($state==='arrived' && $entry['queue_status']==='waiting'):?><button class="btn" name="action" value="reception_call">فراخوان</button><?php endif;?>

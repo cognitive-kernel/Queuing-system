@@ -73,9 +73,11 @@ function initialize(config){
    if(result.redirect){
     target=routeUrl(result.redirect);
     if(!target)throw new Error('مقصد بازگشت سرور معتبر نیست.');
-    if(config.route==='reception'&&u.searchParams.has('reception_date')
-      && !target.searchParams.has('reception_date'))
-      target.searchParams.set('reception_date',u.searchParams.get('reception_date'));
+    if(config.route==='reception' && !target.searchParams.has('reception_date')){
+     const selected=u.searchParams.get('reception_date')
+       || root.querySelector('input[name="reception_date"]')?.value;
+     if(selected)target.searchParams.set('reception_date',selected);
+    }
     view=await request(target);
    }
    update(view.html,focusKey);

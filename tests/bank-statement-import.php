@@ -1,0 +1,151 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__).'/src/core.php';
+
+function bankCheck(bool $valid,string $label): void
+{
+    if(!$valid) throw new RuntimeException($label);
+}
+
+$pdo=db();
+$suffix=bin2hex(random_bytes(6));
+$previousSession=$_SESSION??[];
+$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];
+$imports=[];
+try{
+    foreach(['mine','foreign'] as $name){
+        query('INSERT INTO organizations(name,slug) VALUES(?,?)',
+            ['Statement '.$name,'statement-'.$name.'-'.$suffix]);
+        $orgs[$name]=(int)$pdo->lastInsertId();
+    }
+    foreach(['manager','customer'] as $name){
+        query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',
+            ['statement-'.$name.'-'.$suffix,'Statement',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
+        $users[$name]=(int)$pdo->lastInsertId();
+    }
+    query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",
+        [$users['manager'],$orgs['mine']]);
+    $login=static function(int $id):void{
+        $hash=(string)query('SELECT password_hash FROM users WHERE id=?',[$id])->fetchColumn();
+        $_SESSION=['user_id'=>$id,'last_activity'=>time(),'session_version'=>0,
+            'password_fingerprint'=>passwordFingerprint($hash)];
+    };
+    $login($users['manager']);
+    $day=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    foreach(['mine','foreign'] as $name){
+        query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier) VALUES(?,'pos',?,?)",
+            [$orgs[$name],'POS '.$name,'statement-terminal-'.$name.'-'.$suffix]);
+        $accounts[$name]=(int)$pdo->lastInsertId();
+        query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,?)',
+            [$orgs[$name],$day,'09:00','09:30',120000]);
+        $slots[$name]=(int)$pdo->lastInsertId();
+        query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',
+            [$slots[$name],$users['customer'],120000,strtoupper(bin2hex(random_bytes(8)))]);
+        $bookings[$name]=(int)$pdo->lastInsertId();
+        query("INSERT INTO booking_receptions(booking_id,attendance,service_fee_irr,updated_by) VALUES(?,'arrived',120000,?)",
+            [$bookings[$name],$users['manager']]);
+    }
+    $makeReceipt=static function(string $key,string $org,int $amount)
+        use ($pdo,&$receipts,$accounts,$bookings,$users,$suffix):void{
+        query("INSERT INTO reception_receipts(booking_id,method,account_id,amount_irr,transaction_reference,paid_at,actor_id,request_token)
+               VALUES(?,'pos',?,?,?,UTC_TIMESTAMP(),?,?)",
+            [$bookings[$org],$accounts[$org],$amount,'bank-'.$key.'-'.$suffix,
+             $users['manager'],bin2hex(random_bytes(32))]);
+        $receipts[$key]=(int)$pdo->lastInsertId();
+    };
+    $makeReceipt('matched','mine',30000);
+    $makeReceipt('corrected','mine',25000);
+    $makeReceipt('rejected','mine',15000);
+    $makeReceipt('foreign','foreign',60000);
+    query('INSERT INTO reception_receipt_corrections(receipt_id,amount_irr,reason,request_token,requested_by,approved_by) VALUES(?,?,?,?,?,?)',
+        [$receipts['corrected'],5000,'Correction',bin2hex(random_bytes(32)),$users['manager'],$users['manager']]);
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason) VALUES(?,'rejected',?,'Missing evidence')",
+        [$receipts['rejected'],$users['manager']]);
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,evidence_reference,reason) VALUES(?,'accepted',?,'manual-proof','Manual internal review')",
+        [$receipts['matched'],$users['manager']]);
+
+    $service=new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database($pdo));
+    $csv=static fn(array $rows):string=>"external_id,amount_irr,posted_at,description\n".
+        implode('',array_map(static fn(array $row):string=>implode(',',$row)."\n",$rows));
+    $today=gmdate('Y-m-d H:i:s');
+    $content=$csv([
+        ['bank-matched-'.$suffix,30000,$today,'Cleared externally'],
+        ['bank-corrected-'.$suffix,25000,$today,'Needs review'],
+        ['bank-rejected-'.$suffix,15000,$today,'Rejected internally'],
+        ['unknown-'.$suffix,12000,$today,'Unmatched']
+    ]);
+    $result=$service->ingest($orgs['mine'],$accounts['mine'],$content,'POS report');
+    $imports[]=$result['import_id'];
+    bankCheck($result['inserted']===4 && $result['matched']===1 && $result['unmatched']===3,
+        'only exact eligible receipt is linked; corrected and rejected remain unmatched');
+    $lines=$service->lines($orgs['mine']);
+    bankCheck(count($lines)===4 && count(array_filter($lines,static fn($r):bool=>$r['match_status']==='matched'))===1,
+        'tenant-scoped history exposes one match');
+    bankCheck((int)query('SELECT receipt_id FROM reception_statement_lines WHERE import_id=? AND match_status=?',
+        [$result['import_id'],'matched'])->fetchColumn()===$receipts['matched'],
+        'linked receipt is correct');
+    bankCheck((string)query('SELECT decision FROM reception_receipt_reviews WHERE receipt_id=?',
+        [$receipts['matched']])->fetchColumn()==='accepted',
+        'import does not change original manual review');
+
+    $repeat=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],$content,'Repeat file');}
+    catch(RuntimeException $e){$repeat=$e->getCode()===409;}
+    bankCheck($repeat,'same file cannot be uploaded again');
+    $repeatIdentifier=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        $csv([['bank-matched-'.$suffix,30000,$today,'Different file']]),'Repeat reference');}
+    catch(RuntimeException $e){$repeatIdentifier=$e->getCode()===409;}
+    bankCheck($repeatIdentifier,'repeated external id in different file is prohibited');
+    $bad=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        $csv([['bad-'.$suffix,'-50',$today,'Invalid negative amount']]),'Bad file');}
+    catch(RuntimeException $e){$bad=$e->getCode()===422;}
+    bankCheck($bad,'negative amount rejected');
+    $badDate=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        $csv([['bad-date-'.$suffix,55,'2026-02-30 14:00:00','Impossible date']]),'Bad date');}
+    catch(RuntimeException $e){$badDate=$e->getCode()===422;}
+    bankCheck($badDate,'nonexistent calendar date rejected');
+    $badHeaders=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        "external_id,amount,posted_at,description\nABC,500,$today,Incomplete\n",'Invalid header');}
+    catch(RuntimeException $e){$badHeaders=$e->getCode()===422;}
+    bankCheck($badHeaders,'incorrect column header rejected');
+    $cross=false;
+    try{$service->ingest($orgs['mine'],$accounts['foreign'],
+        $csv([['cross-'.$suffix,500,$today,'Other account']]),'Foreign');}
+    catch(RuntimeException $e){$cross=$e->getCode()===404;}
+    bankCheck($cross,'foreign organization account access prohibited');
+    $login($users['customer']);
+    $denied=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        $csv([['noaccess-'.$suffix,500,$today,'Unauthorized']]),'Not manager');}
+    catch(RuntimeException $e){$denied=$e->getCode()===403;}
+    bankCheck($denied,'non-manager cannot upload bank statement');
+    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===1,
+        'rejected batches leave no partial import');
+
+    echo "Bank statement import, exact match, duplicate, validation and tenant checks passed\n";
+}finally{
+    $_SESSION=$previousSession;
+    foreach($imports as $id){
+        query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
+        query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
+    }
+    foreach($receipts as $id){
+        query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
+        query('DELETE FROM reception_receipt_corrections WHERE receipt_id=?',[$id]);
+        query('DELETE FROM reception_receipts WHERE id=?',[$id]);
+    }
+    foreach($bookings as $id){
+        query('DELETE FROM booking_receptions WHERE booking_id=?',[$id]);
+        query('DELETE FROM bookings WHERE id=?',[$id]);
+    }
+    foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
+    foreach($accounts as $id)query('DELETE FROM reception_payment_accounts WHERE id=?',[$id]);
+    query('DELETE FROM organization_users WHERE organization_id=?',[$orgs['mine']]);
+    foreach($orgs as $id)query('DELETE FROM organizations WHERE id=?',[$id]);
+    foreach($users as $id)query('DELETE FROM users WHERE id=?',[$id]);
+}

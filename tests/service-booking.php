@@ -191,6 +191,13 @@ try {
     $verified=query('SELECT status,provider_reference,paid_at FROM booking_payment_intents WHERE id=?',[$hold])->fetch();
     serviceCheck($verified['status']==='review' && $verified['provider_reference']==='123456789' && $verified['paid_at']!==null,'verified review preserves bank proof');
     serviceCheck((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,'verified review releases its slot hold');
+    serviceCheck((int)query('SELECT capacity_reserved FROM booking_payment_intents WHERE id=?',[$hold])->fetchColumn()===0,
+        'verified review atomically clears ownership of its old slot hold');
+    // A repeated review cannot use the shared booked_count (now occupied
+    // by an unrelated booking) as false evidence of owning another hold.
+    $reviewMethod->invoke($confirmation,['id'=>$hold],'123456789',['id'=>$slot,'booked_count'=>1]);
+    serviceCheck((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,
+        'repeated verified review never releases a second customer reservation');
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'verified review releases provider occupancy');
 
 

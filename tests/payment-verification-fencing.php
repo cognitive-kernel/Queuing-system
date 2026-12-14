@@ -92,8 +92,8 @@ try {
     fencingAssert($booking>0,'verified payment creates exactly one booking');
     fencingAssert($service->confirm($token1,$authority1)===$booking && $gateway->calls===1,
         'repeat callback is idempotent and does not reverify bank');
-    $confirmed=query('SELECT status,verification_claim,provider_reference FROM booking_payment_intents WHERE id=?',[$id1])->fetch();
-    fencingAssert($confirmed['status']==='paid' && strlen($confirmed['verification_claim'])===32
+    $confirmed=query('SELECT status,verification_claim,provider_reference,capacity_reserved FROM booking_payment_intents WHERE id=?',[$id1])->fetch();
+    fencingAssert($confirmed['status']==='paid' && (int)$confirmed['capacity_reserved']===0 && strlen($confirmed['verification_claim'])===32
         && $confirmed['provider_reference']==='BANK-VERIFIED-OK','settlement retains its lease and bank reference');
     fencingAssert((int)query('SELECT COUNT(*) FROM booking_payment_verification_evidence WHERE payment_id=? AND verification_claim=? AND provider_reference=?',
         [$id1,$confirmed['verification_claim'],'BANK-VERIFIED-OK'])->fetchColumn()===1,
@@ -108,8 +108,8 @@ try {
     try {$service->confirm($token2,$authority2);}
     catch(DomainException $e){$stale=str_contains($e->getMessage(),'superseded');}
     fencingAssert($stale,'superseded callback cannot finalize a newer verification claim');
-    $staleRow=query('SELECT status,verification_claim,paid_at,provider_reference FROM booking_payment_intents WHERE id=?',[$id2])->fetch();
-    fencingAssert($staleRow['status']==='verifying'
+    $staleRow=query('SELECT status,verification_claim,paid_at,provider_reference,capacity_reserved FROM booking_payment_intents WHERE id=?',[$id2])->fetch();
+    fencingAssert($staleRow['status']==='verifying' && (int)$staleRow['capacity_reserved']===1
         && $staleRow['verification_claim']===str_repeat('b',32)
         && $staleRow['paid_at']===null && $staleRow['provider_reference']===null,
         'old callback cannot demote or overwrite the replacement worker state');

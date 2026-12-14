@@ -19,17 +19,27 @@ final class PaymentConfirmationService
      */
     private function recordVerifiedReview(array $intent,string $reference,array|false $slot): void
     {
+        // booked_count is a shared counter, not proof that this intent
+        // owns one of those positions. Consult the explicitly tracked hold
+        // ownership while the payment and organization are locked.
+        $owner=$this->db->query(
+            'SELECT slot_id,purpose,capacity_reserved FROM booking_payment_intents WHERE id=? FOR UPDATE',
+            [$intent['id']]
+        )->fetch();
+        if(!$owner)throw new \RuntimeException('Payment hold not found');
+        if($owner['purpose']==='booking' && (int)$owner['capacity_reserved']===1) {
+            if(!$slot || (int)$slot['id']!==(int)$owner['slot_id'] ||
+               !$this->bookings->releaseCapacity((int)$owner['slot_id'])) {
+                throw new \RuntimeException('Owned payment hold cannot be released safely');
+            }
+        }
+        // The bank proof and hold-ownership transition must commit together.
         $this->db->query(
-            "UPDATE booking_payment_intents SET status='review',
+            "UPDATE booking_payment_intents SET status='review',capacity_reserved=0,
              provider_reference=?,paid_at=COALESCE(paid_at,UTC_TIMESTAMP())
              WHERE id=?",
             [$reference,$intent['id']]
         );
-        if (($intent['purpose']??'booking')==='booking' && $slot && (int)$slot['booked_count']>0) {
-            if (!$this->bookings->releaseCapacity((int)$slot['id'])) {
-                throw new \RuntimeException('Verified payment hold capacity release failed');
-            }
-        }
     }
 
     public function confirm(string $token,string $authority): int
@@ -108,7 +118,7 @@ final class PaymentConfirmationService
                 }
                 $this->db->query(
                     "UPDATE booking_payment_intents
-                     SET status='paid',paid_at=UTC_TIMESTAMP(),provider_reference=?
+                     SET status='paid',capacity_reserved=0,paid_at=UTC_TIMESTAMP(),provider_reference=?
                      WHERE id=?",[$reference,$locked['id']]
                 );
                 $connection->commit();
@@ -116,7 +126,8 @@ final class PaymentConfirmationService
             }
 
             $slot=$this->db->query('SELECT * FROM slots WHERE id=? AND organization_id=? FOR UPDATE',[$locked['slot_id'],$locked['organization_id']])->fetch();
-            if(!$slot||$slot['booked_count']<1||$this->bookings->exists((int)$slot['id'],(int)$locked['customer_id'])){
+            if(!$slot||$slot['booked_count']<1||(int)$locked['capacity_reserved']!==1
+                ||$this->bookings->exists((int)$slot['id'],(int)$locked['customer_id'])){
                 // The gateway has already verified the charge: persist the proof
                 // instead of retrying verification or silently losing the money.
                 $this->recordVerifiedReview($locked,$reference,$slot);
@@ -177,7 +188,7 @@ final class PaymentConfirmationService
             }
             $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))),$choice?(int)$choice['service_id']:null,$choice?(int)$choice['provider_id']:null,$resourceId);
             if ($choice) $this->bookings->recordProviderAssignment($booking,$choice,(int)$locked['customer_id'],(int)$locked['organization_id']);
-            $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
+            $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,capacity_reserved=0,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
             $this->bookings->enqueueNotification($booking,'created',$slot['slot_date'],$slot['start_time']);
             $this->bookings->scheduleReminder($booking);
             $connection->commit();

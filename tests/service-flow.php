@@ -171,6 +171,8 @@ try {
     $intent=query('SELECT * FROM booking_payment_intents WHERE public_token=?',[$token])->fetch();
     flowAssert((int)$intent['total_irr']===700000 && (int)$intent['payable_irr']===280000,'payment hold snapshots service total and deposit');
     flowAssert((int)$intent['service_id']===$service && (int)$intent['provider_id']===$provider,'payment hold keeps service and provider');
+    flowAssert((int)$intent['capacity_reserved']===1,
+        'the initial payment hold explicitly owns the booked slot position');
     $holdBlocked=false;
     try{$holds->hold(new Queue\Domain\BookingRequest($org,$users['B'],$paidDate,'09:00',$service,$provider));}
     catch(RuntimeException $e){$holdBlocked=$e->getCode()===409;}

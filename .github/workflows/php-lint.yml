@@ -53,6 +53,10 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/048_payment_verification_fencing.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM booking_payment_intents WHERE verification_claim IS NULL),':',(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='queue_payment_upgrade' AND table_name='booking_payment_verification_evidence'))")
           test "$actual" = "2:1"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "INSERT INTO booking_payment_intents (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(REPEAT('c',64),1,1,1,1,'zarinpal','fixture',100,100,100,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/049_payment_capacity_ownership.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT CONCAT(COUNT(*),':',SUM(capacity_reserved=1),':',SUM(capacity_reserved=0)) FROM booking_payment_intents")
+          test "$actual" = "3:1:2"
       - run: php tests/mysql.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php

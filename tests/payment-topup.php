@@ -75,7 +75,8 @@ try{
     $token=$service->create($booking,$customers['A']);
     $topup=query('SELECT * FROM booking_payment_intents WHERE public_token=?',[$token])->fetch();
     topupAssert($topup['purpose']==='topup' && (int)$topup['booking_id']===$booking
-        && (int)$topup['payable_irr']===60000 && (int)$topup['total_irr']===100000,
+        && (int)$topup['payable_irr']===60000 && (int)$topup['total_irr']===100000
+        && (int)$topup['capacity_reserved']===0,
         'top-up is for exact outstanding amount and existing booking');
     topupAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,
         'top-up creation does not allocate capacity');
@@ -96,8 +97,8 @@ try{
         'confirmed top-up reuses the original booking');
     topupAssert($confirmation->confirm($token,$authority)===$booking,
         'repeat bank callback is idempotent');
-    $state=query('SELECT status,provider_reference,paid_at FROM booking_payment_intents WHERE public_token=?',[$token])->fetch();
-    topupAssert($state['status']==='paid' && $state['paid_at']!==null && $state['provider_reference']!==null,
+    $state=query('SELECT status,provider_reference,paid_at,capacity_reserved FROM booking_payment_intents WHERE public_token=?',[$token])->fetch();
+    topupAssert($state['status']==='paid' && (int)$state['capacity_reserved']===0 && $state['paid_at']!==null && $state['provider_reference']!==null,
         'server verified bank proof stored');
     topupAssert((int)query('SELECT COUNT(*) FROM bookings WHERE id=?',[$booking])->fetchColumn()===1
         && (int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===1,

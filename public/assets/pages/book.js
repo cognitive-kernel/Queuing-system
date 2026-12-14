@@ -12,6 +12,7 @@
   const notice=document.createElement('p');
   notice.className='notice';
   notice.setAttribute('role','status');
+  notice.setAttribute('data-free-reservation-status','');
   notice.setAttribute('aria-live','polite');
   root.before(notice);
   let busy=false;
@@ -65,7 +66,7 @@
     }
     result=await response.json();
     if(!response.ok||result.error)throw new Error(result.error||'ثبت نوبت انجام نشد.');
-    if(typeof result.reference!=='string'||!/[A-F0-9]{16}/.test(result.reference)){
+    if(typeof result.reference!=='string'||!/^[A-F0-9]{16}$/.test(result.reference)){
      uncertain=true;throw new Error('نتیجه ثبت نوبت مشخص نیست؛ وضعیت نوبت‌های خود را بررسی کنید.');
     }
     committed=true;

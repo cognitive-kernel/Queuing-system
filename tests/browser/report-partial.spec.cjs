@@ -63,7 +63,7 @@ test('report period filtering replaces only report regions, preserves page, supp
  await expect(page.locator('[role=status]')).toContainText('بازه تاریخ نامعتبر است.');
  const download=page.waitForEvent('download');
  await page.locator('#download-report').click();
- await expect(await download).toHaveProperty('suggestedFilename','report.csv');
+ expect((await download).suggestedFilename()).toBe('report.csv');
  expect(requests.at(-1).header).toBe('','CSV bypasses AJAX');
  await page.goBack({waitUntil:'domcontentloaded'}).catch(()=>{});
  // Browser back may be handled by the history API without document navigation.
@@ -92,6 +92,6 @@ test('subscription revenue report filters update one admin panel without resetti
  await expect(page.locator('[data-focus-key="subscriptions-filter"]')).toBeFocused();
  const d=page.waitForEvent('download');
  await page.locator('#download-subs').click();
- await expect(await d).toHaveProperty('suggestedFilename','subscriptions.csv');
+ expect((await d).suggestedFilename()).toBe('subscriptions.csv');
  expect(requests.at(-1).header).toBe('','subscription CSV bypasses AJAX');
 });

@@ -108,4 +108,16 @@ if(!str_contains($topupSource,"createTopUp(")
    || !str_contains($schemaSource,"purpose ENUM('booking','topup')")){
     throw new RuntimeException('Additional payments must never reserve or release booking capacity');
 }
+// Recovering a timed-out bank verification may never let the old callback
+// settle a new claim, and observed external references must remain auditable.
+$fencing=file_get_contents($root.'/src/Application/Service/PaymentConfirmationService.php');
+$recovery=file_get_contents($root.'/bin/recover-payments.php');
+$migration=file_get_contents($root.'/database/migrations/048_payment_verification_fencing.sql');
+if(!str_contains($fencing,'hash_equals($claim') ||
+   !str_contains($fencing,'booking_payment_verification_evidence') ||
+   !str_contains($recovery,'verification_claim=NULL') ||
+   !str_contains($recovery,'NOT EXISTS (SELECT 1 FROM booking_payment_verification_evidence') ||
+   !str_contains($migration,'UNIQUE KEY uq_verification_attempt')) {
+    throw new RuntimeException('Stale bank verification must be fenced and independently auditable');
+}
 echo "Architecture checks passed\n";

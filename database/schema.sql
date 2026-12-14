@@ -214,6 +214,7 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  payable_irr BIGINT UNSIGNED NOT NULL,
  status ENUM('held','requesting','awaiting','verifying','paid','expired','failed','review','refunded') NOT NULL DEFAULT 'held',
  authority VARCHAR(128) NULL,
+ verification_claim CHAR(32) NULL,
  provider_reference VARCHAR(128) NULL,
  expires_at DATETIME NOT NULL,
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -228,6 +229,19 @@ CREATE TABLE IF NOT EXISTS booking_payment_intents (
  FOREIGN KEY(provider_owner_id) REFERENCES organizations(id),
  CHECK(deposit_percent BETWEEN 1 AND 100),
  CHECK(payable_irr>0 AND payable_irr<=total_irr)
+) ENGINE=InnoDB;
+
+-- Immutable bank observations, including verified responses from
+-- callbacks that lost their lease while an external request was in flight.
+CREATE TABLE booking_payment_verification_evidence (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ payment_id BIGINT UNSIGNED NOT NULL,
+ verification_claim CHAR(32) NOT NULL,
+ provider_reference VARCHAR(128) NOT NULL,
+ observed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(payment_id) REFERENCES booking_payment_intents(id),
+ UNIQUE KEY uq_verification_attempt(payment_id,verification_claim),
+ INDEX idx_verification_payment(payment_id,observed_at)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS booking_payment_refunds (

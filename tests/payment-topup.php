@@ -145,6 +145,7 @@ try{
 }finally{
     if($org){
         query('DELETE r FROM booking_payment_refunds r JOIN booking_payment_intents p ON p.id=r.payment_id WHERE p.organization_id=?',[$org]);
+        query('DELETE e FROM booking_payment_verification_evidence e JOIN booking_payment_intents p ON p.id=e.payment_id WHERE p.organization_id=?',[$org]);
         query('DELETE FROM booking_payment_intents WHERE organization_id=?',[$org]);
         foreach($bookings as $id)query('DELETE FROM bookings WHERE id=?',[$id]);
         foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);

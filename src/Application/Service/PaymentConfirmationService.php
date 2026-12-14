@@ -41,16 +41,34 @@ final class PaymentConfirmationService
         if($row['paid_at']!==null)throw new \DomainException('Payment already verified; operator resolution required');
         if(!in_array($row['status'],['awaiting','review'],true))throw new \DomainException('Payment not ready');
         $merchant=IntegrationSecret::decrypt($row['merchant_snapshot'],(int)$row['organization_id'],'payment-intent:'.$token);
-        if($this->db->query("UPDATE booking_payment_intents SET status='verifying' WHERE id=? AND status IN ('awaiting','review')",[$row['id']])->rowCount()!==1)throw new \DomainException('Verification already running');
+        // Lease each external bank request. Recovery may supersede an old
+        // request, but its eventual callback must never settle a newer claim.
+        $claim=bin2hex(random_bytes(16));
+        if($this->db->query(
+            "UPDATE booking_payment_intents SET status='verifying',verification_claim=?
+             WHERE id=? AND status IN ('awaiting','review')
+             AND paid_at IS NULL AND provider_reference IS NULL",
+            [$claim,$row['id']]
+        )->rowCount()!==1)throw new \DomainException('Verification already running');
         $connection=$this->db->connection();
         try{
             $reference=$this->gateway->verify($merchant,(int)$row['payable_irr'],$authority);
+            // Persist the provider's verified response *before* taking the
+            // organization lock. Even a superseded request remains evidence
+            // for manual reconciliation, not authority to create a booking.
+            if(!is_string($reference)||$reference===''||strlen($reference)>128)
+                throw new \RuntimeException('Invalid provider reference');
+            $this->db->query(
+                'INSERT INTO booking_payment_verification_evidence
+                 (payment_id,verification_claim,provider_reference) VALUES(?,?,?)',
+                [$row['id'],$claim,$reference]
+            );
             $connection->beginTransaction();
             // Lock in the same order as booking/hold creation (organization,
             // then payment intent and slot) to reduce lock inversion deadlocks.
             $organization=$this->db->query('SELECT o.is_active,COALESCE(p.is_active,1) AS parent_active FROM organizations o LEFT JOIN organizations p ON p.id=o.parent_id WHERE o.id=? FOR UPDATE',[$row['organization_id']])->fetch();
             $locked=$this->db->query('SELECT * FROM booking_payment_intents WHERE id=? FOR UPDATE',[$row['id']])->fetch();
-            if(!$locked||$locked['status']!=='verifying')throw new \RuntimeException('Payment state changed');
+            if(!$locked||$locked['status']!=='verifying'||!hash_equals($claim,(string)($locked['verification_claim']??'')))throw new \DomainException('Verification claim superseded; provider evidence preserved');
             // A top-up has no capacity reservation. An externally verified
             // charge is attached to the existing booking or held for manual
             // review; it must never insert another booking or release a slot.
@@ -166,7 +184,13 @@ final class PaymentConfirmationService
             return $booking;
         }catch(Throwable $e){
             if($connection->inTransaction())$connection->rollBack();
-            $this->db->query("UPDATE booking_payment_intents SET status='review' WHERE id=? AND status='verifying'",[$row['id']]);
+            // A stale callback must not demote or overwrite another worker's
+            // newer lease after a recovery or competing callback.
+            $this->db->query(
+                "UPDATE booking_payment_intents SET status='review'
+                 WHERE id=? AND status='verifying' AND verification_claim=?",
+                [$row['id'],$claim]
+            );
             throw $e;
         }
     }

@@ -20,7 +20,8 @@ if (!query('SELECT id FROM organizations WHERE id=?',[$org])->fetchColumn()) {
 $statement=query(
     "SELECT p.id,p.status,p.payable_irr,p.paid_at,p.provider_reference,p.booking_id,
             b.status AS booking_status,
-            COALESCE((SELECT SUM(r.amount_irr) FROM booking_payment_refunds r WHERE r.payment_id=p.id),0) AS refunded_irr
+            COALESCE((SELECT SUM(r.amount_irr) FROM booking_payment_refunds r WHERE r.payment_id=p.id),0) AS refunded_irr,
+            EXISTS(SELECT 1 FROM booking_payment_verification_evidence e WHERE e.payment_id=p.id) AS evidence_exists
      FROM booking_payment_intents p
      LEFT JOIN bookings b ON b.id=p.booking_id
      WHERE p.organization_id=?
@@ -58,6 +59,7 @@ while ($payment=$statement->fetch()) {
     if(in_array($status,['paid','refunded'],true) && !$verified)$critical[]='missing_bank_proof';
     if($refunded>0 && !$verified)$critical[]='refund_without_verified_charge';
     if($status==='review' && $verified)$flags[]='verified_payment_needs_resolution';
+    if(!$verified && (int)$payment['evidence_exists']===1)$flags[]='bank_verified_attempt_needs_reconciliation';
     if($payment['booking_status']==='cancelled' && $status==='paid' && $refunded<$payable)
         $flags[]='cancelled_booking_payment_needs_review';
     if($refunded>0 && $refunded<$payable)$flags[]='partial_refund';

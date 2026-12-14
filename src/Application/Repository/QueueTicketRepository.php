@@ -22,6 +22,21 @@ final class QueueTicketRepository
         if(!$ticket) \abort(409,'برای این پذیرش بلیت صف ثبت نشده است.');
         $state=$ticket['status'];
         if($action==='call' && $state==='waiting'){
+            // ReceptionService already holds the organization row lock, which
+            // serializes calls across different bookings of this unit. Do not
+            // announce two active tickets for a single provider.
+            if($ticket['provider_id']!==null){
+                $provider=$this->db->query(
+                    'SELECT id FROM service_providers WHERE id=? AND organization_id=? AND active=1 FOR UPDATE',
+                    [$ticket['provider_id'],$org]
+                )->fetchColumn();
+                if($provider===false) \abort(409,'ارائه‌دهنده این بلیت فعال یا متعلق به واحد نیست.');
+                $active=$this->db->query(
+                    "SELECT id FROM queue_tickets WHERE organization_id=? AND provider_id=? AND status IN ('called','serving') AND id<>? LIMIT 1",
+                    [$org,$ticket['provider_id'],$ticket['id']]
+                )->fetchColumn();
+                if($active!==false) \abort(409,'این ارائه‌دهنده نوبت فراخوان‌شده یا در حال خدمت دارد.');
+            }
             $this->db->query("UPDATE queue_tickets SET status='called',called_at=UTC_TIMESTAMP() WHERE id=?",[$ticket['id']]);
         }elseif($action==='recall' && $state==='called'){
             $this->db->query('UPDATE queue_tickets SET called_at=UTC_TIMESTAMP() WHERE id=?',[$ticket['id']]);

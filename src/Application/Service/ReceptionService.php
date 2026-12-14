@@ -14,7 +14,8 @@ final class ReceptionService
 
     public function execute(int $org,int $booking,string $action,array $input): void
     {
-        $actor=\requireManage($org);
+        $actor=in_array($action,['discount','receipt'],true)
+            ? \requireFinance($org) : \requireReception($org);
         $pdo=$this->db->connection();
         $pdo->beginTransaction();
         try {

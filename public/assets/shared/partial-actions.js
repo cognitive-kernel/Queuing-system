@@ -61,6 +61,7 @@ function initialize(config){
   if(window.queueEnhance)window.queueEnhance(root);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);
   if(window.queueManageEnhance)window.queueManageEnhance(root);
+  if(window.queueBookEnhance)window.queueBookEnhance(root);
   if(window.queueLocationMapEnhance)window.queueLocationMapEnhance(root);
   if(window.queueLocationPickerEnhance)window.queueLocationPickerEnhance(root);
   if(focusKey){

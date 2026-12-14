@@ -24,6 +24,9 @@ function partialRoute(): ?string {
         'account' => $header==='account-workspace' ? $route : null,
         'dashboard' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
         'book' => $header==='book-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
+        // Free bookings may return a JSON confirmation, but never start a PSP hold
+        // while in partial mode. The reservation handler rechecks live policy.
+        'reserve' => $header==='book-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,
         // Cancellation is a POST-only mutation; the partial response redirects
         // to an authenticated dashboard GET, never directly returns financial HTML.
         'cancel' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,

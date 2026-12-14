@@ -44,7 +44,24 @@ assert.equal(php('dashboard','dashboard-workspace','POST'),null);
 assert.equal(php('cancel','dashboard-workspace','POST'),'cancel');
 assert.equal(php('cancel','dashboard-workspace','GET'),null);
 assert.equal(php('cancel','book-workspace','POST'),null);
-assert.equal(php('reserve','book-workspace','POST'),null);
+assert.equal(php('reserve','book-workspace','POST'),'reserve');
+assert.equal(php('reserve','book-workspace','GET'),null);
+assert.equal(php('reserve','dashboard-workspace','POST'),null);
+const free=read('src/pages/reserve.php');
+assert.ok(free.indexOf("partialRoute()==='reserve' &&") < free.indexOf('PaymentHoldService'),
+ 'a paid booking cannot start a payment hold on an AJAX request');
+assert.ok(free.indexOf('createBooking(')<free.indexOf("'reference'=>$ref"),
+ 'only a committed booking returns a reference');
+assert.match(free,/policy\['mode'\]!=='free' && !\$freeService/,
+ 'server revalidates the pricing policy and free selection');
+const choices=read('src/views/book.php');
+assert.match(choices,/data-ajax-free=/,'each selectable time declares whether AJAX is free');
+const reserveClient=read('public/assets/pages/book.js');
+for(const snippet of ["dataset.ajaxFree!=='1'","'X-Queue-Partial':'book-workspace'","new FormData(form)","'booking-slots'","'book'","'reserve'","if(busy)return","committed||uncertain"])
+ assert.ok(reserveClient.includes(snippet),'missing free reservation guard '+snippet);
+assert.doesNotMatch(reserveClient,/location\.reload\s*\(/);
+assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method === 'POST'\)[\s\S]*?checkCsrf\(\)/,
+ 'global middleware verifies CSRF for free and paid bookings');
 assert.equal(php('topup','dashboard-workspace','POST'),null);
 assert.match(read('public/index.php'),/'dashboard','book'/);
 assert.match(read('src/views/layout.php'),/'dashboard','book'/);

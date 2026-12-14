@@ -81,7 +81,7 @@ test('booking day filter only updates date and slots, preserves other panels and
  expect(await page.evaluate(()=>document===window.originalDocument&&document.getElementById('unrelated')===window.other)).toBe(true);
  await page.locator('input[name=org]').evaluate(node=>{node.value='3';});
  await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
- await expect(page.locator('[role=status]')).toContainText('مجموعه');
+ await expect(page.locator('[role=status]:not([data-free-reservation-status])')).toContainText('مجموعه');
  expect(requests).toHaveLength(1);
  expect(page.url()).toContain('org=2');
  expect(await page.evaluate(()=>document===window.originalDocument)).toBe(true);

@@ -15,4 +15,20 @@
 <?php if(in_array($state,['arrived','serving'],true)&&$balance['balance_irr']>0):?>
 <form method="post"><?=csrfField()?><input type="hidden" name="id" value="<?=esc($entry['id'])?>"><input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>"><input type="hidden" name="action" value="reception_discount"><input type="hidden" name="request_token" value="<?=bin2hex(random_bytes(32))?>"><label>نوع تخفیف<select name="discount_mode"><option value="amount">مبلغ ریال</option><option value="percent">درصد هزینه اولیه</option></select></label><label>مقدار تخفیف<input type="number" name="amount" min="1" required></label><label>علت تخفیف<input name="reason" maxlength="500" required></label><button class="btn">ثبت تخفیف</button></form>
 <form method="post"><?=csrfField()?><input type="hidden" name="id" value="<?=esc($entry['id'])?>"><input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>"><input type="hidden" name="action" value="reception_receipt"><input type="hidden" name="request_token" value="<?=bin2hex(random_bytes(32))?>"><label>مبلغ دریافت (ریال)<input type="number" name="amount" min="1" max="<?=esc($balance['balance_irr'])?>" required></label><label>روش<select name="method"><option value="cash">نقد</option><option value="pos">کارتخوان</option><option value="transfer">واریز</option></select></label><label>حساب یا پایانه<select name="account"><option value="">انتخاب کنید</option><?php foreach($receptionAccounts as $account):?><option value="<?=esc($account['id'])?>"><?=esc($account['method'].' — '.$account['label'].' — '.$account['owner_name'])?></option><?php endforeach;?></select></label><label>شناسه تراکنش (برای کارتخوان و واریز الزامی)<input name="reference" maxlength="128"></label><label>شناسه بانکی تکمیلی<input name="bank_reference" maxlength="128"></label><label>تاریخ و ساعت واقعی دریافت (میلادی، تهران)<input name="paid_at" required placeholder="2026-12-12 10:30" value="<?=esc((new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i'))?>"></label><button class="btn">ثبت دریافت</button></form>
-<?php endif;?></article><?php endforeach;?><?php if(!$receptionRows):?><p>نوبتی برای این تاریخ وجود ندارد.</p><?php endif;?></section>
+<?php endif;?><div class="panel"><h4>صدور و تاریخچه رسید</h4>
+<form method="post"><?=csrfField()?>
+<input type="hidden" name="action" value="issue_receipt">
+<input type="hidden" name="id" value="<?=esc($entry['id'])?>">
+<input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>">
+<label>نوع رسید
+<select name="receipt_type">
+<option value="booking">رزرو نوبت</option>
+<?php if($balance['received_irr']>0):?><option value="payment">دریافت ثبت‌شده</option><?php endif;?>
+<?php if($balance['balance_irr']===0 && $balance['overpayment_irr']===0):?><option value="settlement">تسویه کامل</option><?php endif;?>
+</select></label>
+<button class="btn secondary">صدور رسید با اطلاعات ثابت</button>
+</form>
+<?php foreach($entry['issued_receipts']??[] as $receipt): ?>
+<p><a href="<?=esc(route('receipt',['org'=>$org,'number'=>$receipt['receipt_number']]))?>">مشاهده رسید <?=esc($receipt['receipt_number'])?></a> — <?=esc($receipt['receipt_type'])?></p>
+<?php endforeach;?>
+</div></article><?php endforeach;?><?php if(!$receptionRows):?><p>نوبتی برای این تاریخ وجود ندارد.</p><?php endif;?></section>

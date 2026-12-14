@@ -1,0 +1,21 @@
+<?php
+declare(strict_types=1);
+$s=$receipt['snapshot'];
+$amounts=$s['amounts'];
+$labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_irr'=>'خالص هزینه','received_irr'=>'دریافتی خالص','balance_irr'=>'مانده','overpayment_irr'=>'اضافه دریافت'];
+?>
+<article class="panel">
+<h1>رسید <?=esc($receipt['receipt_number'])?></h1>
+<p>نوع: <?=esc(['booking'=>'رزرو','payment'=>'دریافت','settlement'=>'تسویه'][$receipt['receipt_type']]??$receipt['receipt_type'])?></p>
+<p>زمان صدور ثبت‌شده (UTC): <?=esc($s['issued_at_utc'])?></p>
+<p>مجموعه: <?=esc($s['company'])?> / <?=esc($s['unit'])?></p>
+<p>مشتری: <?=esc($s['customer'])?></p>
+<p>ارائه‌دهنده: <?=esc($s['provider']??'تخصیص نیافته')?></p>
+<p>کد نوبت: <?=esc($s['booking_reference'])?></p>
+<p>تاریخ نوبت: <?=esc($s['appointment_date'])?> — <?=esc($s['appointment_start'])?></p>
+<div class="table-wrap"><table><tbody>
+<?php foreach($labels as $key=>$label):?><tr><th><?=esc($label)?></th><td><?=number_format((int)$amounts[$key])?> ریال</td></tr><?php endforeach;?>
+</tbody></table></div>
+<p>این رسید تصویر ثبت‌شده در زمان صدور است؛ تغییرات بعدی تراکنش‌ها آن را اصلاح نمی‌کند. دریافت دستی، تأیید مستقل بانک نیست.</p>
+<p><button class="btn" type="button" onclick="window.print()">چاپ</button></p>
+</article>

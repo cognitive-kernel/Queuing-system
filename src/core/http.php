@@ -22,7 +22,15 @@ function partialRoute(): ?string {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
         'reception' => $header==='reception-workspace' ? $route : null,
         'users' => $header==='users-workspace' ? $route : null,
-        'reports' => $header==='reports-workspace' ? $route : null,
+        'reports' => $header==='reports-workspace'
+            && ($_SERVER['REQUEST_METHOD']??'GET')==='GET'
+            && !isset($_GET['format']) ? $route : null,
+        // Report filters only: never intercept financial POST, receipt display
+        // or CSV exports from the superadmin screen.
+        'admin' => $header==='admin-workspace'
+            && ($_SERVER['REQUEST_METHOD']??'GET')==='GET'
+            && !isset($_GET['export']) && !isset($_GET['receipt'])
+            && !isset($_GET['refund_receipt']) ? $route : null,
         default => null,
     };
 }

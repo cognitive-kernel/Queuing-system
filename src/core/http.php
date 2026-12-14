@@ -22,6 +22,10 @@ function partialRoute(): ?string {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
         'manage' => $header==='manage-workspace' ? $route : null,
         'account' => $header==='account-workspace' ? $route : null,
+        // Identity POSTs keep errors inside the form; success navigates to
+        // dashboard/account after server-side session regeneration.
+        'login', 'register' => $header==='auth-workspace'
+            && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,
         'dashboard' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
         'book' => $header==='book-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
         // Free bookings may return a JSON confirmation, but never start a PSP hold

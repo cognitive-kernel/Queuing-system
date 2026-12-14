@@ -69,6 +69,12 @@
 - تست‌های `tests/ajax-customer.cjs` و `tests/browser/free-reservation-partial.spec.cjs` صحت امنیتی و no-reload، خطای ظرفیت، جدایی رزرو پولی، عدم ثبت دوباره و بازیابی فرم را بررسی می‌کنند. آزمون واقعی PSP/CAPTCHA/حساب، موبایل، عملکرد قطع شبکه و معیار جامع P2-01 همچنان بازند.
 
 
+## M02 — خطای هویت بدون بازنشانی سند (۱۴ دسامبر ۲۰۲۶)
+- فرم‌های `login` و `register` در خطا باید POST fetch همان‌مبدا با `X-Queue-Partial: auth-workspace` و پیام aria-live نزدیک همان فرم داشته باشند. هیچ رفرش کامل سند یا پاک‌کردن پنل‌های نامرتبط در خطای اعتبارسنجی مجاز نیست. `src/core/http.php::partialRoute()` برای این دو مسیر **فقط POST** را می‌پذیرد. بدون JS مسیر PRG معمولی باقی می‌ماند.
+- در ورود/ثبت‌نام موفق، سرور session را regenerate و توکن CSRF را invalidate می‌کند؛ client فقط redirect همان‌مبدا به `dashboard` یا `account` را می‌پذیرد. این پیمایش به صفحه دیگر از معیار no-reload مستثنا است. CAPTCHA و OTP سمت سرور باید به شکل قبلی validate شوند؛ برای خطای معتبر CAPTCHA reset شود. برای وضعیت نامشخص بعد از POST، replay خودکار یا کلیک دوم سریع ممنوع است.
+- آزمون `tests/ajax-auth.cjs` و `tests/browser/auth-partial.spec.cjs` الزام no-refresh خطا و کنترل‌ها را پوشش می‌دهند. E2E با داده/حساب/OTP/Turnstile واقعی و فرم‌های recovery هنوز جزو پذیرش باز P2-01/M02 است.
+
+
 ## شرط قطعی M13 / نمایشگر تلویزیونی — ۱۴ دسامبر ۲۰۲۶
 - نمایشگر نباید با هیچ کلیک یا polling معمولی `location.reload()` اجرا کند؛ فقط `#queue`، عنوان و وضعیت اتصال به‌روزرسانی شوند. polling مستقل از اسلاید و اعلان است.
 - قطع اتصال: حفظ داده آخر با هشدار، عقب‌نشینی تصاعدی محدود، 429 بدون retry طوفانی، 403 توقف و پاکسازی قطعی، کنترل ساختار JSON، عدم بازپخش فراخوان منقضی بعد از reconnect. مستند `docs/M13_DISPLAY_RECOVERY.fa.md` و تست `tests/queue-display-reconnect.cjs`.

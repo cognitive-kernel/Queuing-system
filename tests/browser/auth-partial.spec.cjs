@@ -29,7 +29,7 @@ test('invalid login stays on the page with local error, captcha reset, then succ
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=dashboard'})});
   }
   if(u.searchParams.get('route')==='dashboard')
-   return route.fulfill({status:200,contentType:'text/html',body:'<html lang="fa"><body><h1 id="dashboard-loaded">داشبورد</h1></body></html>'});
+   return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<html lang="fa"><head><meta charset="utf-8"></head><body><h1 id="dashboard-loaded">داشبورد</h1></body></html>'});
   return route.continue();
  });
  await page.addScriptTag({url:server+'/assets/pages/auth.js'});

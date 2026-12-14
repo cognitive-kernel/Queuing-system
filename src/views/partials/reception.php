@@ -1,4 +1,18 @@
-<section class="panel"><h2>پذیرش و تسویه مشتریان</h2><form method="post"><?=csrfField()?><input type="hidden" name="action" value="discount_policy"><label>سقف مجموع تخفیف واحد (درصد هزینه اولیه)<input type="number" name="max_percent" min="0" max="100" required value="<?=esc($discountLimit)?>"></label><button class="btn">ذخیره سقف</button></form>
+<section class="panel"><h2>پذیرش و تسویه مشتریان</h2><form method="post"><?=csrfField()?><input type="hidden" name="action" value="discount_policy"><label>سقف مجموع تخفیف واحد (درصد هزینه اولیه)<input type="number" name="max_percent" min="0" max="100" required value="<?=esc($discountLimit)?>"></label><label>حداکثر تخفیف مستقیم مسئول مالی بدون تأیید مدیر (درصد کل هزینه)<input type="number" name="direct_percent" min="0" max="100" required value="<?=esc($discountDirectLimit)?>"></label><button class="btn">ذخیره سقف</button></form>
+<div class="panel"><h3>درخواست‌های تخفیف در انتظار تأیید</h3>
+<?php foreach($pendingDiscountRequests as $request):if($request['status']!=='pending')continue;?>
+<form method="post" class="inline-form"><?=csrfField()?>
+<input type="hidden" name="action" value="discount_decision">
+<input type="hidden" name="request_id" value="<?=esc($request['id'])?>">
+<strong><?=esc($request['reference_code'].' — '.$request['first_name'].' '.$request['last_name'])?></strong>
+<span><?=number_format((int)$request['requested_irr'])?> ریال</span>
+<span><?=esc($request['reason'])?></span>
+<label>علت تصمیم<input name="reason" maxlength="500" placeholder="برای رد درخواست الزامی است"></label>
+<button class="btn" name="decision" value="approve" data-confirm="تخفیف با محاسبه مجدد مانده تأیید شود؟">تأیید</button>
+<button class="btn secondary" name="decision" value="reject" data-confirm="درخواست رد شود؟">رد درخواست</button>
+</form>
+<?php endforeach;?>
+</div>
 <form method="get"><input type="hidden" name="route" value="manage-bookings"><input type="hidden" name="org" value="<?=esc($org)?>"><div class="calendar-field"><input type="hidden" class="iso-date" name="reception_date" value="<?=esc($receptionDate)?>"><button type="button" class="date-trigger" data-calendar>تاریخ پذیرش</button></div><button class="btn">نمایش</button></form>
 <?php foreach($receptionRows as $entry): $state=$entry['attendance']??'waiting';$balance=$entry['balance'];?>
 <article class="panel"><h3><?=esc($entry['first_name'].' '.$entry['last_name'])?> — <?=esc($entry['start_time'])?></h3>

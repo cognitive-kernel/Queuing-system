@@ -33,6 +33,8 @@ $receptionRows=query(
      ORDER BY s.start_time,b.id",
     [$org,$date]
 )->fetchAll();
+$approvalService=new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(db()));
+$discountRequests=$canFinance?$approvalService->requests($org):[];
 $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
 $receptionAccounts=$canFinance
     ? (new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(db())))->activeAccounts($org)

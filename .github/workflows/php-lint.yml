@@ -65,7 +65,16 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_operator_roles'")
           test "$actual" = "1"
       - run: php tests/issued-receipts.php
+      - name: Validate discount approval migration 051 against pre-upgrade schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only -e "CREATE DATABASE queue_discount_upgrade"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade -e "CREATE TABLE organizations (id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE users (id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE booking_receptions (booking_id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE reception_discounts (id BIGINT UNSIGNED PRIMARY KEY);"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade < database/migrations/022_discount_policy.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade < database/migrations/051_discount_approval.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_discount_policies' AND column_name='direct_percent'),':',(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_discount_requests'))")
+          test "$actual" = "1:1"
       - run: php tests/reception-roles.php
+      - run: php tests/discount-approval.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php

@@ -31,12 +31,14 @@ function manageProvider(int $org,string $action,array $input): void {
             }elseif($action==='provider_enable'||$action==='provider_disable'){
                 if($action==='provider_disable' && providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
                 query('UPDATE service_providers SET active=? WHERE id=? AND organization_id=?',[$action==='provider_enable'?1:0,$id,$org]);
-            }elseif($action==='provider_delete_hours'||$action==='provider_delete_absence'){
+            }elseif(in_array($action,['provider_delete_hours','provider_delete_absence','provider_delete_opening'],true)){
                 $row=filter_var($input['row_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                 if(!$row)abort(422,'شناسه نامعتبر است.');
                 if($action==='provider_delete_hours'){
                     if(providerHasFutureBookings($id))abort(409,'ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
                     $changed=query('DELETE FROM provider_weekly_hours WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
+                }elseif($action==='provider_delete_opening'){
+                    $changed=query('DELETE FROM provider_date_openings WHERE id=? AND provider_id=? AND organization_id=?',[$row,$id,$org])->rowCount();
                 }else{
                     $cases=query('SELECT DISTINCT booking_id FROM provider_absence_cases WHERE absence_record_id=? AND organization_id=?',[$row,$org])->fetchAll(PDO::FETCH_COLUMN);
                     $changed=query('DELETE FROM provider_absences WHERE id=? AND provider_id=?',[$row,$id])->rowCount();
@@ -62,6 +64,16 @@ function manageProvider(int $org,string $action,array $input): void {
                 if($day===false||$cap===false)abort(422,'روز یا ظرفیت نامعتبر است.');
                 if(query('SELECT id FROM provider_weekly_hours WHERE provider_id=? AND weekday=? AND start_time<? AND end_time>?',[$id,$day,$end,$start])->fetchColumn())abort(409,'ساعات کاری هم‌پوشانی دارند.');
                 query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$id,$day,$start,$end,$cap]);
+            }elseif($action==='provider_opening'){
+                $date=$input['date']??'';
+                $cap=filter_var($input['capacity']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>1000]]);
+                if(!is_string($date)||!validDate($date)||
+                    $date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')
+                    ||$cap===false)abort(422,'تاریخ یا ظرفیت ساعت اضافه نامعتبر است.');
+                if(query('SELECT id FROM provider_date_openings WHERE provider_id=? AND opening_date=? AND start_time<? AND end_time>? LIMIT 1',
+                    [$id,$date,$end,$start])->fetchColumn())abort(409,'ساعات اضافه هم‌پوشانی دارند.');
+                query('INSERT INTO provider_date_openings(organization_id,provider_id,opening_date,start_time,end_time,capacity,note) VALUES(?,?,?,?,?,?,?)',
+                    [$org,$id,$date,$start,$end,$cap,providerText($input,'note',250)]);
             }elseif($action==='provider_absence'){
                 $date=$input['date']??'';
                 if(!is_string($date)||!validDate($date)||$date<(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))abort(422,'تاریخ نامعتبر است.');

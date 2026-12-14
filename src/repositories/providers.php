@@ -22,3 +22,9 @@ function providerAbsenceCases(int $org): array {
     requireManage($org);
     return query("SELECT c.*,b.reference_code AS reference,b.status AS booking_status,p.full_name,s.slot_date AS current_slot_date, CASE WHEN b.status='cancelled' THEN 'cancelled' WHEN EXISTS(SELECT 1 FROM booking_provider_assignments a WHERE a.booking_id=b.id AND a.provider_id=c.provider_id AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id)) AND EXISTS(SELECT 1 FROM provider_absences x WHERE x.provider_id=c.provider_id AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time) THEN 'conflict' ELSE 'review' END AS current_state FROM provider_absence_cases c JOIN bookings b ON b.id=c.booking_id JOIN slots s ON s.id=b.slot_id JOIN service_providers p ON p.id=c.provider_id WHERE c.organization_id=? AND s.organization_id=? ORDER BY c.id DESC",[$org,$org])->fetchAll();
 }
+
+function managedProviderDateOpenings(int $org): array {
+    requireManage($org);
+    return query('SELECT d.*,p.full_name FROM provider_date_openings d JOIN service_providers p ON p.id=d.provider_id WHERE d.organization_id=? AND p.organization_id=? AND d.opening_date>=? ORDER BY d.opening_date,d.start_time,d.id',
+        [$org,$org,(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')])->fetchAll();
+}

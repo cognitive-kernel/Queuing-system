@@ -13,8 +13,13 @@ final class ProviderAvailabilityRepository
     public function available(int $provider,int $booking,string $date,string $start,string $end,?int $excludeIntent=null): bool
     {
         $weekday=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
-        $capacity=$this->db->query('SELECT MIN(capacity) FROM provider_weekly_hours WHERE provider_id=? AND weekday=? AND start_time<=? AND end_time>=?',[$provider,$weekday,$start,$end])->fetchColumn();
-        if(!$capacity || (int)$capacity<1) return false;
+        // Weekly windows and optional one-off date windows extend each
+        // other. When both cover the interval, enforce the smaller capacity.
+        $weekly=$this->db->query('SELECT MIN(capacity) FROM provider_weekly_hours WHERE provider_id=? AND weekday=? AND start_time<=? AND end_time>=?',[$provider,$weekday,$start,$end])->fetchColumn();
+        $dated=$this->db->query('SELECT MIN(capacity) FROM provider_date_openings WHERE provider_id=? AND opening_date=? AND start_time<=? AND end_time>=?',[$provider,$date,$start,$end])->fetchColumn();
+        if($weekly===null && $dated===null)return false;
+        $capacity=$weekly===null?(int)$dated:($dated===null?(int)$weekly:min((int)$weekly,(int)$dated));
+        if($capacity<1)return false;
         if($this->db->query('SELECT id FROM provider_absences WHERE provider_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',[$provider,$date,$end,$start])->fetchColumn()) return false;
         $rows=$this->db->query("SELECT s.start_time,s.end_time FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.id<>? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS (SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=a.booking_id AND newer.id>a.id)",[$provider,$booking,$date,$end,$start])->fetchAll();
         // A verified payment in review remains a liability but its capacity

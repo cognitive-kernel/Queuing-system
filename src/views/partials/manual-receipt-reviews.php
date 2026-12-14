@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel" data-ajax-region="manual-reviews">
 <h2>بررسی مستقل دریافت‌های کارتخوان و واریزی</h2>
 <p>رسید ثبت‌شده تا تصمیم مسئول مستقل، وصول پذیرفته‌شده محسوب نمی‌شود. پذیرش مدیریتی فقط تطبیق دستی اسناد است و تأیید خودکار بانک نیست. تصمیم رد نیز در تاریخچه مالی باقی می‌ماند.</p>
 <?php foreach($pendingManualReviews as $pending):?>

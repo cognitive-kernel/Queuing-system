@@ -38,6 +38,9 @@ jobs:
       - run: node tests/ajax-account.cjs
       - run: node tests/ajax-customer.cjs
       - run: node tests/ajax-auth.cjs
+      - run: node tests/ajax-identity.cjs
+      - run: node --check public/assets/shared/identity-forms.js
+      - run: node --check tests/browser/identity-flow-partial.spec.cjs
       - run: node --check public/assets/pages/auth.js
       - run: node --check tests/browser/auth-partial.spec.cjs
       - run: node --check tests/browser/free-reservation-partial.spec.cjs

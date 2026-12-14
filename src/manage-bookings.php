@@ -70,7 +70,7 @@ function manageBooking(int $org): void {
     $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
    }
    if(!$lineId || ($decision==='manual_link' && !$receiptId)) abort(422,'شناسه مغایرت یا دریافت معتبر نیست.');
-   (new \Queue\Service\\BankStatementDisputeService(new \Queue\Infrastructure\\Database(db())))
+   (new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database(db())))
        ->decide($org,(int)$lineId,$decision,$receiptId===null?null:(int)$receiptId,
            (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
    flash('ok','تصمیم بررسی مغایرت با حفظ سابقه ثبت شد.');

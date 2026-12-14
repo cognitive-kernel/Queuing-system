@@ -47,8 +47,8 @@ test('report period filtering replaces only report regions, preserves page, supp
   if(from==='invalid')return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'بازه تاریخ نامعتبر است.'})});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:reportScreen(from,u.searchParams.get('to')||'',from==='initial'?'اول دوره':'گزارش جدید '+from)})});
  });
- await page.addScriptTag({path:'public/assets/shared/partial-actions.js'});
- await page.addScriptTag({path:'public/assets/pages/reports.js'});
+ await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/pages/reports.js'});
  await page.locator('input[name="from"]').fill('2026-11-01');
  await page.getByRole('button',{name:'نمایش گزارش'}).click();
  await expect(page.locator('#report-results')).toHaveText('گزارش جدید 2026-11-01');
@@ -82,8 +82,8 @@ test('subscription revenue report filters update one admin panel without resetti
   if(u.searchParams.has('export'))return route.fulfill({status:200,headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="subscriptions.csv"'},body:'a,b\n1,2\n'});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:adminScreen(u.searchParams.get('sub_from')||'', 'اشتراک جدید')})});
  });
- await page.addScriptTag({path:'public/assets/shared/partial-actions.js'});
- await page.addScriptTag({path:'public/assets/pages/admin.js'});
+ await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/pages/admin.js'});
  await page.locator('input[name="sub_from"]').fill('2026-01-01');
  await page.getByRole('button',{name:'اعمال فیلتر'}).click();
  await expect(page.locator('#subscription-result')).toHaveText('اشتراک جدید');

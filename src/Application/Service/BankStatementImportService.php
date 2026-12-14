@@ -98,7 +98,7 @@ final class BankStatementImportService
                      LEFT JOIN reception_receipt_reviews v ON v.receipt_id=r.id
                      WHERE s.organization_id=? AND r.account_id=? AND r.method=?
                        AND r.transaction_reference=? AND r.amount_irr=?
-                       AND v.decision IS NULL
+                       AND (v.decision IS NULL OR v.decision='accepted')
                        AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
                        AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.receipt_id=r.id)
                      LIMIT 2",[$org,$account,$accountRow['method'],$reference,$amount]

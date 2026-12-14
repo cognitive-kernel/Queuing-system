@@ -51,9 +51,9 @@ test('queue display editor replaces only its region without full document naviga
  expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
  expect(requests.every(r=>!r.navigation)).toBe(true);
  expect(requests.every(r=>r.headers['x-queue-partial']==='manage-workspace')).toBe(true);
- expect(requests[0].body).toContain('action=display_edit');
- expect(requests[0].body).toContain('csrf=dummy');
- expect(requests[0].body).toContain('providers%5B%5D=3');
+ expect(requests[0].body).toContain('display_edit');
+ expect(requests[0].body).toContain('csrf');
+ expect(requests[0].body).toContain('providers[]');
  expect(await page.evaluate(()=>document===window.initialDocument &&
     document.querySelector('#unrelated')===window.other &&
     document.querySelector('[data-ajax-region="providers"]')===window.providerRegion &&

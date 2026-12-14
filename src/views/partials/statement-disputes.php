@@ -1,0 +1,27 @@
+<section class="panel">
+<h2>کارتابل رسیدگی به مغایرت صورتحساب</h2>
+<p>این صفحه فقط با فایل CSV واردشده توسط مدیر کار می‌کند. تصمیم بررسی داخلی یا پیوند دستی، تأیید وصول وجه توسط بانک نیست. هر تراکنش در این مرحله تنها یک تصمیم نهایی/ثبت‌شده دارد و اسناد اولیه بازنویسی نمی‌شوند.</p>
+<?php foreach($statementDisputes as $line):?>
+<div class="panel">
+<p>حساب: <?=esc($line['account_label'])?> | شناسه بانک: <?=esc($line['external_id'])?> | مبلغ: <?=number_format((int)$line['amount_irr'])?> ریال | وضعیت: <?=esc($line['match_status'])?></p>
+<?php if($line['decision']!==null):?>
+<p>تصمیم ثبت‌شده: <?=esc($line['decision'])?> | دریافت مرتبط: <?=esc($line['disputed_receipt_id']??'—')?> | سند: <?=esc($line['evidence_reference'])?> | توضیح: <?=esc($line['reason'])?></p>
+<?php else:?>
+<form method="post" class="inline-form">
+<?=csrfField()?>
+<input type="hidden" name="action" value="statement_dispute">
+<input type="hidden" name="statement_line_id" value="<?=esc($line['id'])?>">
+<label>شناسه دریافت داخلی (فقط برای پیوند دستی)
+<input type="number" min="1" name="receipt_id" placeholder="اختیاری مگر در پیوند دستی"></label>
+<label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
+<label>علت و شرح بررسی<input name="reason" maxlength="500" required></label>
+<button class="btn secondary" name="decision" value="investigate" data-confirm="برای این مغایرت درخواست بررسی ثبت شود؟">نیازمند رسیدگی</button>
+<button class="btn secondary" name="decision" value="unmatched_final" data-confirm="این تراکنش به عنوان بدون تطبیق ثبت نهایی شود؟">بدون تطبیق نهایی</button>
+<button class="btn" name="decision" value="manual_link" data-confirm="پیوند بررسی‌شده ثبت شود؟ این عملیات تأیید وصول توسط بانک نیست.">ثبت پیوند دستی</button>
+</form>
+<?php endif;?>
+</div>
+<?php endforeach;?>
+<?php if(!$statementDisputes):?><p>مغایرتی در ۱۰۰ ردیف اخیر مشاهده نشد.</p><?php endif;?>
+<p>رفع مغایرت‌های چندمرحله‌ای، استعلام مستقیم بانک و استردادها هنوز نیازمند توسعه‌اند.</p>
+</section>

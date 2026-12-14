@@ -68,6 +68,12 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('reception_statement_imports','reception_statement_lines')")
           test "$actual" = "2"
       - run: php tests/bank-statement-import.php
+      - name: Validate statement dispute migration 055 on upgraded schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/055_statement_disputes.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions'")
+          test "$actual" = "1"
+      - run: php tests/statement-disputes.php
       - name: Validate operator role migration 050 on existing schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/050_reception_finance_roles.sql

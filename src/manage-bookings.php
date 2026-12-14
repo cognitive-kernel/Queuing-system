@@ -61,6 +61,21 @@ function manageBooking(int $org): void {
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
   }
+  if ($action==='statement_dispute') {
+   checkCsrf();
+   $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   $decision=(string)($_POST['decision']??'');
+   $receiptId=null;
+   if($decision==='manual_link') {
+    $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   }
+   if(!$lineId || ($decision==='manual_link' && !$receiptId)) abort(422,'شناسه مغایرت یا دریافت معتبر نیست.');
+   (new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database(db())))
+       ->decide($org,(int)$lineId,$decision,$receiptId===null?null:(int)$receiptId,
+           (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
+   flash('ok','تصمیم بررسی مغایرت با حفظ سابقه ثبت شد.');
+   redirect(route('manage-bookings',['org'=>$org]));
+  }
   if ($action==='statement_import') {
    checkCsrf();
    $account=filter_var($_POST['account_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
@@ -162,6 +177,7 @@ function manageBooking(int $org): void {
  $manualReceipts=$receiptCorrections->history($org);
  $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(db())))->pending($org);
  $statementLines=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(db())))->lines($org);
+ $statementDisputes=(new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database(db())))->queue($org);
  $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){

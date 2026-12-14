@@ -9,6 +9,13 @@
    regions:['booking-date','booking-slots'],
    onlyGet:true,historyPush:true,focusRegion:true
   });
+  function enhanceBooking(rootNode){
+   const widget=rootNode.querySelector('[data-ajax-region="booking-slots"] .cf-turnstile');
+   if(widget && !widget.querySelector('iframe') && window.turnstile?.render){
+    window.turnstile.render(widget);
+   }
+  }
+  window.queueBookEnhance=enhanceBooking;
   const notice=document.createElement('p');
   notice.className='notice';
   notice.setAttribute('role','status');
@@ -64,8 +71,12 @@
     if(!(response.headers.get('content-type')||'').includes('application/json')){
      uncertain=true;throw new Error('پاسخ سرور نامعتبر است؛ وضعیت نوبت را بررسی کنید.');
     }
-    result=await response.json();
-    if(!response.ok||result.error)throw new Error(result.error||'ثبت نوبت انجام نشد.');
+    try{result=await response.json();}
+    catch(_error){uncertain=true;throw new Error('نتیجه ثبت نوبت مشخص نیست؛ وضعیت نوبت‌های خود را بررسی کنید.');}
+    if(!response.ok||result.error){
+     if(response.status>=500)uncertain=true;
+     throw new Error(result.error||'ثبت نوبت انجام نشد.');
+    }
     if(typeof result.reference!=='string'||!/^[A-F0-9]{16}$/.test(result.reference)){
      uncertain=true;throw new Error('نتیجه ثبت نوبت مشخص نیست؛ وضعیت نوبت‌های خود را بررسی کنید.');
     }
@@ -97,10 +108,7 @@
      if(!old||!fresh)return;
      old.replaceWith(document.importNode(fresh,true));
      window.queueEnhance?.(root);
-     const widget=root.querySelector('[data-ajax-region="booking-slots"] .cf-turnstile');
-     if(widget && !widget.querySelector('iframe') && window.turnstile?.render){
-      window.turnstile.render(widget);
-     }
+     enhanceBooking(root);
      root.querySelector('[data-ajax-region="booking-slots"]')?.focus?.({preventScroll:true});
     }catch(_ignored){
      // The booking already committed. Keep reference and page in place.

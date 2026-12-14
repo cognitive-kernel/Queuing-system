@@ -1,0 +1,84 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__).'/src/core.php';
+
+function receiptAssert(bool $ok,string $label): void
+{
+    if (!$ok) throw new RuntimeException($label);
+}
+
+$pdo=db();
+$suffix=bin2hex(random_bytes(6));
+$previousSession=$_SESSION??[];
+$orgs=[];
+$users=[];
+$slots=[];
+$bookings=[];
+$numbers=[];
+try {
+    foreach(['mine','other'] as $label){
+        query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Receipt '.$label,'receipt-'.$label.'-'.$suffix]);
+        $orgs[$label]=(int)$pdo->lastInsertId();
+    }
+    foreach(['manager','customer'] as $label){
+        query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',
+            ['receipt-'.$label.'-'.$suffix,'Receipt',$label,password_hash($suffix,PASSWORD_DEFAULT)]);
+        $users[$label]=(int)$pdo->lastInsertId();
+    }
+    query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",
+        [$users['manager'],$orgs['mine']]);
+    $hash=(string)query('SELECT password_hash FROM users WHERE id=?',[$users['manager']])->fetchColumn();
+    $_SESSION=['user_id'=>$users['manager'],'last_activity'=>time(),'session_version'=>0,
+        'password_fingerprint'=>passwordFingerprint($hash)];
+    $day=(new DateTimeImmutable('+5 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    foreach(['mine','other'] as $label){
+        query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,?)',
+            [$orgs[$label],$day,'09:00','09:30',50000]);
+        $slots[$label]=(int)$pdo->lastInsertId();
+        query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',
+            [$slots[$label],$users['customer'],50000,strtoupper(bin2hex(random_bytes(8)))]);
+        $bookings[$label]=(int)$pdo->lastInsertId();
+    }
+    $service=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database($pdo));
+    $number=$service->issue($orgs['mine'],$bookings['mine'],'booking',$users['manager']);
+    $numbers[]=$number;
+    receiptAssert(strlen($number)===32,'unique hexadecimal receipt identifier');
+    $first=$service->readForManager($orgs['mine'],$number);
+    receiptAssert($first['receipt_type']==='booking' &&
+        (int)$first['snapshot']['amounts']['fee_irr']===50000 &&
+        $first['snapshot']['unit']==='Receipt mine','receipt contains fixed authorized snapshot');
+    query('UPDATE bookings SET fee_irr=60000 WHERE id=?',[$bookings['mine']]);
+    $old=$service->readForManager($orgs['mine'],$number);
+    receiptAssert((int)$old['snapshot']['amounts']['fee_irr']===50000,
+        'issued financial snapshot does not change after booking update');
+    receiptAssert(count($service->listForManager($orgs['mine'],$bookings['mine']))===1,
+        'issued receipt appears in unit history');
+
+    $blocked=false;
+    try{$service->readForManager($orgs['other'],$number);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===404;}
+    receiptAssert($blocked,'receipt number does not grant another tenant access');
+    $blocked=false;
+    try{$service->issue($orgs['mine'],$bookings['other'],'booking',$users['manager']);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===404;}
+    receiptAssert($blocked,'cannot issue receipt for booking of another organization');
+    $blocked=false;
+    try{$service->issue($orgs['mine'],$bookings['mine'],'payment',$users['manager']);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===409;}
+    receiptAssert($blocked,'payment receipt requires verified collected money');
+    $blocked=false;
+    try{$service->issue($orgs['mine'],$bookings['mine'],'settlement',$users['manager']);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===409;}
+    receiptAssert($blocked,'settlement receipt requires zero balance');
+
+    echo "Immutable receipt issuance, tenant boundary and financial state checks passed\n";
+} finally {
+    $_SESSION=$previousSession;
+    foreach($numbers as $number)query('DELETE FROM issued_receipts WHERE receipt_number=?',[$number]);
+    foreach($bookings as $id)query('DELETE FROM bookings WHERE id=?',[$id]);
+    foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
+    if(isset($users['manager']))query('DELETE FROM organization_users WHERE user_id=?',[$users['manager']]);
+    foreach($orgs as $id)query('DELETE FROM organizations WHERE id=?',[$id]);
+    foreach($users as $id)query('DELETE FROM users WHERE id=?',[$id]);
+}

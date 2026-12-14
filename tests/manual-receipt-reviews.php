@@ -144,7 +144,7 @@ try {
         ['reason'=>'Duplicate manual submission','evidence_reference'=>'']);
     $number=$issuedService->issue($orgs['mine'],$bookings['settled'],'settlement',$users['manager']);
     $issued[]=$number;
-    $snapshot=$issuedService->findForManager($orgs['mine'],$number);
+    $snapshot=$issuedService->readForManager($orgs['mine'],$number);
     reviewAssert((int)$snapshot['snapshot']['amounts']['received_irr']===100000
         && (int)$snapshot['snapshot']['pending_manual_irr']===0,
         'settlement snapshot contains accepted cash and zero pending review');

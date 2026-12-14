@@ -122,6 +122,12 @@ document.addEventListener('DOMContentLoaded',()=>{
    const result=await readJson(response);
    if(result.redirect){
     const redirect=new URL(result.redirect,window.location.href);
+    const previous=new URL(window.location.href);
+    // Keep an unrelated calendar/filter date stable across a successful POST.
+    for(const key of ['date','reception_date']){
+     if(!redirect.searchParams.has(key)&&previous.searchParams.has(key))
+      redirect.searchParams.set(key,previous.searchParams.get(key));
+    }
     const fresh=await getFragment(redirect);
     replaceRegions(fresh.html,regions);
     history.replaceState(null,'',redirect.pathname+redirect.search);

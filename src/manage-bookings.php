@@ -72,7 +72,7 @@ function manageBooking(int $org): void {
    }
    $raw=file_get_contents((string)$upload['tmp_name'],false,null,0,2097153);
    if($raw===false || strlen($raw)>2097152) abort(422,'خطا در خواندن فایل صورت‌حساب.');
-   $result=(new \\Queue\\Service\\BankStatementImportService(new \\Queue\\Infrastructure\\Database(db())))
+   $result=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(db())))
        ->ingest($org,(int)$account,$raw,(string)($_POST['source_label']??''));
    flash('ok','صورت‌حساب ثبت شد: '.(int)$result['inserted'].' ردیف؛ تطبیق قطعی شناسه/مبلغ: '.(int)$result['matched'].'؛ بررسی‌نشده: '.(int)$result['unmatched'].'؛ مبهم: '.(int)$result['ambiguous']);
    redirect(route('manage-bookings',['org'=>$org]));

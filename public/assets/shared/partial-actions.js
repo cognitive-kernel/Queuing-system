@@ -20,8 +20,10 @@ function initialize(config){
  function routeUrl(raw){
   const u=new URL(raw||location.href,location.href);
   if(u.origin!==location.origin||u.searchParams.get('route')!==config.route)return null;
-  if(config.route==='reception'&&
-    u.searchParams.get('org')!==root.dataset.org)return null;
+  // CSV downloads, receipts and external navigation must use the browser.
+  if((config.blockedQueryKeys||[]).some(key=>u.searchParams.has(key)))return null;
+  if((config.route==='reception' || config.route==='reports')&&
+    (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }
  async function request(url,method='GET',body){
@@ -61,7 +63,7 @@ function initialize(config){
    if(choice&&choice.focus)choice.focus({preventScroll:true});
   }
  }
- async function navigate(u,method,body,regions,focusKey){
+ async function navigate(u,method,body,regions,focusKey,updateHistory=true){
   if(active)return;
   active=true;
   const buttons=Array.from(root.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'));
@@ -86,8 +88,12 @@ function initialize(config){
     view=await request(target);
    }
    update(view.html,regions,focusKey);
-   if(method==='GET'||result.redirect)
-    history.replaceState(null,'',target.pathname+target.search);
+   if(updateHistory && (method==='GET'||result.redirect)){
+    const address=target.pathname+target.search;
+    if(method==='GET' && config.historyPush && address!==location.pathname+location.search)
+     history.pushState(null,'',address);
+    else history.replaceState(null,'',address);
+   }
    announce(view.notice||result.notice||'اطلاعات به‌روز شد.');
   }catch(e){
    // Avoid resending a potentially committed financial/queue mutation.
@@ -112,6 +118,7 @@ function initialize(config){
   const form=event.target;
   if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;
   const method=(form.getAttribute('method')||'GET').toUpperCase();
+  if(config.onlyGet && method!=='GET')return;
   const url=routeUrl(form.getAttribute('action')||location.href);
   if(!url)return;
   event.preventDefault();
@@ -121,7 +128,7 @@ function initialize(config){
   if(pressed?.name)data.set(pressed.name,pressed.value);
   if(method==='GET'){
    for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
-   navigate(url,'GET',null,config.regions);
+   navigate(url,'GET',null,config.regions,config.filterFocusKey||null);
   }else if(method==='POST'){
    if(config.route==='reception'&&!url.searchParams.has('org'))
     url.searchParams.set('org',root.dataset.org);
@@ -138,6 +145,12 @@ function initialize(config){
    navigate(url,'POST',data,regions,focusKey);
   }
  });
+ if(config.historyPush){
+  window.addEventListener('popstate',()=>{
+   const address=routeUrl(location.href);
+   if(address)navigate(address,'GET',null,config.regions,null,false);
+  });
+ }
 }
 window.queuePartialActions=initialize;
 })();

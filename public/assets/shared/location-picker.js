@@ -1,11 +1,14 @@
 (() => {
   'use strict';
-  const root = document.querySelector('[data-map-picker]');
+  function enhance(scope=document){
+  const root = scope.querySelector('[data-map-picker]');
+  if (root?.dataset.locationPickerBound==='1')return;
   if (!root) return;
   const form = root.closest('form');
   const lat = form.elements.namedItem('public_profile[latitude]');
   const lon = form.elements.namedItem('public_profile[longitude]');
   if (!lat || !lon) return;
+  root.dataset.locationPickerBound='1';
   const canvas = root.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
@@ -53,4 +56,7 @@
     lat.value=point[0].toFixed(6);lon.value=point[1].toFixed(6);draw();
     root.closest('[data-location-map]').querySelector('[data-map-status]').textContent='موقعیت انتخاب شد؛ برای ثبت، مشخصات را ذخیره کنید.';
   });
+  }
+  window.queueLocationPickerEnhance=enhance;
+  enhance();
 })();

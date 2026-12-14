@@ -1,0 +1,58 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+
+for(const p of ['public/assets/shared/partial-actions.js','public/assets/pages/reports.js','public/assets/pages/admin.js']){
+ new vm.Script(read(p),{filename:p});
+}
+const browser=read('public/assets/shared/partial-actions.js');
+assert.match(browser,/root\.addEventListener\('submit'/,'intercepts locally managed GET forms');
+assert.match(browser,/config\.onlyGet && method!=='GET'/,'financial POST remains normal navigation');
+assert.match(browser,/blockedQueryKeys/,'export and receipt navigation is not intercepted');
+assert.match(browser,/config\.historyPush/,'filter navigation uses history without reload');
+assert.match(browser,/addEventListener\('popstate'/,'browser back works without reload');
+assert.match(browser,/document\.importNode\(fresh,true\)/,'affected panels replaced locally');
+assert.doesNotMatch(browser,/location\.reload\s*\(/);
+assert.match(browser,/u\.searchParams\.get\('org'\)\|\|'0'/,'report tenant identity cannot change within the same page');
+const configReports=read('public/assets/pages/reports.js');
+assert.match(configReports,/onlyGet:true/);
+assert.match(configReports,/blockedQueryKeys:\['format'\]/);
+assert.match(configReports,/report-filter','report-results/);
+const configAdmin=read('public/assets/pages/admin.js');
+assert.match(configAdmin,/onlyGet:true/);
+assert.match(configAdmin,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
+assert.match(configAdmin,/regions:\['subscription-revenue'\]/);
+const reportView=read('src/views/reports.php');
+for(const part of ['id="reports-workspace"','data-ajax-region="report-filter"','data-ajax-region="report-results"','data-focus-key="report-submit"'])
+ assert.ok(reportView.includes(part),part);
+const adminView=read('src/views/admin.php');
+const sub=read('src/views/partials/subscription-revenue.php');
+assert.match(adminView,/id="admin-workspace"/);
+assert.match(sub,/data-ajax-region="subscription-revenue"/);
+assert.match(sub,/data-focus-key="subscriptions-filter"/);
+assert.match(read('src/views/layout.php'),/'reports','admin'/);
+assert.match(read('public/index.php'),/'reports','admin'/);
+
+function check(route,header,params={},method='GET'){
+ const vars=Object.entries(params).map(([k,v])=>`$_GET[${JSON.stringify(k)}]=${JSON.stringify(v)};`).join('');
+ const src=`$_GET['route']=${JSON.stringify(route)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};${vars}require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
+ return JSON.parse(execFileSync('php',['-r',src],{cwd:root,encoding:'utf8'})).route;
+}
+assert.equal(check('reports','reports-workspace',{org:'2'}),'reports');
+assert.equal(check('reports','admin-workspace'),null);
+assert.equal(check('reports','reports-workspace',{format:'csv'}),null);
+assert.equal(check('reports','reports-workspace',{format:'payments-csv'}),null);
+assert.equal(check('reports','reports-workspace',{format:'manual-receipts-csv'}),null);
+assert.equal(check('reports','reports-workspace',{},'POST'),null);
+assert.equal(check('admin','admin-workspace',{sub_from:'2026-01-01'}),'admin');
+assert.equal(check('admin','reports-workspace'),null);
+assert.equal(check('admin','admin-workspace',{export:'subscriptions'}),null);
+assert.equal(check('admin','admin-workspace',{receipt:'8'}),null);
+assert.equal(check('admin','admin-workspace',{refund_receipt:'8'}),null);
+assert.equal(check('admin','admin-workspace',{},'POST'),null);
+console.log('Scoped AJAX reports, CSV bypass, partialRoute, history and access guards verified');

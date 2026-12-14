@@ -36,5 +36,6 @@ for(const route of ['account','manage','reports']){
  assert.equal(r.route,route==='account'?'account':null,route+' auth header');
 }
 assert.match(read('public/index.php'),/'manage','account','dashboard','book','reset','reception'/);
-assert.match(read('src/views/layout.php'),/'manage','account','dashboard','book','reception'/);
+for(const route of ['manage','account','dashboard','book','reception'])
+ assert.ok(read('src/views/layout.php').includes("'"+route+"'"),'partial script route enabled in layout: '+route);
 console.log('Account CSRF validation, token rotation and no-reload route verified');

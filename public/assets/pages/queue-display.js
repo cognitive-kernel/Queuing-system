@@ -3,8 +3,10 @@ const root=document.getElementById('queue'), status=document.getElementById('con
 const token=location.hash.slice(1);
 let data=null,index=0,slideTimer=null,stopped=false,lastRender='';
 let cursor=null,announcing=false,announcementTimer=null,audio=false;
+let failures=0, retryAfter=0;
 const pending=[],overlay=document.getElementById('announcement');
 function stopAnnouncements(){clearTimeout(announcementTimer);pending.length=0;announcing=false;overlay.hidden=true;overlay.replaceChildren();if(window.speechSynthesis)window.speechSynthesis.cancel();}
+function retryDelay(){return Math.max(retryAfter,Math.min(60000,1000*Math.pow(2,Math.min(failures,6))));}
 function nextAnnouncement(){
  if(stopped||announcing||!pending.length)return;
  announcing=true;clearTimeout(slideTimer);
@@ -34,9 +36,13 @@ function scheduleSlide(){clearTimeout(slideTimer);if(announcing||!data||!['slide
 async function poll(){
  if(stopped)return;
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
- try{const endpoint=new URL(root.dataset.endpoint,location.href);if(cursor!==null)endpoint.searchParams.set('cursor',cursor);const response=await fetch(endpoint,{headers:{'X-Display-Token':token},cache:'no-store',signal:controller.signal});if(response.status===403){stopped=true;stopAnnouncements();clearTimeout(slideTimer);data=null;root.replaceChildren();status.textContent='دسترسی نمایشگر نامعتبر یا ابطال شده';return;}if(response.status===429){status.textContent='محدودیت درخواست؛ تلاش مجدد';await new Promise(resolve=>setTimeout(resolve,15000));return;}if(!response.ok)throw Error('network');const next=await response.json();const changed=!data||data.mode!==next.mode||data.slide_seconds!==next.slide_seconds;data=next;cursor=next.cursor;for(const event of next.events){event.deadline=Date.now()+Math.max(0,60-event.age_seconds)*1000;pending.push(event);}nextAnnouncement();document.getElementById('display-title').textContent=data.title;status.textContent='متصل — آخرین دریافت '+new Date().toLocaleTimeString('fa-IR');render();if(changed)scheduleSlide();}
- catch(e){status.textContent='ارتباط قطع است؛ اطلاعات ممکن است قدیمی باشد';}
- finally{clearTimeout(timeout);if(!stopped)setTimeout(poll,(data?.refresh_seconds||5)*1000);}
+ try{const endpoint=new URL(root.dataset.endpoint,location.href);if(cursor!==null)endpoint.searchParams.set('cursor',cursor);const response=await fetch(endpoint,{headers:{'X-Display-Token':token},cache:'no-store',signal:controller.signal});if(response.status===403){stopped=true;stopAnnouncements();clearTimeout(slideTimer);data=null;root.replaceChildren();status.textContent='دسترسی نمایشگر نامعتبر یا ابطال شده';return;}if(response.status===429){retryAfter=15000;failures=Math.max(failures,1);status.textContent='محدودیت درخواست؛ تلاش مجدد';return;}if(!response.ok)throw Error('network');const next=await response.json();if(!next||!Array.isArray(next.groups)||!Array.isArray(next.events)||!['grid','slide','hybrid','single'].includes(next.mode)||!Number.isFinite(Number(next.refresh_seconds))||Number(next.refresh_seconds)<2||!Number.isFinite(Number(next.slide_seconds))||Number(next.slide_seconds)<5||!Number.isFinite(Number(next.announcement_seconds))||Number(next.announcement_seconds)<1||typeof next.cursor!=='string')throw Error('invalid snapshot');
+ const wasDisconnected=failures>0;failures=0;retryAfter=0;const changed=!data||data.mode!==next.mode||data.slide_seconds!==next.slide_seconds;data=next;cursor=next.cursor;
+ // A recovered connection may include already-expired calls; never replay them.
+ if(wasDisconnected)stopAnnouncements();
+ for(const event of next.events){if(event.ticket_status&&event.ticket_status!=='called')continue;const age=Number(event.age_seconds);if(!Number.isFinite(age)||age<0||age>=60)continue;event.deadline=Date.now()+(60-age)*1000;pending.push(event);}nextAnnouncement();document.getElementById('display-title').textContent=data.title;status.textContent='متصل — آخرین دریافت '+new Date().toLocaleTimeString('fa-IR');render();if(changed)scheduleSlide();}
+ catch(e){failures++;status.textContent='ارتباط قطع است؛ اطلاعات ممکن است قدیمی باشد';}
+ finally{clearTimeout(timeout);if(!stopped)setTimeout(poll,failures?retryDelay():Math.max(2000,Number(data?.refresh_seconds||5)*1000));}
 }
 document.getElementById('fullscreen').addEventListener('click',()=>document.documentElement.requestFullscreen?.().catch(()=>{}));
 function clock(){document.getElementById('clock').textContent=new Date().toLocaleString('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran'});}clock();setInterval(clock,1000);

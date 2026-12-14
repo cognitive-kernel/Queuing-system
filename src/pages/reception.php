@@ -1,0 +1,44 @@
+<?php
+declare(strict_types=1);
+
+$org=(int)($_GET['org']??$_POST['org']??0);
+$actor=requireReception($org);
+$canFinance=canOperateFinance($org);
+if (($_SERVER['REQUEST_METHOD']??'GET')==='POST') {
+    rateLimit('reception-operations',60,600);
+    checkCsrf();
+    $action=(string)($_POST['action']??'');
+    if (!str_starts_with($action,'reception_')) abort(403,'عملیات مدیریتی از مسیر پذیرش مجاز نیست.');
+    $kind=substr($action,10);
+    if (!in_array($kind,['arrive','no_show','call','recall','requeue','serve','finish_service','complete','discount','receipt'],true)) {
+        abort(422,'عملیات پذیرش نامعتبر است.');
+    }
+    if (in_array($kind,['discount','receipt'],true)) requireFinance($org);
+    $booking=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+    if (!$booking) abort(422,'شناسه نوبت نامعتبر است.');
+    (new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db())))->execute($org,(int)$booking,$kind,$_POST);
+    flash('ok','عملیات پذیرش ثبت شد.');
+    redirect(route('reception',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
+}
+$date=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
+if (!validDate($date)) abort(422,'تاریخ پذیرش نامعتبر است.');
+$receptionDate=$date;
+$receptionRows=query(
+    "SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,
+            r.attendance,r.service_fee_irr,q.public_number,q.status queue_status
+     FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id
+     LEFT JOIN booking_receptions r ON r.booking_id=b.id
+     LEFT JOIN queue_tickets q ON q.booking_id=b.id
+     WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed'
+     ORDER BY s.start_time,b.id",
+    [$org,$date]
+)->fetchAll();
+$receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
+$receptionAccounts=$canFinance
+    ? (new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(db())))->activeAccounts($org)
+    : [];
+foreach ($receptionRows as &$entry) {
+    $entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));
+}
+unset($entry);
+require dirname(__DIR__).'/views/reception-operator.php';

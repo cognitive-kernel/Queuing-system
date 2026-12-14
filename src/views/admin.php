@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-  echo '<h1>مدیریت کل سامانه</h1><div class="two-col"><div class="panel"><h2>ایجاد شرکت / زیرمجموعه</h2><form method="post">'.csrfField().'<input type="hidden" name="action" value="org"><label>نام<input name="name" required></label><label>شناسه لاتین یکتا<input name="slug" required pattern="[a-z0-9-]{3,110}"></label><label>شرکت مادر<select name="parent"><option value="0">شرکت مستقل</option>';
+  echo '<div id="admin-workspace" data-partial-root><h1>مدیریت کل سامانه</h1><div class="two-col"><div class="panel"><h2>ایجاد شرکت / زیرمجموعه</h2><form method="post">'.csrfField().'<input type="hidden" name="action" value="org"><label>نام<input name="name" required></label><label>شناسه لاتین یکتا<input name="slug" required pattern="[a-z0-9-]{3,110}"></label><label>شرکت مادر<select name="parent"><option value="0">شرکت مستقل</option>';
   foreach($orgs as $o)if(!$o['parent_id'])echo '<option value="'.$o['id'].'">'.esc($o['name']).'</option>';
   echo '</select></label><button class="btn">ایجاد مجموعه</button></form></div><div class="panel"><h2>ایجاد مدیر اختصاصی</h2><form method="post">'.csrfField().'<input type="hidden" name="action" value="manager"><label>مجموعه<select name="org">';
   foreach($orgs as $o)echo '<option value="'.$o['id'].'">'.esc($o['name']).'</option>';
@@ -14,3 +14,5 @@ declare(strict_types=1);
  require __DIR__.'/partials/subscription-plans.php';
 
 require __DIR__.'/partials/subscription-revenue.php';
+
+ echo '</div>';

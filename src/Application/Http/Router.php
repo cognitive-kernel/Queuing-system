@@ -6,7 +6,7 @@ namespace Queue\Http;
 final class Router
 {
     private const POST_ONLY = ['reserve', 'topup', 'cancel', 'logout'];
-    private const GET_ONLY = ['home', 'book', 'dashboard', 'reports', 'payment-return', 'queue-display', 'queue-snapshot', 'subscription-return'];
+    private const GET_ONLY = ['home', 'book', 'dashboard', 'reports', 'receipt', 'payment-return', 'queue-display', 'queue-snapshot', 'subscription-return'];
 
     public function __construct(private readonly array $routes)
     {

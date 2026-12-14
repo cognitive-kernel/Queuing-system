@@ -111,27 +111,7 @@ final class ReceptionService
 
     private function discount(int $org,int $booking,int $actor,int $fee,array $input): void
     {
-        $amount=filter_var($input['amount']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-        $mode=$input['discount_mode']??'amount';
-        $token=$input['request_token']??null;
-        if(!in_array($mode,['amount','percent'],true)||!is_string($token)||!preg_match('/^[a-f0-9]{64}$/D',$token)) \abort(422,'درخواست تخفیف نامعتبر است.');
-        if($mode==='percent'){
-            if(!$amount || $amount>100) \abort(422,'درصد تخفیف نامعتبر است.');
-            $amount=\Queue\Domain\DiscountPolicy::percentage($fee,$amount);
-        }
-        $reason=$input['reason']??null;
-        if(!$amount || !is_string($reason) || trim($reason)==='' || !preg_match('//u',$reason) || strlen($reason)>500) {
-            \abort(422,'مبلغ و علت تخفیف الزامی است.');
-        }
-        $balance=$this->balance($booking,$fee);
-        $limit=$this->db->query('SELECT max_percent FROM reception_discount_policies WHERE organization_id=?',[$org])->fetchColumn();
-        $cap=\Queue\Domain\DiscountPolicy::percentage($fee,$limit===false?100:(int)$limit);
-        if($amount>max(0,$cap-$balance['discount_irr'])) \abort(422,'سقف مجموع تخفیف مجاز رعایت نشده است.');
-        if($this->db->query('SELECT id FROM reception_discounts WHERE request_token=?',[$token])->fetchColumn()) \abort(409,'این تخفیف قبلاً ثبت شده است.');
-        if($amount>$balance['balance_irr']) {
-            \abort(422,'تخفیف بیشتر از مانده مجاز نیست؛ ابتدا فرایند استرداد بررسی شود.');
-        }
-        $this->db->query('INSERT INTO reception_discounts(booking_id,amount_irr,reason,actor_id,request_token) VALUES(?,?,?,?,?)',[$booking,$amount,trim($reason),$actor,$token]);
+        (new DiscountApprovalService($this->db))->request($org,$booking,$actor,$fee,$input);
     }
 
     private function receipt(int $org,int $booking,int $actor,int $fee,array $input,\Queue\Repository\ReceptionAccountRepository $accounts,array $accountContext): void

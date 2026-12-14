@@ -84,7 +84,14 @@ final class ReceptionService
     public function balance(int $booking,int $fee): array
     {
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
-        $manual=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_receipts WHERE booking_id=?',[$booking])->fetchColumn();
+        $manual=(int)$this->db->query(
+            'SELECT COALESCE(SUM(r.amount_irr),0)-
+                    COALESCE((SELECT SUM(c.amount_irr)
+                              FROM reception_receipt_corrections c
+                              JOIN reception_receipts cr ON cr.id=c.receipt_id
+                              WHERE cr.booking_id=?),0)
+             FROM reception_receipts r WHERE r.booking_id=?',[$booking,$booking]
+        )->fetchColumn();
         // Include every server-verified bank payment linked to this booking,
         // not an arbitrary first intent. Group refunds by payment before
         // totaling, so multiple refund rows cannot multiply a bank charge.

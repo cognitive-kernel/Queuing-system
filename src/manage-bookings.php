@@ -48,7 +48,9 @@ function manageBooking(int $org): void {
    requireFinance($org);
    checkCsrf();
    $type=(string)($_POST['receipt_type']??'booking');
-   $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
+   $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db()));
+ $manualReceipts=$receiptCorrections->history($org);
+ $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
    $number=$receiptService->issue($org,$id,$type,(int)requireManage($org)['id']);
    audit('receipt.issue',$org,['booking'=>$id,'number'=>$number,'type'=>$type]);
    flash('ok','رسید صادر شد: '.$number);
@@ -60,6 +62,15 @@ function manageBooking(int $org): void {
    changeReceptionOperatorRole($org,$_POST);
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
+  }
+  if ($action==='receipt_correction') {
+   checkCsrf();
+   $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   if(!$receiptId) abort(422,'شناسه دریافت نامعتبر است.');
+   (new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db())))
+       ->correct($org,(int)$receiptId,$_POST);
+   flash('ok','اصلاح دریافت بدون حذف سابقه ثبت شد.');
+   redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
   }
   if ($action==='discount_decision') {
    checkCsrf();

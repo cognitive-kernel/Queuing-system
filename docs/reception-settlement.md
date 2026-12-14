@@ -7,3 +7,7 @@ Manual POS and bank transfer receipts require destination, transaction reference
 SettlementBalance calculates discounted service fee, net collected after online refunds, outstanding balance and overpayment. No automatic refund is initiated.
 
 Remaining implementation: scoped reception controllers and transactional services, permission and approval policies, account administration, receipt correction and reconciliation, reports, SMS, UI and integration tests. Do not expose these tables for direct operator edits.
+
+
+## Append-only manual receipt corrections (M10)
+Migration 052 records a correction of a mistaken manual collection in `reception_receipt_corrections`; it never deletes or changes the original collection. Unit managers only may append corrections while the booking reception is open; cumulative corrections may not exceed the original manual receipt. Settlement and subsequently issued snapshots subtract corrections. Previously issued snapshots are immutable. This is bookkeeping, NOT proof or execution of a customer refund or bank reversal. Accounting sign-off, cash refunds, reconciliation and correction after completed service remain separate unfinished workflows.

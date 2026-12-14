@@ -43,7 +43,14 @@ final class IssuedReceiptService
             if (!$b) \abort(404, 'نوبت در این واحد یافت نشد.');
 
             $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
-            $manual=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_receipts WHERE booking_id=?',[$booking])->fetchColumn();
+            $manual=(int)$this->db->query(
+                'SELECT COALESCE(SUM(r.amount_irr),0)-
+                        COALESCE((SELECT SUM(c.amount_irr)
+                                  FROM reception_receipt_corrections c
+                                  JOIN reception_receipts cr ON cr.id=c.receipt_id
+                                  WHERE cr.booking_id=?),0)
+                 FROM reception_receipts r WHERE r.booking_id=?',[$booking,$booking]
+            )->fetchColumn();
             $paid=$this->db->query(
                 "SELECT COALESCE(SUM(p.payable_irr),0) AS collected,
                         COALESCE(SUM(p.refunded),0) AS refunded

@@ -44,6 +44,15 @@ function manageBooking(int $org): void {
    (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(db())))->assign($org,$id,$provider,$consent,(int)$expected);
    flash('ok','ارائه‌دهنده تخصیص یافت.');redirect(route('manage-bookings',['org'=>$org]));
   }
+  if ($action==='issue_receipt') {
+   checkCsrf();
+   $type=(string)($_POST['receipt_type']??'booking');
+   $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
+   $number=$receiptService->issue($org,$id,$type,(int)requireManage($org)['id']);
+   audit('receipt.issue',$org,['booking'=>$id,'number'=>$number,'type'=>$type]);
+   flash('ok','رسید صادر شد: '.$number);
+   redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
+  }
   if ($action==='discount_policy') {
    checkCsrf();saveDiscountPolicy($org,$_POST);
    flash('ok','سقف تخفیف ذخیره شد.');redirect(route('manage-bookings',['org'=>$org]));
@@ -93,7 +102,11 @@ function manageBooking(int $org): void {
  $receptionAccounts=$accountRepository->activeAccounts($org);
  $discountLimit=query('SELECT max_percent FROM reception_discount_policies WHERE organization_id=?',[$org])->fetchColumn();
  $discountLimit=$discountLimit===false?100:(int)$discountLimit;
+ $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
- foreach($receptionRows as &$entry){$entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));}unset($entry);
+ foreach($receptionRows as &$entry){
+  $entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));
+  $entry['issued_receipts']=$receiptService->listForManager($org,(int)$entry['id']);
+ }unset($entry);
  require __DIR__.'/views/manage-bookings.php';
 }

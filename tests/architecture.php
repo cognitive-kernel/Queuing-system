@@ -120,4 +120,22 @@ if(!str_contains($fencing,'hash_equals($claim') ||
    !str_contains($migration,'UNIQUE KEY uq_verification_attempt')) {
     throw new RuntimeException('Stale bank verification must be fenced and independently auditable');
 }
+// Only the specific original payment intent can release its slot hold.
+// Shared slot booked_count is never proof of payment ownership.
+$ownershipMigration=file_get_contents($root.'/database/migrations/049_payment_capacity_ownership.sql');
+$paymentIntents=file_get_contents($root.'/src/Application/Repository/PaymentIntentRepository.php');
+$paymentConfirmation=file_get_contents($root.'/src/Application/Service/PaymentConfirmationService.php');
+$expiry=file_get_contents($root.'/bin/expire-payment-holds.php');
+$reconcile=file_get_contents($root.'/bin/reconcile-payment.php');
+$providerAvailability=file_get_contents($root.'/src/Application/Repository/ProviderAvailabilityRepository.php');
+$resourceAvailability=file_get_contents($root.'/src/Application/Repository/ResourceAvailabilityRepository.php');
+if(!str_contains($ownershipMigration,'capacity_reserved')
+   ||!str_contains($paymentIntents,'capacity_reserved,expires_at')
+   ||!str_contains($paymentConfirmation,"(int)$". "owner['capacity_reserved']===1")
+   ||!str_contains($expiry,"(int)$". "intent['capacity_reserved']===1")
+   ||!str_contains($reconcile,"(int)$". "intent['capacity_reserved']===1")
+   ||!str_contains($providerAvailability,'i.capacity_reserved=1')
+   ||!str_contains($resourceAvailability,'i.capacity_reserved=1')) {
+    throw new RuntimeException('Each bank payment must own its hold before capacity can be released');
+}
 echo "Architecture checks passed\n";

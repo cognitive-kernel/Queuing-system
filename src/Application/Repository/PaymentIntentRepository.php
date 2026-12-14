@@ -15,7 +15,7 @@ final class PaymentIntentRepository
         if($gateway['provider']!=='zarinpal'||empty($gateway['owner'])||empty($gateway['secret'])||$price['payable_irr']<=0)throw new \DomainException('Payment unavailable');
         $token=bin2hex(random_bytes(32));
         $snapshot=IntegrationSecret::encrypt($gateway['secret'],$org,'payment-intent:'.$token);
-        $this->database->query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,resource_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",[$token,$org,$customer,$slot,$service,$provider,$resource,$gateway['owner'],$gateway['provider'],$snapshot,$price['total_irr'],$price['deposit_percent'],$price['payable_irr']]);
+        $this->database->query("INSERT INTO booking_payment_intents(public_token,organization_id,customer_id,slot_id,service_id,provider_id,resource_id,provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,capacity_reserved,expires_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,1,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",[$token,$org,$customer,$slot,$service,$provider,$resource,$gateway['owner'],$gateway['provider'],$snapshot,$price['total_irr'],$price['deposit_percent'],$price['payable_irr']]);
         return $token;
     }
 
@@ -30,8 +30,8 @@ final class PaymentIntentRepository
         $this->database->query(
             "INSERT INTO booking_payment_intents
              (public_token,organization_id,customer_id,slot_id,booking_id,purpose,provider_owner_id,
-              provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,expires_at)
-             VALUES(?,?,?,?,?,'topup',?, 'zarinpal',?,?,100,?,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+              provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,capacity_reserved,expires_at)
+             VALUES(?,?,?,?,?,'topup',?, 'zarinpal',?,?,100,?,0,DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
             [$token,$org,$customer,$slot,$booking,$gateway['owner'],$snapshot,$fee,$due]
         );
         return $token;

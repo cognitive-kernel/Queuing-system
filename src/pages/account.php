@@ -3,6 +3,7 @@ declare(strict_types=1);
   require_once dirname(__DIR__).'/repositories/accounts.php';
   $u=requireUser();$title='امنیت حساب';
   if($method==='POST'){
+   checkCsrf();
    rateLimit('password-change',5,900,(string)$u['id']);
    $old=(string)($_POST['old']??'');$new=(string)($_POST['new']??'');
    $hash=accountPasswordHash((int)$u['id']);

@@ -3,6 +3,7 @@ declare(strict_types=1);
   $u=requireUser();$title='داشبورد';
 require_once dirname(__DIR__).'/repositories/customer-bookings.php';
 $organizations=managingOrgs((int)$u['id']);
+$operatorOrganizations=operatorOrganizations((int)$u['id']);
 require_once dirname(__DIR__).'/repositories/subscriptions.php';
 $subscriptionCompanies=subscriptionCompanies((int)$u['id']);
 $rows=[];

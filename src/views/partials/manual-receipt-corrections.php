@@ -1,4 +1,4 @@
-<section class="panel">
+<section class="panel" data-ajax-region="manual-corrections">
 <h2>اصلاح دریافت‌های دستی ثبت‌شده</h2>
 <p>اصلاح فقط خطای ثبت حسابداری را خنثی می‌کند؛ تأیید استرداد وجه نقد یا بانکی نیست. اصل دریافت و همه اصلاحات برای حسابرسی باقی می‌مانند.</p>
 <?php foreach($manualReceipts as $receipt):?>

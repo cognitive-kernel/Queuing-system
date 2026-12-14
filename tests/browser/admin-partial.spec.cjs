@@ -70,7 +70,8 @@ test('failed financial POST does not modify financial history, navigate or blind
  await expect(page.locator('#financial-result')).toHaveText('مالی قبلی');
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('POST');
- expect(requests[0].body).toContain('action=subscription_refund');
+ expect(requests[0].body).toContain('name="action"');
+ expect(requests[0].body).toContain('subscription_refund');
  expect(page.url()).toContain('sub_from=2026-01-01');
  expect(await page.evaluate(()=>document===window.originalDocument&&document.getElementById('other')===window.other)).toBe(true);
 });

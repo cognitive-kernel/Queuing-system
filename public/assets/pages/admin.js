@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>window.queuePartialActions?.({root:'admin-workspace',route:'admin',regions:['subscription-revenue'],blockedQueryKeys:['export','receipt','refund_receipt'],filterFocusKey:'subscriptions-filter',onlyGet:true,historyPush:true}));

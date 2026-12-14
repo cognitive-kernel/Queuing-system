@@ -1,0 +1,119 @@
+<?php
+declare(strict_types=1);
+
+namespace Queue\Service;
+
+use Queue\Infrastructure\Database;
+use Throwable;
+
+/**
+ * Durable single-decision review for an imported statement line. This records
+ * accounting investigation, NEVER verification from a bank/PSP API.
+ */
+final class BankStatementDisputeService
+{
+    public function __construct(private readonly Database $db) {}
+
+    /** @return array{dispute_id:int,decision:string,receipt_id:int|null} */
+    public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence): array
+    {
+        $manager=\requireManage($org);
+        $reason=trim($reason);
+        $evidence=trim($evidence);
+        if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link'],true)
+          || $reason==='' || strlen($reason)>500 || !preg_match('//u',$reason)
+          || $evidence==='' || strlen($evidence)>128 || !preg_match('//u',$evidence)
+          || ($decision==='manual_link' ? ($receiptId===null || $receiptId<1) : $receiptId!==null)) {
+            \abort(422,'اطلاعات رسیدگی به مغایرت معتبر نیست.');
+        }
+
+        $pdo=$this->db->connection();
+        $pdo->beginTransaction();
+        try {
+            // All financial mutations of a unit acquire this lock before receipt locks.
+            if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
+                \abort(404,'واحد وجود ندارد.');
+            $line=$this->db->query(
+                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,
+                        i.imported_by
+                 FROM reception_statement_lines x
+                 JOIN reception_statement_imports i ON i.id=x.import_id
+                 JOIN reception_payment_accounts a ON a.id=x.account_id
+                 WHERE x.id=? AND i.organization_id=? AND a.organization_id=? FOR UPDATE",
+                [$lineId,$org,$org]
+            )->fetch();
+            if(!$line) \abort(404,'تراکنش بانکی متعلق به این واحد نیست.');
+            if($line['match_status']==='matched' || $line['receipt_id']!==null)
+                \abort(409,'تراکنش تطبیق‌شده قبلاً قابل بررسی مجدد نیست.');
+            if($this->db->query('SELECT id FROM reception_statement_dispute_decisions WHERE statement_line_id=?',
+                [$lineId])->fetchColumn()!==false) \abort(409,'برای این تراکنش قبلاً تصمیم ثبت شده است.');
+
+            if($decision==='manual_link'){
+                // A manual link is not automatic acceptance: independent
+                // documentary confirmation requires that the receipt is not
+                // corrected, rejected, or already assigned to any bank line.
+                $receipt=$this->db->query(
+                    "SELECT r.id,r.actor_id,r.method,r.account_id,r.amount_irr,
+                            COALESCE(v.decision,'pending') review_decision
+                     FROM reception_receipts r
+                     JOIN bookings b ON b.id=r.booking_id
+                     JOIN slots s ON s.id=b.slot_id
+                     LEFT JOIN reception_receipt_reviews v ON v.receipt_id=r.id
+                     WHERE r.id=? AND s.organization_id=? FOR UPDATE",
+                    [$receiptId,$org]
+                )->fetch();
+                if(!$receipt || (int)$receipt['account_id']!==(int)$line['account_id']
+                   || !in_array($receipt['method'],['pos','transfer'],true)
+                   || (int)$receipt['amount_irr']!==(int)$line['amount_irr']
+                   || $receipt['review_decision']==='rejected'
+                   || (int)$receipt['actor_id']===(int)$manager['id']) {
+                    \abort(409,'دریافت برای این مغایرت قابل پیوند نیست.');
+                }
+                $corrected=$this->db->query(
+                    'SELECT id FROM reception_receipt_corrections WHERE receipt_id=? LIMIT 1',[$receiptId]
+                )->fetchColumn();
+                $alreadyLinked=$this->db->query(
+                    'SELECT id FROM reception_statement_lines WHERE receipt_id=? LIMIT 1',[$receiptId]
+                )->fetchColumn();
+                $alreadyDecided=$this->db->query(
+                    'SELECT id FROM reception_statement_dispute_decisions WHERE receipt_id=? LIMIT 1',[$receiptId]
+                )->fetchColumn();
+                if($corrected!==false || $alreadyLinked!==false || $alreadyDecided!==false)
+                    \abort(409,'این دریافت اصلاح یا قبلاً پیوند داده شده است.');
+            }
+            $this->db->query(
+                'INSERT INTO reception_statement_dispute_decisions(statement_line_id,decision,receipt_id,reason,evidence_reference,decided_by) VALUES(?,?,?,?,?,?)',
+                [$lineId,$decision,$receiptId,$reason,$evidence,(int)$manager['id']]
+            );
+            $id=(int)$pdo->lastInsertId();
+            \audit('reception.statement_dispute',$org,[
+                'statement_line_id'=>$lineId,'decision'=>$decision,'decision_id'=>$id,
+                'receipt_id'=>$receiptId
+            ]);
+            $pdo->commit();
+            return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId];
+        } catch(Throwable $e){
+            if($pdo->inTransaction())$pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    public function queue(int $org,int $limit=100): array
+    {
+        \requireManage($org);
+        $limit=max(1,min(250,$limit));
+        return $this->db->query(
+            "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,
+                    a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
+                    d.evidence_reference,d.reason,d.decided_at
+             FROM reception_statement_lines x
+             JOIN reception_statement_imports i ON i.id=x.import_id
+             JOIN reception_payment_accounts a ON a.id=x.account_id
+             LEFT JOIN reception_statement_dispute_decisions d ON d.statement_line_id=x.id
+             WHERE i.organization_id=? AND a.organization_id=?
+               AND x.match_status IN ('unmatched','ambiguous')
+             ORDER BY x.id DESC LIMIT ".$limit,[$org,$org]
+        )->fetchAll();
+    }
+}

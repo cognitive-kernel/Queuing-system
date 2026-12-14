@@ -1,0 +1,1 @@
+document.addEventListener('DOMContentLoaded',()=>window.queuePartialActions?.({root:'reports-workspace',route:'reports',regions:['report-filter','report-results'],blockedQueryKeys:['format'],filterFocusKey:'report-submit',onlyGet:true,historyPush:true}));

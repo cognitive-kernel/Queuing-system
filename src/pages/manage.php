@@ -42,6 +42,9 @@ declare(strict_types=1);
    if($action==='display_create'){
     checkCsrf();$_SESSION['new_display_token']=createQueueDisplay($org,$_POST);redirect(route('manage',['org'=>$org]));
    }
+   if($action==='display_edit'){
+    checkCsrf();updateQueueDisplay($org,$_POST);flash('ok','تنظیمات نمایشگر ذخیره شد.');redirect(route('manage',['org'=>$org]));
+   }
    if($action==='display_revoke'){
     checkCsrf();revokeQueueDisplay($org,(int)($_POST['display_id']??0));redirect(route('manage',['org'=>$org]));
    }
@@ -79,6 +82,7 @@ $providerAbsenceConflicts=providerAbsenceConflicts($org);
 $providerAbsenceCases=providerAbsenceCases($org);
 $displayProviders=displayProviders($org);
 $displays=organizationDisplays($org);
+$displayAssignments=displayProviderAssignments($org);
 $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
 $breaks=managedBreaks($org);
 $breakConflicts=breakConflicts($org);

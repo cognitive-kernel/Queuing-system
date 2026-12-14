@@ -159,6 +159,7 @@ jobs:
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - run: php tests/payment-refund.php
+      - run: php tests/queue-display-settings.php
       - run: php tests/queue-flow.php
       - run: php tests/concurrency.php
       - uses: actions/setup-node@v4

@@ -25,7 +25,7 @@ const code=read('public/assets/modules/manage/js/manage.js');
 for(const action of ['profile','logo','public_profile','weekly','override','delete_weekly',
  'break_create','sms_templates','integrations','tariff_create','service_create',
  'specialty_assign','provider_enable','provider_absence','resource_create',
- 'referral_policy_save','display_create','display_revoke']){
+ 'referral_policy_save','display_create','display_edit','display_revoke']){
  assert.ok(code.includes(action+':'), 'missing panel mapping for '+action);
 }
 assert.match(code,/window\.queueManageEnhance=enhance/);
@@ -56,3 +56,8 @@ assert.equal(php('manage-bookings','manager-workspace'),'manage-bookings');
 assert.match(read('AGENTS.md'),/Mandatory AJAX\/partial-update/);
 assert.match(read('docs/UI_ASYNC_CONTRACT.fa.md'),/manage/);
 console.log('Management panel AJAX contract, tenant, legacy rebind and CSRF-preserving routes verified');
+
+assert.match(read('src/pages/manage.php'),/updateQueueDisplay\(\$org,\$_POST\)/);
+assert.match(read('src/pages/manage.php'),/displayProviderAssignments\(\$org\)/);
+assert.match(read('src/views/partials/queue-displays.php'),/name="announcement_seconds"/);
+assert.match(read('src/views/partials/queue-displays.php'),/value="display_edit"/);

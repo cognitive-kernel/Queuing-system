@@ -7,7 +7,15 @@ declare(strict_types=1);
   echo '<div class="panel"><h2>مدیریت مجموعه‌های شما</h2><div class="chips">';
   foreach($organizations as $o)echo '<a class="chip" href="'.esc(route('manage',['org'=>$o['id']])).'">'.esc($o['name']).'</a>';
   foreach($organizations as $o)echo '<a class="chip" href="'.esc(route('reports',['org'=>$o['id']])).'">گزارش '.esc($o['name']).'</a><a class="chip" href="'.esc(route('manage-bookings',['org'=>$o['id']])).'">نوبت‌های '.esc($o['name']).'</a>';
-  echo '</div></div><div class="panel"><h2>نوبت‌های من</h2><div class="table-wrap"><table><tr><th>مجموعه</th><th>تاریخ</th><th>ساعت</th><th>هزینه ریال</th><th>کد رهگیری</th><th>وضعیت</th><th>عملیات</th></tr>';
+  echo '</div></div>';
+  if ($operatorOrganizations) {
+    echo '<div class="panel"><h2>پذیرش واحدهای مجاز</h2><div class="chips">';
+    foreach($operatorOrganizations as $o) {
+      echo '<a class="chip" href="'.esc(route('reception',['org'=>$o['id']])).'">پذیرش '.esc($o['name']).'</a>';
+    }
+    echo '</div></div>';
+  }
+  echo '<div class="panel"><h2>نوبت‌های من</h2><div class="table-wrap"><table><tr><th>مجموعه</th><th>تاریخ</th><th>ساعت</th><th>هزینه ریال</th><th>کد رهگیری</th><th>وضعیت</th><th>عملیات</th></tr>';
 
   if (!$rows) echo '<tr><td colspan="7">هنوز نوبتی ثبت نشده است.</td></tr>';
   foreach($rows as $b){

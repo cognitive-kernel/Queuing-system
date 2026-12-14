@@ -1,0 +1,90 @@
+const {test,expect}=require('@playwright/test');
+const server='http://127.0.0.1:8080';
+function screen(label,weekly){
+ return `<div id="manage-workspace" data-partial-root data-org="2">
+ <div data-ajax-region="organization-identity" tabindex="-1">
+  <form method="post"><input type="hidden" name="csrf" value="dummy"><input type="hidden" name="action" value="profile">
+   <input aria-label="نام واحد" name="name" value="${label}"><button>ذخیره مشخصات</button></form>
+ </div>
+ <div data-ajax-region="schedule-form" tabindex="-1">
+  <form method="post"><input type="hidden" name="csrf" value="dummy"><input type="hidden" name="action" value="weekly">
+   <input aria-label="تاریخ" name="start" value="09:00"><input aria-label="پایان" name="end" value="10:00">
+   <input type="checkbox" name="closed"><button>افزودن ساعت</button></form>
+ </div>
+ <div data-ajax-region="schedule-tables" tabindex="-1"><p id="weekly-result">${weekly}</p></div>
+ <div data-ajax-region="providers" tabindex="-1">ارائه‌دهندگان ثابت</div>
+ </div>`;
+}
+test('manage updates only changed settings and their dependent region without reloading page',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent(`<html lang="fa" dir="rtl"><body><div id="unrelated">فرم نامرتبط</div>${screen('قدیمی','ساعت قبلی')}</body></html>`);
+ await page.evaluate(()=>{
+  window.originalDocument=document;
+  window.other=document.getElementById('unrelated');
+  window.weeklyForm=document.querySelector('[data-ajax-region="schedule-form"]');
+  window.providerPanel=document.querySelector('[data-ajax-region="providers"]');
+ });
+ const requests=[];
+ let newName='قدیمی',newWeekly='ساعت قبلی';
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.searchParams.get('route')!=='manage')return route.continue();
+  const req=route.request();
+  requests.push({method:req.method(),headers:req.headers(),url:u.href,body:req.postData()||''});
+  if(req.method()==='POST'){
+   const body=req.postData()||'';
+   if(body.includes('profile')){
+    if(body.includes('rejected'))
+     return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'نام معتبر نیست.'})});
+    newName='نام جدید';
+   }
+   if(body.includes('weekly'))newWeekly='ساعت جدید';
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=manage&org=2'})});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen(newName,newWeekly),notice:'ذخیره شد.'})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/pages/manage.js'});
+ await page.getByLabel('نام واحد').fill('نام جدید');
+ await page.getByRole('button',{name:'ذخیره مشخصات'}).click();
+ await expect(page.getByLabel('نام واحد')).toHaveValue('نام جدید');
+ await expect(page.locator('#weekly-result')).toHaveText('ساعت قبلی');
+ expect(requests[0].method).toBe('POST');
+ expect(requests[0].headers['x-queue-partial']).toBe('manage-workspace');
+ expect(requests[0].body).toContain('csrf');
+ expect(await page.evaluate(()=>document===window.originalDocument && document.getElementById('unrelated')===window.other &&
+  document.querySelector('[data-ajax-region="schedule-form"]')===window.weeklyForm &&
+  document.querySelector('[data-ajax-region="providers"]')===window.providerPanel)).toBe(true);
+ await expect(page.locator('[data-ajax-region="organization-identity"]')).toBeFocused();
+ await page.getByRole('button',{name:'افزودن ساعت'}).click();
+ await expect(page.locator('#weekly-result')).toHaveText('ساعت جدید');
+ expect(await page.evaluate(()=>document===window.originalDocument &&
+  document.querySelector('[data-ajax-region="schedule-form"]')===window.weeklyForm)).toBe(true);
+ await expect(page.locator('[data-ajax-region="schedule-tables"]')).toBeFocused();
+ await page.getByLabel('نام واحد').fill('rejected');
+ await page.getByRole('button',{name:'ذخیره مشخصات'}).click();
+ await expect(page.locator('[role=status]')).toHaveText('نام معتبر نیست.');
+ await expect(page.getByLabel('نام واحد')).toHaveValue('rejected');
+ expect(await page.evaluate(()=>document===window.originalDocument)).toBe(true);
+});
+test('manage does not capture another organization or other route navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent(`<html><body>${screen('واحد','ساعت')}</body></html>`);
+ const seen=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')==='manage'&&req.headers()['x-queue-partial']){
+   seen.push(req.url());
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=manage&org=3'})});
+  }
+  return route.continue();
+ });
+ await page.addScriptTag({url:server+'/assets/shared/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/pages/manage.js'});
+ await page.getByRole('button',{name:'ذخیره مشخصات'}).click();
+ await expect(page.locator('[role=status]')).toContainText('مقصد بازگشت سرور معتبر نیست');
+ expect(seen).toHaveLength(1);
+ expect(page.url()).toContain('org=2');
+});

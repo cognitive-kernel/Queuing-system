@@ -61,6 +61,15 @@ function manageBooking(int $org): void {
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
   }
+  if ($action==='discount_decision') {
+   checkCsrf();
+   $requestId=filter_var($_POST['request_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   if(!$requestId) abort(422,'شناسه درخواست نامعتبر است.');
+   (new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(db())))
+       ->decide($org,(int)$requestId,(string)($_POST['decision']??''),(string)($_POST['reason']??''));
+   flash('ok','درخواست تخفیف تعیین تکلیف شد.');
+   redirect(route('manage-bookings',['org'=>$org]));
+  }
   if ($action==='discount_policy') {
    checkCsrf();saveDiscountPolicy($org,$_POST);
    flash('ok','سقف تخفیف ذخیره شد.');redirect(route('manage-bookings',['org'=>$org]));
@@ -108,8 +117,11 @@ function manageBooking(int $org): void {
  $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(db()));
  $accountContext=$accountRepository->context($org);
  $receptionAccounts=$accountRepository->activeAccounts($org);
- $discountLimit=query('SELECT max_percent FROM reception_discount_policies WHERE organization_id=?',[$org])->fetchColumn();
- $discountLimit=$discountLimit===false?100:(int)$discountLimit;
+ $approvalService=new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(db()));
+ $discountPolicy=$approvalService->policy($org);
+ $discountLimit=$discountPolicy['max_percent'];
+ $discountDirectLimit=$discountPolicy['direct_percent'];
+ $pendingDiscountRequests=$approvalService->requests($org);
  require_once __DIR__.'/services/operator-roles.php';
  $assignedOperators=assignedReceptionOperators($org);
  $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));

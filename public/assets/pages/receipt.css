@@ -1,3 +1,7 @@
 .page-receipt article.panel{max-width:48rem;margin-inline:auto}
 .page-receipt table{width:100%}
-@media print{.page-receipt header,.page-receipt footer,.page-receipt button{display:none!important}.page-receipt main{max-width:none;padding:0}.page-receipt article.panel{border:0;box-shadow:none}}
+@media print{
+.page-receipt header,.page-receipt footer,.page-receipt button{display:none!important}
+.page-receipt main{max-width:none;padding:0}
+.page-receipt article.panel{border:0;box-shadow:none}
+}

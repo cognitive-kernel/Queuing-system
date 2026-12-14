@@ -35,13 +35,14 @@ function initialize(config){
   if(!response.ok||result.error)throw new Error(result.error||'عملیات ناموفق بود.');
   return result;
  }
- function update(html,focusKey){
+ function update(html,regions,focusKey){
   if(typeof html!=='string')throw new Error('پاسخ خالی دریافت شد.');
   const doc=new DOMParser().parseFromString(html,'text/html');
   const next=doc.getElementById(config.root);
   if(!next)throw new Error('بخش مورد نظر در پاسخ سرور موجود نیست.');
+  if(!regions.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
   let count=0;
-  for(const name of config.regions){
+  for(const name of regions){
    const old=root.querySelector('[data-ajax-region="'+name+'"]');
    const fresh=next.querySelector('[data-ajax-region="'+name+'"]');
    if(old&&fresh){
@@ -60,7 +61,7 @@ function initialize(config){
    if(choice&&choice.focus)choice.focus({preventScroll:true});
   }
  }
- async function navigate(u,method,body,keys,focusKey){
+ async function navigate(u,method,body,regions,focusKey){
   if(active)return;
   active=true;
   const buttons=Array.from(root.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'));
@@ -78,9 +79,13 @@ function initialize(config){
        || root.querySelector('input[name="reception_date"]')?.value;
      if(selected)target.searchParams.set('reception_date',selected);
     }
+    if(config.route==='users' && !target.searchParams.has('offset')){
+     const offset=new URL(location.href).searchParams.get('offset');
+     if(offset)target.searchParams.set('offset',offset);
+    }
     view=await request(target);
    }
-   update(view.html,focusKey);
+   update(view.html,regions,focusKey);
    if(method==='GET'||result.redirect)
     history.replaceState(null,'',target.pathname+target.search);
    announce(view.notice||result.notice||'اطلاعات به‌روز شد.');
@@ -101,7 +106,7 @@ function initialize(config){
   const url=routeUrl(link.getAttribute('href'));
   if(!url)return;
   event.preventDefault();
-  navigate(url,'GET',null,[]);
+  navigate(url,'GET',null,config.regions);
  });
  root.addEventListener('submit',event=>{
   const form=event.target;
@@ -116,7 +121,7 @@ function initialize(config){
   if(pressed?.name)data.set(pressed.name,pressed.value);
   if(method==='GET'){
    for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
-   navigate(url,'GET',null,[]);
+   navigate(url,'GET',null,config.regions);
   }else if(method==='POST'){
    if(config.route==='reception'&&!url.searchParams.has('org'))
     url.searchParams.set('org',root.dataset.org);
@@ -124,7 +129,13 @@ function initialize(config){
     const date=data.get('reception_date');
     if(typeof date==='string')url.searchParams.set('reception_date',date);
    }
-   navigate(url,'POST',data,[]);
+   const action=String(data.get('action')||'');
+   const regions=config.route==='reception'&&action.startsWith('reception_')
+     ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
+     : config.regions;
+   const bookingId=data.get('id');
+   const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;
+   navigate(url,'POST',data,regions,focusKey);
   }
  });
 }

@@ -35,9 +35,19 @@ function partialRoute(): ?string {
         // Report filters only: never intercept financial POST, receipt display
         // or CSV exports from the superadmin screen.
         'admin' => $header==='admin-workspace'
-            && ($_SERVER['REQUEST_METHOD']??'GET')==='GET'
             && !isset($_GET['export']) && !isset($_GET['receipt'])
-            && !isset($_GET['refund_receipt']) ? $route : null,
+            && !isset($_GET['refund_receipt'])
+            && (
+                ($_SERVER['REQUEST_METHOD']??'GET')==='GET'
+                || (
+                    ($_SERVER['REQUEST_METHOD']??'GET')==='POST'
+                    && in_array($_POST['action']??null, [
+                        'org','manager','toggle','validity','subscription_plan',
+                        'subscription_retry','subscription_attach_authority',
+                        'subscription_refund'
+                    ], true)
+                )
+            ) ? $route : null,
         default => null,
     };
 }

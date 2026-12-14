@@ -26,6 +26,12 @@ function partialRoute(): ?string {
         // dashboard/account after server-side session regeneration.
         'login', 'register' => $header==='auth-workspace'
             && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,
+        // OTP sends only POST; password recovery also allows an authorized GET
+        // to switch from SMS request to code-entry without full navigation.
+        'otp' => $header==='identity-workspace'
+            && ($_SERVER['REQUEST_METHOD']??'GET')==='POST' ? $route : null,
+        'reset' => $header==='identity-workspace'
+            && in_array(($_SERVER['REQUEST_METHOD']??'GET'),['GET','POST'],true) ? $route : null,
         'dashboard' => $header==='dashboard-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
         'book' => $header==='book-workspace' && ($_SERVER['REQUEST_METHOD']??'GET')==='GET' ? $route : null,
         // Free bookings may return a JSON confirmation, but never start a PSP hold

@@ -14,6 +14,7 @@
   echo '<button class="btn" name="action" value="assign_provider">تخصیص</button></form></div>';
  }
 
+ require __DIR__.'/partials/operator-roles.php';
  require __DIR__.'/partials/reception-accounts.php';
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';

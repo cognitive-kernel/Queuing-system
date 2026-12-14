@@ -14,6 +14,7 @@ return [
  'users'=>'users',
  'manage-bookings'=>'manage-bookings',
  'reports'=>'reports',
+ 'receipt'=>'receipt',
  'dashboard'=>'dashboard',
  'book'=>'book',
  'reserve'=>'reserve',

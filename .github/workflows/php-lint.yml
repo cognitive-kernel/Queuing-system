@@ -31,6 +31,8 @@ jobs:
       - run: php tests/otp.php
       - run: php tests/architecture.php
       - run: node tests/calendar.cjs
+      - run: node tests/queue-display-reconnect.cjs
+      - run: node --check public/assets/pages/queue-display.js
       - run: node tests/ajax-manager.cjs
       - run: node tests/ajax-reception-users.cjs
       - run: node tests/ajax-reports.cjs

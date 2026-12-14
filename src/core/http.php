@@ -20,6 +20,7 @@ function partialRoute(): ?string {
     if(!is_string($route) || !is_string($header))return null;
     return match($route) {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
+        'manage' => $header==='manage-workspace' ? $route : null,
         'reception' => $header==='reception-workspace' ? $route : null,
         'users' => $header==='users-workspace' ? $route : null,
         'reports' => $header==='reports-workspace'

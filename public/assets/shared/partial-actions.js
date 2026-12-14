@@ -137,6 +137,7 @@ function initialize(config){
   if(pressed?.name)data.set(pressed.name,pressed.value);
   if(method==='GET'){
    for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
+   if(!routeUrl(url)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}
    navigate(url,'GET',null,config.regions,config.filterFocusKey||null);
   }else if(method==='POST'){
    if(config.route==='reception'&&!url.searchParams.has('org'))

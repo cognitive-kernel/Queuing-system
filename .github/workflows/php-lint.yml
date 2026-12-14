@@ -58,6 +58,7 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT CONCAT(COUNT(*),':',SUM(capacity_reserved=1),':',SUM(capacity_reserved=0)) FROM booking_payment_intents")
           test "$actual" = "3:1:2"
       - run: php tests/mysql.php
+      - run: php tests/report-finance.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php

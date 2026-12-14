@@ -1,0 +1,51 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const {execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+
+for(const p of ['public/assets/pages/book.js','public/assets/pages/dashboard.js','public/assets/shared/partial-actions.js'])
+ new vm.Script(read(p),{filename:p});
+const dashboard=read('src/views/dashboard.php');
+assert.match(dashboard,/id="dashboard-workspace"/);
+for(const name of ['customer-bookings','customer-payments'])
+ assert.ok(dashboard.includes('data-ajax-region="'+name+'"'),name);
+assert.match(dashboard,/route\('cancel'\)/,'cancel form must target existing protected endpoint');
+const cancel=read('src/pages/cancel.php');
+assert.ok(cancel.indexOf('checkCsrf();')>cancel.indexOf('$u = requireUser();'),'CSRF is validated');
+assert.ok(cancel.indexOf('checkCsrf();')<cancel.indexOf('cancelCustomerBooking('),'CSRF before mutation');
+assert.match(cancel,/cancelCustomerBooking\(/,'preserve transactional mutation');
+const client=read('public/assets/pages/dashboard.js');
+for(const phrase of ["['cancel']","['dashboard']","'customer-bookings','customer-payments'","credentials:'same-origin'","'X-Queue-Partial':'dashboard-workspace'",'new FormData(form)','event.preventDefault()'])
+ assert.ok(client.includes(phrase),'missing '+phrase);
+assert.doesNotMatch(client,/location\.reload\s*\(/);
+assert.match(client,/if\(busy\)return/,'prevent duplicate submits');
+const booking=read('src/views/book.php');
+assert.match(booking,/id="book-workspace"/);
+assert.match(booking,/data-org=/);
+assert.match(booking,/data-ajax-region="booking-date"/);
+assert.match(booking,/data-ajax-region="booking-slots"/);
+assert.match(booking,/route\('reserve'\)/,'checkout remains standard navigation');
+const filter=read('public/assets/pages/book.js');
+assert.match(filter,/onlyGet:true,historyPush:true/,'only GET date filters become AJAX');
+assert.match(read('public/assets/shared/partial-actions.js'),/config\.route==='book'/);
+assert.match(read('public/assets/shared/partial-actions.js'),/if\(!routeUrl\(url\)\)/,'recheck tenant after GET form inputs');
+const php=(route,header,method)=>{
+ const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
+ return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;
+};
+assert.equal(php('book','book-workspace','GET'),'book');
+assert.equal(php('book','book-workspace','POST'),null);
+assert.equal(php('dashboard','dashboard-workspace','GET'),'dashboard');
+assert.equal(php('dashboard','dashboard-workspace','POST'),null);
+assert.equal(php('cancel','dashboard-workspace','POST'),'cancel');
+assert.equal(php('cancel','dashboard-workspace','GET'),null);
+assert.equal(php('cancel','book-workspace','POST'),null);
+assert.equal(php('reserve','book-workspace','POST'),null);
+assert.equal(php('topup','dashboard-workspace','POST'),null);
+assert.match(read('public/index.php'),/'dashboard','book'/);
+assert.match(read('src/views/layout.php'),/'dashboard','book'/);
+console.log('Customer booking filter and cancellation AJAX authorization, CSRF and navigation contracts passed');

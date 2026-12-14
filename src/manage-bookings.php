@@ -48,9 +48,7 @@ function manageBooking(int $org): void {
    requireFinance($org);
    checkCsrf();
    $type=(string)($_POST['receipt_type']??'booking');
-   $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db()));
- $manualReceipts=$receiptCorrections->history($org);
- $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
+   $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
    $number=$receiptService->issue($org,$id,$type,(int)requireManage($org)['id']);
    audit('receipt.issue',$org,['booking'=>$id,'number'=>$number,'type'=>$type]);
    flash('ok','رسید صادر شد: '.$number);
@@ -62,6 +60,15 @@ function manageBooking(int $org): void {
    changeReceptionOperatorRole($org,$_POST);
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
+  }
+  if ($action==='manual_receipt_review') {
+   checkCsrf();
+   $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   if(!$receiptId) abort(422,'شناسه دریافت نامعتبر است.');
+   (new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(db())))
+       ->decide($org,(int)$receiptId,(string)($_POST['decision']??''),$_POST);
+   flash('ok','تصمیم بررسی مستقل دریافت ثبت شد.');
+   redirect(route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
   }
   if ($action==='receipt_correction') {
    checkCsrf();
@@ -135,6 +142,9 @@ function manageBooking(int $org): void {
  $pendingDiscountRequests=$approvalService->requests($org);
  require_once __DIR__.'/services/operator-roles.php';
  $assignedOperators=assignedReceptionOperators($org);
+ $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db()));
+ $manualReceipts=$receiptCorrections->history($org);
+ $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(db())))->pending($org);
  $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){

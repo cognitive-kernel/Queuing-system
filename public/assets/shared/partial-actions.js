@@ -24,7 +24,7 @@ function initialize(config){
   if((config.blockedQueryKeys||[]).some(key=>u.searchParams.has(key)))return null;
   if(config.route==='reception'&&
     u.searchParams.get('org')!==root.dataset.org)return null;
-  if((config.route==='reports'||config.route==='manage')&&
+  if((config.route==='reports'||config.route==='manage'||config.route==='book')&&
     (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }

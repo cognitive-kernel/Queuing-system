@@ -61,6 +61,7 @@ final class ReceptionService
                 $ticket=$this->db->query('SELECT status FROM queue_tickets WHERE booking_id=?',[$booking])->fetchColumn();
                 if($ticket!=='finished') \abort(409,'ابتدا پایان خدمت را ثبت کنید.');
                 if($this->balance($booking,(int)$state['service_fee_irr'])['balance_irr']>0) \abort(409,'مانده هزینه باید تسویه شود.');
+                if((new ManualCollectionLedger($this->db))->totals($booking)['pending_irr']>0) \abort(409,'دریافت دستی در انتظار بررسی مالی است.');
                 $this->db->query("UPDATE booking_receptions SET attendance='completed',closed_at=UTC_TIMESTAMP(),updated_by=? WHERE booking_id=?",[$actor['id'],$booking]);
             } elseif($action==='discount' && in_array($status,['arrived','serving'],true)){
                 $this->discount($org,$booking,(int)$actor['id'],(int)$state['service_fee_irr'],$input);
@@ -84,14 +85,7 @@ final class ReceptionService
     public function balance(int $booking,int $fee): array
     {
         $discount=(int)$this->db->query('SELECT COALESCE(SUM(amount_irr),0) FROM reception_discounts WHERE booking_id=?',[$booking])->fetchColumn();
-        $manual=(int)$this->db->query(
-            'SELECT COALESCE(SUM(r.amount_irr),0)-
-                    COALESCE((SELECT SUM(c.amount_irr)
-                              FROM reception_receipt_corrections c
-                              JOIN reception_receipts cr ON cr.id=c.receipt_id
-                              WHERE cr.booking_id=?),0)
-             FROM reception_receipts r WHERE r.booking_id=?',[$booking,$booking]
-        )->fetchColumn();
+        $manual=(new ManualCollectionLedger($this->db))->totals($booking)['accepted_irr'];
         // Include every server-verified bank payment linked to this booking,
         // not an arbitrary first intent. Group refunds by payment before
         // totaling, so multiple refund rows cannot multiply a bank charge.
@@ -139,7 +133,8 @@ final class ReceptionService
         } else {$reference='';$bankReference='';}
         $existing=$this->db->query('SELECT booking_id FROM reception_receipts WHERE request_token=?',[$token])->fetchColumn();
         if($existing!==false) \abort(409,'این درخواست قبلاً ثبت شده است.');
-        if($amount>$this->balance($booking,$fee)['balance_irr']) \abort(422,'مبلغ بیشتر از مانده هزینه است.');
+        $pending=(new ManualCollectionLedger($this->db))->totals($booking)['pending_irr'];
+        if($amount>max(0,$this->balance($booking,$fee)['balance_irr']-$pending)) \abort(422,'مبلغ بیش از مانده پس از کسر درخواست‌های در انتظار بررسی است.');
         $this->db->query('INSERT INTO reception_receipts(booking_id,method,account_id,amount_irr,transaction_reference,bank_reference,paid_at,actor_id,request_token) VALUES(?,?,?,?,?,?,?,?,?)',[$booking,$method,$account,$amount,$reference?:null,$bankReference?:null,$paid->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),$actor,$token]);
     }
 }

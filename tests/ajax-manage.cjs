@@ -43,7 +43,7 @@ assert.match(partial,/window\.queueManageEnhance\(root\)/);
 assert.match(partial,/window\.queueLocationPickerEnhance\(root\)/);
 assert.match(partial,/window\.queueLocationMapEnhance\(root\)/);
 assert.match(read('src/views/layout.php'),/'manage','account','dashboard','book','reception'/);
-assert.match(read('public/index.php'),/'manage-bookings','manage','account','dashboard','book','reception'/);
+assert.match(read('public/index.php'),/'manage-bookings','manage','account','dashboard','book','reset','reception'/);
 const php=(route,header,method='GET')=>{
  const s=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',s],{cwd:root,encoding:'utf8'})).route;

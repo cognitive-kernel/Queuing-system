@@ -1,5 +1,5 @@
 <?php
- echo '<h1>مدیریت نوبت‌ها</h1><div class="panel"><form method="get" class="inline-form"><input type="hidden" name="route" value="manage-bookings"><input type="hidden" name="org" value="'.$org.'"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="'.esc($date).'"><button type="button" class="date-trigger" data-calendar>تاریخ مقصد</button></div><button class="btn">نمایش زمان‌های مقصد</button></form></div>';
+ echo '<div id="manager-workspace" data-partial-root><h1>مدیریت نوبت‌ها</h1><div class="panel"><form method="get" class="inline-form"><input type="hidden" name="route" value="manage-bookings"><input type="hidden" name="org" value="'.$org.'"><div class="calendar-field"><input type="hidden" class="iso-date" name="date" value="'.esc($date).'"><button type="button" class="date-trigger" data-calendar>تاریخ مقصد</button></div><button class="btn">نمایش زمان‌های مقصد</button></form></div>';
 
  require __DIR__.'/partials/manager-calendar.php';
  require __DIR__.'/partials/group-referral.php';
@@ -22,3 +22,5 @@
  require __DIR__.'/partials/manual-receipt-corrections.php';
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';
+
+</div>

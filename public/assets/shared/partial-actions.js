@@ -78,7 +78,7 @@ function initialize(config){
       target.searchParams.set('reception_date',u.searchParams.get('reception_date'));
     view=await request(target);
    }
-   update(view.html,keys?.[0]||null);
+   update(view.html,focusKey);
    if(method==='GET'||result.redirect)
     history.replaceState(null,'',target.pathname+target.search);
    announce(view.notice||result.notice||'اطلاعات به‌روز شد.');

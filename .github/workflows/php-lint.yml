@@ -35,6 +35,9 @@ jobs:
       - run: node tests/ajax-reception-users.cjs
       - run: node tests/ajax-reports.cjs
       - run: node tests/ajax-manage.cjs
+      - run: node tests/ajax-account.cjs
+      - run: node --check public/assets/pages/account.js
+      - run: node --check tests/browser/account-partial.spec.cjs
       - run: node --check public/assets/pages/manage.js
       - run: node --check public/assets/shared/location-map.js
       - run: node --check public/assets/shared/location-picker.js

@@ -12,7 +12,7 @@ try {
  (new \Queue\Controller\ControllerFactory())->create($module)->render($request, $title);
 
  $screen=ob_get_clean();
- if(in_array($module,['manage-bookings','manage','reception','users','reports','admin'],true)
+ if(in_array($module,['manage-bookings','manage','account','reception','users','reports','admin'],true)
    && partialRoute()===$module){
   header('Content-Type: application/json; charset=utf-8');
   header('Cache-Control: no-store');

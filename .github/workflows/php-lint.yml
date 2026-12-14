@@ -59,6 +59,7 @@ jobs:
           test "$actual" = "3:1:2"
       - run: php tests/mysql.php
       - run: php tests/report-finance.php
+      - run: php tests/manual-receipt-report.php
       - name: Validate operator role migration 050 on existing schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/050_reception_finance_roles.sql

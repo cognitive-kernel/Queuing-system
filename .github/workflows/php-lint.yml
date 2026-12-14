@@ -74,7 +74,15 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_discount_policies' AND column_name='direct_percent'),':',(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_discount_requests'))")
           test "$actual" = "1:1"
       - run: php tests/reception-roles.php
+      - name: Validate manual receipt correction migration 052 against an existing schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only -e "CREATE DATABASE queue_receipt_upgrade"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade -e "CREATE TABLE users(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE booking_receptions(booking_id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE reception_payment_accounts(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE reception_receipts(id BIGINT UNSIGNED PRIMARY KEY);"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade < database/migrations/052_manual_receipt_corrections.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_receipt_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_receipt_corrections'")
+          test "$actual" = "1"
       - run: php tests/discount-approval.php
+      - run: php tests/manual-receipt-corrections.php
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php

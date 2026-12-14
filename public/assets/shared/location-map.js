@@ -1,6 +1,9 @@
 (() => {
   'use strict';
-  for (const root of document.querySelectorAll('[data-location-map]')) {
+  function enhance(scope=document){
+  for (const root of scope.querySelectorAll('[data-location-map]')) {
+    if(root.dataset.locationMapBound==='1')continue;
+    root.dataset.locationMapBound='1';
     const form = root.closest('form');
     const lat = form?.elements.namedItem('public_profile[latitude]');
     const lon = form?.elements.namedItem('public_profile[longitude]');
@@ -28,4 +31,7 @@
     root.querySelector('button').addEventListener('click',show);
     for(const field of [lat,lon]) field?.addEventListener('input',()=>{frame.hidden=true;frame.removeAttribute('src');status.textContent='برای نمایش موقعیت جدید، دکمه نقشه را بزنید.';});
   }
+  }
+  window.queueLocationMapEnhance=enhance;
+  enhance();
 })();

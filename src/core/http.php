@@ -22,6 +22,7 @@ function partialRoute(): ?string {
         'manage-bookings' => $header==='manager-workspace' ? $route : null,
         'reception' => $header==='reception-workspace' ? $route : null,
         'users' => $header==='users-workspace' ? $route : null,
+        'reports' => $header==='reports-workspace' ? $route : null,
         default => null,
     };
 }

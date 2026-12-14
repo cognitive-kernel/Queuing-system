@@ -25,4 +25,4 @@
  require __DIR__.'/partials/reception.php';
  require __DIR__.'/partials/booking-notifications.php';
 
-</div>
+ echo '</div>';

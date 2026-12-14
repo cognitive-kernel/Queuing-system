@@ -24,6 +24,12 @@ declare(strict_types=1);
   $repository=new \Queue\Repository\BookingRepository($database);
   $choice=$repository->selectedService($serviceId,$providerId,$org);
   $freeService=$choice!==null && (int)$choice['fee_irr']===0;
+  // In AJAX mode never create a payment hold or redirect to a gateway.
+  // The client-side free marker is only a hint; authoritative price and policy
+  // are always checked on the server immediately before the booking service.
+  if(partialRoute()==='reserve' && $policy['mode']!=='free' && !$freeService){
+      abort(409,'تعرفه تغییر کرده است؛ برای پرداخت، وضعیت رزرو را دوباره بررسی کنید.');
+  }
   if($policy['mode']!=='free' && !$freeService){
       if(config('PAYMENT_ENABLED','0')!=='1')abort(503,'پرداخت آنلاین هنوز فعال نیست.');
       $callback=config('PAYMENT_CALLBACK_URL');
@@ -34,4 +40,14 @@ declare(strict_types=1);
       redirect($checkout->start($token,(int)$u['id'],$callback));
   }
   $ref=createBooking($org,$date,$time,(int)$u['id'],$serviceId,$providerId,$resourceId);
+  if(partialRoute()==='reserve'){
+      header('Content-Type: application/json; charset=utf-8');
+      header('Cache-Control: no-store');
+      echo json_encode([
+          'reference'=>$ref,
+          'message'=>'نوبت ثبت شد. کد رهگیری: '.$ref.' (این ثبت به معنی پرداخت هزینه نیست.)',
+          'dashboard'=>route('dashboard')
+      ],JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+      exit;
+  }
    flash('ok','نوبت ثبت شد. کد رهگیری: '.$ref.' (این ثبت به معنی پرداخت هزینه نیست.)');redirect(route('dashboard'));

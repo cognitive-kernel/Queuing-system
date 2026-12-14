@@ -17,6 +17,7 @@
  require __DIR__.'/partials/operator-roles.php';
  require __DIR__.'/partials/reception-accounts.php';
  require __DIR__.'/partials/bank-statement-import.php';
+ require __DIR__.'/partials/statement-disputes.php';
  require __DIR__.'/partials/manual-receipt-reviews.php';
  require __DIR__.'/partials/manual-receipt-corrections.php';
  require __DIR__.'/partials/reception.php';

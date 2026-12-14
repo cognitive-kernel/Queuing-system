@@ -51,3 +51,30 @@ function findOrg(int $id): array {
     if (!$o) abort(404,'مجموعه پیدا نشد.');
     return $o;
 }
+
+function canOperateReception(int $org): bool
+{
+    $user=currentUser();
+    if (!$user || (int)$user['must_change_password']) return false;
+    return canManage($org)
+        || hasReceptionOperatorRole($org,(int)$user['id'],'reception')
+        || hasReceptionOperatorRole($org,(int)$user['id'],'finance');
+}
+function canOperateFinance(int $org): bool
+{
+    $user=currentUser();
+    if (!$user || (int)$user['must_change_password']) return false;
+    return canManage($org) || hasReceptionOperatorRole($org,(int)$user['id'],'finance');
+}
+function requireReception(int $org): array
+{
+    $user=requireUser();
+    if (!canOperateReception($org)) abort(403,'اجازه پذیرش این واحد را ندارید.');
+    return $user;
+}
+function requireFinance(int $org): array
+{
+    $user=requireUser();
+    if (!canOperateFinance($org)) abort(403,'اجازه عملیات مالی این واحد را ندارید.');
+    return $user;
+}

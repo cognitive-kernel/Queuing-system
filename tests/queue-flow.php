@@ -67,7 +67,7 @@ try{
     $repository->transition($org,$tickets[0]['booking'],$user,'serve');
     queueAssert(query('SELECT status FROM queue_tickets WHERE id=?',[$tickets[0]['ticket']])->fetchColumn()==='serving',
         'provider can call and serve next ticket after previous service finishes');
-    queueAssert((int)query("SELECT COUNT(*) FROM queue_events WHERE ticket_id=? AND event_type='serve'",[$tickets[1]['ticket']])->fetchColumn()===1,
+    queueAssert((int)query("SELECT COUNT(*) FROM queue_events WHERE ticket_id=? AND event_type='serve'",[$tickets[0]['ticket']])->fetchColumn()===1,
         'only accepted service transition writes event');
     $crossTenant=false;
     try{$repository->transition($org+100000,$tickets[1]['booking'],$user,'finish');}

@@ -60,6 +60,14 @@ jobs:
       - run: php tests/mysql.php
       - run: php tests/report-finance.php
       - run: php tests/manual-receipt-report.php
+      - name: Validate statement import migration 054 on an existing schema
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only -e "CREATE DATABASE queue_statement_upgrade"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "CREATE TABLE organizations(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE users(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE reception_payment_accounts(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE reception_receipts(id BIGINT UNSIGNED PRIMARY KEY);"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/054_bank_statement_reconciliation.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('reception_statement_imports','reception_statement_lines')")
+          test "$actual" = "2"
+      - run: php tests/bank-statement-import.php
       - name: Validate operator role migration 050 on existing schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/050_reception_finance_roles.sql

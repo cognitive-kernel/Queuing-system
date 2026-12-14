@@ -1,0 +1,141 @@
+<?php
+declare(strict_types=1);
+
+namespace Queue\Service;
+
+use Queue\Infrastructure\Database;
+use DateTimeImmutable;
+use DateTimeZone;
+use Throwable;
+
+/**
+ * Untrusted bank/POS statement CSV ingestion, with strictly exact matching.
+ * A statement is operator-supplied evidence, not proof via a bank API.
+ */
+final class BankStatementImportService
+{
+    private const MAX_BYTES=2097152;
+    private const MAX_LINES=5000;
+
+    public function __construct(private readonly Database $db) {}
+
+    /** @return array{import_id:int,inserted:int,matched:int,ambiguous:int,unmatched:int} */
+    public function ingest(int $org,int $account,string $content,string $source): array
+    {
+        $manager=\requireManage($org);
+        if($account<1 || !is_string($source) || trim($source)==='' || strlen($source)>128 ||
+            !preg_match('//u',$source) || $content==='' || strlen($content)>self::MAX_BYTES ||
+            str_contains($content,"\0")) {
+            \abort(422,'فایل صورت‌حساب یا نام منبع معتبر نیست.');
+        }
+        // RFC-4180 compatible CSV with a fixed, documented 4-column header.
+        // No network access, no XLS macros, no bank-specific reinterpretation.
+        $stream=fopen('php://temp/maxmemory:2097152','w+');
+        if($stream===false) \abort(500,'خطا در خواندن صورت‌حساب.');
+        fwrite($stream,preg_replace('/^\xEF\xBB\xBF/','',$content));
+        rewind($stream);
+        $records=[];
+        try {
+            $header=fgetcsv($stream,0,',','"','');
+            if($header!==['external_id','amount_irr','posted_at','description']) {
+                \abort(422,'ستون‌های CSV باید external_id,amount_irr,posted_at,description باشند.');
+            }
+            $line=1;
+            while(($columns=fgetcsv($stream,0,',','"',''))!==false) {
+                if($columns===[null]) continue;
+                $line++;
+                if($line>self::MAX_LINES+1 || count($columns)!==4) \abort(422,'تعداد یا ساختار ردیف‌ها معتبر نیست.');
+                [$external,$value,$posted,$description]=$columns;
+                if(!is_string($external) || !preg_match('/^[A-Za-z0-9._:\/-]{1,128}$/D',$external)
+                   || !preg_match('/^[1-9][0-9]{0,15}$/D',(string)$value)
+                   || !is_string($description) || strlen($description)>500 || !preg_match('//u',$description)
+                   || !is_string($posted) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$posted)) {
+                    \abort(422,'داده یکی از سطرهای صورت‌حساب معتبر نیست.');
+                }
+                $dt=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$posted,new DateTimeZone('UTC'));
+                if($dt===false || $dt->format('Y-m-d H:i:s')!==$posted) \abort(422,'تاریخ UTC معتبر نیست.');
+                if(isset($records[$external])) \abort(422,'شناسه تراکنش در فایل تکراری است.');
+                $records[$external]=[$line,$external,(int)$value,$posted,$description];
+            }
+            if(!$records) \abort(422,'فایل صورت‌حساب بدون تراکنش است.');
+        }finally{
+            fclose($stream);
+        }
+
+        $pdo=$this->db->connection();
+        $pdo->beginTransaction();
+        try{
+            if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
+                \abort(404,'واحد وجود ندارد.');
+            $accountRow=$this->db->query(
+                "SELECT id,method FROM reception_payment_accounts WHERE id=? AND organization_id=? FOR UPDATE",
+                [$account,$org]
+            )->fetch();
+            if(!$accountRow) \abort(404,'حساب مقصد برای این واحد یافت نشد.');
+            // Fail the whole batch on an existing external identifier, including
+            // different file hashes. No skipping or silent reassignment.
+            foreach($records as $record){
+                if($this->db->query('SELECT id FROM reception_statement_lines WHERE account_id=? AND external_id=?',
+                    [$account,$record[1]])->fetchColumn()!==false) \abort(409,'شناسه تراکنش قبلاً وارد شده است.');
+            }
+            $sha=hash('sha256',$content);
+            if($this->db->query('SELECT id FROM reception_statement_imports WHERE organization_id=? AND account_id=? AND file_sha256=?',
+                [$org,$account,$sha])->fetchColumn()!==false) \abort(409,'این فایل قبلاً وارد شده است.');
+            $this->db->query(
+                'INSERT INTO reception_statement_imports(organization_id,account_id,source_label,file_sha256,line_count,imported_by) VALUES(?,?,?,?,?,?)',
+                [$org,$account,trim($source),$sha,count($records),$manager['id']]
+            );
+            $import=(int)$pdo->lastInsertId();
+            $stats=['import_id'=>$import,'inserted'=>0,'matched'=>0,'ambiguous'=>0,'unmatched'=>0];
+            foreach($records as $record){
+                [$lineNo,$reference,$amount,$posted,$description]=$record;
+                // Exact account, method, transaction reference and amount.
+                // A manual receipt already corrected or rejected must not match.
+                $candidates=$this->db->query(
+                    "SELECT r.id FROM reception_receipts r
+                     JOIN bookings b ON b.id=r.booking_id
+                     JOIN slots s ON s.id=b.slot_id
+                     LEFT JOIN reception_receipt_reviews v ON v.receipt_id=r.id
+                     WHERE s.organization_id=? AND r.account_id=? AND r.method=?
+                       AND r.transaction_reference=? AND r.amount_irr=?
+                       AND (v.decision IS NULL OR v.decision='accepted')
+                       AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
+                       AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.receipt_id=r.id)
+                     LIMIT 2",[$org,$account,$accountRow['method'],$reference,$amount]
+                )->fetchAll();
+                $status=count($candidates)>1?'ambiguous':'unmatched';
+                $receipt=count($candidates)===1?(int)$candidates[0]['id']:null;
+                if($receipt!==null)$status='matched';
+                $this->db->query(
+                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,match_status,matched_by,matched_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                    [$import,$account,$lineNo,$reference,$amount,$posted,$description,$receipt,$status,
+                     $receipt===null?null:$manager['id'],$receipt===null?null:gmdate('Y-m-d H:i:s')]
+                );
+                $stats['inserted']++;
+                $stats[$status]++;
+            }
+            \audit('reception.statement_import',$org,['import_id'=>$import,'account_id'=>$account,
+                'inserted'=>$stats['inserted'],'matched'=>$stats['matched'],'ambiguous'=>$stats['ambiguous']]);
+            $pdo->commit();
+            return $stats;
+        }catch(Throwable $e){
+            if($pdo->inTransaction())$pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    public function lines(int $org,int $limit=100): array
+    {
+        \requireManage($org);
+        $limit=max(1,min(250,$limit));
+        return $this->db->query(
+            "SELECT x.id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,
+                    a.label AS account_label,i.source_label,i.imported_at
+             FROM reception_statement_lines x
+             JOIN reception_statement_imports i ON i.id=x.import_id
+             JOIN reception_payment_accounts a ON a.id=x.account_id
+             WHERE i.organization_id=? AND a.organization_id=?
+             ORDER BY x.id DESC LIMIT ".$limit,[$org,$org]
+        )->fetchAll();
+    }
+}

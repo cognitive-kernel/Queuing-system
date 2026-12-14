@@ -61,6 +61,22 @@ function manageBooking(int $org): void {
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
   }
+  if ($action==='statement_import') {
+   checkCsrf();
+   $account=filter_var($_POST['account_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+   $upload=$_FILES['statement_csv']??null;
+   if(!$account || !is_array($upload) || (int)($upload['error']??-1)!==UPLOAD_ERR_OK
+       || !is_uploaded_file((string)($upload['tmp_name']??''))
+       || (int)($upload['size']??0)<1 || (int)($upload['size']??0)>2097152) {
+    abort(422,'فایل CSV معتبر تا سقف دو مگابایت انتخاب کنید.');
+   }
+   $raw=file_get_contents((string)$upload['tmp_name'],false,null,0,2097153);
+   if($raw===false || strlen($raw)>2097152) abort(422,'خطا در خواندن فایل صورت‌حساب.');
+   $result=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(db())))
+       ->ingest($org,(int)$account,$raw,(string)($_POST['source_label']??''));
+   flash('ok','صورت‌حساب ثبت شد: '.(int)$result['inserted'].' ردیف؛ تطبیق قطعی شناسه/مبلغ: '.(int)$result['matched'].'؛ بررسی‌نشده: '.(int)$result['unmatched'].'؛ مبهم: '.(int)$result['ambiguous']);
+   redirect(route('manage-bookings',['org'=>$org]));
+  }
   if ($action==='manual_receipt_review') {
    checkCsrf();
    $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
@@ -145,6 +161,7 @@ function manageBooking(int $org): void {
  $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db()));
  $manualReceipts=$receiptCorrections->history($org);
  $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(db())))->pending($org);
+ $statementLines=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(db())))->lines($org);
  $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(db()));
  $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(db()));
  foreach($receptionRows as &$entry){

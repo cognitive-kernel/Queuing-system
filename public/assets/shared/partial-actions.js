@@ -22,7 +22,9 @@ function initialize(config){
   if(u.origin!==location.origin||u.searchParams.get('route')!==config.route)return null;
   // CSV downloads, receipts and external navigation must use the browser.
   if((config.blockedQueryKeys||[]).some(key=>u.searchParams.has(key)))return null;
-  if((config.route==='reception' || config.route==='reports')&&
+  if(config.route==='reception'&&
+    u.searchParams.get('org')!==root.dataset.org)return null;
+  if(config.route==='reports'&&
     (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }

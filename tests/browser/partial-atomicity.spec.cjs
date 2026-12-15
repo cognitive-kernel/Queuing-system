@@ -125,3 +125,76 @@ test('cross-organization partial response cannot replace report regions or navig
   document.querySelector('[data-ajax-region="report-results"]')===window.initialResult &&
   document.getElementById('unrelated')===window.initialUnrelated)).toBe(true);
 });
+
+
+test('unknown manager POST stays on the same document without even sending a mutation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+
+  '<div id="manage-workspace" data-org="2"><section data-ajax-region="profile-form">'+
+  '<form method="post" action="/?route=manage&org=2">'+
+  '<input name="action" value="unknown_mutation"><button type="submit">ثبت نامعتبر</button>'+
+  '</form></section></div></body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialPanel=document.querySelector('[data-ajax-region="profile-form"]');
+  window.initialUnrelated=document.getElementById('unrelated');
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.evaluate(()=>window.queuePartialActions({
+  root:'manage-workspace',route:'manage',
+  regions:['profile-form'],actionRegions:{profile:['profile-form']}
+ }));
+ let mutations=0;
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='manage')return route.continue();
+  mutations++;
+  return route.fulfill({status:500,body:'unexpected navigation'});
+ });
+ await page.getByRole('button',{name:'ثبت نامعتبر'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('عملیات برای به‌روزرسانی جزئی مجاز نیست');
+ expect(mutations).toBe(0);
+ expect(page.url()).toContain('route=manage&org=2');
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.querySelector('[data-ajax-region="profile-form"]')===window.initialPanel &&
+  document.getElementById('unrelated')===window.initialUnrelated)).toBe(true);
+});
+
+test('export form uses native GET download, not JSON fragment navigation or page reload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reports&org=2'));
+ await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+
+  '<div id="reports-workspace" data-org="2">'+
+  '<section data-ajax-region="report-filter"><form method="get" action="/?route=reports&org=2">'+
+  '<button type="submit" name="format" value="csv">دریافت CSV</button>'+
+  '</form></section><section data-ajax-region="report-results">گزارش اولیه</section></div>'+
+  '</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialResult=document.querySelector('[data-ajax-region="report-results"]');
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.evaluate(()=>window.queuePartialActions({
+  root:'reports-workspace',route:'reports',
+  regions:['report-filter','report-results'],blockedQueryKeys:['format']
+ }));
+ let requestHeaders=null;
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='reports')return route.continue();
+  requestHeaders=route.request().headers();
+  return route.fulfill({status:200,headers:{
+   'Content-Type':'text/csv; charset=utf-8',
+   'Content-Disposition':'attachment; filename="report.csv"'
+  },body:'id,amount\\n1,200\\n'});
+ });
+ const [download]=await Promise.all([
+  page.waitForEvent('download'),
+  page.getByRole('button',{name:'دریافت CSV'}).click()
+ ]);
+ expect(download.suggestedFilename()).toBe('report.csv');
+ expect(requestHeaders).not.toBeNull();
+ expect(requestHeaders['x-queue-partial']).toBeUndefined();
+ expect(page.url()).toContain('route=reports&org=2');
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.querySelector('[data-ajax-region="report-results"]')===window.initialResult)).toBe(true);
+});

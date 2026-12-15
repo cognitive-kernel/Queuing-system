@@ -107,6 +107,25 @@ assert.ok(layout.includes('/assets/modules/identity/js/identity.js'),
 assert.ok(!layout.includes('/assets/shared/js/'+'identity-forms.js'),
  'Layout must not reference the removed shared identity script');
 
+// M15 removed four route adapters; their PSR-4 owners now dispatch directly.
+for(const [route,owner] of [
+ ['home','M01'],['logout','M02'],['reports','M14'],['manage-bookings','M06']
+]){
+ const oldPath='src/pages/'+route+'.php';
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),oldPath+' must stay removed');
+ assert.ok(!byPath.has(oldPath),oldPath+' must not remain in ownership manifest');
+ const className=route.split('-').map(x=>x[0].toUpperCase()+x.slice(1)).join('')+'Controller';
+ const psr4='src/Application/Controller/'+className+'.php';
+ assert.equal(byPath.get(psr4)?.owner,owner,psr4+' must keep its module owner');
+ const code=fs.readFileSync(path.join(root,psr4),'utf8');
+ assert.match(code,new RegExp('final class '+className+' implements Controller'),psr4+' must stay namespaced');
+ assert.ok(!code.includes('/pages/'+route+'.php'),psr4+' cannot delegate to removed adapter');
+}
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/HomeController.php'),'utf8'),/publicOrganizations\(\)/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/LogoutController.php'),'utf8'),/session_regenerate_id\(true\)/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/reportPage\(/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8'),/manageBooking\(/);
+
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');

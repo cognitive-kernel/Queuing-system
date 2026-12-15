@@ -1,5 +1,11 @@
 # ماژول‌بندی دارایی‌ها و تعاملات بدون رفرش — ۱۴ دسامبر ۲۰۲۶
 
+## کنترل ساختار دارایی پس از مهاجرت Route Adapterها — ۱۵ دسامبر ۲۰۲۶
+
+چهار adapter مربوط به home/logout/reports/manage-bookings صرفاً PHP بودند؛ **هیچ فایل CSS یا JS جابه‌جا یا ویرایش نشد**. ۳۶ فایل دارایی همگی مالکیت صریح در manifest دارند و `tests/asset-layout.cjs` در CI ساختار `public/assets/modules/<module>/{css,js}` و shared را enforce می‌کند. تغییرات آینده ماژولی باید دارایی خود را زیر پوشه همان ماژول نگه دارد. هر عملیات محلی مثل دکمه، فرم، فیلتر و تأیید نباید document کامل را reload کند؛ آزمون UI و Issue #33 در backlog باقی هستند.
+
+
+
 ## آخرین مهاجرت دارایی M02 — ۱۵ دسامبر ۲۰۲۶
 
 اسکریپت اختصاصی فرم‌های `otp`/`reset` از `public/assets/shared/js/identity-forms.js` به `public/assets/modules/identity/js/identity.js` با مالک `M02` انتقال یافت؛ محتوا و رفتار بدون تغییر باقی ماند. `src/views/layout.php` فقط برای دو route مربوط، فایل جدید را می‌خواند. `tests/asset-layout.cjs`، `tests/module-ownership.cjs`، `tests/ajax-identity.cjs` و `tests/browser/identity-flow-partial.spec.cjs` مسیر جدید و حذف مسیر قدیم را بررسی می‌کنند. فایل CSS اختصاصی جدیدی لازم نبود؛ کلاس‌های عمومی از `public/assets/shared/css/base.css` استفاده می‌کنند. تمام صفحات آینده باید `public/assets/modules/<module>/{css,js}` را برای دارایی مخصوص خود و `shared` را فقط برای کد واقعاً مشترک استفاده کنند. دکمه‌ها و عملیات محلی بدون رفرش کل صفحه فقط پنل مرتبط را با AJAX به‌روز کنند.

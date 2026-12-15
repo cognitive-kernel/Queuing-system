@@ -1,5 +1,13 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## برش جاری M15 — حذف چهار Route Adapter و تثبیت کنترلرهای PSR-4 (۱۵ دسامبر ۲۰۲۶)
+
+این بخش نسبت به baselineهای پایین‌تر جدیدتر است. چهار واسط **`src/pages/{home,logout,reports,manage-bookings}.php`** حذف شدند. `HomeController` اکنون مستقیماً دایرکتوری عمومی را از repository به view موجود می‌سپارد؛ `LogoutController` الزام POST و پاک‌سازی نشست/تجدید session ID را انجام می‌دهد؛ `ReportsController` و `ManageBookingsController` مسیرهای تابعی فعلی را با همان org به‌صورت مستقیم فراخوانی می‌کنند. Router، Middleware CSRF، URLها و قرارداد `data-ajax-region` تغییر نکرده‌اند. تست جدید **`tests/route-controller-contracts.php`** در workflow CI، خروجی home، اعتبارسنجی روش logout و مجوز GET/POST Router، org scope و حفظ session را مستقل از بانک و شبکه کنترل می‌کند. `tests/module-ownership.cjs` احیای چهار واسط و تداخل مالکیت را ممنوع می‌کند.
+
+**Inventory جدید:** `src` شامل **۲۲۷ فایل PHP** (۷۳ PSR-4، ۱۵۴ خارج Application) و **۳۶ CSS/JS**؛ `docs/M15_FILE_OWNERSHIP.json` شامل **۲۶۳ ورودی** (۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۸۰ migration-review**). M15 **۴۴٪ تخمینی**، کل حدود **۴۸٪ تخمینی**، بدون اعلام پذیرش کامل A01–A08. هنوز ۵ P0 + ۱۲ P1 + ۴ P2 و Issue #33 باز هستند. هیچ Migration، تغییر Schema، تغییر مالی، CSS/JS یا UX در این برش وجود ندارد. کلیک/فرم/فیلترهای محلی باید **بدون رفرش کامل و فقط با AJAX برای پنل مرتبط** بمانند؛ CSS/JS اختصاصی باید `public/assets/modules/<module>/{css,js}` باشد. مرز پذیرش، CI کامل روی SHA نهایی و بررسی `main` بعد از Merge است.
+
+
+
 ## برش جاری M15 — ادغام مسیرهای OTP و بازیابی در کنترلرهای PSR-4 (۱۵ دسامبر ۲۰۲۶)
 
 بخش‌های جدید این سند نسبت به baselineهای پایین‌تر جدیدتر هستند. `OtpController` و `ResetController` اکنون خودشان منطق پاسخ GET/POST و نمایش fragment را اجرا می‌کنند؛ واسط‌های `src/controllers/{identity-bootstrap,otp,reset}.php` و `src/pages/{otp,reset}.php` حذف شده‌اند. تنها سرویس عمومی موردنیاز `src/services/otp.php` از `src/bootstrap.php` فراخوانی می‌شود. `tests/identity-controllers.php` بدون بانک و پیامک، جریان GET، CAPTCHA، ورودی نامعتبر، ارسال کد، محدودسازی عملیات و مراحل بازیابی را می‌سنجد؛ `tests/ajax-identity.cjs` و `tests/module-ownership.cjs` مسیرهای جدید را enforce می‌کنند.

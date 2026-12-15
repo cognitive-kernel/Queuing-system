@@ -30,6 +30,7 @@ jobs:
       - run: php tests/core.php
       - run: php tests/otp.php
       - run: php tests/identity-controllers.php
+      - run: php tests/route-controller-contracts.php
       - run: php tests/architecture.php
       - run: node tests/asset-layout.cjs
       - run: node tests/module-ownership.cjs

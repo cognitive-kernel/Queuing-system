@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## شواهد جدید محدود M15 — ۱۵ دسامبر ۲۰۲۶
+
+در این PR، چهار Route Adapter حذف و مسیرهای home/logout/reports/manage-bookings به کنترلرهای PSR-4 مستقیم منتقل شدند. شواهد قابل اجرا: `tests/route-controller-contracts.php` برای نمایش home، Method Gate، نشست logout، org scope گزارش و مدیریت؛ `tests/module-ownership.cjs` برای منع بازگشت adapterها؛ تست‌های AJAX/مرورگر کنونی برای برخی تعاملات. **این شواهد به معنی بسته‌شدن هیچ معیار نهایی M15-A01–A08 نیستند**؛ الزام all-button AJAX، ممیزی امنیتی، تست چندسازمانی و محیط بانکی/پیامکی واقعی هنوز باز است. نتیجه CI/ادغام نهایی این برش باید با SHA در GitHub بررسی شود.
+
+
+
 ## M15/M02 incremental evidence — ۱۵ دسامبر ۲۰۲۶
 
 **شواهد جدید در کد (نه پذیرش نهایی):** دو کنترلر OTP/بازیابی در PSR-4 درخواست را بی‌واسطه اجرا می‌کنند؛ پنج adapter حذف، JavaScript هویت زیر `public/assets/modules/identity/js/identity.js` ثبت مالک شد. `tests/identity-controllers.php` به CI اضافه شده تا GET/POST، خطای ۴۲۲، CAPTCHA، ارسال کد، فرم reset و سرویس SMS غیرفعال را بدون شبکه بسنجد. `tests/ajax-identity.cjs` و `tests/browser/identity-flow-partial.spec.cjs` مسیر AJAX جزئی و نبود reload کامل در سناریوهای مشخص را بررسی می‌کنند. **نیازمند شواهد بیشتر:** OTP/Turnstile/SMS واقعی، نشست و نقش‌های مختلف، امنیت مستقل، all-module no-reload Issue #33 و M15-A01–A08. از سبزشدن CI به‌تنهایی تکمیل نهایی را نتیجه نگیرید. نتیجه واقعی CI برش و ادغام پس از تحقق جداگانه بررسی شود.

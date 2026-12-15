@@ -86,3 +86,43 @@ test('booking day filter only updates date and slots, preserves other panels and
  expect(page.url()).toContain('org=2');
  expect(await page.evaluate(()=>document===window.originalDocument)).toBe(true);
 });
+
+test('queue position refresh updates only customer booking region, not payments or document',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ const frame=(ahead)=>`<div id="dashboard-workspace" data-partial-root>
+ <div data-ajax-region="customer-bookings" tabindex="-1">
+ <button type="button" data-queue-refresh>به‌روزرسانی وضعیت صف</button>
+ <span data-queue-refresh-status role="status"></span>
+ <p data-ahead>تعداد نفرات جلوتر: ${ahead}</p></div>
+ <div data-ajax-region="customer-payments" tabindex="-1"><p>پرداخت ثابت</p></div></div>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">پروفایل ثابت</p>'+frame(3)+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.other=document.querySelector('#unrelated');
+  window.payment=document.querySelector('[data-ajax-region="customer-payments"]');
+ });
+ let fail=false;const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='dashboard')return route.continue();
+  requests.push({method:req.method(),headers:req.headers(),navigation:req.isNavigationRequest()});
+  if(fail)return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'ارتباط صف برقرار نیست.'})});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:frame(1)})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
+ await expect(page.locator('[data-ahead]')).toHaveText('تعداد نفرات جلوتر: 1');
+ await expect(page.locator('[data-ajax-region="customer-bookings"]')).toBeFocused();
+ expect(requests.map(r=>r.method)).toEqual(['GET']);
+ expect(requests[0].headers['x-queue-partial']).toBe('dashboard-workspace');
+ expect(requests[0].navigation).toBe(false);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+    document.querySelector('#unrelated')===window.other &&
+    document.querySelector('[data-ajax-region="customer-payments"]')===window.payment)).toBe(true);
+ fail=true;
+ await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
+ await expect(page.locator('[data-queue-refresh-status]')).toHaveText('ارتباط صف برقرار نیست.');
+ await expect(page.locator('[data-ahead]')).toHaveText('تعداد نفرات جلوتر: 1');
+ expect(requests.map(r=>r.method)).toEqual(['GET','GET']);
+ expect(await page.evaluate(()=>document===window.initialDocument)).toBe(true);
+});

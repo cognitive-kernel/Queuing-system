@@ -18,6 +18,46 @@ function boot(){
   if(u.origin!==location.origin||!allowed.includes(u.searchParams.get('route')))return null;
   return u;
  }
+ root.addEventListener('click',async event=>{
+  const button=event.target.closest?.('[data-queue-refresh]');
+  if(!button||!root.contains(button))return;
+  event.preventDefault();
+  if(busy)return;
+  busy=true;
+  const previousDisabled=button.disabled;
+  button.disabled=true;
+  const state=root.querySelector('[data-queue-refresh-status]');
+  if(state)state.textContent='در حال دریافت وضعیت صف…';
+  try{
+   const url=localUrl(location.href,['dashboard']);
+   if(!url)throw new Error('آدرس داشبورد نامعتبر است.');
+   const response=await fetch(url,{
+    method:'GET',credentials:'same-origin',cache:'no-store',
+    headers:{'X-Queue-Partial':'dashboard-workspace','Accept':'application/json'}
+   });
+   if(!(response.headers.get('content-type')||'').includes('application/json'))
+    throw new Error('پاسخ سرور نامعتبر است.');
+   const data=await response.json();
+   if(!response.ok||data.error||typeof data.html!=='string')
+    throw new Error(data.error||'وضعیت صف دریافت نشد.');
+   const doc=new DOMParser().parseFromString(data.html,'text/html');
+   const fresh=doc.querySelector('#dashboard-workspace [data-ajax-region="customer-bookings"]');
+   const current=root.querySelector('[data-ajax-region="customer-bookings"]');
+   if(!fresh||!current)throw new Error('ساختار جدید صف نامعتبر است.');
+   current.replaceWith(document.importNode(fresh,true));
+   window.queueEnhance?.(root);
+   const target=root.querySelector('[data-ajax-region="customer-bookings"]');
+   target?.focus?.({preventScroll:true});
+   const nextStatus=root.querySelector('[data-queue-refresh-status]');
+   if(nextStatus)nextStatus.textContent='وضعیت صف به‌روزرسانی شد.';
+  }catch(error){
+   if(state?.isConnected)state.textContent=error.message||'خطا در دریافت وضعیت صف.';
+   else notice(error.message||'خطا در دریافت وضعیت صف.',true);
+  }finally{
+   if(button.isConnected)button.disabled=previousDisabled;
+   busy=false;
+  }
+ });
  root.addEventListener('submit',async event=>{
   const form=event.target;
   if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;

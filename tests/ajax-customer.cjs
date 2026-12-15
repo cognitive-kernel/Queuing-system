@@ -14,8 +14,8 @@ assert.match(dashboard,/id="dashboard-workspace"/);
 for(const name of ['customer-bookings','customer-payments'])
  assert.ok(dashboard.includes('data-ajax-region="'+name+'"'),name);
 assert.match(dashboard,/route\('cancel'\)/,'cancel form must target existing protected endpoint');
-const cancel=read('src/pages/cancel.php');
-assert.ok(cancel.indexOf('checkCsrf();')>cancel.indexOf('$u = requireUser();'),'CSRF is validated');
+const cancel=read('src/Application/Controller/CancelController.php');
+assert.ok(cancel.indexOf('checkCsrf();')>cancel.indexOf('$u = \\requireUser();'),'CSRF is validated');
 assert.ok(cancel.indexOf('checkCsrf();')<cancel.indexOf('cancelCustomerBooking('),'CSRF before mutation');
 assert.match(cancel,/cancelCustomerBooking\(/,'preserve transactional mutation');
 const client=read('public/assets/modules/dashboard/js/dashboard.js');

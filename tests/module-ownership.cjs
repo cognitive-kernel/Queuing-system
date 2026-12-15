@@ -142,6 +142,18 @@ assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/AccountC
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/UsersController.php'),'utf8'),
  /toggleDirectoryUser\(/,'User state change must use repository guard');
 
+// M05 customer cancellation must never be routed through a stale PHP page adapter.
+const cancelledLegacy='src/pages/cancel.php';
+assert.ok(!fs.existsSync(path.join(root,cancelledLegacy)),'Cancellation page adapter must remain removed');
+assert.ok(!byPath.has(cancelledLegacy),'Cancellation adapter must not be in ownership manifest');
+const cancellationClass='src/Application/Controller/CancelController.php';
+assert.equal(byPath.get(cancellationClass)?.owner,'M05','CancelController must belong to M05');
+const cancelSource=fs.readFileSync(path.join(root,cancellationClass),'utf8');
+assert.match(cancelSource,/implements Controller/,'Cancellation entrypoint must remain PSR-4');
+assert.doesNotMatch(cancelSource,/\/pages\/cancel\.php/,'Cancellation cannot delegate to removed adapter');
+assert.match(cancelSource,/checkCsrf\(\)/,'Cancellation must retain CSRF protection');
+assert.match(cancelSource,/cancelCustomerBooking\(/,'Cancellation must retain guarded service');
+
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');

@@ -1,5 +1,13 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## برش جاری M15 — لغو نوبت مشتری بدون واسط Legacy (۱۵ دسامبر ۲۰۲۶)
+
+`src/pages/cancel.php` حذف و منطق آن مستقیم به کنترلر PSR-4 با مالک M05 یعنی `src/Application/Controller/CancelController.php` منتقل شد. الزام POST، احراز کاربر، CSRF، rate-limit، پاس‌دادن `booking_id` همراه شناسه مشتری به سرویس تراکنشی لغو، flash و redirect به dashboard حفظ شده‌اند. فرم‌های داشبورد و `public/assets/modules/dashboard/js/dashboard.js` تغییر نکرده‌اند؛ لایه AJAX فعلی کماکان فقط `customer-bookings` و `customer-payments` را پس از ثبت لغو به‌روزرسانی می‌کند؛ full-page reload برای عملیات محلی مجاز نیست. `tests/cancel-controller-contracts.php` به CI افزوده و `tests/ajax-customer.cjs` و `tests/module-ownership.cjs` به کنترلر مستقیم متصل شدند.
+
+**Inventory این برش:** **۲۲۴** PHP در `src` (۷۳ PSR-4)، **۳۶** CSS/JS ماژولی یا مشترک، **۲۶۰** مدخل مالکیت (۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۷۷ migration-review**). DB Migration/Schema در این برش لازم نبود؛ تغییر مالی واقعی انجام نشده است. M15 همچنان **۴۴٪** تخمینی و کل **۴۸٪** تخمینی؛ ۵ P0 + ۱۲ P1 + ۴ P2 و Issue #33 و معیارهای پذیرش A01–A08 باز هستند. تأیید CI و merge باید با SHA نهایی صورت گیرد.
+
+
+
 ## برش جاری M15 — کنترلر مستقیم حساب/کاربران و راه‌اندازی مطمئن AJAX کاربران (۱۵ دسامبر ۲۰۲۶)
 
 این بخش نسبت به snapshotهای پایین‌تر جدیدتر است. منطق `src/pages/account.php` و `src/pages/users.php` بی‌واسطه به `src/Application/Controller/AccountController.php` (M02) و `UsersController.php` (M01) منتقل و دو فایل route-adapter حذف شدند. دریافت GET، محافظت CSRF تغییر رمز، rate-limit، تطبیق رمز فعلی، بررسی طول رمز، compare-and-swap تغییر رمز، تجدید نشست، ابطال CSRF، ممیزی و redirectها حفظ شده‌اند. مدیریت کاربران همچنان superadmin-only بوده و تغییر حساب مدیرکل ممنوع است؛ Repository تغییر وضعیت همچنان `session_version` را افزایش می‌دهد.

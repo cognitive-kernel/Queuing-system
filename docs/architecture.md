@@ -1,5 +1,11 @@
 # Architecture
 
+## Identity controllers and assets (M15 incremental cleanup, 2026-12-15)
+
+OTP and password recovery no longer use `src/pages/{otp,reset}.php` or `src/controllers/{otp,reset,identity-bootstrap}.php`. The PSR-4 `Queue\\Controller\\OtpController` and `ResetController` own GET/POST handling directly; `src/bootstrap.php` loads the remaining global OTP service, pending a future DI migration. The identity-only browser asset is now `public/assets/modules/identity/js/identity.js`, only loaded on the OTP/reset routes. `tests/identity-controllers.php` verifies request and fragment behavior without a database or SMS provider; Playwright continues to protect document identity, CAPTCHA handling and scoped form changes. Existing shared CSS remains for shared visual rules; no new module-specific CSS was necessary. This does not constitute a complete migration of the other 84 Legacy files.
+
+
+
 The sole web front controller is `public/index.php`. HTTP session and security bootstrap live in `src/bootstrap.php`, while the shared web/CLI composition root is `src/core/init.php`. The explicit routing allowlist lives in `src/core/routes.php` and is resolved by the namespaced router. Only `src/autoload.php` and `src/bootstrap.php` remain as direct PHP entrypoints below `src/`.
 
 Page handlers in `src/pages/` still render server-side views in `src/views/`. Namespaced domain/application services and repositories live under `src/Application/`. Other repositories, services and legacy controllers have declared owners and lifecycle states in `docs/M15_FILE_OWNERSHIP.json`; this remains an incremental modularization, not complete dependency-injected MVC.

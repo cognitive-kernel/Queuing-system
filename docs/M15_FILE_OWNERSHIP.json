@@ -70,6 +70,12 @@
       "state": "modular"
     },
     {
+      "path": "public/assets/modules/identity/js/identity.js",
+      "owner": "M02",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
       "path": "public/assets/modules/manage-bookings/css/manage-bookings.css",
       "owner": "M06",
       "layer": "module-css-asset",
@@ -185,12 +191,6 @@
     },
     {
       "path": "public/assets/shared/js/datepicker.js",
-      "owner": "foundation",
-      "layer": "shared-asset",
-      "state": "modular"
-    },
-    {
-      "path": "public/assets/shared/js/identity-forms.js",
       "owner": "foundation",
       "layer": "shared-asset",
       "state": "modular"

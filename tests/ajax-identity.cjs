@@ -7,8 +7,8 @@ const {execFileSync}=require('node:child_process');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-new vm.Script(read('public/assets/shared/js/identity-forms.js'),{filename:'identity-forms.js'});
-const client=read('public/assets/shared/js/identity-forms.js');
+new vm.Script(read('public/assets/modules/identity/js/identity.js'),{filename:'identity.js'});
+const client=read('public/assets/modules/identity/js/identity.js');
 for(const snippet of ["'otp','reset'","'X-Queue-Partial':'identity-workspace'","new FormData(form)","if(busy)return","identity-form","'GET'","'POST'","window.location.assign","committed||disabled[i]","resetCaptcha()"])
  assert.ok(client.includes(snippet),'missing guarded identity behavior '+snippet);
 assert.doesNotMatch(client,/location\.reload\s*\(/);
@@ -25,11 +25,15 @@ for(const p of ['src/views/otp.php','src/views/reset.php']){
 }
 assert.match(read('src/views/layout.php'),/identity-forms\.js/);
 assert.match(read('public/index.php'),/'book','reset','reception'/);
-const otp=read('src/controllers/otp.php');
-const reset=read('src/controllers/reset.php');
+const otp=read('src/Application/Controller/OtpController.php');
+const reset=read('src/Application/Controller/ResetController.php');
+assert.match(otp,/class OtpController implements Controller/);
+assert.match(reset,/class ResetController implements Controller/);
+assert.doesNotMatch(otp,/\/pages\/otp\.php/,'OTP controller must not include legacy route adapter');
+assert.doesNotMatch(reset,/\/pages\/reset\.php/,'Recovery controller must not include legacy route adapter');
 assert.match(otp,/checkChallenge\(\)/);
 assert.match(reset,/checkChallenge\(\)/);
-assert.match(reset,/in_array\(\$_POST\['action'\]\?\?null,\['send','reset'\],true\)/,'explicit action allowlist before verification');
+assert.match(reset,/in_array\(\$_POST\['action'\]\s*\?\?\s*null,\s*\['send',\s*'reset'\],\s*true\)/,'explicit action allowlist before verification');
 assert.match(reset,/verifyOtp\(/);
 assert.match(reset,/session_regenerate_id\(true\)/);
 assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method === 'POST'\)[\s\S]*?checkCsrf\(\)/);

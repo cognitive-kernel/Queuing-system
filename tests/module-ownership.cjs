@@ -57,7 +57,6 @@ const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8'
 assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
 assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
 for(const [oldPath,newPath] of [
- ['src/otp.php','src/controllers/identity-bootstrap.php'],
  ['src/reports.php','src/controllers/reports.php'],
  ['src/manage-bookings.php','src/controllers/manage-bookings.php']
 ]){
@@ -66,6 +65,47 @@ for(const [oldPath,newPath] of [
  assert.ok(bootstrap.includes('/'+newPath.slice('src/'.length)),'Bootstrap must load '+newPath);
  assert.ok(byPath.has(newPath),'New controller must have an explicit owner: '+newPath);
 }
+
+// M02 now resolves OTP and recovery directly from PSR-4 controllers.
+for(const legacy of [
+ 'src/otp.php',
+ 'src/controllers/identity-bootstrap.php',
+ 'src/controllers/otp.php',
+ 'src/controllers/reset.php',
+ 'src/pages/otp.php',
+ 'src/pages/reset.php'
+]){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed M02 legacy adapter reappeared: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed M02 adapter has a stale ownership entry: '+legacy);
+}
+assert.match(bootstrap,/require __DIR__\.'\/services\/otp\.php'/,
+ 'SMS/OTP service must remain available to login and registration before dispatch');
+assert.doesNotMatch(bootstrap,/controllers\/identity-bootstrap\.php/,
+ 'Bootstrap must not load a legacy identity controller');
+for(const [file,klass] of [
+ ['src/Application/Controller/OtpController.php','OtpController'],
+ ['src/Application/Controller/ResetController.php','ResetController']
+]){
+ assert.equal(byPath.get(file)?.owner,'M02','Identity controller must belong to M02: '+file);
+ const code=fs.readFileSync(path.join(root,file),'utf8');
+ assert.ok(code.includes('final class '+klass+' implements Controller'),klass+' must be autoloadable');
+ assert.match(code,/checkChallenge\(\)/,klass+' must retain CAPTCHA verification');
+ assert.doesNotMatch(code,/\/pages\/(?:otp|reset)\.php/,
+  klass+' must no longer delegate to an obsolete page adapter');
+}
+
+// Identity actions have one owned module JS asset, never a shared-only script.
+const identityAsset='public/assets/modules/identity/js/identity.js';
+assert.equal(byPath.get(identityAsset)?.owner,'M02','OTP/recovery JS must be owned by identity module');
+assert.equal(byPath.get(identityAsset)?.state,'modular','OTP/recovery JS must be a modular asset');
+assert.ok(fs.existsSync(path.join(root,identityAsset)),'Identity module JS absent');
+assert.ok(!fs.existsSync(path.join(root,'public/assets/shared/js/'+'identity-forms.js')),
+ 'Legacy shared identity JS must not be reintroduced');
+const layout=fs.readFileSync(path.join(root,'src/views/layout.php'),'utf8');
+assert.ok(layout.includes('/assets/modules/identity/js/identity.js'),
+ 'OTP/reset page layout must load its own JS module');
+assert.ok(!layout.includes('/assets/shared/js/'+'identity-forms.js'),
+ 'Layout must not reference the removed shared identity script');
 
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();

@@ -1,5 +1,11 @@
 # وضعیت توسعه و کارهای باقی‌مانده
 
+## وضعیت جاری — انتقال کامل دو کنترلر هویت به PSR-4 (۱۵ دسامبر ۲۰۲۶)
+
+در برش M15 این نوبت، `Queue\\Controller\\OtpController` و `Queue\\Controller\\ResetController` از الگوی adapter/page-function به کنترلر مستقیم تبدیل شدند. پنج فایل واسط `controllers/identity-bootstrap.php`، `controllers/otp.php`، `controllers/reset.php`، `pages/otp.php` و `pages/reset.php` حذف و Bootstrap تنها سرویس SMS/OTP را بارگذاری می‌کند. تست مستقل `tests/identity-controllers.php` به CI افزوده و تست‌های مالکیت/AJAX متناسب اصلاح شدند. خروجی HTML همچنان `identity-workspace`/`identity-form` و همان URL/مسیرهای مجاز است؛ کد JavaScript و CSS تغییر نکرده‌اند؛ محل فایل JS اختصاصی هویت از shared به `public/assets/modules/identity/js/identity.js` منتقل شده و مسیر بارگذاری Layout و تست‌های مرورگر اصلاح شده‌اند. تعداد پرونده‌های M15 `migration-review`: **۸۴** (قبلاً ۸۹). ۲۳۱ فایل PHP، ۳۶ CSS/JS و ۲۶۷ مالکیت ثبت شده است. M15 همچنان ۴۴٪ و کل پروژه تقریباً ۴۸٪ **تخمینی**. پنج P0/دوازده P1/چهار P2 و آزمون سراسری بدون reload (Issue #33) باز هستند. هیچ Migration دیتابیس وجود ندارد. مشاهده CI و merge بعد از وقوع ثبت می‌شود.
+
+
+
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
 
 **این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.

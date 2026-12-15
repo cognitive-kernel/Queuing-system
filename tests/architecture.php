@@ -7,7 +7,8 @@ foreach($views as $name){
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',$source))throw new RuntimeException("Data access in view: ".$name);
 }
 foreach(['admin','account','auth','users','home','dashboard','manage'] as $name){
- $source=file_get_contents($root.'/src/pages/'.$name.'.php');
+ $controllerPath=$name==='home' ? $root.'/src/Application/Controller/HomeController.php' : $root.'/src/pages/'.$name.'.php';
+ $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){

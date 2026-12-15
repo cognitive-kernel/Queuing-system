@@ -52,4 +52,12 @@ const jsDirs=[path.join(root,modules),path.join(root,shared,'js')];
 const jsFiles=[];function addJs(dir){for(const x of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())addJs(p);else if(p.endsWith('.js'))jsFiles.push(p);}}
 for(const d of jsDirs)addJs(d);
 for(const file of jsFiles)assert(!/\blocation\.reload\s*\(/.test(read(path.relative(root,file))),'full reload in '+file);
-console.log('Modular assets, missing paths, and no-full-reload contracts passed ('+found.size+' module files; '+jsFiles.length+' scripts)');
+
+const receiptCss=read('public/assets/modules/receipt/css/receipt.css');
+const receiptView=read('src/views/receipt.php');
+assert.match(receiptCss,/@media print\s*\{/,'receipt chrome is hidden only for print');
+assert.match(receiptCss,/\.page-receipt \.receipt-print-control\s*\{display:none!important\}/,'receipt print action is hidden only when printing');
+assert.doesNotMatch(receiptCss.slice(0,receiptCss.indexOf('@media print')),/display\s*:\s*none\s*!important/i,'receipt button must not be hidden on screen');
+assert.match(receiptView,/class="receipt-print-control"/,'receipt print action is a named module control');
+assert.match(receiptView,/type="button" onclick="window\.print\(\)"/,'print action does not submit form or navigate');
+console.log('Modular assets, receipt print-only visibility, missing paths and no-full-reload contracts passed ('+found.size+' module files; '+jsFiles.length+' scripts)');

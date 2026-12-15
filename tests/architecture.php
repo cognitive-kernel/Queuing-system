@@ -13,6 +13,17 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');
  $css=file_get_contents($path);
+ // @media print remains valid only when all nested selectors are scoped.
+ // This is a deliberately bounded exception: the remainder of the CSS
+ // contract continues to reject global page styling.
+ if($name==='receipt'){
+  if(substr_count($css,'@media print{')!==1)throw new RuntimeException('Receipt print media scope missing');
+  $parts=explode('@media print{',$css,2);
+  if(!str_ends_with(trim($parts[1]),'}'))throw new RuntimeException('Receipt print block malformed');
+  $body=substr(trim($parts[1]),0,-1);
+  // Remove line comments before parsing: they are metadata, not selectors.
+  $css=preg_replace('~/\\*.*?\\*/~s','',$parts[0].$body);
+ }
  foreach(explode('}', $css) as $rule){
   if(trim($rule)==='')continue;
   $selector=explode('{',$rule,2)[0];

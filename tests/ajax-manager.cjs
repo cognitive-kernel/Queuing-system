@@ -20,6 +20,8 @@ assert.match(js,/readJson\(response\)/,'JSON response validation');
 assert.match(js,/data\.set\(submitter\.name,submitter\.value\)/,'multi-action submit buttons retain pressed action');
 assert.match(js,/document\.importNode\(nextList\[0\],true\)/,'validated localized DOM replacement');
 assert.match(js,/if\(!nextList\.length\)/,'incomplete server response is rejected before replacement');
+assert.match(js,/roots\.length!==1/,'duplicate manager workspaces are rejected');
+assert.match(js,/nextRoot\.dataset\.org!==workspace\.dataset\.org/,'cross-tenant manager responses are rejected');
 assert.match(js,/old\.replaceWith/,'only the affected region is replaced');
 assert.doesNotMatch(js,/location\.reload\s*\(/,'no reload of entire page');
 assert.doesNotMatch(js,/workspace\.innerHTML\s*=/,'no wholesale workspace reset');

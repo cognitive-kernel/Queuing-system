@@ -191,3 +191,66 @@ test('queue refresh rejects duplicate bookings fragment and preserves all live p
   document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
   document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
 });
+
+test('dashboard queue refresh rejects cross-organization fragments without DOM changes',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ const frame=org=>'<div id="dashboard-workspace" data-org="'+org+'"><div data-ajax-region="customer-bookings">'+
+ '<button type="button" data-queue-refresh>به‌روزرسانی وضعیت صف</button><span data-queue-refresh-status role="status"></span>'+
+ '<p id="booking-status">صف قبلی</p></div><div data-ajax-region="customer-payments">پرداخت ثابت</div></div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">پروفایل ثابت</p>'+frame('2')+'</body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;window.savedOther=document.getElementById('unrelated');
+  window.savedBookings=document.querySelector('[data-ajax-region="customer-bookings"]');
+  window.savedPayments=document.querySelector('[data-ajax-region="customer-payments"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='dashboard')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:frame('3')})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
+ await expect(page.locator('[data-queue-refresh-status]')).toContainText('مجموعه دیگری');
+ await expect(page.locator('#booking-status')).toHaveText('صف قبلی');
+ expect(requests).toEqual([{method:'GET',navigation:false}]);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedOther &&
+  document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
+  document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
+});
+
+test('dashboard snapshot redirect is rejected without following external target or reloading',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ const frame=dashboardScreen('تأیید','پرداخت ثبت‌شده').replace('data-partial-root','data-partial-root data-org="2"');
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">پروفایل ثابت</p>'+
+  frame.replace('<div data-ajax-region="customer-bookings" tabindex="-1">',
+   '<div data-ajax-region="customer-bookings" tabindex="-1"><button type="button" data-queue-refresh>به‌روزرسانی وضعیت صف</button><span data-queue-refresh-status role="status"></span>')+
+  '</body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;window.savedOther=document.getElementById('unrelated');
+  window.savedBookings=document.querySelector('[data-ajax-region="customer-bookings"]');
+  window.savedPayments=document.querySelector('[data-ajax-region="customer-payments"]');
+ });
+ const external=[];
+ page.on('request',req=>{
+  if(req.url().startsWith('https://other.example/'))external.push(req.url());
+ });
+ let snapshots=0;
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='dashboard')return route.continue();
+  snapshots++;
+  return route.fulfill({status:302,headers:{Location:'https://other.example/collect'},body:''});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
+ await expect(page.locator('[data-queue-refresh-status]')).toContainText('خطا');
+ expect(snapshots).toBe(1);
+ expect(external).toEqual([]);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedOther &&
+  document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
+  document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
+});

@@ -80,5 +80,17 @@ for(const entry of inventory.entries){
  }
 }
 
+// Core initialization is owned by foundation and loaded from a scoped directory.
+const initializer=fs.readFileSync(path.join(root,'src/core/init.php'),'utf8');
+const coreShim=fs.readFileSync(path.join(root,'src/core.php'),'utf8');
+assert.equal(byPath.get('src/core/init.php')?.owner,'foundation','Initializer must have foundation owner');
+assert.equal(byPath.get('src/core/init.php')?.layer,'core-composition-root','Initializer layer must be explicit');
+assert.match(bootstrap,/require __DIR__\.'\/core\/init\.php'/,'Web bootstrap must load scoped initializer directly');
+assert.match(coreShim,/require_once __DIR__\.'\/core\/init\.php'/,'Old CLI entrypoint must delegate without redefining initialization');
+assert.doesNotMatch(coreShim,/require_once __DIR__\.'\/repositories\//,'Legacy shim must not duplicate business dependency wiring');
+for(const part of ['autoload.php','config.php','http.php','identity.php','organization-validity.php','schedule.php','protection.php','audit.php','booking.php']){
+ assert.ok(initializer.includes(part),'Core initializer missing required dependency: '+part);
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

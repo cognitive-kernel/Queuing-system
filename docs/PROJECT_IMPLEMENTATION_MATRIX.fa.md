@@ -1,5 +1,11 @@
 # تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
 
+## گام M15/M05: حذف صفحه واسط لغو (۱۵ دسامبر ۲۰۲۶)
+
+**انجام‌شده:** انتقال کامل `cancel.php` به `CancelController`، حفظ CSRF و احراز مشتری و کنترل روش POST، تست مستقل `tests/cancel-controller-contracts.php`، به‌روزرسانی assertions در `tests/ajax-customer.cjs` و `tests/module-ownership.cjs`. **در جریان:** تحلیل ۷۷ فایل Legacy و آزمون all-buttons AJAX بدون reload. **باز:** معیار M15-A01–A08، امنیت و بانک واقعی، ۵ P0، ۱۲ P1، ۴ P2. M15=۴۴٪ و کل≈۴۸٪ تخمینی. فایل‌های CSS/JS اختصاصی در پوشه `public/assets/modules/<module>/{css,js}` بمانند. جزئیات ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-CANCEL.fa.md`.
+
+
+
 ## بازآرایی M01/M02 زیر چتر M15 — ۱۵ دسامبر ۲۰۲۶
 
 انجام‌شده در این برش: حذف `src/pages/account.php` و `src/pages/users.php`، اجرای مستقیم قراردادها در کنترلرهای PSR-4 با مالک M02/M01؛ اصلاح زمان init اسکریپت `public/assets/modules/users/js/users.js`. تست PHP مستقل، بازبینی گاردهای امنیتی، و دو سناریو مرورگر برای POST کاربران و pagination بدون full reload اضافه شد. **در حال تکمیل:** ۷۸ مورد legacy-review، DI و پذیرش همه تعاملات (#33). **باقی:** شواهد عملیاتی/امنیتی/بانکی و ۵ P0 + ۱۲ P1 + ۴ P2. M15=۴۴٪ و کل≈۴۸٪ تخمینی ثابت مانده. وضعیت دقیق همه ماژول‌ها در `docs/PROJECT_AUDIT_2026-12-15_M15-ACCOUNT-USERS.fa.md` آمده است.

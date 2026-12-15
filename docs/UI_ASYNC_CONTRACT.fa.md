@@ -1,5 +1,11 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## استمرار قرارداد عدم full reload برای لغو مشتری — ۱۵ دسامبر ۲۰۲۶
+
+`CancelController` جدید پس از POST و اعتبارسنجی CSRF همچنان به `dashboard` redirect می‌کند؛ در AJAX، `public/assets/modules/dashboard/js/dashboard.js` این redirect را با GET جزئی دنبال کرده و تنها بخش‌های وابسته `customer-bookings` و `customer-payments` را پس از تأیید response جایگزین می‌کند. مستندهای قبلی client/server contract و `tests/ajax-customer.cjs` همچنان الزام‌آورند. فرم‌ها، دکمه‌ها، فیلترها و عملیات محلی نباید document کامل را reload کنند؛ استثناهای شناخته‌شده ناوبری صریح، خروج، دانلود، چاپ و درگاه خارجی هستند. پوشش end-to-end تمام کلیک‌ها Issue #33 هنوز باز است.
+
+
+
 ## M15/M01 کاربران — اجرای AJAX با بارگذاری دیرهنگام (۱۵ دسامبر ۲۰۲۶)
 
 `public/assets/modules/users/js/users.js` باید هم هنگام بارگذاری عادی `DOMContentLoaded` و هم پس از آماده‌شدن سند، `queuePartialActions({root:'users-workspace',route:'users',regions:['user-directory']})` را راه‌اندازی کند. پس از POST تغییر وضعیت کاربر، تنها ناحیه `user-directory` و پیام وضعیت به‌روز شود؛ سایر بخش‌ها و کل document ثابت بمانند. Redirect معتبر GET باید `offset` فعلی را نگه دارد. خطای 403/419 یا شبکه نباید Mutation را خودکار retry یا fallback به رفرش کامل کند. `tests/browser/users-partial.spec.cjs` برای تعویض محلی، حفظ document و sibling، pagination و خطای POST، و `tests/ajax-reception-users.cjs` برای اتصال فایل ماژول تست دارند. خروج صریح، دانلود و درگاه خارجی استثنای ناوبری‌اند؛ کارهای محلی همیشه بدون full reload. Issue #33 برای دیگر ماژول‌ها باز است.

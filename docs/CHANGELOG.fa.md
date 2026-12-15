@@ -1,5 +1,14 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط لغو
+
+- حذف `src/pages/cancel.php` و انتقال منطق به `src/Application/Controller/CancelController.php` با حفظ POST-only، احراز، CSRF، rate limit، سرویس تراکنشی، flash و redirect.
+- افزودن تست مستقل PHP `tests/cancel-controller-contracts.php` به CI و محافظت از احیای adapter در ownership test؛ مسیر تست AJAX مشتری به کنترلر جدید منتقل شد.
+- بدون تغییر سرویس مالی، schema، migration، CSS/JS یا قرارداد partial dashboard؛ عملیات لغو همچنان باید تنها پنل‌های مرتبط داشبورد را update کند.
+- شمار جدید ۲۲۴ PHP، ۳۶ asset CSS/JS، ۲۶۰ ownership entries و **۷۷ migration-review**. معیارهای پذیرش کل UI و M15 هنوز باز هستند.
+
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15: حذف واسط حساب/کاربران و تست بدون رفرش
 
 - حذف دو فایل `src/pages/{account,users}.php` و انتقال منطق به کنترلرهای PSR-4؛ محافظت CSRF/تجدید نشست تغییر رمز و محدودسازی دسترسی مدیرکل/ابطال نشست حساب مسدودشده حفظ شد.

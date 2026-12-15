@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## شواهد M15/M05 — کنترلر مستقیم لغو (۱۵ دسامبر ۲۰۲۶)
+
+`tests/cancel-controller-contracts.php` اجرای مستقیم `CancelController` بدون DB را کنترل می‌کند: عدم لغو در GET، ترتیب احراز مشتری/CSRF/rateLimit قبل از `cancelCustomerBooking`، حفظ شناسه صاحب نوبت، redirect و عدم رندر سند در endpoint POST. `tests/ajax-customer.cjs` به مسیر کنترلر جدید اشاره می‌کند و محافظت از جایگزینی دو region وابسته پس از لغو را در JavaScript بررسی می‌کند. این شواهد محدود هستند؛ نه M15-A01–A08 و نه Issue #33 all-button acceptance بسته نشده‌اند. شواهد CI روی SHA نهایی و main پس از Merge باید مستقل تأیید شوند.
+
+
+
 ## شواهد جدید محدود M15/M01/M02 — ۱۵ دسامبر ۲۰۲۶
 
 شواهد در برش جاری: `tests/account-users-controllers.php` با استاب مستقل بدون دیتابیس، ارسال GET/POST و خروجی fragment حساب/کاربران، CSRF تغییر رمز، password compare-and-swap، rotate session، ممنوعیت تغییر حساب superadmin و افزایش نسخه نشست کاربر هدف را کنترل می‌کند. `tests/browser/users-partial.spec.cjs` در مرورگر تغییر وضعیت کاربر بدون تعویض document، حفظ بخش نامرتبط، حفظ offset، pagination AJAX و شکست POST بدون retry را می‌سنجد. `tests/module-ownership.cjs` فایل‌های Legacy و مالکیت را enforce می‌کند. این شواهد صرفاً بخشی از قرارداد هستند: M15-A01 تا A08، all-button Issue #33، ممیزی امنیت مستقل و محیط واقعی بانک/SMS هنوز بازند. نتیجه CI/merge باید جداگانه از Actions تأیید شود.

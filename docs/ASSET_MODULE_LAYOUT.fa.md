@@ -1,5 +1,11 @@
 # ماژول‌بندی دارایی‌ها و تعاملات بدون رفرش — ۱۴ دسامبر ۲۰۲۶
 
+## وضعیت دارایی پس از حذف واسط لغو — ۱۵ دسامبر ۲۰۲۶
+
+واسط لغو مشتری یک فایل PHP بود. هیچ asset CSS/JS جدید یا جابه‌جایی اتفاق نیفتاد. همچنان **۳۶ فایل asset** با مالکیت manifest وجود دارند. JS داشبورد مربوط به M05 در `public/assets/modules/dashboard/js/dashboard.js` مسئول آپدیت scoped `customer-bookings` و `customer-payments` است. در تغییرهای آینده CSS/JS اختصاصی در `public/assets/modules/<module>/{css,js}`، دارایی مشترک واقعی در `public/assets/shared/{css,js}` قرار گیرد؛ عملیات محلی بدون reload کامل باشد.
+
+
+
 ## تثبیت اسکریپت ماژولی کاربران (۱۵ دسامبر ۲۰۲۶)
 
 اسکریپت اختصاصی کاربران از قبل در مسیر درست `public/assets/modules/users/js/users.js` با مالک M01 بوده است؛ در این برش فقط منطق راه‌اندازی آن برای بارگذاری دیرهنگام اصلاح شد. دارایی جدید CSS/JS یا shared اضافه نشده؛ ۳۶ دارایی همگی مالکیت صریح دارند. قانون: هر فایل اختصاصی تحت `public/assets/modules/<module>/{css,js}`، دارایی foundation واقعاً مشترک تحت `public/assets/shared/{css,js}`، و همه فایل‌ها تحت `docs/M15_FILE_OWNERSHIP.json`. تغییرات DOM برای عملیات محلی فقط با AJAX روی region مرتبط؛ حتماً در مرورگر آزمون شود. پوشش کل Issue #33 هنوز تمام نیست.

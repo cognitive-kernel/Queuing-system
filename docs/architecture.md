@@ -1,5 +1,11 @@
 # Architecture
 
+## M15: direct Account/Users controllers and late script initialization (2026-12-15)
+
+M01 user management and M02 account security are now handled directly by `src/Application/Controller/UsersController.php` and `AccountController.php`; the former `src/pages/{users,account}.php` adapters are removed. Preserve the existing CSRF validation, rate limit, password hash compare-and-swap, session regeneration, superadmin-only toggle gate, and user session-version invalidation. The identity-neutral reusable partial loader remains `public/assets/shared/js/partial-actions.js`; the users-specific client remains `public/assets/modules/users/js/users.js` and must initialize both before and after DOMContentLoaded. Added executable isolated PHP and Playwright coverage. The remaining 78 migration-review source files still require analysis; no other modules are accepted as complete.
+
+
+
 ## Identity controllers and assets (M15 incremental cleanup, 2026-12-15)
 
 OTP and password recovery no longer use `src/pages/{otp,reset}.php` or `src/controllers/{otp,reset,identity-bootstrap}.php`. The PSR-4 `Queue\\Controller\\OtpController` and `ResetController` own GET/POST handling directly; `src/bootstrap.php` loads the remaining global OTP service, pending a future DI migration. The identity-only browser asset is now `public/assets/modules/identity/js/identity.js`, only loaded on the OTP/reset routes. `tests/identity-controllers.php` verifies request and fragment behavior without a database or SMS provider; Playwright continues to protect document identity, CAPTCHA handling and scoped form changes. Existing shared CSS remains for shared visual rules; no new module-specific CSS was necessary. This does not constitute a complete migration of the other 84 Legacy files.

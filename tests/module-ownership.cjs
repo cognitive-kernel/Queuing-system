@@ -126,6 +126,22 @@ assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/LogoutCo
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/reportPage\(/);
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8'),/manageBooking\(/);
 
+// Account and user management are now direct PSR-4 controllers (M02/M01).
+for(const [route,owner] of [['account','M02'],['users','M01']]){
+ const legacy='src/pages/'+route+'.php';
+ assert.ok(!fs.existsSync(path.join(root,legacy)),legacy+' must stay removed');
+ assert.ok(!byPath.has(legacy),legacy+' must not remain in ownership inventory');
+ const controller='src/Application/Controller/'+route[0].toUpperCase()+route.slice(1)+'Controller.php';
+ assert.equal(byPath.get(controller)?.owner,owner,controller+' must retain module owner');
+ const code=fs.readFileSync(path.join(root,controller),'utf8');
+ assert.ok(code.includes('implements Controller'),controller+' must remain PSR-4 controller');
+ assert.ok(!code.includes('/pages/'+route+'.php'),controller+' cannot load removed adapter');
+}
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/AccountController.php'),'utf8'),
+ /session_regenerate_id\(true\)/,'Password change must renew login session');
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/UsersController.php'),'utf8'),
+ /toggleDirectoryUser\(/,'User state change must use repository guard');
+
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');

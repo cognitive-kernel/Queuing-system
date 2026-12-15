@@ -1,5 +1,11 @@
 # فهرست اولویت‌بندی‌شده کارهای باقی‌مانده — Queuing-system
 
+## Backlog پس از مهاجرت Account/Users — ۱۵ دسامبر ۲۰۲۶
+
+**انجام‌شده در این برش:** دو کنترلر مستقیم M01/M02 و حذف دو adapter، تثبیت Init AJAX کاربران برای DOM آماده، تست مستقل PHP و دو سناریوی جدید Playwright. **در حال انجام:** بررسی **۷۸** فایل migration-review، حذف requireهای legacy، DI، کاهش تکرار، ماتریس all-actions مرورگر بدون رفرش، کنترل stale response و tenant/cross-role. **باز:** معیارهای M15-A01 تا A08، Issue #33 برای کل UI، تست خدمات بانکی و SMS واقعی، امنیت و استقرار؛ همچنان **۵ P0 + ۱۲ P1 + ۴ P2**. درصد تخمینی M15=۴۴٪ و کل≈۴۸٪، بدون اعلام تکمیل کلی. CSS/JS اختصاصی باید `public/assets/modules/<module>/{css,js}` بماند؛ عملیات محلی فقط same-origin AJAX و DOM region مشخص.
+
+
+
 ## Backlog جدید پس از حذف چهار Route Adapter — ۱۵ دسامبر ۲۰۲۶
 
 **تمام‌شده در این برش:** حذف ۴ فایل واسط home/logout/reports/manage-bookings و اجرای مستقیم درخواست‌ها در کنترلرهای namespaced همراه با تست مستقل و enforcement مسیرهای قدیمی. **در حال تکمیل:** ۸۰ فایل در `migration-review`، مهاجرت تدریجی requireهای سراسری به DI، تجزیه فایل‌های بزرگ، تست مرورگر/کارکرد بر اساس نقش و سازمان و حفاظت از fragmentهای AJAX. **باز:** ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 (پوشش تمام تعاملات بدون رفرش)، آزمون امنیت و اتصال خدمات واقعی/استقرار. درصد M15=۴۴٪ و پروژه≈۴۸٪ تخمینی. CSS/JS اختصاصی در `public/assets/modules/<module>/{css,js}` و همه عملیات محلی فقط با AJAX روی پنل مرتبط، بدون full reload الزامی‌اند.

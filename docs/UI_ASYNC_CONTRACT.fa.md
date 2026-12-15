@@ -1,5 +1,11 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## M15/M01 کاربران — اجرای AJAX با بارگذاری دیرهنگام (۱۵ دسامبر ۲۰۲۶)
+
+`public/assets/modules/users/js/users.js` باید هم هنگام بارگذاری عادی `DOMContentLoaded` و هم پس از آماده‌شدن سند، `queuePartialActions({root:'users-workspace',route:'users',regions:['user-directory']})` را راه‌اندازی کند. پس از POST تغییر وضعیت کاربر، تنها ناحیه `user-directory` و پیام وضعیت به‌روز شود؛ سایر بخش‌ها و کل document ثابت بمانند. Redirect معتبر GET باید `offset` فعلی را نگه دارد. خطای 403/419 یا شبکه نباید Mutation را خودکار retry یا fallback به رفرش کامل کند. `tests/browser/users-partial.spec.cjs` برای تعویض محلی، حفظ document و sibling، pagination و خطای POST، و `tests/ajax-reception-users.cjs` برای اتصال فایل ماژول تست دارند. خروج صریح، دانلود و درگاه خارجی استثنای ناوبری‌اند؛ کارهای محلی همیشه بدون full reload. Issue #33 برای دیگر ماژول‌ها باز است.
+
+
+
 ## تثبیت قرارداد AJAX پس از حذف Route Adapterها — ۱۵ دسامبر ۲۰۲۶
 
 انتقال `home/logout/reports/manage-bookings` به کنترلرهای `src/Application/Controller` هیچ `data-ajax-region`، route، header و JS را تغییر نمی‌دهد. کلیک‌های محلی مربوط به فیلتر گزارش و عملیات مدیریت نوبت **همچنان** باید با same-origin `X-Queue-Partial` فقط بخش مرتبط و counters وابسته را به‌روزرسانی کنند؛ `tests/ajax-reports.cjs` و `tests/ajax-manager.cjs` و Playwright رفتارهای موجود را کنترل می‌کنند. خروج از حساب، ناوبری صریح و خروجی واقعی گزارش استثناهای مجازند؛ خروج باید فقط POST+CSRF و session rotation داشته باشد. تست `tests/route-controller-contracts.php` قراردادهای کنترلر را نگه می‌دارد اما پوشش سراسری all-buttons (Issue #33) همچنان باز است. بدون تغییر CSS/JS؛ دارایی اختصاصی زیر `public/assets/modules/<module>/{css,js}` الزامی است.

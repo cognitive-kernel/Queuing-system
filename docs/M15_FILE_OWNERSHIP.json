@@ -736,12 +736,6 @@
       "state": "supported"
     },
     {
-      "path": "src/pages/account.php",
-      "owner": "M02",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/pages/admin.php",
       "owner": "M01",
       "layer": "route-adapter",
@@ -786,12 +780,6 @@
     {
       "path": "src/pages/reserve.php",
       "owner": "M05",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/users.php",
-      "owner": "M01",
       "layer": "route-adapter",
       "state": "migration-review"
     },

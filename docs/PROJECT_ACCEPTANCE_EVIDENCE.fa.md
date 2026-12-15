@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## شواهد جدید محدود M15/M01/M02 — ۱۵ دسامبر ۲۰۲۶
+
+شواهد در برش جاری: `tests/account-users-controllers.php` با استاب مستقل بدون دیتابیس، ارسال GET/POST و خروجی fragment حساب/کاربران، CSRF تغییر رمز، password compare-and-swap، rotate session، ممنوعیت تغییر حساب superadmin و افزایش نسخه نشست کاربر هدف را کنترل می‌کند. `tests/browser/users-partial.spec.cjs` در مرورگر تغییر وضعیت کاربر بدون تعویض document، حفظ بخش نامرتبط، حفظ offset، pagination AJAX و شکست POST بدون retry را می‌سنجد. `tests/module-ownership.cjs` فایل‌های Legacy و مالکیت را enforce می‌کند. این شواهد صرفاً بخشی از قرارداد هستند: M15-A01 تا A08، all-button Issue #33، ممیزی امنیت مستقل و محیط واقعی بانک/SMS هنوز بازند. نتیجه CI/merge باید جداگانه از Actions تأیید شود.
+
+
+
 ## شواهد جدید محدود M15 — ۱۵ دسامبر ۲۰۲۶
 
 در این PR، چهار Route Adapter حذف و مسیرهای home/logout/reports/manage-bookings به کنترلرهای PSR-4 مستقیم منتقل شدند. شواهد قابل اجرا: `tests/route-controller-contracts.php` برای نمایش home، Method Gate، نشست logout، org scope گزارش و مدیریت؛ `tests/module-ownership.cjs` برای منع بازگشت adapterها؛ تست‌های AJAX/مرورگر کنونی برای برخی تعاملات. **این شواهد به معنی بسته‌شدن هیچ معیار نهایی M15-A01–A08 نیستند**؛ الزام all-button AJAX، ممیزی امنیتی، تست چندسازمانی و محیط بانکی/پیامکی واقعی هنوز باز است. نتیجه CI/ادغام نهایی این برش باید با SHA در GitHub بررسی شود.

@@ -1,5 +1,15 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## برش جاری M15 — کنترلر مستقیم حساب/کاربران و راه‌اندازی مطمئن AJAX کاربران (۱۵ دسامبر ۲۰۲۶)
+
+این بخش نسبت به snapshotهای پایین‌تر جدیدتر است. منطق `src/pages/account.php` و `src/pages/users.php` بی‌واسطه به `src/Application/Controller/AccountController.php` (M02) و `UsersController.php` (M01) منتقل و دو فایل route-adapter حذف شدند. دریافت GET، محافظت CSRF تغییر رمز، rate-limit، تطبیق رمز فعلی، بررسی طول رمز، compare-and-swap تغییر رمز، تجدید نشست، ابطال CSRF، ممیزی و redirectها حفظ شده‌اند. مدیریت کاربران همچنان superadmin-only بوده و تغییر حساب مدیرکل ممنوع است؛ Repository تغییر وضعیت همچنان `session_version` را افزایش می‌دهد.
+
+`public/assets/modules/users/js/users.js` اکنون هم هنگام `DOMContentLoaded` و هم هنگام بارگذاری بعد از آماده‌شدن سند، AJAX را فعال می‌کند. تست مستقل `tests/account-users-controllers.php` به CI افزوده شده و `tests/browser/users-partial.spec.cjs` با دو سناریوی جدید، حفظ Document، جایگزینی تنها `user-directory`، page offset، POST ناموفق بدون retry و عدم تعویض نواحی نامرتبط را می‌سنجد. تست‌های معماری/مالکیت/AJAX نیز به مسیر PSR-4 منتقل شده‌اند. هیچ Migration، تغییر Schema، تغییر مالی یا تغییر مسیر CSS/JS انجام نشد.
+
+**Inventory پیشنهادی این برش:** **۲۲۵** PHP زیر `src` (۷۳ PSR-4)، **۳۶** CSS/JS زیر دارایی‌های scoped، **۲۶۱** ورودی مالکیت: ۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۷۸ migration-review**. معیارهای M15-A01 تا M15-A08 و Issue #33 هنوز بازند. M15=۴۴٪ تخمینی؛ پروژه≈۴۸٪ تخمینی؛ ۵ P0 + ۱۲ P1 + ۴ P2 باقی‌اند. نتیجه واقعی CI و merge بعد از وقوع جداگانه بررسی می‌شود.
+
+
+
 ## برش جاری M15 — حذف چهار Route Adapter و تثبیت کنترلرهای PSR-4 (۱۵ دسامبر ۲۰۲۶)
 
 این بخش نسبت به baselineهای پایین‌تر جدیدتر است. چهار واسط **`src/pages/{home,logout,reports,manage-bookings}.php`** حذف شدند. `HomeController` اکنون مستقیماً دایرکتوری عمومی را از repository به view موجود می‌سپارد؛ `LogoutController` الزام POST و پاک‌سازی نشست/تجدید session ID را انجام می‌دهد؛ `ReportsController` و `ManageBookingsController` مسیرهای تابعی فعلی را با همان org به‌صورت مستقیم فراخوانی می‌کنند. Router، Middleware CSRF، URLها و قرارداد `data-ajax-region` تغییر نکرده‌اند. تست جدید **`tests/route-controller-contracts.php`** در workflow CI، خروجی home، اعتبارسنجی روش logout و مجوز GET/POST Router، org scope و حفظ session را مستقل از بانک و شبکه کنترل می‌کند. `tests/module-ownership.cjs` احیای چهار واسط و تداخل مالکیت را ممنوع می‌کند.

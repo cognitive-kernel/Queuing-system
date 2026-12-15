@@ -8,8 +8,8 @@ const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
 new vm.Script(read('public/assets/modules/account/js/account.js'),{filename:'account.js'});
-const page=read('src/pages/account.php');
-const pos=page.indexOf("if($method==='POST')");
+const page=read('src/Application/Controller/AccountController.php');
+const pos=page.indexOf("if ($request->method === 'POST')");
 const csrf=page.indexOf('checkCsrf();',pos);
 const password=page.indexOf('password_verify(',pos);
 assert.ok(pos>=0&&csrf>pos&&csrf<password,'CSRF must be verified before password validation/mutation');

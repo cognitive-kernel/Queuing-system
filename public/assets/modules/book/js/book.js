@@ -98,15 +98,17 @@
      const payload=await updated.json();
      if(!updated.ok||payload.error||typeof payload.html!=='string')return;
      const doc=new DOMParser().parseFromString(payload.html,'text/html');
-     const incoming=doc.getElementById('book-workspace');
-     if(!incoming||incoming.dataset.org!==root.dataset.org)return;
+     const workspaces=doc.querySelectorAll('#book-workspace');
+     if(workspaces.length!==1||workspaces[0].dataset.org!==root.dataset.org)return;
      // Do not install stale slots if the calendar was changed meanwhile.
      const currentDate=root.querySelector('[data-ajax-region="booking-date"] input[name="date"]')?.value;
      if(currentDate!==data.get('date'))return;
-     const old=root.querySelector('[data-ajax-region="booking-slots"]');
-     const fresh=incoming.querySelector('[data-ajax-region="booking-slots"]');
-     if(!old||!fresh)return;
-     old.replaceWith(document.importNode(fresh,true));
+     const oldSlots=root.querySelectorAll('[data-ajax-region="booking-slots"]');
+     const newSlots=workspaces[0].querySelectorAll('[data-ajax-region="booking-slots"]');
+     // Invalid, missing or duplicate panels must not mutate the live document.
+     if(oldSlots.length!==1||newSlots.length!==1)return;
+     const replacement=document.importNode(newSlots[0],true);
+     oldSlots[0].replaceWith(replacement);
      window.queueEnhance?.(root);
      enhanceBooking(root);
      root.querySelector('[data-ajax-region="booking-slots"]')?.focus?.({preventScroll:true});

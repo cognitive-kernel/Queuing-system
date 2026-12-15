@@ -703,3 +703,8 @@ migration 023، نسخه‌های افزایشی تعرفه واحد با تار
 - `src/otp.php`، `src/reports.php` و `src/manage-bookings.php` از ریشه `src/` به ترتیب به `src/controllers/identity-bootstrap.php`، `src/controllers/reports.php` و `src/controllers/manage-bookings.php` منتقل شدند. محتوای توابع و رفتارها حفظ و مسیر نسبی `require`ها اصلاح شد. Bootstrap و `tests/{architecture.php,report-finance.php,manual-receipt-report.php}` نیز به مسیرهای جدید وصل شدند؛ مبدأ قدیمی حذف شد. تعداد فایل‌های PHP مسطح ریشه از ۸ در ابتدای M15 به **۴** کاهش یافت.
 - `docs/M15_FILE_OWNERSHIP.json` همچنان دقیقاً ۲۷۲ فایل PHP و CSS/JS را با مالک مشخص پوشش می‌دهد؛ `tests/module-ownership.cjs` علاوه بر مالکیت همه فایل‌ها، غیبت سه مسیر قدیمی و اتصال Bootstrap به مسیر جدید را کنترل می‌کند. هیچ Migration، تغییر داده، API یا رفتار UI رخ نداد. تمام تعاملات محلی ملزم به AJAX بدون full reload و CSS/JS همچنان ملزم به مسیر ماژولی هستند.
 - تمرکز توسعه فقط **M15** باقی می‌ماند و M01 بعد از پذیرش کامل M15 شروع می‌شود. باز: ۹۰ فایل وضعیت `migration-review`، حذف wrapperهای Legacy، الگوی DI/PSR-12، بهینه‌سازی فایل‌های بزرگ و پذیرش معماری/UX/امنیت. این اصلاح به‌تنهایی تکمیل M15 یا افزایش قطعی درصد ۴۴٪ تخمینی نیست. نتیجه CI و Merge باید با SHA مستقل ثبت شود.
+
+
+## ممیزی سراسری M15 در ۱۵ دسامبر ۲۰۲۶
+
+بر مبنای main `c2ef351db61ea5bb30bfa600b44bb6b41fa621be` و CI موفق `49524195637`، شمارش و باقیمانده‌ها در `docs/PROJECT_AUDIT_2026-12-15.fa.md` ثبت شد. در این شاخه آزمون `tests/module-ownership.cjs` برای منع PHP مسطح جدید و طبقه‌بندی نادرست controllerهای legacy تقویت شد. بدون Migration و بدون تغییر رفتار رابط کاربری یا پرداخت. آزمون CI این شاخه و ادغام باید جداگانه بررسی شوند. M15 همچنان ۴۴٪ تخمینی و ۹۰ مورد migration-review باز دارد؛ ۵ P0، ۱۲ P1 و ۴ P2 و الزام AJAX سراسری باز هستند.

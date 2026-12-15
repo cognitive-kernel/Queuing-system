@@ -28,7 +28,7 @@ const layout=read('src/views/layout.php');
 assert.match(layout,/assets\/modules\//);
 assert.match(layout,/assets\/shared\/css\/base\.css/);
 assert.match(layout,/assets\/shared\/js\/partial-actions\.js/);
-assert.match(layout,/assets\\/modules\\/identity\\/js\\/identity\\.js/,'Identity-only scripts must be module-owned');
+assert.ok(layout.includes('/assets/modules/identity/js/identity.js'),'Identity-only scripts must be module-owned');
 assert.ok(fs.existsSync(path.join(root,'public/assets/modules/identity/js/identity.js')),'Identity module JS missing');
 assert.ok(!fs.existsSync(path.join(root,'public/assets/shared/js/'+'identity-forms.js')),'Identity-only JS must not be shared');
 const tv=read('src/views/queue-display.php');

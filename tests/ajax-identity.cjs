@@ -23,7 +23,7 @@ for(const p of ['src/views/otp.php','src/views/reset.php']){
  assert.match(view,/data-ajax-region="identity-form"/);
  assert.match(view,/csrfField\(\)/);
 }
-assert.match(read('src/views/layout.php'),/identity-forms\.js/);
+assert.ok(read('src/views/layout.php').includes('/assets/modules/identity/js/identity.js'),'Identity module asset must be loaded on OTP and reset routes');
 assert.match(read('public/index.php'),/'book','reset','reception'/);
 const otp=read('src/Application/Controller/OtpController.php');
 const reset=read('src/Application/Controller/ResetController.php');

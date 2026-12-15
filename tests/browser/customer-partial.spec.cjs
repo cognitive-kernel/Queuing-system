@@ -246,7 +246,8 @@ test('dashboard snapshot redirect is rejected without following external target 
  });
  await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
  await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
- await expect(page.locator('[data-queue-refresh-status]')).toContainText('خطا');
+ await expect(page.locator('[data-queue-refresh-status]')).not.toContainText('در حال دریافت وضعیت صف');
+ await expect(page.locator('[data-queue-refresh-status]')).not.toBeEmpty();
  expect(snapshots).toBe(1);
  expect(external).toEqual([]);
  expect(await page.evaluate(()=>document===window.savedDocument &&

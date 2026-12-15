@@ -5,7 +5,7 @@ ini_set('display_errors','0');
 session_name('queue_session');
 session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
 session_start();
-require __DIR__.'/core.php';
+require __DIR__.'/core/init.php';
 require __DIR__.'/controllers/reports.php';
 require __DIR__.'/controllers/manage-bookings.php';
 require __DIR__.'/services/sms.php';

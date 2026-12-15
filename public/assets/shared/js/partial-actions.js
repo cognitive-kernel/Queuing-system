@@ -42,8 +42,12 @@ function initialize(config){
  function update(html,regions,focusKey){
   if(typeof html!=='string')throw new Error('پاسخ خالی دریافت شد.');
   const doc=new DOMParser().parseFromString(html,'text/html');
-  const next=doc.getElementById(config.root);
-  if(!next)throw new Error('بخش مورد نظر در پاسخ سرور موجود نیست.');
+  const roots=doc.querySelectorAll('[id="'+config.root+'"]');
+  if(roots.length!==1)throw new Error('ریشه بخش مورد نظر باید یکتا باشد.');
+  const next=roots[0];
+  // Reject a different tenant's fragment before changing any live region.
+  if(root.hasAttribute('data-org')&&next.dataset.org!==root.dataset.org)
+   throw new Error('پاسخ مربوط به مجموعه دیگری است؛ اطلاعات تغییر نکرد.');
   if(!regions.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
   if(new Set(regions).size!==regions.length)throw new Error('بخش تکراری در پاسخ جزئی درخواست شده است.');
   // Validate the entire response before changing any live DOM node.

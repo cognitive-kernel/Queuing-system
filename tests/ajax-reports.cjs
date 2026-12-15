@@ -14,6 +14,12 @@ const browser=read('public/assets/shared/js/partial-actions.js');
 assert.match(browser,/root\.addEventListener\('submit'/,'intercepts locally managed GET forms');
 assert.match(browser,/config\.onlyGet && method!=='GET'/,'financial POST remains normal navigation');
 assert.match(browser,/blockedQueryKeys/,'export and receipt navigation is not intercepted');
+const scopedGet=browser.slice(browser.indexOf("if(method==='GET'){"),browser.indexOf("}else if(method==='POST'){"));
+assert.ok(scopedGet.includes("new FormData(form)")===false,'GET uses precomputed named-submit data');
+assert.ok(scopedGet.indexOf("blockedQueryKeys")>=0&&scopedGet.indexOf("blockedQueryKeys")<scopedGet.indexOf("event.preventDefault()"),
+ 'export button values must bypass interception before preventing native GET');
+assert.match(browser,/preview.get\('action'\)|mutation=String\(data.get\('action'\)/,'POST must resolve submitted operation explicitly');
+
 assert.match(browser,/config\.historyPush/,'filter navigation uses history without reload');
 assert.match(browser,/addEventListener\('popstate'/,'browser back works without reload');
 assert.match(browser,/document\.importNode\(fresh,true\)/,'affected panels replaced locally');

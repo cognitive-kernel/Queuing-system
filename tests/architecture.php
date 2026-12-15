@@ -21,7 +21,8 @@ foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
   $parts=explode('@media print{',$css,2);
   if(!str_ends_with(trim($parts[1]),'}'))throw new RuntimeException('Receipt print block malformed');
   $body=substr(trim($parts[1]),0,-1);
-  $css=$parts[0].$body;
+  // Remove line comments before parsing: they are metadata, not selectors.
+  $css=preg_replace('~/\\*.*?\\*/~s','',$parts[0].$body);
  }
  foreach(explode('}', $css) as $rule){
   if(trim($rule)==='')continue;

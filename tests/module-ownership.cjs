@@ -66,5 +66,19 @@ for(const [oldPath,newPath] of [
  assert.ok(bootstrap.includes('/'+newPath.slice('src/'.length)),'Bootstrap must load '+newPath);
  assert.ok(byPath.has(newPath),'New controller must have an explicit owner: '+newPath);
 }
+
+const foundationEntryPoints=['autoload.php','bootstrap.php','core.php','routes.php'];
+const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
+assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');
+for(const name of foundationEntryPoints){
+ const entry=byPath.get('src/'+name);
+ assert.equal(entry?.owner,'foundation','Core entrypoint must remain owned by foundation: '+name);
+}
+for(const entry of inventory.entries){
+ if(entry.path.startsWith('src/controllers/')){
+  assert.equal(entry.state,'migration-review','Legacy controller needs architectural migration review: '+entry.path);
+ }
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

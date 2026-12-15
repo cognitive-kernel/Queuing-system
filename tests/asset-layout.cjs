@@ -53,6 +53,11 @@ const jsFiles=[];function addJs(dir){for(const x of fs.readdirSync(dir,{withFile
 for(const d of jsDirs)addJs(d);
 for(const file of jsFiles)assert(!/\blocation\.reload\s*\(/.test(read(path.relative(root,file))),'full reload in '+file);
 
+const bookingJs=read('public/assets/modules/book/js/book.js');
+assert.match(bookingJs,/workspaces\.length!==1/,'book refresh rejects duplicate workspaces');
+assert.match(bookingJs,/oldSlots\.length!==1\|\|newSlots\.length!==1/,'book refresh rejects duplicate or missing slots');
+assert.match(bookingJs,/oldSlots\[0\]\.replaceWith\(replacement\)/,'book refresh replaces only validated slot panel');
+
 const receiptCss=read('public/assets/modules/receipt/css/receipt.css');
 const receiptView=read('src/views/receipt.php');
 assert.match(receiptCss,/@media print\s*\{/,'receipt chrome is hidden only for print');

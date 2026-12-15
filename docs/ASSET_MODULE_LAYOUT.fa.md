@@ -109,3 +109,8 @@
 ## تصمیم ساختاری M15 — ۱۵ دسامبر ۲۰۲۶
 
 Composition Root در `src/core/init.php` و نه فایل مسطح `src/core.php` نگهداری می‌شود؛ مسیر مسطح فقط برای سازگاری موقت CLI باقی است. تمام فایل‌های PHP باید در `docs/M15_FILE_OWNERSHIP.json` مالک/لایه/وضعیت داشته باشند و CSS/JS هر ماژول در `public/assets/modules/<module>/css` و `js` مربوط قرار گیرد. تعاملات محلی فقط region مرتبط را بدون reload کامل صفحه به‌روز می‌کنند. تست‌های ساختاری/مرورگر در CI الزامی‌اند.
+
+
+## M15 — مالکیت جزئیات AJAX (۱۵ دسامبر ۲۰۲۶)
+
+`public/assets/shared/js/partial-actions.js` یک ابزار مشترک واقعی است و در `shared/js` باقی می‌ماند؛ mapping اختصاصی `admin` و `manage` باید در `public/assets/modules/<module>/js/<module>.js` نگهداری شود. CSS هر بخش باید در `.../<module>/css/<module>.css` باشد. عملیاتی که mapping ندارد نباید موجب رفرش کامل شود؛ خطای همان بخش و بدون ارسال نشان دهید. دانلود فایل استثناست و باید پیش از دخالت AJAX شناسایی شود. `tests/asset-layout.cjs` و `tests/browser/partial-atomicity.spec.cjs` از این قاعده محافظت می‌کنند.

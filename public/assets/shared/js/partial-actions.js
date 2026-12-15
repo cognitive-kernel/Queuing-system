@@ -150,16 +150,33 @@ function initialize(config){
   const url=routeUrl(form.getAttribute('action')||location.href);
   if(!url)return;
   if(config.route==='manage'&&!form.closest('[data-ajax-region]'))return;
-  event.preventDefault();
   const pressed=event.submitter||(submitter?.form===form?submitter:null);
-  submitter=null;
   const data=new FormData(form);
   if(pressed?.name)data.set(pressed.name,pressed.value);
   if(method==='GET'){
-   for(const [key,value] of data.entries())if(typeof value==='string')url.searchParams.set(key,value);
-   if(!routeUrl(url)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}
-   navigate(url,'GET',null,config.regions,config.filterFocusKey||null);
+   const target=new URL(url.toString());
+   for(const [key,value] of data.entries())if(typeof value==='string')target.searchParams.set(key,value);
+   // File exports and receipt downloads deliberately retain normal navigation.
+   // Their response is not a JSON fragment and must never be fetched as one.
+   if((config.blockedQueryKeys||[]).some(key=>target.searchParams.has(key)))return;
+   event.preventDefault();
+   submitter=null;
+   if(!routeUrl(target)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}
+   navigate(target,'GET',null,config.regions,config.filterFocusKey||null);
   }else if(method==='POST'){
+   const mutation=String(data.get('action')||'');
+   // The server also validates the action, but client-side unknown actions must
+   // never degrade into an unexpected full-page submission when JS is active.
+   if((config.route==='admin'||config.route==='manage')&&
+      (!Array.isArray(config.actionRegions?.[mutation])||
+       !config.actionRegions[mutation].length)){
+    event.preventDefault();
+    submitter=null;
+    announce('عملیات برای به‌روزرسانی جزئی مجاز نیست.',true);
+    return;
+   }
+   event.preventDefault();
+   submitter=null;
    if(config.route==='reception'&&!url.searchParams.has('org'))
     url.searchParams.set('org',root.dataset.org);
    if(config.route==='reception'){
@@ -173,18 +190,10 @@ function initialize(config){
        ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
        : config.regions;
    if(config.route==='manage'){
-    const own=form.closest('[data-ajax-region]')?.dataset.ajaxRegion;
-    regions=config.actionRegions?.[action]|| (own?[own]:[]);
-    // Never intercept an unknown operation without a known local region.
-    if(!regions.length)return;
+    regions=config.actionRegions[action];
    }
    if(config.route==='admin'){
-    const mapped=config.actionRegions?.[action];
-    if(!Array.isArray(mapped)||!mapped.length){
-     announce('عملیات برای به‌روزرسانی جزئی مجاز نیست.',true);
-     return;
-    }
-    regions=mapped;
+    regions=config.actionRegions[action];
    }
    const bookingId=data.get('id');
    const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;

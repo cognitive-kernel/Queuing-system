@@ -79,3 +79,8 @@ The only allowed direct PHP children of `src/` are the four foundation entrypoin
 ## M15 core composition root (2026-12-15)
 
 New web/CLI internals must use `src/core/init.php`; `src/core.php` is a temporary backward-compatible shim for existing CLI and tests. Preserve Tehran timezone and require-once order. Always register PHP/asset ownership in `docs/M15_FILE_OWNERSHIP.json`. Every local button/filter/form action remains same-origin AJAX updating only validated affected `data-ajax-region` panels and dependent regions, never a full reload; per-module CSS/JS stays under `public/assets/modules/<module>/{css,js}`. Do not claim M15 complete or inflate percentage for a narrow refactor.
+
+
+## M15 shared partial form guard (2026-12-15)
+
+Any new `admin`/`manage` POST action MUST be mapped to its exact `actionRegions` dependencies and covered by tests. When JS is active, an unknown action inside a managed AJAX region must be prevented and reported locally, with no request or document reload. Preserve native server-side fallback only when JavaScript is unavailable. GET export/receipt forms must resolve the pressed submit button and bypass AJAX **before** `preventDefault`, keeping downloads native. Document identity, unrelated DOM, form values and scroll must remain unchanged on rejected mutations. Follow `docs/UI_ASYNC_CONTRACT.fa.md`. Place module assets in module-specific CSS/JS folders; shared AJAX core stays under `public/assets/shared/js`. M15 remains active and incompletely accepted.

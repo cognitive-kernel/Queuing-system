@@ -32,7 +32,7 @@ assert.match(booking,/route\('reserve'\)/,'checkout remains standard navigation'
 const filter=read('public/assets/modules/book/js/book.js');
 assert.match(filter,/onlyGet:true,historyPush:true/,'only GET date filters become AJAX');
 assert.match(read('public/assets/shared/js/partial-actions.js'),/config\.route==='book'/);
-assert.match(read('public/assets/shared/js/partial-actions.js'),/if\(!routeUrl\(url\)\)/,'recheck tenant after GET form inputs');
+assert.match(read('public/assets/shared/js/partial-actions.js'),/if\(!routeUrl\(target\)\)/,'recheck tenant after GET form inputs');
 const php=(route,header,method)=>{
  const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;

@@ -1,5 +1,11 @@
 # وضعیت توسعه و کارهای باقی‌مانده
 
+## تازه‌ترین وضعیت — ۱۵ دسامبر ۲۰۲۶، BookController مستقیم
+
+برش M15/M05: `src/pages/book.php` حذف و rendering رزرو عمومی، با کنترل دسترسی به مجموعه، نرخ و خدمت، مستقیماً به `src/Application/Controller/BookController.php` منتقل شد. تست مستقل PHP و تست جدید Playwright رد fragment تکراری `booking-slots` اضافه شدند؛ فقط `booking-date` و `booking-slots` در GET AJAX مجاز به تعویض هستند. هیچ migration یا تغییر CSS/JS انجام نشد. موجودی **۲۲۲ PHP / ۳۶ دارایی / ۲۵۸ فایل با مالک** و **۷۵ migration-review** است؛ ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 بازند. درصد کل≈۴۸٪، M15=۴۴٪ تخمینی.
+
+
+
 ## تازه‌ترین وضعیت اجرایی — داشبورد مستقیم PSR-4 (۱۵ دسامبر ۲۰۲۶)
 
 یک واسط دیگر از `src/pages` حذف شد: `dashboard.php`. `DashboardController` اکنون مستقیم داده‌های مشتری و شاخه مدیرکل را آماده می‌کند و دو view موجود را رندر می‌کند. آزمون مستقل PHP، دسترسی کاربر، محدودسازی query به مشتری، انحصار داشبورد مدیرکل و حفظ fragmentهای `customer-bookings/customer-payments` را می‌سنجد. آمار: **۲۲۳ PHP، ۳۶ فایل CSS/JS با مالکیت مشخص، ۲۵۹ ورودی manifest و ۷۶ migration-review**. ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 باز هستند؛ M15=۴۴٪، کل≈۴۸٪ تخمینی. هیچ migration جدید یا تغییر frontend در این برش لازم نبود.

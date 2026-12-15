@@ -168,6 +168,20 @@ assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must 
 assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
 assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
 
+// M05 public booking form must be dispatched by the owned PSR-4 controller.
+const oldBookPage='src/pages/book.php';
+assert.ok(!fs.existsSync(path.join(root,oldBookPage)),'Removed book route adapter must not return');
+assert.ok(!byPath.has(oldBookPage),'Removed book route adapter must leave ownership inventory');
+const bookController='src/Application/Controller/BookController.php';
+assert.equal(byPath.get(bookController)?.owner,'M05','BookController must belong to M05');
+const bookSource=fs.readFileSync(path.join(root,bookController),'utf8');
+assert.match(bookSource,/implements Controller/);
+assert.doesNotMatch(bookSource,/\/pages\/book\.php/,'BookController must not delegate to old route adapter');
+assert.match(bookSource,/organizationAcceptsBookings\(/,'Booking must enforce tenant availability');
+assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
+assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
+assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');
+
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');

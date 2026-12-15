@@ -3,13 +3,17 @@ declare(strict_types=1);
 
 namespace Queue\Controller;
 
+use Queue\Http\Request;
+
 final class LogoutController implements Controller
 {
-    public function render(\Queue\Http\Request $request, string &$title): void
+    public function render(Request $request, string &$title): void
     {
-        $method = $request->method;
-        $page = $request->route;
-        $module = 'logout';
-        require dirname(__DIR__, 2) . '/pages/logout.php';
+        if ($request->method !== 'POST') {
+            \abort(405, 'روش غیرمجاز');
+        }
+        $_SESSION = [];
+        session_regenerate_id(true);
+        \redirect(\route('home'));
     }
 }

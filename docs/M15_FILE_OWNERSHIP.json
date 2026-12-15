@@ -772,24 +772,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/pages/home.php",
-      "owner": "M01",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/logout.php",
-      "owner": "M02",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/manage-bookings.php",
-      "owner": "M06",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/pages/manage.php",
       "owner": "M01",
       "layer": "route-adapter",
@@ -798,12 +780,6 @@
     {
       "path": "src/pages/reception.php",
       "owner": "M09",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/reports.php",
-      "owner": "M14",
       "layer": "route-adapter",
       "state": "migration-review"
     },

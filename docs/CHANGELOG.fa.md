@@ -1,5 +1,15 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15: حذف چهار Route Adapter
+
+- حذف `src/pages/home.php`، `src/pages/logout.php`، `src/pages/reports.php` و `src/pages/manage-bookings.php` و جایگزینی مستقیم با کنترلرهای PSR-4 موجود. مسیرهای عمومی Route و Middleware بدون تغییرند.
+- حفظ عنوان/فهرست عمومی home، خروج فقط POST با خالی‌کردن session و `session_regenerate_id(true)`، و انتقال org به عملیات مدیریت و گزارش.
+- افزودن تست مستقل `tests/route-controller-contracts.php` به CI و محافظت از حذف واسط‌ها در تست ownership.
+- کاهش `migration-review` از ۸۴ به **۸۰**؛ ۲۲۷ PHP / ۳۶ دارایی CSS/JS / ۲۶۳ ورودی مالکیت؛ بدون تغییر Schema، Migration، UI و منطق مالی/پرداخت.
+- M15 و پروژه هنوز کامل نیستند؛ Issue #33 سراسری AJAX و معیارهای امنیتی/پذیرش نهایی بازند.
+
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15: حذف واسط‌های قدیمی هویت و بازیابی رمز
 
 - انتقال کامل منطق `otpPage()` و `resetPage()` به کنترلرهای PSR-4 مالک M02، با حفظ validation، CAPTCHA، محدودسازی کد، محدودیت عملیات، نشست و پاسخ‌های GET/POST.

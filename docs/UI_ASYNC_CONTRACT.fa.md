@@ -1,5 +1,11 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## تثبیت قرارداد AJAX پس از حذف Route Adapterها — ۱۵ دسامبر ۲۰۲۶
+
+انتقال `home/logout/reports/manage-bookings` به کنترلرهای `src/Application/Controller` هیچ `data-ajax-region`، route، header و JS را تغییر نمی‌دهد. کلیک‌های محلی مربوط به فیلتر گزارش و عملیات مدیریت نوبت **همچنان** باید با same-origin `X-Queue-Partial` فقط بخش مرتبط و counters وابسته را به‌روزرسانی کنند؛ `tests/ajax-reports.cjs` و `tests/ajax-manager.cjs` و Playwright رفتارهای موجود را کنترل می‌کنند. خروج از حساب، ناوبری صریح و خروجی واقعی گزارش استثناهای مجازند؛ خروج باید فقط POST+CSRF و session rotation داشته باشد. تست `tests/route-controller-contracts.php` قراردادهای کنترلر را نگه می‌دارد اما پوشش سراسری all-buttons (Issue #33) همچنان باز است. بدون تغییر CSS/JS؛ دارایی اختصاصی زیر `public/assets/modules/<module>/{css,js}` الزامی است.
+
+
+
 ## کنترلرهای نام‌فضادار هویت و JavaScript ماژولی — ۱۵ دسامبر ۲۰۲۶
 
 مسیر OTP و بازیابی رمز در `Queue\\Controller\\OtpController` و `ResetController` (بدون adapter سراسری) همان خروجی `identity-workspace`/`identity-form` را می‌دهد. اسکریپت فقط برای routeهای `otp`/`reset` از `public/assets/modules/identity/js/identity.js` بارگذاری می‌شود؛ دیگر `shared/js/identity-forms.js` وجود ندارد. POST از همان origin با `X-Queue-Partial`، CAPTCHA، محدودسازی ارسال و بدون retry کور انجام می‌شود؛ خطا فقط پیام همان صفحه را تغییر می‌دهد، GET پس از ارسال موفق فقط فرم احراز را تعویض می‌کند. ناوبری تأییدشده به ثبت‌نام یا ورود، استثنای صریح است. تست `tests/identity-controllers.php` رفتار PHP و `tests/browser/identity-flow-partial.spec.cjs` حفظ document/DOM و درخواست‌های جزئی را بررسی می‌کنند. Issue #33 تا آزمون همه ماژول‌ها باز است. سیاست CSS/JS اختصاصی در پوشه ماژول و منع full-page refresh همچنان اجباری است.

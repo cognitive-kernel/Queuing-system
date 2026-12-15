@@ -1,5 +1,11 @@
 # وضعیت توسعه و کارهای باقی‌مانده
 
+## تازه‌ترین وضعیت اجرایی — حذف چهار واسط Route (۱۵ دسامبر ۲۰۲۶)
+
+در ادامه M15، چهار فایل Legacy مربوط به home/logout/reports/manage-bookings از `src/pages` حذف و منطق آن‌ها مستقیماً در کنترلرهای `src/Application/Controller` قرار گرفت. GET گزارش و POST/GET مدیریت نوبت با همان `org`، خروج فقط با POST و گردش صفحه اصلی حفظ شد؛ تست جداگانه `tests/route-controller-contracts.php` و CI ownership افزوده شد. آمار فعلی **۲۲۷ PHP، ۳۶ CSS/JS، ۲۶۳ فایل مالکیت‌دار، ۸۰ migration-review** است. ۷۳ PSR-4، ۳۶ modular و ۷۴ supported موجودند. درصد M15=۴۴٪ و کل=۴۸٪ **تخمینی** و بدون ادعای پذیرش نهایی ثابت مانده. بدون Migration، تغییر SQL، CSS/JS و قرارداد AJAX. ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 همچنان بازند.
+
+
+
 ## وضعیت جاری — انتقال کامل دو کنترلر هویت به PSR-4 (۱۵ دسامبر ۲۰۲۶)
 
 در برش M15 این نوبت، `Queue\\Controller\\OtpController` و `Queue\\Controller\\ResetController` از الگوی adapter/page-function به کنترلر مستقیم تبدیل شدند. پنج فایل واسط `controllers/identity-bootstrap.php`، `controllers/otp.php`، `controllers/reset.php`، `pages/otp.php` و `pages/reset.php` حذف و Bootstrap تنها سرویس SMS/OTP را بارگذاری می‌کند. تست مستقل `tests/identity-controllers.php` به CI افزوده و تست‌های مالکیت/AJAX متناسب اصلاح شدند. خروجی HTML همچنان `identity-workspace`/`identity-form` و همان URL/مسیرهای مجاز است؛ کد JavaScript و CSS تغییر نکرده‌اند؛ محل فایل JS اختصاصی هویت از shared به `public/assets/modules/identity/js/identity.js` منتقل شده و مسیر بارگذاری Layout و تست‌های مرورگر اصلاح شده‌اند. تعداد پرونده‌های M15 `migration-review`: **۸۴** (قبلاً ۸۹). ۲۳۱ فایل PHP، ۳۶ CSS/JS و ۲۶۷ مالکیت ثبت شده است. M15 همچنان ۴۴٪ و کل پروژه تقریباً ۴۸٪ **تخمینی**. پنج P0/دوازده P1/چهار P2 و آزمون سراسری بدون reload (Issue #33) باز هستند. هیچ Migration دیتابیس وجود ندارد. مشاهده CI و merge بعد از وقوع ثبت می‌شود.

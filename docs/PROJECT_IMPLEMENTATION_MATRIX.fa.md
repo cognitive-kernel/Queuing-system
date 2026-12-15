@@ -1,5 +1,11 @@
 # تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
 
+## آخرین گام M15 — چهار مسیر با کنترلر مستقیم (۱۵ دسامبر ۲۰۲۶)
+
+چهار Route Adapter `home.php`، `logout.php`، `reports.php`، `manage-bookings.php` از `src/pages` حذف و اجرای همان قراردادها به کنترلرهای PSR-4 منتقل شدند. مالکیت این کنترلرها به‌ترتیب M01/M02/M14/M06 باقی مانده است. `tests/route-controller-contracts.php` و `tests/module-ownership.cjs` پذیرش این برش را محدود و قابل آزمون می‌کنند. **۸۰ فایل migration-review** و معیارهای معماری A01–A08 باز هستند. گزارش کامل وضعیت ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-ROUTE-CONTROLLERS.fa.md`. الزام عدم full refresh روی هر عملیات محلی، ایزوله‌سازی CSS/JS ماژولی، CSRF و محدودسازی tenant پابرجاست. درصدهای دستی M15=۴۴٪ و کل≈۴۸٪ تغییر نکرده‌اند.
+
+
+
 ## به‌روزرسانی اجرایی M02 در چارچوب M15 — ۱۵ دسامبر ۲۰۲۶
 
 **انجام‌شده در کد این برش:** حذف ۵ واسط Legacy مربوط به ارسال OTP و بازیابی رمز؛ انتقال منطق به `src/Application/Controller/OtpController.php` و `ResetController.php` (مالک M02)، با Bootstrap سرویس عمومی OTP و تست PHP مستقل، تست‌های Node و مرورگر موجود. JavaScript اختصاصی هویت از shared به `public/assets/modules/identity/js/identity.js` با مالک M02 منتقل و Layout اصلاح شد. خروجی AJAX `identity-form` و مراحل CAPTCHA/OTP/تغییر رمز حفظ شدند؛ تست واقعی تأمین‌کننده پیامک، CAPTCHA خارجی و همه ترکیب‌های نشست همچنان برای M02 **باز** است. ۸۴ فایل `migration-review` باقی‌اند؛ M15 ۴۴٪ تخمینی و M02 ۵۳٪ تخمینی ثابت مانده‌اند. بدون Migration/تغییر مدل داده. تفکیک CSS/JS هر ماژول و منع رفرش کامل در عملیات محلی الزامی است؛ برای Snapshot جدید به `docs/PROJECT_AUDIT_2026-12-15_M15-IDENTITY.fa.md` مراجعه شود.

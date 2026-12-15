@@ -1,5 +1,11 @@
 # تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
 
+## به‌روزرسانی M15/M05: نمایش رزرو بدون Legacy (۱۵ دسامبر ۲۰۲۶)
+
+**انجام‌شده:** انتقال منطق `pages/book.php` به `BookController`، تست GET-only/tenant-active، تست مرورگر رد fragment تکراری بدون reload، بازبینی ownership و CI. **در حال انجام:** تفکیک ۷۵ فایل legacy، کاهش requireهای سراسری، DI، ممیزی همه تعاملات فرم/تقویم بدون رفرش، کنترل‌های امنیت/tenant. **باقی‌مانده:** گیت‌های M15-A01–A08، Issue #33، ۵ P0، ۱۲ P1، ۴ P2. درصدها بدون ادعای پذیرش: کل≈۴۸٪، M15=۴۴٪. شرح ۲۱ ماژول: `docs/PROJECT_AUDIT_2026-12-15_M15-BOOK.fa.md`.
+
+
+
 ## M15/M05: داشبورد بدون واسط Legacy (۱۵ دسامبر ۲۰۲۶)
 
 **انجام‌شده:** انتقال منطق `src/pages/dashboard.php` به `DashboardController` مستقیم، حفظ مسیر مشتری/مدیرکل، کنترل `requireUser` و tenant، دو region AJAX، تست مستقل `tests/dashboard-controller-contracts.php` در CI و اصلاح تست‌های معماری/مالکیت/AJAX. **در حال تکمیل:** ۷۶ کاندید migration-review، حذف requireهای legacy، DI و پذیرش سراسری همه کلیک‌ها بدون reload. **باقی‌مانده:** M15-A01–A08، ۵ P0، ۱۲ P1، ۴ P2، Issue #33 و تست زیرساخت و بانک واقعی. درصدهای تخمینی M15=۴۴٪ و کل≈۴۸٪ بدون تغییر. جزئیات تمام ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-DASHBOARD.fa.md`.

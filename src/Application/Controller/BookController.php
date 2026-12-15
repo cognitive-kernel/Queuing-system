@@ -3,13 +3,60 @@ declare(strict_types=1);
 
 namespace Queue\Controller;
 
+use Queue\Http\Request;
+
 final class BookController implements Controller
 {
-    public function render(\Queue\Http\Request $request, string &$title): void
+    public function render(Request $request, string &$title): void
     {
-        $method = $request->method;
-        $page = $request->route;
-        $module = 'book';
-        require dirname(__DIR__, 2) . '/pages/book.php';
+        $orgId = (int) ($_GET['org'] ?? 0);
+        $o = \findOrg($orgId);
+        if (!\organizationAcceptsBookings($orgId)) {
+            \abort(404, 'رزرو جدید این مجموعه در دسترس نیست.');
+        }
+
+        $date = (string) ($_GET['date'] ?? date('Y-m-d'));
+        if (!\validDate($date)) {
+            $date = date('Y-m-d');
+        }
+
+        $title = $o['name'];
+        $slots = \availableSlots($orgId, $date);
+
+        require_once dirname(__DIR__, 2) . '/services/social-links.php';
+        require_once dirname(__DIR__, 2) . '/services/organization-profile.php';
+        $publicProfile = \organizationProfile($orgId);
+        $profileFields = \profileFields();
+        $mapLinks = \organizationMapLinks($publicProfile);
+        $socialLinks = \organizationSocialLinks($orgId);
+        $socialPlatforms = \socialPlatforms();
+
+        require_once dirname(__DIR__, 2) . '/repositories/booking-price-policy.php';
+        $policy = \bookingPricePolicy($orgId);
+        foreach ($slots as &$slot) {
+            try {
+                $slot['booking_price'] = \Queue\Domain\BookingPrice::calculate(
+                    (int) $slot['price_irr'],
+                    $policy['mode'],
+                    $policy['percent']
+                );
+                $slot['checkout_available'] =
+                    $slot['booking_price']['payable_irr'] === 0 || \config('PAYMENT_ENABLED') === '1';
+            } catch (\DomainException $e) {
+                $slot['booking_price'] = null;
+                $slot['checkout_available'] = false;
+            }
+        }
+        unset($slot);
+
+        require_once dirname(__DIR__, 2) . '/repositories/public-service-offerings.php';
+        $serviceSelectionRequired = (new \Queue\Repository\BookingRepository(
+            new \Queue\Infrastructure\Database(\db())
+        ))->requiresServiceSelection($orgId);
+        $serviceOptions = $serviceSelectionRequired
+            ? \publicBookingOfferings($orgId, $date, $slots, $policy)
+            : [];
+        $customer = \currentUser();
+        require dirname(__DIR__, 2) . '/views/book.php';
     }
 }

@@ -1,5 +1,11 @@
 # ماژول‌بندی دارایی‌ها و تعاملات بدون رفرش — ۱۴ دسامبر ۲۰۲۶
 
+## برش BookController — ۱۵ دسامبر ۲۰۲۶
+
+واسط حذف‌شده `src/pages/book.php` فقط PHP است؛ هیچ فایل CSS/JS جابه‌جا نشده و **۳۶ دارایی** با مالکیت manifest باقی هستند. JavaScript اختصاصی رزرو در `public/assets/modules/book/js/book.js` و CSS اختصاصی در `public/assets/modules/book/css/book.css` باقی می‌ماند؛ `partial-actions.js` مشترک زیر `public/assets/shared/js` است. تعامل فیلتر تاریخ بدون full reload فقط region مرتبط را به‌روزرسانی می‌کند؛ CI و Playwright بررسی شکست اتمیک fragment تکراری را پوشش می‌دهند.
+
+
+
 ## مالکیت دارایی پس از حذف واسط داشبورد — ۱۵ دسامبر ۲۰۲۶
 
 `src/pages/dashboard.php` فقط PHP بوده و حذف آن CSS/JS را جابه‌جا نمی‌کند. **۳۶ دارایی CSS/JS** همگی زیر `public/assets/modules/<module>/{css,js}` یا `public/assets/shared/{css,js}` با owner مشخص در manifest باقی‌اند. JS داشبورد اختصاصی M05 از `public/assets/modules/dashboard/js/dashboard.js` بارگذاری می‌شود و regionهای مرتبط را با AJAX آپدیت می‌کند؛ نباید سند کامل در کلیک‌های محلی reload شود. `tests/asset-layout.cjs` و `tests/module-ownership.cjs` همچنان ساختار را enforce می‌کنند.

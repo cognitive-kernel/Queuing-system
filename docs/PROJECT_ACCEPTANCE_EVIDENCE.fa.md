@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## شواهد جدید محدود M15/M05 — ۱۵ دسامبر ۲۰۲۶
+
+`tests/book-controller-contracts.php` ثابت می‌کند GET رزرو برای org ناموجود یا غیرفعال قبل از query زمان و تعرفه با 404 قطع می‌شود؛ همچنین حفاظت Router از POST روی مسیر `book` و وجود server-side pricing/service-selection را می‌سنجد. `tests/browser/customer-partial.spec.cjs` یک مورد جدید برای پاسخ دارای `booking-slots` تکراری، عدم تغییر document و region دیگر و حفظ history دارد. `tests/module-ownership.cjs` بازگشت `src/pages/book.php` را منع می‌کند. این پوشش فقط بخشی از قرارداد است، نه پذیرش همه M15-A01–A08 یا بسته‌شدن Issue #33. CI و merge باید روی SHA نهایی تأیید شوند.
+
+
+
 ## شواهد جدید محدود M15/M05 — داشبورد مستقیم (۱۵ دسامبر ۲۰۲۶)
 
 `tests/dashboard-controller-contracts.php` به‌صورت مستقل و بدون دیتابیس واقعی دو branch مشتری و مدیرکل را اجرا می‌کند، احراز پیش از query، queryهای scoped به user ID و وجود `customer-bookings/customer-payments` را می‌سنجد. `tests/ajax-customer.cjs` و Playwright کنونی کنترل partial GET/POST و امنیت fragment را ادامه می‌دهند. `tests/module-ownership.cjs` بازگشت `src/pages/dashboard.php` را ممنوع می‌کند. این شواهد به معنی بسته‌شدن هیچ معیار نهایی M15-A01–A08 یا Issue #33 نیستند؛ بانک/SMS واقعی، pen test و استقرار مستقل هنوز بازند. نتیجه CI/merge روی SHA نهایی باید جداگانه ثبت شود.

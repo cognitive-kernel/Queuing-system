@@ -1,5 +1,13 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط رزرو عمومی
+
+**انجام‌شده:** `src/pages/book.php` حذف و منطق مستقیم در `BookController` مالک M05 مستقر شد. ترتیب `findOrg`، `organizationAcceptsBookings`، اصلاح تاریخ نامعتبر، `availableSlots`، پروفایل و شبکه‌های اجتماعی، `BookingPrice::calculate`، سیاست پرداخت، `requiresServiceSelection`، خدمت و انتخاب منابع، `currentUser` و View حفظ شد. تست `tests/book-controller-contracts.php` در CI از غیرفعال‌بودن tenant/عدم query قبل از اعتبارسنجی و GET-only بودن پشتیبانی می‌کند. Playwright یک سناریوی جدید برای duplicate `booking-slots` بدون تعویض DOM یا history دارد. JS/CSS و schema هیچ تغییری نکرده‌اند.
+
+**موجودی برش:** **۲۲۲ PHP، ۳۶ CSS/JS، ۲۵۸ مالکیت** (۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۷۵ migration-review**). در جریان: legacy→PSR-4، DI، کاهش فایل‌های سنگین و همه‌کلیک‌ها no-reload. باز: A01–A08، Issue #33، ۵ P0، ۱۲ P1، ۴ P2. M15=۴۴٪، کل≈۴۸٪ تخمینی.
+
+
+
 ## برش جاری M15/M05 — حذف واسط داشبورد و جداسازی قرارداد مشتری/مدیرکل (۱۵ دسامبر ۲۰۲۶)
 
 `src/pages/dashboard.php` حذف شد و جریان GET مستقیم به `src/Application/Controller/DashboardController.php` منتقل گردید. احراز `requireUser()` پیش از دریافت داده‌ها، دامنه کاربر در `customerBookings/customerQueuePositions/customerPaymentHistory`، فهرست مجموعه‌های مدیریتی و پذیرش، گزارش اشتراک و شاخه ویژه مدیرکل با `systemDashboardMetrics()` حفظ شد. Viewهای `src/views/dashboard.php` و `system-dashboard.php` تغییری نکردند؛ برای مشتری دو `data-ajax-region` با نام‌های `customer-bookings` و `customer-payments` پابرجاست. `public/assets/modules/dashboard/js/dashboard.js` همان روال احراز response و به‌روزرسانی اتمیک پنل‌های مرتبط بدون رفرش document را استفاده می‌کند.

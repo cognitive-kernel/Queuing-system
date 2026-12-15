@@ -1,5 +1,14 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15/M05: BookController بدون صفحه واسط
+
+- حذف `src/pages/book.php` و انتقال کامل منطق رزرو نمایشی GET به PSR-4 `BookController` بدون تغییر سیاست قیمت/خدمت/پرداخت.
+- افزودن تست مستقل PHP (`tests/book-controller-contracts.php`) و سناریوی Playwright برای رد `booking-slots` تکراری بدون full reload، تعویض fragment دیگر یا تغییر تاریخچه مرورگر.
+- اصلاح `tests/ajax-customer.cjs`، `tests/architecture.php`، `tests/module-ownership.cjs`، manifest و CI.
+- شمار جدید ۲۲۲ PHP، ۳۶ CSS/JS، ۲۵۸ ownership entry، **۷۵ migration-review**. Schema، migration، JS/CSS و flow تراکنش بانکی تغییری نکرده‌اند. ۵ P0/۱۲ P1/۴ P2 و Issue #33 بازند.
+
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط داشبورد
 
 - حذف `src/pages/dashboard.php` و پیاده‌سازی مستقیم `DashboardController` با حفظ `requireUser`، مدیریت مجموعه‌ها، پذیرش مجاز، اشتراک، صف مشتری، پرداخت‌ها و branch مدیرکل.

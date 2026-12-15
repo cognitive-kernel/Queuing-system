@@ -255,3 +255,40 @@ test('dashboard snapshot redirect is rejected without following external target 
   document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
   document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
 });
+
+
+test('book filter rejects duplicate slots fragments atomically without navigating or replacing unrelated panels',async({page})=>{
+ await onOrigin(page,'route=book&org=2');
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="unchanged">نمایه ثابت</aside>'+
+   bookScreen('2026-12-14','زمان‌های اولیه')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.other=document.getElementById('unchanged');
+  window.oldDate=document.querySelector('[data-ajax-region="booking-date"]');
+  window.oldSlots=document.querySelector('[data-ajax-region="booking-slots"]');
+ });
+ const requests=[];
+ const malformed=bookScreen('2026-12-25','ساعت‌های اشتباه').replace(
+   '<div data-ajax-region="booking-slots" tabindex="-1">',
+   '<div data-ajax-region="booking-slots">ساعت‌های تکراری</div><div data-ajax-region="booking-slots" tabindex="-1">'
+ );
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),req=route.request();
+  if(u.searchParams.get('route')!=='book')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest(),headers:req.headers()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:malformed})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/book/js/book.js'});
+ await page.getByLabel('تاریخ').fill('2026-12-25');
+ await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
+ await expect(page.locator('[role=status]')).toContainText('booking-slots');
+ await expect(page.locator('#slot-status')).toHaveText('زمان‌های اولیه');
+ expect(requests.map(r=>[r.method,r.navigation])).toEqual([['GET',false]]);
+ expect(requests[0].headers['x-queue-partial']).toBe('book-workspace');
+ expect(page.url().includes('date=')).toBe(false);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+    document.getElementById('unchanged')===window.other &&
+    document.querySelector('[data-ajax-region="booking-date"]')===window.oldDate &&
+    document.querySelector('[data-ajax-region="booking-slots"]')===window.oldSlots)).toBe(true);
+});

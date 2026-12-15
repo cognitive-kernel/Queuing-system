@@ -23,6 +23,10 @@ for(const phrase of ["['cancel']","['dashboard']","'customer-bookings','customer
  assert.ok(client.includes(phrase),'missing '+phrase);
 assert.doesNotMatch(client,/location\.reload\s*\(/);
 assert.match(client,/if\(busy\)return/,'prevent duplicate submits');
+const directBooking=read('src/Application/Controller/BookController.php');
+assert.ok(directBooking.includes('organizationAcceptsBookings('),'direct book must retain tenant availability');
+assert.ok(directBooking.includes('BookingPrice::calculate('),'direct book must retain price calculation');
+assert.ok(!directBooking.includes('/pages/book.php'),'book cannot include legacy route adapter');
 const booking=read('src/views/book.php');
 assert.match(booking,/id="book-workspace"/);
 assert.match(booking,/data-org=/);

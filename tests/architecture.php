@@ -8,7 +8,7 @@ foreach($views as $name){
 }
 foreach(['admin','account','auth','users','home','dashboard','manage'] as $name){
  $controllerClass=ucfirst($name).'Controller';
- $controllerPath=in_array($name,['home','account','users','dashboard'],true)
+ $controllerPath=in_array($name,['home','account','users','dashboard','book'],true)
   ? $root.'/src/Application/Controller/'.$controllerClass.'.php'
   : $root.'/src/pages/'.$name.'.php';
  $source=file_get_contents($controllerPath);

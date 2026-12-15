@@ -607,3 +607,10 @@
 - `src/otp.php`، `src/reports.php` و `src/manage-bookings.php` از ریشه `src/` به ترتیب به `src/controllers/identity-bootstrap.php`، `src/controllers/reports.php` و `src/controllers/manage-bookings.php` منتقل شدند. محتوای توابع و رفتارها حفظ و مسیر نسبی `require`ها اصلاح شد. Bootstrap و `tests/{architecture.php,report-finance.php,manual-receipt-report.php}` نیز به مسیرهای جدید وصل شدند؛ مبدأ قدیمی حذف شد. تعداد فایل‌های PHP مسطح ریشه از ۸ در ابتدای M15 به **۴** کاهش یافت.
 - `docs/M15_FILE_OWNERSHIP.json` همچنان دقیقاً ۲۷۲ فایل PHP و CSS/JS را با مالک مشخص پوشش می‌دهد؛ `tests/module-ownership.cjs` علاوه بر مالکیت همه فایل‌ها، غیبت سه مسیر قدیمی و اتصال Bootstrap به مسیر جدید را کنترل می‌کند. هیچ Migration، تغییر داده، API یا رفتار UI رخ نداد. تمام تعاملات محلی ملزم به AJAX بدون full reload و CSS/JS همچنان ملزم به مسیر ماژولی هستند.
 - تمرکز توسعه فقط **M15** باقی می‌ماند و M01 بعد از پذیرش کامل M15 شروع می‌شود. باز: ۹۰ فایل وضعیت `migration-review`، حذف wrapperهای Legacy، الگوی DI/PSR-12، بهینه‌سازی فایل‌های بزرگ و پذیرش معماری/UX/امنیت. این اصلاح به‌تنهایی تکمیل M15 یا افزایش قطعی درصد ۴۴٪ تخمینی نیست. نتیجه CI و Merge باید با SHA مستقل ثبت شود.
+
+
+## ۱۵ دسامبر ۲۰۲۶ — M15: ممیزی قابل پیگیری و محافظ ساختار PHP
+
+- آزمون مالکیت جدید مانع ایجاد فایل PHP مسطح اضافی در `src/` و علامت‌گذاری نابهنگام controllerهای Legacy به‌عنوان supported می‌شود. چهار bootstrap/entrypoint بنیادین مستثنی‌اند؛ Viewهای لازم تغییر نمی‌کنند.
+- سند `docs/PROJECT_AUDIT_2026-12-15.fa.md` وضعیت ۲۱ دامنه، ۵ P0، ۱۲ P1، ۴ P2، برآورد پیشرفت و قرارداد دائمی به‌روزرسانی AJAX بدون full reload و assetهای مخصوص ماژول را ثبت می‌کند. ۹۰ پرونده migration-review همچنان نیازمند بررسی‌اند.
+- هیچ schema/داده/مسیر کاربر تغییر نکرده است؛ نتیجه نهایی تست و ادغام پس از دریافت CI ثبت می‌شود.

@@ -670,32 +670,14 @@
       "state": "supported"
     },
     {
-      "path": "src/controllers/identity-bootstrap.php",
-      "owner": "M02",
-      "layer": "legacy-controller",
-      "state": "migration-review"
-    },
-    {
       "path": "src/controllers/manage-bookings.php",
       "owner": "M06",
       "layer": "legacy-controller",
       "state": "migration-review"
     },
     {
-      "path": "src/controllers/otp.php",
-      "owner": "M02",
-      "layer": "legacy-controller",
-      "state": "migration-review"
-    },
-    {
       "path": "src/controllers/reports.php",
       "owner": "M14",
-      "layer": "legacy-controller",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/controllers/reset.php",
-      "owner": "M02",
       "layer": "legacy-controller",
       "state": "migration-review"
     },
@@ -814,12 +796,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/pages/otp.php",
-      "owner": "M02",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/pages/reception.php",
       "owner": "M09",
       "layer": "route-adapter",
@@ -834,12 +810,6 @@
     {
       "path": "src/pages/reserve.php",
       "owner": "M05",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/reset.php",
-      "owner": "M02",
       "layer": "route-adapter",
       "state": "migration-review"
     },

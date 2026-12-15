@@ -161,6 +161,7 @@ jobs:
       - run: php tests/payment-refund.php
       - run: php tests/queue-display-settings.php
       - run: php tests/queue-flow.php
+      - run: php tests/customer-queue-position.php
       - run: php tests/concurrency.php
       - uses: actions/setup-node@v4
         with:

@@ -11,6 +11,7 @@ function customerQueuePositions(int $customerId): array {
                 CASE WHEN mine.status='waiting' THEN (
                     SELECT COUNT(*)
                     FROM queue_tickets ahead
+                    JOIN bookings ahead_booking ON ahead_booking.id=ahead.booking_id AND ahead_booking.status='confirmed'
                     WHERE ahead.organization_id=mine.organization_id
                       AND ahead.provider_id <=> mine.provider_id
                       AND ahead.status='waiting'

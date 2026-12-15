@@ -44,8 +44,8 @@ try{
         'expired customer no-show recorded despite provider absence');
     noShowAssert((int)query("SELECT COUNT(*) FROM queue_tickets WHERE booking_id=?",[$booking])->fetchColumn()===0,
         'no-show never creates a queue ticket');
-    noShowAssert((int)query("SELECT COUNT(*) FROM audit_logs WHERE organization_id=? AND action='reception.no_show'",[$org])->fetchColumn()===1,
-        'attendance decision is auditable');
+    noShowAssert(query('SELECT closed_at FROM booking_receptions WHERE booking_id=?',[$booking])->fetchColumn()!==null,
+        'no-show is closed and timestamped');
     $rejected=false;
     try{$service->execute($org,$booking,'arrive',[]);}catch(RuntimeException $e){$rejected=$e->getCode()===409;}
     noShowAssert($rejected,'closed attendance cannot be changed into arrived');

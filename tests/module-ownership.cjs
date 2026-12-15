@@ -1,0 +1,60 @@
+'use strict';
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+
+const root=path.resolve(__dirname,'..');
+const inventory=JSON.parse(fs.readFileSync(path.join(root,'docs/M15_FILE_OWNERSHIP.json'),'utf8'));
+assert.equal(inventory.schema_version,1,'Unknown ownership manifest schema');
+assert.ok(Array.isArray(inventory.entries),'Ownership entries must be an array');
+const validOwner=/^(?:M(?:0[1-9]|1\d|2[01])|foundation)$/;
+const validState=new Set(['namespaced','modular','supported','migration-review']);
+const byPath=new Map();
+for(const entry of inventory.entries){
+ assert.equal(typeof entry.path,'string','File path required');
+ assert.match(entry.path,/^(?:src\/.*\.php|public\/assets\/.*\.(?:css|js))$/,'Only PHP sources and scoped assets belong in the manifest');
+ assert.ok(!entry.path.includes('..')&&!path.isAbsolute(entry.path),'Path must be relative and safe');
+ assert.match(entry.owner,validOwner,entry.path+' has no valid accountable owner');
+ assert.ok(validState.has(entry.state),entry.path+' has an invalid lifecycle state');
+ assert.ok(typeof entry.layer==='string'&&entry.layer.length>0,entry.path+' has no layer');
+ assert.ok(!byPath.has(entry.path),'Duplicate inventory entry: '+entry.path);
+ byPath.set(entry.path,entry);
+ if(entry.path.startsWith('src/Application/')){
+  assert.equal(entry.state,'namespaced',entry.path+' should be classified as namespaced');
+  assert.match(entry.layer,/^psr4-/,entry.path+' must document the namespaced layer');
+ }else if(entry.path.startsWith('public/assets/')){
+  assert.equal(entry.state,'modular',entry.path+' must be classified as modular');
+  const rel=entry.path.slice('public/assets/'.length).split('/');
+  if(rel[0]==='shared'){
+   assert.equal(entry.owner,'foundation',entry.path+' must belong to shared foundation');
+   assert.ok(['css','js'].includes(rel[1]),entry.path+' must be in shared css/js');
+  }else{
+   assert.equal(rel[0],'modules',entry.path+' must be in shared or modules');
+   assert.match(entry.owner,/^M\d{2}$/,entry.path+' must have a concrete module owner');
+   assert.ok(['css','js'].includes(rel[2]),entry.path+' must use css/js subfolder');
+   assert.equal(rel.length,4,entry.path+' module layout depth changed');
+   assert.equal(rel[3],rel[1]+'.'+rel[2],entry.path+' does not follow module asset naming');
+  }
+ }
+}
+const actual=[];
+function walk(dir){
+ if(!fs.existsSync(path.join(root,dir)))return;
+ for(const item of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
+  const rel=path.posix.join(dir,item.name);
+  if(item.isDirectory())walk(rel);
+  else if(item.isFile()&&(dir.startsWith('src')&&rel.endsWith('.php')||dir.startsWith('public/assets')&&/\.(css|js)$/.test(rel)))actual.push(rel);
+ }
+}
+walk('src');walk('public/assets');
+actual.sort();
+const documented=[...byPath.keys()].sort();
+assert.deepEqual(documented,actual,'Source/asset ownership drift: new or removed files require manifest review');
+assert.ok(!fs.existsSync(path.join(root,'src/form-helpers.php')),'Flat form helper must not be reintroduced');
+assert.ok(fs.existsSync(path.join(root,'src/core/form-helpers.php')),'Core form helper migration missing');
+const bootstrap=fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8');
+const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8');
+assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
+assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
+const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
+console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

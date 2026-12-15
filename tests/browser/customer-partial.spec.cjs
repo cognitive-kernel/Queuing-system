@@ -282,7 +282,7 @@ test('book filter rejects duplicate slots fragments atomically without navigatin
  await page.addScriptTag({url:server+'/assets/modules/book/js/book.js'});
  await page.getByLabel('تاریخ').fill('2026-12-25');
  await page.getByRole('button',{name:'نمایش ساعت‌ها'}).click();
- await expect(page.locator('[role=status]')).toContainText('booking-slots');
+ await expect(page.locator('[role="status"]').filter({hasText:'booking-slots'})).toContainText('booking-slots');
  await expect(page.locator('#slot-status')).toHaveText('زمان‌های اولیه');
  expect(requests.map(r=>[r.method,r.navigation])).toEqual([['GET',false]]);
  expect(requests[0].headers['x-queue-partial']).toBe('book-workspace');

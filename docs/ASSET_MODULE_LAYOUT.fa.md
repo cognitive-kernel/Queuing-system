@@ -1,5 +1,11 @@
 # ماژول‌بندی دارایی‌ها و تعاملات بدون رفرش — ۱۴ دسامبر ۲۰۲۶
 
+## مالکیت دارایی پس از حذف واسط داشبورد — ۱۵ دسامبر ۲۰۲۶
+
+`src/pages/dashboard.php` فقط PHP بوده و حذف آن CSS/JS را جابه‌جا نمی‌کند. **۳۶ دارایی CSS/JS** همگی زیر `public/assets/modules/<module>/{css,js}` یا `public/assets/shared/{css,js}` با owner مشخص در manifest باقی‌اند. JS داشبورد اختصاصی M05 از `public/assets/modules/dashboard/js/dashboard.js` بارگذاری می‌شود و regionهای مرتبط را با AJAX آپدیت می‌کند؛ نباید سند کامل در کلیک‌های محلی reload شود. `tests/asset-layout.cjs` و `tests/module-ownership.cjs` همچنان ساختار را enforce می‌کنند.
+
+
+
 ## وضعیت دارایی پس از حذف واسط لغو — ۱۵ دسامبر ۲۰۲۶
 
 واسط لغو مشتری یک فایل PHP بود. هیچ asset CSS/JS جدید یا جابه‌جایی اتفاق نیفتاد. همچنان **۳۶ فایل asset** با مالکیت manifest وجود دارند. JS داشبورد مربوط به M05 در `public/assets/modules/dashboard/js/dashboard.js` مسئول آپدیت scoped `customer-bookings` و `customer-payments` است. در تغییرهای آینده CSS/JS اختصاصی در `public/assets/modules/<module>/{css,js}`، دارایی مشترک واقعی در `public/assets/shared/{css,js}` قرار گیرد؛ عملیات محلی بدون reload کامل باشد.

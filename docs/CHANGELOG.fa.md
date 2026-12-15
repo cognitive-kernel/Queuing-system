@@ -1,5 +1,15 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط داشبورد
+
+- حذف `src/pages/dashboard.php` و پیاده‌سازی مستقیم `DashboardController` با حفظ `requireUser`، مدیریت مجموعه‌ها، پذیرش مجاز، اشتراک، صف مشتری، پرداخت‌ها و branch مدیرکل.
+- افزودن تست مستقل `tests/dashboard-controller-contracts.php` به CI: queryهای customer-scoped، عدم دسترسی ناشناس، تفکیک dashboard مشتری و مدیرکل و وجود fragmentهای AJAX.
+- اصلاح source checks در `tests/ajax-customer.cjs` و `tests/architecture.php` و ownership guard برای جلوگیری از بازگشت adapter.
+- بدون تغییر سرویس بانکی، schema، migration، CSS/JS یا رفتار partial dashboard. inventory: ۲۲۳ PHP، ۳۶ CSS/JS، ۲۵۹ مدخل مالکیت و **۷۶ migration-review**.
+- موفقیت CI به معنی اتمام پروژه و معیارهای پذیرش all-actions نیست.
+
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط لغو
 
 - حذف `src/pages/cancel.php` و انتقال منطق به `src/Application/Controller/CancelController.php` با حفظ POST-only، احراز، CSRF، rate limit، سرویس تراکنشی، flash و redirect.

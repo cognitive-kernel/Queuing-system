@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## شواهد جدید محدود M15/M05 — داشبورد مستقیم (۱۵ دسامبر ۲۰۲۶)
+
+`tests/dashboard-controller-contracts.php` به‌صورت مستقل و بدون دیتابیس واقعی دو branch مشتری و مدیرکل را اجرا می‌کند، احراز پیش از query، queryهای scoped به user ID و وجود `customer-bookings/customer-payments` را می‌سنجد. `tests/ajax-customer.cjs` و Playwright کنونی کنترل partial GET/POST و امنیت fragment را ادامه می‌دهند. `tests/module-ownership.cjs` بازگشت `src/pages/dashboard.php` را ممنوع می‌کند. این شواهد به معنی بسته‌شدن هیچ معیار نهایی M15-A01–A08 یا Issue #33 نیستند؛ بانک/SMS واقعی، pen test و استقرار مستقل هنوز بازند. نتیجه CI/merge روی SHA نهایی باید جداگانه ثبت شود.
+
+
+
 ## شواهد M15/M05 — کنترلر مستقیم لغو (۱۵ دسامبر ۲۰۲۶)
 
 `tests/cancel-controller-contracts.php` اجرای مستقیم `CancelController` بدون DB را کنترل می‌کند: عدم لغو در GET، ترتیب احراز مشتری/CSRF/rateLimit قبل از `cancelCustomerBooking`، حفظ شناسه صاحب نوبت، redirect و عدم رندر سند در endpoint POST. `tests/ajax-customer.cjs` به مسیر کنترلر جدید اشاره می‌کند و محافظت از جایگزینی دو region وابسته پس از لغو را در JavaScript بررسی می‌کند. این شواهد محدود هستند؛ نه M15-A01–A08 و نه Issue #33 all-button acceptance بسته نشده‌اند. شواهد CI روی SHA نهایی و main پس از Merge باید مستقل تأیید شوند.

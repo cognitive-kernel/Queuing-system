@@ -1,5 +1,11 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## استمرار عدم رفرش کامل در داشبورد PSR-4 — ۱۵ دسامبر ۲۰۲۶
+
+حذف واسط `src/pages/dashboard.php` هیچ `data-ajax-region` یا فایل JS را تغییر نمی‌دهد. `DashboardController` برای GET مشتری دو پنل `customer-bookings` و `customer-payments` را در یک `dashboard-workspace` رندر می‌کند. `public/assets/modules/dashboard/js/dashboard.js` در عملیات صف تنها بخش نوبت‌ها و در لغو ثبت‌شده فقط دو بخش وابسته را پس از اعتبارسنجی fragment جایگزین می‌کند؛ document، sidebar، focus و scroll نامرتبط نباید بازنشانی شوند. شکست POST با نتیجه نامعلوم نباید replay شود. `tests/dashboard-controller-contracts.php` قراردادهای سمت سرور و `tests/browser/customer-partial.spec.cjs` قرارداد نمونه مرورگر را پوشش می‌دهند. Issue #33 برای همه تعاملات ماژول‌ها همچنان باز است. هیچ full reload برای عمل محلی مجاز نیست.
+
+
+
 ## استمرار قرارداد عدم full reload برای لغو مشتری — ۱۵ دسامبر ۲۰۲۶
 
 `CancelController` جدید پس از POST و اعتبارسنجی CSRF همچنان به `dashboard` redirect می‌کند؛ در AJAX، `public/assets/modules/dashboard/js/dashboard.js` این redirect را با GET جزئی دنبال کرده و تنها بخش‌های وابسته `customer-bookings` و `customer-payments` را پس از تأیید response جایگزین می‌کند. مستندهای قبلی client/server contract و `tests/ajax-customer.cjs` همچنان الزام‌آورند. فرم‌ها، دکمه‌ها، فیلترها و عملیات محلی نباید document کامل را reload کنند؛ استثناهای شناخته‌شده ناوبری صریح، خروج، دانلود، چاپ و درگاه خارجی هستند. پوشش end-to-end تمام کلیک‌ها Issue #33 هنوز باز است.

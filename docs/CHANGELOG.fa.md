@@ -614,3 +614,11 @@
 - آزمون مالکیت جدید مانع ایجاد فایل PHP مسطح اضافی در `src/` و علامت‌گذاری نابهنگام controllerهای Legacy به‌عنوان supported می‌شود. چهار bootstrap/entrypoint بنیادین مستثنی‌اند؛ Viewهای لازم تغییر نمی‌کنند.
 - سند `docs/PROJECT_AUDIT_2026-12-15.fa.md` وضعیت ۲۱ دامنه، ۵ P0، ۱۲ P1، ۴ P2، برآورد پیشرفت و قرارداد دائمی به‌روزرسانی AJAX بدون full reload و assetهای مخصوص ماژول را ثبت می‌کند. ۹۰ پرونده migration-review همچنان نیازمند بررسی‌اند.
 - هیچ schema/داده/مسیر کاربر تغییر نکرده است؛ نتیجه نهایی تست و ادغام پس از دریافت CI ثبت می‌شود.
+
+
+## ۱۵ دسامبر ۲۰۲۶ — M15: تفکیک Core Composition Root
+
+- افزودن `src/core/init.php` برای گردآوری `autoload`، پیکربندی، ابزار HTTP/Identity، تاریخ تهران، Repository و Service با ترتیب قبلی.
+- تغییر `src/bootstrap.php` به بارگیری مستقیم init جدید؛ تبدیل `src/core.php` به shim کم‌خطر با `require_once` برای ۱۳ اسکریپت CLI و تست‌های موجود.
+- اصلاح `docs/M15_FILE_OWNERSHIP.json` برای مالکیت ۲۷۳ فایل و ثبت لایه foundation؛ تست `tests/module-ownership.cjs` و smoke `tests/core.php` تقویت شدند.
+- بدون Migration دیتابیس، تغییر مالی، API یا UI. قرارداد عدم رفرش و ساختار CSS/JS ماژولی تغییر نکرد و همچنان لازم‌الاجراست. ۹۰ مورد legacy بررسی‌نشده و ۵ P0، ۱۲ P1، ۴ P2 همچنان بازند؛ CI و Merge بعد از بررسی نتیجه ثبت می‌شوند.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "policy": "Every PHP source file and every public module/shared asset is explicitly assigned; no file can be silently added/deleted without review.",
-  "snapshot_base": "6b5950507833022edb8e79297b6f30d3d40b3600",
+  "snapshot_base": "e7b491b9e51d5a3a9cbe68e244c9a6679427fc0d",
   "entries": [
     {
       "path": "public/assets/modules/account/css/account.css",
@@ -670,8 +670,26 @@
       "state": "supported"
     },
     {
+      "path": "src/controllers/identity-bootstrap.php",
+      "owner": "M02",
+      "layer": "legacy-controller",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/controllers/manage-bookings.php",
+      "owner": "M06",
+      "layer": "legacy-controller",
+      "state": "migration-review"
+    },
+    {
       "path": "src/controllers/otp.php",
       "owner": "M02",
+      "layer": "legacy-controller",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/controllers/reports.php",
+      "owner": "M14",
       "layer": "legacy-controller",
       "state": "migration-review"
     },
@@ -728,18 +746,6 @@
       "owner": "M03",
       "layer": "core-helper",
       "state": "supported"
-    },
-    {
-      "path": "src/manage-bookings.php",
-      "owner": "M06",
-      "layer": "bootstrap-bridge",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/otp.php",
-      "owner": "M02",
-      "layer": "bootstrap-bridge",
-      "state": "migration-review"
     },
     {
       "path": "src/pages/account.php",
@@ -835,12 +841,6 @@
       "path": "src/pages/users.php",
       "owner": "M01",
       "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/reports.php",
-      "owner": "M14",
-      "layer": "bootstrap-bridge",
       "state": "migration-review"
     },
     {

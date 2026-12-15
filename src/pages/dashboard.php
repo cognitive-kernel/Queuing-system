@@ -14,6 +14,7 @@ if ((int)$u['is_superadmin']) {
     return;
 }
 $rows=customerBookings((int)$u['id']);
+$queuePositions=customerQueuePositions((int)$u['id']);
 require_once dirname(__DIR__).'/repositories/customer-topups.php';
 attachCustomerTopUpBalances($rows);
 require_once dirname(__DIR__).'/repositories/payment-history.php';

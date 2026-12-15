@@ -65,4 +65,17 @@ assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method
 assert.equal(php('topup','dashboard-workspace','POST'),null);
 assert.match(read('public/index.php'),/'dashboard','book'/);
 assert.match(read('src/views/layout.php'),/'dashboard','book'/);
-console.log('Customer booking filter and cancellation AJAX authorization, CSRF and navigation contracts passed');
+const queueRepository=read('src/repositories/customer-bookings.php');
+assert.match(queueRepository,/function customerQueuePositions\(int \$customerId\)/);
+assert.match(queueRepository,/b\.customer_id=\?/);
+assert.match(queueRepository,/ahead\.provider_id <=> mine\.provider_id/);
+assert.match(queueRepository,/ahead\.organization_id=mine\.organization_id/);
+assert.match(queueRepository,/ahead\.status='waiting'/);
+assert.match(queueRepository,/ahead\.id<mine\.id/);
+assert.match(read('src/pages/dashboard.php'),/customerQueuePositions\(\(int\)\$u\['id'\]\)/);
+assert.match(dashboard,/data-queue-refresh/);
+assert.match(dashboard,/customerQueuePositions|queuePositions/);
+assert.match(client,/\[data-queue-refresh\]/);
+assert.match(client,/method:'GET',credentials:'same-origin'/);
+assert.match(client,/current\.replaceWith\(document\.importNode\(fresh,true\)\)/);
+console.log('Customer booking, queue position and cancellation partial navigation contracts passed');

@@ -52,7 +52,7 @@ final class WalkInBookingService
                || !preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]\\|([1-9][0-9]*)\\|([1-9][0-9]*)\\|(0|[1-9][0-9]*)$/D',$selection,$m)){
                 \abort(422,'خدمت، ارائه‌دهنده یا زمان نامعتبر است.');
             }
-            $time=$m[1];$service=(int)$m[2];$provider=(int)$m[3];
+            $time=substr($selection,0,5);$service=(int)$m[2];$provider=(int)$m[3];
             $resource=$m[4]==='0'?null:(int)$m[4];
         }
         if(!is_string($time) || !\validTime($time))\abort(422,'زمان رزرو نامعتبر است.');

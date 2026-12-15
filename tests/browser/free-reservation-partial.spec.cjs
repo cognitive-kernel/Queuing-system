@@ -98,3 +98,37 @@ test('network uncertainty disables old booking submit; paid choice stays a regul
  expect(postCount).toBe(1);
  expect(page.url()).toContain('route=book');
 });
+
+test('confirmed free booking rejects duplicate slot fragments without changing the displayed availability',async({page})=>{
+ await onOrigin(page);
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="unrelated">پروفایل ثابت</aside>'+bookScreen()+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.other=document.getElementById('unrelated');
+  window.oldSlots=document.querySelector('[data-ajax-region="booking-slots"]');
+  window.oldDate=document.querySelector('[data-ajax-region="booking-date"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),request=route.request();
+  if(!['reserve','book'].includes(u.searchParams.get('route')))return route.continue();
+  requests.push({method:request.method(),route:u.searchParams.get('route'),navigation:request.isNavigationRequest()});
+  if(u.searchParams.get('route')==='reserve')
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+    reference:'A1B2C3D4E5F60708',message:'نوبت ثبت شد. کد رهگیری: A1B2C3D4E5F60708'
+   })});
+  const malformed=bookScreen(true,'ظرفیت جدید').replace('</div></div>',
+   '</div><div data-ajax-region="booking-slots">ساعت تکراری</div></div>');
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:malformed})});
+ });
+ await boot(page);
+ await page.getByRole('button',{name:'ادامه رزرو نوبت'}).click();
+ await expect(page.locator('[data-free-reservation-status]')).toContainText('A1B2C3D4E5F60708');
+ await expect(page.locator('#slot-status')).toHaveText('ظرفیت اولیه');
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
+ expect(requests.every(r=>!r.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.getElementById('unrelated')===window.other &&
+  document.querySelector('[data-ajax-region="booking-date"]')===window.oldDate &&
+  document.querySelector('[data-ajax-region="booking-slots"]')===window.oldSlots)).toBe(true);
+});

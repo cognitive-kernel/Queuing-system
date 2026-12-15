@@ -78,6 +78,8 @@ assert.match(dashboard,/customerQueuePositions|queuePositions/);
 assert.match(client,/\[data-queue-refresh\]/);
 assert.match(client,/method:'GET',credentials:'same-origin'/);
 assert.match(client,/function validatedRegions\(html,names\)/,'validate complete fragment set');
+assert.match(client,/freshRoot\.dataset\.org!==root\.dataset\.org/,'dashboard rejects cross-tenant fragments before mutation');
+assert.equal((client.match(/redirect:'error'/g)||[]).length,3,'all three dashboard fetches reject HTTP redirects');
 assert.match(client,/old\.length!==1\|\|fresh\.length!==1/,'reject missing or duplicate dashboard fragments');
 assert.match(client,/changes\.push\(\[old\[0\],document\.importNode\(fresh\[0\],true\)\]\)/,'prepare replacements before any mutation');
 assert.match(client,/applyRegions\(validatedRegions\(data\.html,\['customer-bookings'\]\)\)/,'queue refresh uses validated fragment');

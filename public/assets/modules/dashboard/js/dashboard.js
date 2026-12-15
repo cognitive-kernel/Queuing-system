@@ -24,6 +24,9 @@ function boot(){
   const containers=doc.querySelectorAll('#dashboard-workspace');
   if(containers.length!==1)throw new Error('ساختار پاسخ نامعتبر است؛ وضعیت نوبت را بررسی کنید.');
   const freshRoot=containers[0],changes=[];
+  // A scoped dashboard must never install fragments from a different organization.
+  if(root.hasAttribute('data-org')&&freshRoot.dataset.org!==root.dataset.org)
+   throw new Error('پاسخ مربوط به مجموعه دیگری است؛ اطلاعات تغییر نکرد.');
   if(new Set(names).size!==names.length)throw new Error('ناحیه تکراری در پاسخ سرور.');
   for(const name of names){
    const selector='[data-ajax-region="'+name+'"]';
@@ -53,7 +56,7 @@ function boot(){
    const url=localUrl(location.href,['dashboard']);
    if(!url)throw new Error('آدرس داشبورد نامعتبر است.');
    const response=await fetch(url,{
-    method:'GET',credentials:'same-origin',cache:'no-store',
+    method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
     headers:{'X-Queue-Partial':'dashboard-workspace','Accept':'application/json'}
    });
    if(!(response.headers.get('content-type')||'').includes('application/json'))
@@ -88,7 +91,7 @@ function boot(){
   notice('در حال بررسی و لغو نوبت…');
   try{
    const response=await fetch(target,{
-    method:'POST',credentials:'same-origin',cache:'no-store',
+    method:'POST',credentials:'same-origin',redirect:'error',cache:'no-store',
     headers:{'X-Queue-Partial':'dashboard-workspace','Accept':'application/json'},
     body:new FormData(form)
    });
@@ -99,7 +102,7 @@ function boot(){
    const nextUrl=localUrl(result.redirect||'', ['dashboard']);
    if(!result.redirect||!nextUrl)throw new Error('آدرس بازگشت سرور معتبر نیست؛ وضعیت نوبت را بررسی کنید.');
    const nextResponse=await fetch(nextUrl,{
-    method:'GET',credentials:'same-origin',cache:'no-store',
+    method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
     headers:{'X-Queue-Partial':'dashboard-workspace','Accept':'application/json'}
    });
    if(!(nextResponse.headers.get('content-type')||'').includes('application/json'))

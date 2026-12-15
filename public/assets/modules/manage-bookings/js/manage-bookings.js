@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const target=new URL(form.getAttribute('action')||window.location.href,window.location.href);
   if(target.origin!==window.location.origin)return null;
   if(target.searchParams.get('route')!=='manage-bookings')return null;
+  if(target.searchParams.get('org')!==workspace.dataset.org)return null;
   return target;
  };
  const readJson=async(response)=>{
@@ -59,29 +60,35 @@ document.addEventListener('DOMContentLoaded',()=>{
   const doc=new DOMParser().parseFromString(html,'text/html');
   const nextRoot=doc.querySelector('#manager-workspace');
   if(!nextRoot)throw new Error('بخش مدیریت در پاسخ سرور یافت نشد.');
-  if(!keys.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
+  if(!Array.isArray(keys)||!keys.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
+  if(new Set(keys).size!==keys.length)throw new Error('نام بخش تکراری است.');
+  // Validate and prepare every requested existing panel before mutating live DOM.
+  // Optional panels absent on both sides remain absent. A newly appearing panel
+  // is not inserted into an unknown layout, and is intentionally ignored.
   const changes=[];
   for(const key of keys){
+   if(typeof key!=='string'||!/^[a-z0-9-]+$/.test(key))
+    throw new Error('نام بخش نامعتبر است.');
    const selector='[data-ajax-region="'+key+'"]';
-   const old=workspace.querySelector(selector);
-   const next=nextRoot.querySelector(selector);
-   // An optional panel may appear or disappear with a changed policy.
-   if(!old&&!next)continue;
-   if(!old&&next)continue;
-   if(old&&!next){changes.push([old,null]);continue;}
-   changes.push([old,next]);
+   const oldList=workspace.querySelectorAll(selector);
+   const nextList=nextRoot.querySelectorAll(selector);
+   if(oldList.length>1||nextList.length>1)
+    throw new Error('بخش تکراری در پاسخ سرور یافت شد: '+key);
+   if(!oldList.length&&!nextList.length)continue;
+   if(!oldList.length)continue;
+   if(!nextList.length)
+    throw new Error('بخش مورد انتظار در پاسخ سرور موجود نیست: '+key);
+   changes.push([oldList[0],document.importNode(nextList[0],true)]);
   }
   if(!changes.length)throw new Error('بخش مرتبط در پاسخ سرور پیدا نشد.');
-  for(const [old,next] of changes){
-   if(next)old.replaceWith(document.importNode(next,true));
-   else old.remove();
-  }
+  for(const [old,next] of changes)old.replaceWith(next);
   if(window.queueEnhance)window.queueEnhance(workspace);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(workspace);
   initializeCalendar();
  };
  const getFragment=async(url)=>{
-  if(url.origin!==window.location.origin||url.searchParams.get('route')!=='manage-bookings')
+  if(url.origin!==window.location.origin||url.searchParams.get('route')!=='manage-bookings'||
+     url.searchParams.get('org')!==workspace.dataset.org)
    throw new Error('آدرس به‌روزرسانی معتبر نیست.');
   const response=await fetch(url.toString(),{
    method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
@@ -122,6 +129,10 @@ document.addEventListener('DOMContentLoaded',()=>{
    const result=await readJson(response);
    if(result.redirect){
     const redirect=new URL(result.redirect,window.location.href);
+    if(redirect.origin!==window.location.origin||
+       redirect.searchParams.get('route')!=='manage-bookings'||
+       redirect.searchParams.get('org')!==workspace.dataset.org)
+     throw new Error('مقصد بازگشت سرور معتبر نیست؛ وضعیت عملیات را بررسی کنید.');
     const previous=new URL(window.location.href);
     // Keep an unrelated calendar/filter date stable across a successful POST.
     for(const key of ['date','reception_date']){

@@ -754,12 +754,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/pages/dashboard.php",
-      "owner": "M05",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/pages/manage.php",
       "owner": "M01",
       "layer": "route-adapter",

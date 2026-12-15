@@ -72,7 +72,7 @@ assert.match(queueRepository,/ahead\.provider_id <=> mine\.provider_id/);
 assert.match(queueRepository,/ahead\.organization_id=mine\.organization_id/);
 assert.match(queueRepository,/ahead\.status='waiting'/);
 assert.match(queueRepository,/ahead\.id<mine\.id/);
-assert.match(read('src/pages/dashboard.php'),/customerQueuePositions\(\(int\)\$u\['id'\]\)/);
+assert.match(read('src/Application/Controller/DashboardController.php'),/customerQueuePositions\(\(int\) \$u\['id'\]\)/);
 assert.match(dashboard,/data-queue-refresh/);
 assert.match(dashboard,/customerQueuePositions|queuePositions/);
 assert.match(client,/\[data-queue-refresh\]/);

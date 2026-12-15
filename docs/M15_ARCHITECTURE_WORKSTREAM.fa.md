@@ -1,5 +1,15 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## برش جاری M15/M05 — حذف واسط داشبورد و جداسازی قرارداد مشتری/مدیرکل (۱۵ دسامبر ۲۰۲۶)
+
+`src/pages/dashboard.php` حذف شد و جریان GET مستقیم به `src/Application/Controller/DashboardController.php` منتقل گردید. احراز `requireUser()` پیش از دریافت داده‌ها، دامنه کاربر در `customerBookings/customerQueuePositions/customerPaymentHistory`، فهرست مجموعه‌های مدیریتی و پذیرش، گزارش اشتراک و شاخه ویژه مدیرکل با `systemDashboardMetrics()` حفظ شد. Viewهای `src/views/dashboard.php` و `system-dashboard.php` تغییری نکردند؛ برای مشتری دو `data-ajax-region` با نام‌های `customer-bookings` و `customer-payments` پابرجاست. `public/assets/modules/dashboard/js/dashboard.js` همان روال احراز response و به‌روزرسانی اتمیک پنل‌های مرتبط بدون رفرش document را استفاده می‌کند.
+
+`tests/dashboard-controller-contracts.php` با repository واقعی و query stub در CI اضافه شده است: دسترسی نقش/tenant، GET مشتری و مدیرکل، نبود view مشتری برای مدیرکل و منع query قبل از احراز را می‌سنجد. `tests/ajax-customer.cjs`، `tests/architecture.php` و `tests/module-ownership.cjs` با مسیر PSR-4 هماهنگ شدند. هیچ migration یا تغییر CSS/JS انجام نشد.
+
+**Inventory این برش:** **۲۲۳** فایل PHP در `src`، **۳۶** CSS/JS، **۲۵۹** مدخل مالکیت (۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۷۶ migration-review**). M15 **۴۴٪** تخمینی؛ کل حدود **۴۸٪** تخمینی؛ ۵ P0 + ۱۲ P1 + ۴ P2 و Issue #33 و A01–A08 باز هستند. تأیید CI و ادغام فقط بر اساس SHA نهایی صورت گیرد.
+
+
+
 ## برش جاری M15 — لغو نوبت مشتری بدون واسط Legacy (۱۵ دسامبر ۲۰۲۶)
 
 `src/pages/cancel.php` حذف و منطق آن مستقیم به کنترلر PSR-4 با مالک M05 یعنی `src/Application/Controller/CancelController.php` منتقل شد. الزام POST، احراز کاربر، CSRF، rate-limit، پاس‌دادن `booking_id` همراه شناسه مشتری به سرویس تراکنشی لغو، flash و redirect به dashboard حفظ شده‌اند. فرم‌های داشبورد و `public/assets/modules/dashboard/js/dashboard.js` تغییر نکرده‌اند؛ لایه AJAX فعلی کماکان فقط `customer-bookings` و `customer-payments` را پس از ثبت لغو به‌روزرسانی می‌کند؛ full-page reload برای عملیات محلی مجاز نیست. `tests/cancel-controller-contracts.php` به CI افزوده و `tests/ajax-customer.cjs` و `tests/module-ownership.cjs` به کنترلر مستقیم متصل شدند.

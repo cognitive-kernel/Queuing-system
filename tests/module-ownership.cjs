@@ -154,6 +154,20 @@ assert.doesNotMatch(cancelSource,/\/pages\/cancel\.php/,'Cancellation cannot del
 assert.match(cancelSource,/checkCsrf\(\)/,'Cancellation must retain CSRF protection');
 assert.match(cancelSource,/cancelCustomerBooking\(/,'Cancellation must retain guarded service');
 
+// The M05 dashboard must be rendered directly from its owned PSR-4 controller.
+const dashboardLegacy='src/pages/dashboard.php';
+assert.ok(!fs.existsSync(path.join(root,dashboardLegacy)),'Dashboard legacy adapter must remain removed');
+assert.ok(!byPath.has(dashboardLegacy),'Dashboard legacy adapter must not remain in inventory');
+const dashboardController='src/Application/Controller/DashboardController.php';
+assert.equal(byPath.get(dashboardController)?.owner,'M05','Dashboard PSR-4 ownership must remain M05');
+const dashboardSource=fs.readFileSync(path.join(root,dashboardController),'utf8');
+assert.match(dashboardSource,/implements Controller/);
+assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
+assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
+assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
+assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
+assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
+
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');

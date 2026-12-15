@@ -1,5 +1,11 @@
 # تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
 
+## M15/M05: داشبورد بدون واسط Legacy (۱۵ دسامبر ۲۰۲۶)
+
+**انجام‌شده:** انتقال منطق `src/pages/dashboard.php` به `DashboardController` مستقیم، حفظ مسیر مشتری/مدیرکل، کنترل `requireUser` و tenant، دو region AJAX، تست مستقل `tests/dashboard-controller-contracts.php` در CI و اصلاح تست‌های معماری/مالکیت/AJAX. **در حال تکمیل:** ۷۶ کاندید migration-review، حذف requireهای legacy، DI و پذیرش سراسری همه کلیک‌ها بدون reload. **باقی‌مانده:** M15-A01–A08، ۵ P0، ۱۲ P1، ۴ P2، Issue #33 و تست زیرساخت و بانک واقعی. درصدهای تخمینی M15=۴۴٪ و کل≈۴۸٪ بدون تغییر. جزئیات تمام ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-DASHBOARD.fa.md`.
+
+
+
 ## گام M15/M05: حذف صفحه واسط لغو (۱۵ دسامبر ۲۰۲۶)
 
 **انجام‌شده:** انتقال کامل `cancel.php` به `CancelController`، حفظ CSRF و احراز مشتری و کنترل روش POST، تست مستقل `tests/cancel-controller-contracts.php`، به‌روزرسانی assertions در `tests/ajax-customer.cjs` و `tests/module-ownership.cjs`. **در جریان:** تحلیل ۷۷ فایل Legacy و آزمون all-buttons AJAX بدون reload. **باز:** معیار M15-A01–A08، امنیت و بانک واقعی، ۵ P0، ۱۲ P1، ۴ P2. M15=۴۴٪ و کل≈۴۸٪ تخمینی. فایل‌های CSS/JS اختصاصی در پوشه `public/assets/modules/<module>/{css,js}` بمانند. جزئیات ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-CANCEL.fa.md`.

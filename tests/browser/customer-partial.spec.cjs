@@ -126,3 +126,68 @@ test('queue position refresh updates only customer booking region, not payments 
  expect(requests.map(r=>r.method)).toEqual(['GET','GET']);
  expect(await page.evaluate(()=>document===window.initialDocument)).toBe(true);
 });
+
+test('cancel rejects duplicate payment fragments without changing booking or payment UI',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ await page.setContent('<html lang="fa" dir="rtl"><body><div id="unrelated">پروفایل ثابت</div>'+dashboardScreen('تأیید','پرداخت ثبت‌شده')+'</body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;
+  window.savedOther=document.getElementById('unrelated');
+  window.savedBookings=document.querySelector('[data-ajax-region="customer-bookings"]');
+  window.savedPayments=document.querySelector('[data-ajax-region="customer-payments"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url()),req=route.request();
+  if(!['dashboard','cancel'].includes(u.searchParams.get('route')))return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  if(u.searchParams.get('route')==='cancel')
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=dashboard'})});
+  const malformed=dashboardScreen('لغوشده','نیازمند بررسی استرداد')
+   .replace('</div></div>','</div><div data-ajax-region="customer-payments">پرداخت تکراری</div></div>');
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:malformed})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.getByRole('button',{name:'لغو نوبت'}).click();
+ await expect(page.locator('[role=status]')).toContainText('customer-payments');
+ await expect(page.locator('#booking-status')).toHaveText('تأیید');
+ await expect(page.locator('#payment-status')).toHaveText('پرداخت ثبت‌شده');
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
+ expect(requests.every(r=>!r.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedOther &&
+  document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
+  document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
+});
+
+test('queue refresh rejects duplicate bookings fragment and preserves all live panels',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ await page.setContent('<html lang="fa" dir="rtl"><body><div id="unrelated">پروفایل ثابت</div>'+
+  '<div id="dashboard-workspace"><div data-ajax-region="customer-bookings" tabindex="-1">'+
+  '<button type="button" data-queue-refresh>به‌روزرسانی وضعیت صف</button><span data-queue-refresh-status role="status"></span>'+
+  '<p id="booking-status">صف قبلی</p></div><div data-ajax-region="customer-payments">پرداخت ثابت</div></div></body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;window.savedOther=document.getElementById('unrelated');
+  window.savedBookings=document.querySelector('[data-ajax-region="customer-bookings"]');
+  window.savedPayments=document.querySelector('[data-ajax-region="customer-payments"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='dashboard')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:'<div id="dashboard-workspace"><div data-ajax-region="customer-bookings">صف جدید</div>'+
+   '<div data-ajax-region="customer-bookings">صف تکراری</div></div>'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
+ await expect(page.locator('[data-queue-refresh-status]')).toContainText('customer-bookings');
+ await expect(page.locator('#booking-status')).toHaveText('صف قبلی');
+ expect(requests).toEqual([{method:'GET',navigation:false}]);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedOther &&
+  document.querySelector('[data-ajax-region="customer-bookings"]')===window.savedBookings &&
+  document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayments)).toBe(true);
+});

@@ -166,6 +166,7 @@ test('export form uses native GET download, not JSON fragment navigation or page
  await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+
   '<div id="reports-workspace" data-org="2">'+
   '<section data-ajax-region="report-filter"><form method="get" action="/?route=reports&org=2">'+
+  '<input type="hidden" name="route" value="reports"><input type="hidden" name="org" value="2">'+
   '<button type="submit" name="format" value="csv">دریافت CSV</button>'+
   '</form></section><section data-ajax-region="report-results">گزارش اولیه</section></div>'+
   '</body></html>');

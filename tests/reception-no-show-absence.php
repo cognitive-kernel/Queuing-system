@@ -54,6 +54,7 @@ try{
     $_SESSION=$previousSession;
     if($booking){
         query('DELETE FROM booking_receptions WHERE booking_id=?',[$booking]);
+        query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$booking]);
         query('DELETE FROM bookings WHERE id=?',[$booking]);
     }
     if($org){

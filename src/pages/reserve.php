@@ -9,7 +9,7 @@ declare(strict_types=1);
   $selection=$_POST['selection']??null;
   if($selection!==null){
       if(!is_string($selection)||!preg_match('/^([01][0-9]|2[0-3]):[0-5][0-9]\\|([1-9][0-9]*)\\|([1-9][0-9]*)\\|(0|[1-9][0-9]*)$/D',$selection,$matches))abort(422,'انتخاب خدمت نامعتبر است.');
-      $time=$matches[1];
+      $time=substr($selection,0,5);
       $serviceId=filter_var($matches[2],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
       $providerId=filter_var($matches[3],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
       $resourceId=$matches[4]==='0'?null:filter_var($matches[4],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);

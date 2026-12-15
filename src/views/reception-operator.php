@@ -9,6 +9,9 @@
 <button class="btn">نمایش</button>
 </form>
 </section>
+<section class="panel" data-ajax-region="walkin-create" tabindex="-1">
+<?php require __DIR__.'/partials/reception-walkin.php'; ?>
+</section>
 <?php if($canFinance):?>
 <section class="panel" data-ajax-region="discount-requests"><h2>وضعیت درخواست‌های تخفیف</h2>
 <?php foreach($discountRequests as $request): ?>

@@ -150,8 +150,16 @@ function initialize(config){
   const url=routeUrl(form.getAttribute('action')||location.href);
   if(!url)return;
   if(config.route==='manage'&&!form.closest('[data-ajax-region]'))return;
-  event.preventDefault();
+  // Validate the action before cancelling native submission. Unknown mutations
+  // must retain the non-JS fallback rather than silently doing nothing.
   const pressed=event.submitter||(submitter?.form===form?submitter:null);
+  const preview=new FormData(form);
+  if(pressed?.name)preview.set(pressed.name,pressed.value);
+  const mutation=String(preview.get('action')||'');
+  if(method==='POST'&&(config.route==='admin'||config.route==='manage')&&
+     (!Array.isArray(config.actionRegions?.[mutation])||
+      !config.actionRegions[mutation].length))return;
+  event.preventDefault();
   submitter=null;
   const data=new FormData(form);
   if(pressed?.name)data.set(pressed.name,pressed.value);
@@ -173,18 +181,10 @@ function initialize(config){
        ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
        : config.regions;
    if(config.route==='manage'){
-    const own=form.closest('[data-ajax-region]')?.dataset.ajaxRegion;
-    regions=config.actionRegions?.[action]|| (own?[own]:[]);
-    // Never intercept an unknown operation without a known local region.
-    if(!regions.length)return;
+    regions=config.actionRegions[action];
    }
    if(config.route==='admin'){
-    const mapped=config.actionRegions?.[action];
-    if(!Array.isArray(mapped)||!mapped.length){
-     announce('عملیات برای به‌روزرسانی جزئی مجاز نیست.',true);
-     return;
-    }
-    regions=mapped;
+    regions=config.actionRegions[action];
    }
    const bookingId=data.get('id');
    const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;

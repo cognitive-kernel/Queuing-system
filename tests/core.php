@@ -1,6 +1,13 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core.php';
+// Both historical CLI and new web paths must resolve the same functions/classes.
+// Loading the new composition root again is deliberately idempotent.
+require_once dirname(__DIR__).'/src/core/init.php';
+if(!function_exists('validDate') || !class_exists(\Queue\Domain\ReportPeriod::class)){
+ throw new RuntimeException('Scoped core initializer must preserve public API');
+}
+
 function expect(bool $ok,string $label): void {if(!$ok)throw new RuntimeException($label);echo "OK: $label\n";}
 expect(validDate('2024-02-29'),'leap date');
 expect(!validDate('2025-02-29'),'invalid date');

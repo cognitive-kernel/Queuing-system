@@ -35,6 +35,12 @@ assert.match(reception,/data-org="<\?=esc\(\$org\)\?>"/);
 for(const key of ['reception-date','discount-requests','reception-operations'])
  assert.ok(reception.includes('data-ajax-region="'+key+'"'),key);
 assert.match(read('src/views/partials/reception-operations.php'),/data-focus-key="booking-/);
+const userController=read('src/Application/Controller/UsersController.php');
+assert.match(userController,/superadmin\(\)/,'Only superadmins can manage user state');
+assert.match(userController,/session_version|toggleDirectoryUser\(/,'User state changes must revoke sessions through repository');
+const usersBoot=read('public/assets/modules/users/js/users.js');
+assert.match(usersBoot,/document\.readyState==='loading'/,'Users AJAX initializes on normal deferred loading');
+assert.match(usersBoot,/else boot\(\)/,'Users AJAX initializes on late dynamic script injection');
 const users=read('src/views/users.php');
 assert.match(users,/id="users-workspace"/);
 assert.match(users,/data-ajax-region="user-directory"/);

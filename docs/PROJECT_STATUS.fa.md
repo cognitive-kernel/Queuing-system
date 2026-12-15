@@ -1,5 +1,11 @@
 # وضعیت توسعه و کارهای باقی‌مانده
 
+## تازه‌ترین وضعیت اجرایی — حساب و مدیریت کاربران (۱۵ دسامبر ۲۰۲۶)
+
+دو Route Adapter حساب و مدیریت کاربران حذف شدند و منطق مستقیم در PSR-4 `AccountController` و `UsersController` قرار گرفت. کنترل دسترسی superadmin، CSRF تغییر رمز، session regeneration، تغییر نسخه نشست کاربر و محدودیت صفحه‌بندی حفظ شده‌اند. JS کاربران در همان پوشه ماژول M01 اصلاح شد تا حتی پس از `DOMContentLoaded` نیز فرم‌ها را به AJAX جزئی متصل کند. تست جدید مستقل PHP و دو Playwright سناریوی بدون رفرش اضافه شدند. شمار: **۲۲۵ PHP**، **۳۶ CSS/JS**، **۲۶۱ ورودی مالکیت**، **۷۸ migration-review**؛ بدون DB migration. امتیازها تا پذیرش سراسری: کل ≈۴۸٪، M15=۴۴٪ تخمینی. ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 همچنان بازند.
+
+
+
 ## تازه‌ترین وضعیت اجرایی — حذف چهار واسط Route (۱۵ دسامبر ۲۰۲۶)
 
 در ادامه M15، چهار فایل Legacy مربوط به home/logout/reports/manage-bookings از `src/pages` حذف و منطق آن‌ها مستقیماً در کنترلرهای `src/Application/Controller` قرار گرفت. GET گزارش و POST/GET مدیریت نوبت با همان `org`، خروج فقط با POST و گردش صفحه اصلی حفظ شد؛ تست جداگانه `tests/route-controller-contracts.php` و CI ownership افزوده شد. آمار فعلی **۲۲۷ PHP، ۳۶ CSS/JS، ۲۶۳ فایل مالکیت‌دار، ۸۰ migration-review** است. ۷۳ PSR-4، ۳۶ modular و ۷۴ supported موجودند. درصد M15=۴۴٪ و کل=۴۸٪ **تخمینی** و بدون ادعای پذیرش نهایی ثابت مانده. بدون Migration، تغییر SQL، CSS/JS و قرارداد AJAX. ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 همچنان بازند.

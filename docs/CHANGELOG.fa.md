@@ -1,5 +1,15 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15: حذف واسط حساب/کاربران و تست بدون رفرش
+
+- حذف دو فایل `src/pages/{account,users}.php` و انتقال منطق به کنترلرهای PSR-4؛ محافظت CSRF/تجدید نشست تغییر رمز و محدودسازی دسترسی مدیرکل/ابطال نشست حساب مسدودشده حفظ شد.
+- رفع مشکل init دیرهنگام در اسکریپت ماژولی `public/assets/modules/users/js/users.js`، بدون جابه‌جایی فایل دارایی یا تغییر CSS.
+- افزودن تست `tests/account-users-controllers.php` به workflow و دو آزمون مرورگر `tests/browser/users-partial.spec.cjs` برای تعویض فقط `user-directory`، حفظ نواحی دیگر، offset و no retry در شکست POST.
+- هم‌راستاسازی `tests/ajax-account.cjs`، `tests/ajax-reception-users.cjs`، `tests/architecture.php`، `tests/module-ownership.cjs` و JSON مالکیت.
+- کاهش `migration-review` از ۸۰ به **۷۸**؛ بدون تغییر SQL/Migration/پرداخت. M15 و پروژه هنوز آماده پذیرش نهایی نیستند.
+
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15: حذف چهار Route Adapter
 
 - حذف `src/pages/home.php`، `src/pages/logout.php`، `src/pages/reports.php` و `src/pages/manage-bookings.php` و جایگزینی مستقیم با کنترلرهای PSR-4 موجود. مسیرهای عمومی Route و Middleware بدون تغییرند.

@@ -1,5 +1,11 @@
 # تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
 
+## بازآرایی M01/M02 زیر چتر M15 — ۱۵ دسامبر ۲۰۲۶
+
+انجام‌شده در این برش: حذف `src/pages/account.php` و `src/pages/users.php`، اجرای مستقیم قراردادها در کنترلرهای PSR-4 با مالک M02/M01؛ اصلاح زمان init اسکریپت `public/assets/modules/users/js/users.js`. تست PHP مستقل، بازبینی گاردهای امنیتی، و دو سناریو مرورگر برای POST کاربران و pagination بدون full reload اضافه شد. **در حال تکمیل:** ۷۸ مورد legacy-review، DI و پذیرش همه تعاملات (#33). **باقی:** شواهد عملیاتی/امنیتی/بانکی و ۵ P0 + ۱۲ P1 + ۴ P2. M15=۴۴٪ و کل≈۴۸٪ تخمینی ثابت مانده. وضعیت دقیق همه ماژول‌ها در `docs/PROJECT_AUDIT_2026-12-15_M15-ACCOUNT-USERS.fa.md` آمده است.
+
+
+
 ## آخرین گام M15 — چهار مسیر با کنترلر مستقیم (۱۵ دسامبر ۲۰۲۶)
 
 چهار Route Adapter `home.php`، `logout.php`، `reports.php`، `manage-bookings.php` از `src/pages` حذف و اجرای همان قراردادها به کنترلرهای PSR-4 منتقل شدند. مالکیت این کنترلرها به‌ترتیب M01/M02/M14/M06 باقی مانده است. `tests/route-controller-contracts.php` و `tests/module-ownership.cjs` پذیرش این برش را محدود و قابل آزمون می‌کنند. **۸۰ فایل migration-review** و معیارهای معماری A01–A08 باز هستند. گزارش کامل وضعیت ۲۱ ماژول در `docs/PROJECT_AUDIT_2026-12-15_M15-ROUTE-CONTROLLERS.fa.md`. الزام عدم full refresh روی هر عملیات محلی، ایزوله‌سازی CSS/JS ماژولی، CSRF و محدودسازی tenant پابرجاست. درصدهای دستی M15=۴۴٪ و کل≈۴۸٪ تغییر نکرده‌اند.

@@ -57,6 +57,7 @@ const displayJs=read('public/assets/modules/queue-display/js/queue-display.js');
 assert.match(displayJs,/endpoint\.origin!==location\.origin/,'display token stays on same origin');
 assert.match(displayJs,/endpoint\.searchParams\.get\('route'\)!=='queue-snapshot'/,'display token sent only to snapshot route');
 assert.match(displayJs,/credentials:'same-origin'/,'display polling has explicit credential scope');
+assert.match(displayJs,/redirect:'error'/,'display polling cannot forward credential-bearing requests via redirects');
 const bookingJs=read('public/assets/modules/book/js/book.js');
 assert.match(bookingJs,/workspaces\.length!==1/,'book refresh rejects duplicate workspaces');
 assert.match(bookingJs,/oldSlots\.length!==1\|\|newSlots\.length!==1/,'book refresh rejects duplicate or missing slots');

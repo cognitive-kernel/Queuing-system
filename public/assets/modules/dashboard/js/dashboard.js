@@ -18,6 +18,27 @@ function boot(){
   if(u.origin!==location.origin||!allowed.includes(u.searchParams.get('route')))return null;
   return u;
  }
+ function validatedRegions(html,names){
+  if(typeof html!=='string')throw new Error('ساختار پاسخ نامعتبر است؛ وضعیت نوبت را بررسی کنید.');
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const containers=doc.querySelectorAll('#dashboard-workspace');
+  if(containers.length!==1)throw new Error('ساختار پاسخ نامعتبر است؛ وضعیت نوبت را بررسی کنید.');
+  const freshRoot=containers[0],changes=[];
+  if(new Set(names).size!==names.length)throw new Error('ناحیه تکراری در پاسخ سرور.');
+  for(const name of names){
+   const selector='[data-ajax-region="'+name+'"]';
+   const old=root.querySelectorAll(selector),fresh=freshRoot.querySelectorAll(selector);
+   if(old.length!==1||fresh.length!==1)
+    throw new Error('اطلاعات کامل یا یکتای نوبت و پرداخت دریافت نشد: '+name);
+   changes.push([old[0],document.importNode(fresh[0],true)]);
+  }
+  return changes;
+ }
+ function applyRegions(changes){
+  // The entire response is verified and imported before any live node changes.
+  for(const [old,fresh] of changes)old.replaceWith(fresh);
+  window.queueEnhance?.(root);
+ }
  root.addEventListener('click',async event=>{
   const button=event.target.closest?.('[data-queue-refresh]');
   if(!button||!root.contains(button))return;
@@ -40,12 +61,7 @@ function boot(){
    const data=await response.json();
    if(!response.ok||data.error||typeof data.html!=='string')
     throw new Error(data.error||'وضعیت صف دریافت نشد.');
-   const doc=new DOMParser().parseFromString(data.html,'text/html');
-   const fresh=doc.querySelector('#dashboard-workspace [data-ajax-region="customer-bookings"]');
-   const current=root.querySelector('[data-ajax-region="customer-bookings"]');
-   if(!fresh||!current)throw new Error('ساختار جدید صف نامعتبر است.');
-   current.replaceWith(document.importNode(fresh,true));
-   window.queueEnhance?.(root);
+   applyRegions(validatedRegions(data.html,['customer-bookings']));
    const target=root.querySelector('[data-ajax-region="customer-bookings"]');
    target?.focus?.({preventScroll:true});
    const nextStatus=root.querySelector('[data-queue-refresh-status]');
@@ -91,21 +107,7 @@ function boot(){
    const next=await nextResponse.json();
    if(!nextResponse.ok||next.error||typeof next.html!=='string')
     throw new Error(next.error||'وضعیت جدید دریافت نشد؛ نوبت را دوباره بررسی کنید.');
-   const doc=new DOMParser().parseFromString(next.html,'text/html');
-   const fresh=doc.querySelector('#dashboard-workspace');
-   if(!fresh)throw new Error('ساختار پاسخ نامعتبر است؛ نوبت را دوباره بررسی کنید.');
-   const regions=['customer-bookings','customer-payments'];
-   for(const name of regions){
-    if(!root.querySelector('[data-ajax-region="'+name+'"]')||
-       !fresh.querySelector('[data-ajax-region="'+name+'"]'))
-     throw new Error('اطلاعات کامل نوبت و پرداخت دریافت نشد.');
-   }
-   for(const name of regions){
-    const old=root.querySelector('[data-ajax-region="'+name+'"]');
-    const latest=fresh.querySelector('[data-ajax-region="'+name+'"]');
-    old.replaceWith(document.importNode(latest,true));
-   }
-   window.queueEnhance?.(root);
+   applyRegions(validatedRegions(next.html,['customer-bookings','customer-payments']));
    const panel=root.querySelector('[data-ajax-region="customer-bookings"]');
    panel?.focus?.({preventScroll:true});
    notice(next.notice||result.notice||'نوبت لغو شد؛ وضعیت استرداد وجه را در تاریخچه مالی بررسی کنید.');

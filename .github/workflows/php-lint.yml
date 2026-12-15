@@ -39,6 +39,7 @@ jobs:
       - run: node --check tests/browser/identity-flow-partial.spec.cjs
       - run: node tests/ajax-manager.cjs
       - run: node tests/ajax-reception-users.cjs
+      - run: node tests/ajax-reception-walkin.cjs
       - run: node tests/ajax-reports.cjs
       - run: node tests/ajax-manage.cjs
       - run: node tests/ajax-account.cjs
@@ -161,6 +162,7 @@ jobs:
       - run: php tests/payment-refund.php
       - run: php tests/queue-display-settings.php
       - run: php tests/queue-flow.php
+      - run: php tests/reception-walkin.php
       - run: php tests/customer-queue-position.php
       - run: php tests/concurrency.php
       - uses: actions/setup-node@v4

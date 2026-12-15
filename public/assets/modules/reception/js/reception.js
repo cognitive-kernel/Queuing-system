@@ -1,1 +1,1 @@
-document.addEventListener('DOMContentLoaded',()=>window.queuePartialActions?.({root:'reception-workspace',route:'reception',regions:['reception-date','discount-requests','reception-operations']}));
+document.addEventListener('DOMContentLoaded',()=>window.queuePartialActions?.({root:'reception-workspace',route:'reception',regions:['reception-date','walkin-create','discount-requests','reception-operations'],focusRegion:true}));

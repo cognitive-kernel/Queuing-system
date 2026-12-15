@@ -1,0 +1,6 @@
+.page-reception .walkin-date-form{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+.page-reception .walkin-person{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+.page-reception .walkin-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;max-height:300px;overflow:auto;margin:12px 0}
+.page-reception .walkin-choice{display:flex;align-items:start;gap:8px;padding:10px;border:1px solid #c8d5e0;border-radius:8px}
+.page-reception .walkin-choice small{display:block}
+.page-reception .walkin-arrive{display:flex;align-items:center;gap:8px;margin:12px 0}

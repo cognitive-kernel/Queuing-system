@@ -155,9 +155,11 @@ function initialize(config){
     if(typeof date==='string')url.searchParams.set('reception_date',date);
    }
    const action=String(data.get('action')||'');
-   let regions=config.route==='reception'&&action.startsWith('reception_')
-     ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
-     : config.regions;
+   let regions=config.route==='reception'&&action==='walkin_create'
+     ? ['reception-date','walkin-create','reception-operations']
+     : config.route==='reception'&&action.startsWith('reception_')
+       ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
+       : config.regions;
    if(config.route==='manage'){
     const own=form.closest('[data-ajax-region]')?.dataset.ajaxRegion;
     regions=config.actionRegions?.[action]|| (own?[own]:[]);

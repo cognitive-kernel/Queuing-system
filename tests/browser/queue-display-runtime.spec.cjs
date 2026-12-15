@@ -76,3 +76,25 @@ test('display token is never transmitted to an unexpected same-origin route',asy
  await expect(page.locator('#connection')).toHaveText('آدرس سرویس نمایشگر نامعتبر است');
  expect(calls).toBe(0);
 });
+
+test('snapshot redirect never sends the display token to another origin',async({page})=>{
+ await mount(page,'/?route=queue-snapshot');
+ let snapshotRequests=0;
+ const externalRequests=[];
+ page.on('request',req=>{
+  if(req.url().startsWith('https://other.example/'))externalRequests.push(req.url());
+ });
+ await page.route('**/*',async route=>{
+  const u=new URL(route.request().url());
+  if(u.searchParams.get('route')!=='queue-snapshot')return route.continue();
+  snapshotRequests++;
+  return route.fulfill({status:302,headers:{Location:'https://other.example/collect'},body:''});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/queue-display/js/queue-display.js'});
+ await expect(page.locator('#connection')).toContainText('ارتباط قطع است');
+ expect(snapshotRequests).toBe(1);
+ expect(externalRequests).toEqual([]);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.getElementById('outside')===window.other &&
+  document.getElementById('queue')===window.queueRoot)).toBe(true);
+});

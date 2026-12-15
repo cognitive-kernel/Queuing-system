@@ -17,6 +17,8 @@ assert.match(browser,/blockedQueryKeys/,'export and receipt navigation is not in
 assert.match(browser,/config\.historyPush/,'filter navigation uses history without reload');
 assert.match(browser,/addEventListener\('popstate'/,'browser back works without reload');
 assert.match(browser,/document\.importNode\(fresh,true\)/,'affected panels replaced locally');
+assert.match(browser,/roots\.length!==1/,'duplicate or missing partial roots rejected');
+assert.match(browser,/next\.dataset\.org!==root\.dataset\.org/,'cross-organization partial response rejected before mutation');
 assert.doesNotMatch(browser,/location\.reload\s*\(/);
 assert.match(browser,/u\.searchParams\.get\('org'\)\|\|'0'/,'report tenant identity cannot change within the same page');
 const configReports=read('public/assets/modules/reports/js/reports.js');

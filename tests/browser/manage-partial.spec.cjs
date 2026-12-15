@@ -122,6 +122,9 @@ test('manager reception missed/requeue updates only reception panel without full
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:panel(state)})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ // The script is injected after setContent in this fixture; trigger the event
+ // that defer-loaded scripts receive naturally in the real application.
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'عدم پاسخ به فراخوان'}).click();
  await expect(page.locator('[data-ticket-state]')).toHaveText('missed');
  await page.getByRole('button',{name:'بازگرداندن به صف'}).click();

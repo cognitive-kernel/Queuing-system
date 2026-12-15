@@ -74,3 +74,8 @@ Before planning or modifying a module, read `docs/PROJECT_IMPLEMENTATION_MATRIX.
 ## M15 audit invariant — 2026-12-15
 
 The only allowed direct PHP children of `src/` are the four foundation entrypoints: `autoload.php`, `bootstrap.php`, `core.php`, `routes.php`. Place domain code in its owned controller/service/repository/page/view or namespaced layer; keep `docs/M15_FILE_OWNERSHIP.json` current. Legacy controllers remain `migration-review` until reviewed and integration-tested. For every interactive change, update only validated tenant-scoped `data-ajax-region` and its dependent regions; never force full document reload or silently retry financial POST. Source of truth: `docs/PROJECT_AUDIT_2026-12-15.fa.md`. Do not report the estimated 48% project score as verified acceptance.
+
+
+## M15 core composition root (2026-12-15)
+
+New web/CLI internals must use `src/core/init.php`; `src/core.php` is a temporary backward-compatible shim for existing CLI and tests. Preserve Tehran timezone and require-once order. Always register PHP/asset ownership in `docs/M15_FILE_OWNERSHIP.json`. Every local button/filter/form action remains same-origin AJAX updating only validated affected `data-ajax-region` panels and dependent regions, never a full reload; per-module CSS/JS stays under `public/assets/modules/<module>/{css,js}`. Do not claim M15 complete or inflate percentage for a narrow refactor.

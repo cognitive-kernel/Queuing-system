@@ -104,3 +104,8 @@
 ## محافظ معماری M15 — ۱۵ دسامبر ۲۰۲۶
 
 `tests/module-ownership.cjs` در CI اکنون مانع PHP جدیدِ مسطح در `src/` می‌شود: فقط `autoload.php`، `bootstrap.php`، `core.php` و `routes.php` نقش foundation entrypoint دارند. Controllerهای Legacy بدون بازبینی مستقل نباید از `migration-review` به `supported` تغییر وضعیت دهند. هر CSS/JS باید در پوشه `<module>/{css,js}` اختصاصی یا `shared/{css,js}` باشد و هر عملیات محلی بدون full reload فقط regionهای وابسته را تغییر دهد. گزارش ممیزی `docs/PROJECT_AUDIT_2026-12-15.fa.md`.
+
+
+## تصمیم ساختاری M15 — ۱۵ دسامبر ۲۰۲۶
+
+Composition Root در `src/core/init.php` و نه فایل مسطح `src/core.php` نگهداری می‌شود؛ مسیر مسطح فقط برای سازگاری موقت CLI باقی است. تمام فایل‌های PHP باید در `docs/M15_FILE_OWNERSHIP.json` مالک/لایه/وضعیت داشته باشند و CSS/JS هر ماژول در `public/assets/modules/<module>/css` و `js` مربوط قرار گیرد. تعاملات محلی فقط region مرتبط را بدون reload کامل صفحه به‌روز می‌کنند. تست‌های ساختاری/مرورگر در CI الزامی‌اند.

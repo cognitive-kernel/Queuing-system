@@ -165,7 +165,7 @@ assert.match(dashboardSource,/implements Controller/);
 assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
-assert.match(dashboardSource,/customerQueuePositions\(\)/,'Customer queue state must remain available');
+assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
 assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
 
 const foundationEntryPoints=['autoload.php','bootstrap.php'];

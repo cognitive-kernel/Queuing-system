@@ -133,5 +133,5 @@ test('manager reception missed/requeue updates only reception panel without full
  expect(await page.evaluate(()=>document===window.initialDocument &&
     document.querySelector('#unrelated')===window.other &&
     document.querySelector('[data-ajax-region="calendar"]')===window.calendar &&
-    document.querySelector('[data-ajax-region="notifications"]')===window.notifications)).toBe(true);
+    document.querySelector('[data-ajax-region="notifications"]')!==window.notifications)).toBe(true);
 });

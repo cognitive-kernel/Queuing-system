@@ -1,5 +1,17 @@
+/* M11: Readable receipt on screen; printing hides only non-receipt chrome. */
 .page-receipt article.panel{max-width:48rem;margin-inline:auto}
 .page-receipt table{width:100%}
-.page-receipt header,.page-receipt footer,.page-receipt button{display:none!important}
-.page-receipt main{max-width:none;padding:0}
-.page-receipt article.panel{border:0;box-shadow:none}
+.page-receipt .receipt-print-control{margin-block:1rem}
+
+@media print{
+  @page{size:auto;margin:12mm}
+  .page-receipt header,
+  .page-receipt footer,
+  .page-receipt .receipt-print-control{display:none!important}
+  .page-receipt main{max-width:none;padding:0}
+  .page-receipt article.panel{max-width:none;margin:0;border:0;box-shadow:none;padding:0;break-inside:avoid}
+  .page-receipt .table-wrap{overflow:visible}
+  .page-receipt table{border-collapse:collapse;table-layout:auto}
+  .page-receipt tr{break-inside:avoid}
+  .page-receipt th,.page-receipt td{white-space:normal;overflow-wrap:anywhere}
+}

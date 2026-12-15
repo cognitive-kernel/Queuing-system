@@ -52,9 +52,12 @@ function initialize(config){
    const selector='[data-ajax-region="'+name+'"]';
    const old=root.querySelector(selector);
    const fresh=next.querySelector(selector);
+   // Optional regions absent on both sides are not part of this screen.
+   if(!old&&!fresh)continue;
    if(!old||!fresh)throw new Error('بخش مورد انتظار در پاسخ سرور موجود نیست: '+name);
    replacements.push([old,document.importNode(fresh,true)]);
   }
+  if(!replacements.length)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');
   for(const [old,fresh] of replacements)old.replaceWith(fresh);
   if(window.queueEnhance)window.queueEnhance(root);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 $id = filter_var($argv[1]??null,FILTER_VALIDATE_INT);
 $decision = $argv[2]??'';
 if (!$id || !in_array($decision,['accepted','not-accepted'],true)) {

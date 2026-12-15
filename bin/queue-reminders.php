@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 $database=new \Queue\Infrastructure\Database(db());
 $repository=new \Queue\Repository\BookingRepository($database);
 $rows=query('SELECT r.booking_id,s.organization_id FROM booking_reminders r JOIN bookings b ON b.id=r.booking_id JOIN slots s ON s.id=b.slot_id WHERE r.due_at<=UTC_TIMESTAMP() ORDER BY r.due_at LIMIT 100')->fetchAll();

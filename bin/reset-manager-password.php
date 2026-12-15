@@ -3,7 +3,7 @@ declare(strict_types=1);
 if (PHP_SAPI !== 'cli') {
     exit(1);
 }
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 require dirname(__DIR__).'/src/repositories/manager-recovery.php';
 $username = $argv[1] ?? '';
 if ($username === '') {

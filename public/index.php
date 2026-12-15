@@ -7,7 +7,7 @@ try {
  $method=$request->method;$page=$request->route;
  (new \Queue\Http\Middleware())->handle($request);
  ob_start();
- $routes=require dirname(__DIR__).'/src/routes.php';
+ $routes=require dirname(__DIR__).'/src/core/routes.php';
  $module=(new \Queue\Http\Router($routes))->resolve($request);
  (new \Queue\Controller\ControllerFactory())->create($module)->render($request, $title);
 

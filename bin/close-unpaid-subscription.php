@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 $id=filter_var($argv[1]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 $evidence=trim($argv[3]??'');
 if(!$id||($argv[2]??'')!=='provider-confirmed-permanently-unpaid'||strlen($evidence)<5||strlen($evidence)>250){fwrite(STDERR,"Usage: close-unpaid-subscription.php ID provider-confirmed-permanently-unpaid EVIDENCE\n");exit(1);}

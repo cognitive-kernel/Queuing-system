@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 
 function flowAssert(bool $ok,string $label): void {
     if (!$ok) throw new RuntimeException($label);

@@ -35,6 +35,6 @@ for(const route of ['login','register']){
 assert.equal(php('reset','auth-workspace','POST'),null);
 assert.equal(php('otp','auth-workspace','POST'),null);
 assert.equal(php('logout','auth-workspace','POST'),null);
-assert.match(read('src/routes.php'),/'login'=>'auth'/);
-assert.match(read('src/routes.php'),/'register'=>'auth'/);
+assert.match(read('src/core/routes.php'),/'login'=>'auth'/);
+assert.match(read('src/core/routes.php'),/'register'=>'auth'/);
 console.log('Authentication AJAX POST route, CSRF, CAPTCHA, session rotation and safe redirect contracts passed');

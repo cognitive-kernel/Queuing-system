@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 $rows=query("SELECT id,organization_id FROM booking_payment_intents WHERE status='held' AND expires_at<=UTC_TIMESTAMP() ORDER BY id LIMIT 100")->fetchAll();
 foreach($rows as $row){
     db()->beginTransaction();

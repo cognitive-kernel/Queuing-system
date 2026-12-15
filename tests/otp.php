@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 require dirname(__DIR__).'/src/services/otp.php';
 function fixture(string $purpose='reset'): void {
  $_SESSION['otp']=['purpose'=>$purpose,'mobile'=>'09123456789','hash'=>hash_hmac('sha256','09123456789|123456',config('APP_KEY')),'expires'=>time()+300,'tries'=>0];

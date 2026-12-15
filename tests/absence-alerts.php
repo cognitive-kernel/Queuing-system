@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 require dirname(__DIR__).'/src/services/providers.php';
 
 function alertAssert(bool $ok,string $label): void {

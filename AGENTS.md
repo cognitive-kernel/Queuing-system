@@ -1,5 +1,15 @@
 # Development rules
 
+## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
+
+**این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.
+
+**آمار پس از تغییر:** ۲۳۶ فایل PHP در `src` (۷۳ namespaced، ۱۶۳ بیرون از Application)، ۳۶ دارایی CSS/JS در assetهای ماژولی یا مشترک، **۲۷۲ ورودی مالکیت**: ۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۸۹ migration-review**. این ۸۹ مورد الزاماً باگ نیستند و برای انتقال امن باید فراخوانی‌ها و dependencyها بررسی شوند. M15 همچنان **۴۴٪ تخمینی / ۵۶٪ باقی** و کل پروژه حدود **۴۸٪ تخمینی / ۵۲٪ باقی**؛ شواهد پذیرش نهایی A01–A08 هنوز کامل نیست. این تغییر بدون Migration دیتابیس و بدون تغییر UI/JS/CSS است. الزام سراسری همه کلیک‌ها و عملیات محلی: **AJAX فقط روی پنل مرتبط و وابسته، بدون reload کامل**؛ دانلود/ناوبری واقعی استثناست و باید تست شود. محل CSS/JS هر ماژول `public/assets/modules/<module>/{css,js}` است. **۵ P0، ۱۲ P1، ۴ P2 و Issue #33 همچنان بازند.** موفقیت CI، PR و ادغام باید بر پایه شواهد GitHub مستقل تأیید شود.
+
+
+## Latest M15 routing/composition-root rule (2026-12-15)
+All CLI commands and PHP tests must load `src/core/init.php` directly; do not reintroduce deleted `src/core.php` or `src/routes.php`. `public/index.php` loads the allowlist from `src/core/routes.php`. `tests/module-ownership.cjs` fail-closes on reintroduced flat PHP or removed legacy paths. Update `docs/M15_FILE_OWNERSHIP.json` for every changed PHP or CSS/JS asset. Never full-reload a document for a local button/form/filter/calendar mutation; use scoped AJAX regions and explicit download/navigation exceptions. M15 acceptance stays open; see current snapshots in docs.
+
 ## Active-module development gate (M15, December 2026)
 Only M15 architecture/file ownership is in active normal development until all gates in `docs/M15_ARCHITECTURE_WORKSTREAM.fa.md` pass. M01 follows next. Emergency security or outage fixes outside M15 require a documented exception, test, and review. For every affected PHP/CSS/JS file update `docs/M15_FILE_OWNERSHIP.json` (owner, layer, lifecycle); CI runs `tests/module-ownership.cjs` and rejects unowned changes. CSS/JS live only in module or shared asset subfolders; local interactive actions never trigger a full document reload. Do not mark a module 100% until every functional, security, migration, test, UX and documentation gate is accepted. Update canonical status/changelog/scorecard, but do not inflate provisional percentages merely for green CI.
 
@@ -73,7 +83,7 @@ Before planning or modifying a module, read `docs/PROJECT_IMPLEMENTATION_MATRIX.
 
 ## M15 audit invariant — 2026-12-15
 
-The only allowed direct PHP children of `src/` are the four foundation entrypoints: `autoload.php`, `bootstrap.php`, `core.php`, `routes.php`. Place domain code in its owned controller/service/repository/page/view or namespaced layer; keep `docs/M15_FILE_OWNERSHIP.json` current. Legacy controllers remain `migration-review` until reviewed and integration-tested. For every interactive change, update only validated tenant-scoped `data-ajax-region` and its dependent regions; never force full document reload or silently retry financial POST. Source of truth: `docs/PROJECT_AUDIT_2026-12-15.fa.md`. Do not report the estimated 48% project score as verified acceptance.
+The only allowed direct PHP children of `src/` are `autoload.php` and `bootstrap.php`; the shared composition root and route allowlist are `src/core/init.php` and `src/core/routes.php`. Place domain code in its owned controller/service/repository/page/view or namespaced layer; keep `docs/M15_FILE_OWNERSHIP.json` current. Legacy controllers remain `migration-review` until reviewed and integration-tested. For every interactive change, update only validated tenant-scoped `data-ajax-region` and its dependent regions; never force full document reload or silently retry financial POST. Source of truth: `docs/PROJECT_AUDIT_2026-12-15.fa.md`. Do not report the estimated 48% project score as verified acceptance.
 
 
 ## M15 core composition root (2026-12-15)

@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/src/core.php';
-// Both historical CLI and new web paths must resolve the same functions/classes.
-// Loading the new composition root again is deliberately idempotent.
+require dirname(__DIR__).'/src/core/init.php';
+// The scoped initializer preserves the existing CLI API and must be idempotent.
+// Loading it again with require_once must not redeclare any functions/classes.
 require_once dirname(__DIR__).'/src/core/init.php';
 if(!function_exists('validDate') || !class_exists(\Queue\Domain\ReportPeriod::class)){
  throw new RuntimeException('Scoped core initializer must preserve public API');

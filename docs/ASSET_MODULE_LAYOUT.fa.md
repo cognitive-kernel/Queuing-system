@@ -99,3 +99,8 @@
 - `src/otp.php`، `src/reports.php` و `src/manage-bookings.php` از ریشه `src/` به ترتیب به `src/controllers/identity-bootstrap.php`، `src/controllers/reports.php` و `src/controllers/manage-bookings.php` منتقل شدند. محتوای توابع و رفتارها حفظ و مسیر نسبی `require`ها اصلاح شد. Bootstrap و `tests/{architecture.php,report-finance.php,manual-receipt-report.php}` نیز به مسیرهای جدید وصل شدند؛ مبدأ قدیمی حذف شد. تعداد فایل‌های PHP مسطح ریشه از ۸ در ابتدای M15 به **۴** کاهش یافت.
 - `docs/M15_FILE_OWNERSHIP.json` همچنان دقیقاً ۲۷۲ فایل PHP و CSS/JS را با مالک مشخص پوشش می‌دهد؛ `tests/module-ownership.cjs` علاوه بر مالکیت همه فایل‌ها، غیبت سه مسیر قدیمی و اتصال Bootstrap به مسیر جدید را کنترل می‌کند. هیچ Migration، تغییر داده، API یا رفتار UI رخ نداد. تمام تعاملات محلی ملزم به AJAX بدون full reload و CSS/JS همچنان ملزم به مسیر ماژولی هستند.
 - تمرکز توسعه فقط **M15** باقی می‌ماند و M01 بعد از پذیرش کامل M15 شروع می‌شود. باز: ۹۰ فایل وضعیت `migration-review`، حذف wrapperهای Legacy، الگوی DI/PSR-12، بهینه‌سازی فایل‌های بزرگ و پذیرش معماری/UX/امنیت. این اصلاح به‌تنهایی تکمیل M15 یا افزایش قطعی درصد ۴۴٪ تخمینی نیست. نتیجه CI و Merge باید با SHA مستقل ثبت شود.
+
+
+## محافظ معماری M15 — ۱۵ دسامبر ۲۰۲۶
+
+`tests/module-ownership.cjs` در CI اکنون مانع PHP جدیدِ مسطح در `src/` می‌شود: فقط `autoload.php`، `bootstrap.php`، `core.php` و `routes.php` نقش foundation entrypoint دارند. Controllerهای Legacy بدون بازبینی مستقل نباید از `migration-review` به `supported` تغییر وضعیت دهند. هر CSS/JS باید در پوشه `<module>/{css,js}` اختصاصی یا `shared/{css,js}` باشد و هر عملیات محلی بدون full reload فقط regionهای وابسته را تغییر دهد. گزارش ممیزی `docs/PROJECT_AUDIT_2026-12-15.fa.md`.

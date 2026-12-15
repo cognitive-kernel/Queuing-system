@@ -237,3 +237,8 @@
 - `src/otp.php`، `src/reports.php` و `src/manage-bookings.php` از ریشه `src/` به ترتیب به `src/controllers/identity-bootstrap.php`، `src/controllers/reports.php` و `src/controllers/manage-bookings.php` منتقل شدند. محتوای توابع و رفتارها حفظ و مسیر نسبی `require`ها اصلاح شد. Bootstrap و `tests/{architecture.php,report-finance.php,manual-receipt-report.php}` نیز به مسیرهای جدید وصل شدند؛ مبدأ قدیمی حذف شد. تعداد فایل‌های PHP مسطح ریشه از ۸ در ابتدای M15 به **۴** کاهش یافت.
 - `docs/M15_FILE_OWNERSHIP.json` همچنان دقیقاً ۲۷۲ فایل PHP و CSS/JS را با مالک مشخص پوشش می‌دهد؛ `tests/module-ownership.cjs` علاوه بر مالکیت همه فایل‌ها، غیبت سه مسیر قدیمی و اتصال Bootstrap به مسیر جدید را کنترل می‌کند. هیچ Migration، تغییر داده، API یا رفتار UI رخ نداد. تمام تعاملات محلی ملزم به AJAX بدون full reload و CSS/JS همچنان ملزم به مسیر ماژولی هستند.
 - تمرکز توسعه فقط **M15** باقی می‌ماند و M01 بعد از پذیرش کامل M15 شروع می‌شود. باز: ۹۰ فایل وضعیت `migration-review`، حذف wrapperهای Legacy، الگوی DI/PSR-12، بهینه‌سازی فایل‌های بزرگ و پذیرش معماری/UX/امنیت. این اصلاح به‌تنهایی تکمیل M15 یا افزایش قطعی درصد ۴۴٪ تخمینی نیست. نتیجه CI و Merge باید با SHA مستقل ثبت شود.
+
+
+## تأکید ممیزی M15 — ۱۵ دسامبر ۲۰۲۶
+
+قاعدهٔ الزام‌آور همهٔ PRها تغییر **اتمی و محدود به `data-ajax-region` مرتبط** است: پاسخ نامعتبر/تکراری/متعلق به tenant دیگر بدون دست‌کاری DOM رد شود، `document` و پنل نامرتبط، focus، scroll و وضعیت فرم حفظ شوند؛ درخواست با `credentials: same-origin`، مجوز سمت سرور و CSRF معتبر باشد؛ POST مالی/رزرو خودکار تکرار نشود. ناوبری صریح، خروج، PSP، چاپ و دانلود استثنا هستند. صرف وجود `fetch` آزمون پذیرش محسوب نمی‌شود و [Issue #33](https://github.com/cognitive-kernel/Queuing-system/issues/33) تا تست سراسری مرورگر باز است. صورت ممیزی: `docs/PROJECT_AUDIT_2026-12-15.fa.md`.

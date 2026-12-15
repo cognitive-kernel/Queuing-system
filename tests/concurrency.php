@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 if(($argv[1]??'')==='worker'){
  $id=(int)$argv[2];$user=(int)$argv[3];
  $slot=query('SELECT organization_id,slot_date,start_time FROM slots WHERE id=?',[$id])->fetch();

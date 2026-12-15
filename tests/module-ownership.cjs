@@ -67,7 +67,7 @@ for(const [oldPath,newPath] of [
  assert.ok(byPath.has(newPath),'New controller must have an explicit owner: '+newPath);
 }
 
-const foundationEntryPoints=['autoload.php','bootstrap.php','core.php','routes.php'];
+const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();
 assert.deepEqual(rootPhp,foundationEntryPoints,'Unexpected flat PHP source; relocate it under its owner layer');
 for(const name of foundationEntryPoints){
@@ -80,16 +80,32 @@ for(const entry of inventory.entries){
  }
 }
 
-// Core initialization is owned by foundation and loaded from a scoped directory.
+// Only supported foundation entrypoints remain in src/; all other code is scoped.
+for(const legacy of ['src/core.php','src/routes.php']){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed legacy flat entrypoint reappeared: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed legacy entrypoint still exists in manifest: '+legacy);
+}
 const initializer=fs.readFileSync(path.join(root,'src/core/init.php'),'utf8');
-const coreShim=fs.readFileSync(path.join(root,'src/core.php'),'utf8');
+const routeMap=fs.readFileSync(path.join(root,'src/core/routes.php'),'utf8');
+const frontController=fs.readFileSync(path.join(root,'public/index.php'),'utf8');
 assert.equal(byPath.get('src/core/init.php')?.owner,'foundation','Initializer must have foundation owner');
-assert.equal(byPath.get('src/core/init.php')?.layer,'core-composition-root','Initializer layer must be explicit');
+assert.equal(byPath.get('src/core/routes.php')?.owner,'foundation','Route map must have foundation owner');
+assert.equal(byPath.get('src/core/routes.php')?.layer,'core-routing-allowlist','Route map must have explicit layer');
 assert.match(bootstrap,/require __DIR__\.'\/core\/init\.php'/,'Web bootstrap must load scoped initializer directly');
-assert.match(coreShim,/require_once __DIR__\.'\/core\/init\.php'/,'Old CLI entrypoint must delegate without redefining initialization');
-assert.doesNotMatch(coreShim,/require_once __DIR__\.'\/repositories\//,'Legacy shim must not duplicate business dependency wiring');
+assert.match(frontController,/\/src\/core\/routes\.php/,'Front controller must load scoped route allowlist');
 for(const part of ['autoload.php','config.php','http.php','identity.php','organization-validity.php','schedule.php','protection.php','audit.php','booking.php']){
  assert.ok(initializer.includes(part),'Core initializer missing required dependency: '+part);
+}
+for(const route of ['home','register','login','manage','book','reports','reception']){
+ assert.ok(routeMap.includes("'"+route+"'=>"),'Route allowlist missing '+route);
+}
+for(const dir of ['bin','tests']){
+ const rootDir=path.join(root,dir);
+ for(const name of fs.readdirSync(rootDir).filter(x=>x.endsWith('.php'))){
+  const filename=path.join(rootDir,name);
+  const php=fs.readFileSync(filename,'utf8');
+  assert.doesNotMatch(php,/\/src\/core\.php/,'Old core.php entrypoint is referenced: '+dir+'/'+name);
+ }
 }
 
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;

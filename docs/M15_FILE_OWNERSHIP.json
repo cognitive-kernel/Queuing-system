@@ -700,12 +700,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/core.php",
-      "owner": "foundation",
-      "layer": "bootstrap-compatibility-shim",
-      "state": "migration-review"
-    },
-    {
       "path": "src/core/audit.php",
       "owner": "M16",
       "layer": "core-helper",
@@ -745,6 +739,12 @@
       "path": "src/core/protection.php",
       "owner": "M16",
       "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/routes.php",
+      "owner": "foundation",
+      "layer": "core-routing-allowlist",
       "state": "supported"
     },
     {
@@ -1070,12 +1070,6 @@
       "owner": "M19",
       "layer": "legacy-repository",
       "state": "migration-review"
-    },
-    {
-      "path": "src/routes.php",
-      "owner": "foundation",
-      "layer": "bootstrap-bridge",
-      "state": "supported"
     },
     {
       "path": "src/security/captcha.php",

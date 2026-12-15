@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if(PHP_SAPI!=='cli')exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 $db=new \Queue\Infrastructure\Database(db());
 $service=new \Queue\Service\PaymentConfirmationService($db,new \Queue\Repository\BookingRepository($db),new \Queue\Payment\ZarinpalGateway());
 // Provider requests have a 20 second timeout. Stale claims need reconciliation.

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit('CLI only'); }
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 echo "Username: "; $username=trim((string)fgets(STDIN));
 echo "First name: "; $first=trim((string)fgets(STDIN));
 echo "Last name: "; $last=trim((string)fgets(STDIN));

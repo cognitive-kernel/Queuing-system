@@ -5,7 +5,7 @@ declare(strict_types=1);
 // Run: php bin/audit-booking-finances.php ORGANIZATION_ID
 // Never interprets a manual refund as provider-confirmed without its ledger.
 if (PHP_SAPI!=='cli') exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 
 $org=filter_var($argv[1]??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
 if (!$org || count($argv)!==2) {

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
-require dirname(__DIR__).'/src/core.php';
+require dirname(__DIR__).'/src/core/init.php';
 require dirname(__DIR__).'/src/services/sms.php';
 require dirname(__DIR__).'/src/services/sms/notification.php';
 require dirname(__DIR__).'/src/repositories/integration-policy.php';

@@ -62,7 +62,7 @@ try {
     query("UPDATE bookings SET status='cancelled' WHERE id=?",[$older]);
     query("UPDATE queue_tickets SET status='waiting' WHERE booking_id=?",[$older]);
     query("UPDATE queue_tickets SET status='waiting' WHERE booking_id=?",[$mine]);
-    positionCheck(customerQueuePositions($users['customer'])[$mine]['ahead']===1,'canceled booking never inflates queue position');
+    positionCheck(customerQueuePositions($users['customer'])[$mine]['ahead']===0,'canceled booking never inflates queue position');
     query("UPDATE queue_tickets SET status='finished' WHERE booking_id=?",[$mine]);
     positionCheck(!isset(customerQueuePositions($users['customer'])[$mine]),'finished ticket is not a live position');
     echo "Customer queue position and tenant/provider isolation checks passed\n";

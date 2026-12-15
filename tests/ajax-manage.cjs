@@ -34,7 +34,8 @@ assert.match(read('public/assets/shared/js/location-map.js'),/window\.queueLocat
 assert.match(read('public/assets/shared/js/location-picker.js'),/window\.queueLocationPickerEnhance=enhance/);
 const partial=read('public/assets/shared/js/partial-actions.js');
 assert.match(partial,/config\.route==='manage'/);
-assert.match(partial,/config\.actionRegions\?\.\[action\]/);
+assert.match(partial,/config\.actionRegions\?\.\[mutation\]/,'unknown mutation must be guarded before fetch');
+assert.match(partial,/عملیات برای به‌روزرسانی جزئی مجاز نیست/,'unknown mutation must be blocked without full-page navigation');
 assert.match(partial,/form\.closest\('\[data-ajax-region\]'\)/);
 assert.match(partial,/event\.preventDefault\(\)/);
 assert.match(partial,/document\.importNode\(fresh,true\)/);

@@ -18,7 +18,8 @@ assert.match(js,/event\.preventDefault\(\)/,'prevents full-page form navigation'
 assert.match(js,/window\.location\.origin/,'same-origin boundary');
 assert.match(js,/readJson\(response\)/,'JSON response validation');
 assert.match(js,/data\.set\(submitter\.name,submitter\.value\)/,'multi-action submit buttons retain pressed action');
-assert.match(js,/document\.importNode\(next,true\)/,'localized DOM replacement');
+assert.match(js,/document\.importNode\(nextList\[0\],true\)/,'validated localized DOM replacement');
+assert.match(js,/if\(!nextList\.length\)/,'incomplete server response is rejected before replacement');
 assert.match(js,/old\.replaceWith/,'only the affected region is replaced');
 assert.doesNotMatch(js,/location\.reload\s*\(/,'no reload of entire page');
 assert.doesNotMatch(js,/workspace\.innerHTML\s*=/,'no wholesale workspace reset');

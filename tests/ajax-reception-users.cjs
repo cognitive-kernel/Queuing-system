@@ -63,3 +63,11 @@ for(const action of ['mark_missed','requeue_missed']){
 }
 assert.match(queueUi,/queue_status'\]==='called'\):\?><button class="btn" name="action" value="reception_serve"/,'serve button is displayed only after call');
 console.log('Reception and users scoped partial navigation contract checks passed');
+
+const managerBookings=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
+new vm.Script(managerBookings,{filename:'public/assets/modules/manage-bookings/js/manage-bookings.js'});
+assert.match(managerBookings,/url\.searchParams\.get\('org'\)!==workspace\.dataset\.org/,'manager fragments must be unit-scoped');
+assert.match(managerBookings,/redirect\.searchParams\.get\('org'\)!==workspace\.dataset\.org/,'manager redirects must remain within unit');
+assert.match(managerBookings,/nextRoot\.querySelectorAll\(selector\)/,'manager rejects repeated server panels');
+assert.match(managerBookings,/if\(!nextList\.length\)/,'missing existing manager panel is a failed response');
+assert.doesNotMatch(managerBookings,/changes\.push\(\[old,null\]\)/,'manager may not remove live panels on incomplete responses');

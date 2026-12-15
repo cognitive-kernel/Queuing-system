@@ -138,3 +138,70 @@ test('manager reception missed/requeue updates only reception panel without full
     document.querySelector('[data-ajax-region="calendar"]')===window.calendar &&
     document.querySelector('[data-ajax-region="notifications"]')!==window.notifications)).toBe(true);
 });
+
+test('manager bookings reject missing dependent fragments before any UI mutation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const screen=(label,includeNotifications=true)=>'<div id="manager-workspace" data-partial-root data-org="2">'+
+  '<section data-ajax-region="calendar">'+label+'</section>'+
+  '<section data-ajax-region="bookings">رزرو اولیه</section>'+
+  '<section data-ajax-region="group-referral">ارجاع اولیه</section>'+
+  '<section data-ajax-region="reception"><form method="post"><input name="csrf" type="hidden" value="dummy">'+
+  '<input name="action" type="hidden" value="reception_arrive"><button>ثبت حضور</button></form></section>'+
+  (includeNotifications?'<section data-ajax-region="notifications">اعلان اولیه</section>':'')+
+  '</div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">ثابت</p>'+screen('تقویم اولیه')+'</body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;
+  window.savedUnrelated=document.getElementById('unrelated');
+  window.savedCalendar=document.querySelector('[data-ajax-region="calendar"]');
+  window.savedReception=document.querySelector('[data-ajax-region="reception"]');
+  window.savedNotifications=document.querySelector('[data-ajax-region="notifications"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(
+   req.method()==='POST'?{redirect:'/?route=manage-bookings&org=2'}:{html:screen('تقویم تازه',false)})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('notifications');
+ expect(requests.map(x=>x.method)).toEqual(['POST','GET']);
+ expect(requests.every(x=>!x.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated &&
+  document.querySelector('[data-ajax-region="calendar"]')===window.savedCalendar &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedReception &&
+  document.querySelector('[data-ajax-region="notifications"]')===window.savedNotifications)).toBe(true);
+});
+
+test('manager bookings reject a cross-tenant redirect without following it or reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html><body><p id="unrelated">ثابت</p><div id="manager-workspace" data-org="2">'+
+  '<section data-ajax-region="reception"><form method="post"><input type="hidden" name="action" value="reception_arrive">'+
+  '<button>ثبت حضور</button></form></section></div></body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated');});
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({url:req.url(),method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',
+   body:JSON.stringify({redirect:'/?route=manage-bookings&org=3'})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('مقصد بازگشت سرور معتبر نیست');
+ expect(requests).toHaveLength(1);
+ expect(requests[0].method).toBe('POST');
+ expect(requests[0].navigation).toBe(false);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated)).toBe(true);
+});

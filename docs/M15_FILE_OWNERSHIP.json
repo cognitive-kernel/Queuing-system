@@ -702,7 +702,7 @@
     {
       "path": "src/core.php",
       "owner": "foundation",
-      "layer": "bootstrap-bridge",
+      "layer": "bootstrap-compatibility-shim",
       "state": "migration-review"
     },
     {
@@ -733,6 +733,12 @@
       "path": "src/core/identity.php",
       "owner": "M02",
       "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/init.php",
+      "owner": "foundation",
+      "layer": "core-composition-root",
       "state": "supported"
     },
     {

@@ -1,4 +1,8 @@
 # Development rules
+
+## Active-module development gate (M15, December 2026)
+Only M15 architecture/file ownership is in active normal development until all gates in `docs/M15_ARCHITECTURE_WORKSTREAM.fa.md` pass. M01 follows next. Emergency security or outage fixes outside M15 require a documented exception, test, and review. For every affected PHP/CSS/JS file update `docs/M15_FILE_OWNERSHIP.json` (owner, layer, lifecycle); CI runs `tests/module-ownership.cjs` and rejects unowned changes. CSS/JS live only in module or shared asset subfolders; local interactive actions never trigger a full document reload. Do not mark a module 100% until every functional, security, migration, test, UX and documentation gate is accepted. Update canonical status/changelog/scorecard, but do not inflate provisional percentages merely for green CI.
+
 Read docs/PROJECT_REQUIREMENTS.fa.md, docs/PROJECT_STATUS.fa.md and docs/CHANGELOG.fa.md before changes.
 Every code change must update status and changelog in the same commit; update requirements when scope changes. Record module IDs, files, migrations, behavior, remaining work, known defects, decisions and actual verification evidence. Never label code as integrated or tested without evidence. Do not delete unresolved requirements. Preserve tenant isolation, transactional capacity, financial history and offline RTL UI. No secrets in docs. Do not modify user Apache configuration. User requests implementation before comprehensive testing; do not manually run repeated tests during incomplete development. Existing automated CI may run. Do not merge main or release until all gates pass.
 

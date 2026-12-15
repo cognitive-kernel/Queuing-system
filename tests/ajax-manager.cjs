@@ -53,4 +53,12 @@ const output=execFileSync('php',['-r',php],{cwd:root,encoding:'utf8'});
 assert.equal(JSON.parse(output).redirect,'/?route=manage-bookings&org=1');
 assert.match(read('AGENTS.md'),/partial|بدون رفرش|AJAX/i,'future development contract enforces partial updates');
 assert.match(read('docs/PROJECT_REQUIREMENTS.fa.md'),/AJAX/i);
-console.log('AJAX manager region, submitter, redirect, security and documentation checks passed');
+const managerReception=read('src/views/partials/reception.php');
+const operatorReception=read('src/views/partials/reception-operations.php');
+for(const action of ['reception_mark_missed','reception_requeue_missed']){
+ assert.ok(managerReception.includes('value="'+action+'"'),'manager reception missing action '+action);
+ assert.ok(operatorReception.includes('value="'+action+'"'),'operator reception missing action '+action);
+}
+assert.ok(managerReception.includes("$entry['queue_status']==='called'):?><button class=\"btn\" name=\"action\" value=\"reception_serve\""),'manager only offers service after call');
+assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'reception'"),'manager partial refresh remains scoped to reception');
+console.log('AJAX manager, reception state and no-reload contracts passed');

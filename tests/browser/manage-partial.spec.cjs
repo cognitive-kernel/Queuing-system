@@ -88,3 +88,53 @@ test('manage does not capture another organization or other route navigation',as
  expect(seen).toHaveLength(1);
  expect(page.url()).toContain('org=2');
 });
+
+test('manager reception missed/requeue updates only reception panel without full page navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const panel=state=>`<div id="manager-workspace" data-partial-root>
+ <div data-ajax-region="calendar" tabindex="-1"><p>تقویم ثابت</p></div>
+ <div data-ajax-region="reception" tabindex="-1">
+  <form method="post"><input type="hidden" name="csrf" value="dummy">
+   <input type="hidden" name="id" value="44">
+   <button name="action" value="${state==='called'?'reception_mark_missed':'reception_requeue_missed'}">
+     ${state==='called'?'عدم پاسخ به فراخوان':'بازگرداندن به صف'}
+   </button>
+  </form><p data-ticket-state>${state}</p>
+ </div>
+ <div data-ajax-region="notifications" tabindex="-1">پیامک ثابت</div></div>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">بخش ثابت</p>'+panel('called')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.other=document.querySelector('#unrelated');
+  window.calendar=document.querySelector('[data-ajax-region="calendar"]');
+  window.notifications=document.querySelector('[data-ajax-region="notifications"]');
+ });
+ let state='called';const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:req.method(),headers:req.headers(),body:req.postData()||'',navigation:req.isNavigationRequest()});
+  if(req.method()==='POST'){
+   state=state==='called'?'missed':'called';
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=manage-bookings&org=2'})});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:panel(state)})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ // The script is injected after setContent in this fixture; trigger the event
+ // that defer-loaded scripts receive naturally in the real application.
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'عدم پاسخ به فراخوان'}).click();
+ await expect(page.locator('[data-ticket-state]')).toHaveText('missed');
+ await page.getByRole('button',{name:'بازگرداندن به صف'}).click();
+ await expect(page.locator('[data-ticket-state]')).toHaveText('called');
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET','POST','GET']);
+ expect(requests[0].body).toContain('reception_mark_missed');
+ expect(requests[2].body).toContain('reception_requeue_missed');
+ expect(requests.every(r=>!r.navigation && r.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+    document.querySelector('#unrelated')===window.other &&
+    document.querySelector('[data-ajax-region="calendar"]')===window.calendar &&
+    document.querySelector('[data-ajax-region="notifications"]')!==window.notifications)).toBe(true);
+});

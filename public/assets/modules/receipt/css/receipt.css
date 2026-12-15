@@ -4,7 +4,6 @@
 .page-receipt .receipt-print-control{margin-block:1rem}
 
 @media print{
-  @page{size:auto;margin:12mm}
   .page-receipt header,
   .page-receipt footer,
   .page-receipt .receipt-print-control{display:none!important}

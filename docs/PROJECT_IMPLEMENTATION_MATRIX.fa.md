@@ -1,0 +1,134 @@
+# تصویر جامع وضعیت پروژه Queuing-system — ۱۵ دسامبر ۲۰۲۶
+
+> **مبنای قابل ردیابی:** شاخه `main` در آغاز این بررسی `a29c0f9b1224777904d2fc4f55d29a0e3a9a9be2`؛ CI موفق GitHub Actions `49492120025`؛ ۴۴۶ فایل و ۵۶ فایل Migration شماره‌گذاری‌شده 001–056 در مخزن؛ هیچ PR باز در لحظه بررسی؛ Issue باز #33. این سند وضعیت **کد و شواهد مخزن** را ثبت می‌کند، نه گواهی استقرار عملیاتی. بعد از هر Merge باید SHA و نتیجه جدید CI در این بخش به‌روزرسانی شود.
+>
+> «پیاده‌سازی موجود» با «پذیرش نهایی» متفاوت است. تمام ماژول‌ها تا تأیید معیارهای متناظر در `docs/PROJECT_REQUIREMENTS.fa.md` در وضعیت **توسعه/تکمیل و پذیرش باز** قرار دارند. ادعای درصد پیشرفت بدون ماتریس پذیرش معتبر ممنوع است.
+
+## کلید وضعیت و منابع راستی‌آزمایی
+
+- **موجود در main:** فایل/مسیر/تست مرتبط در نسخه مبنا مشاهده شده است؛ این عنوان اثبات تست واقعی نیست.
+- **تکمیل نسبی:** زیرقابلیت مشخص پیاده شده ولی حداقل یک الزام اصلی، تست یا استقرار باز است.
+- **باز:** معیار پذیرش هنوز محقق/اثبات نشده؛ ممکن است کد اولیه موجود باشد.
+- **وابسته به محیط واقعی:** بانک، پیامک، تلویزیون، TLS، کاربران/نقش‌های عملیاتی و زیرساخت که CI شبیه‌سازی‌شده نمی‌تواند مستقلاً آن‌ها را تأیید کند.
+- منابع: `docs/PROJECT_REQUIREMENTS.fa.md`، `docs/REMAINING_WORK.fa.md`، `docs/PROJECT_STATUS.fa.md`، `docs/UI_ASYNC_CONTRACT.fa.md`، `docs/ASSET_MODULE_LAYOUT.fa.md`، `docs/release-checklist.md`، `docs/security-review.md`، `AGENTS.md`. اسناد پیشین تاریخچه‌اند؛ این Snapshot برای وضعیت پایهٔ روز بر آن‌ها مقدم است.
+
+## ماتریس همه ماژول‌ها (انجام‌شده / در حال تکمیل / باقی‌مانده)
+
+| شناسه | دامنه | قابلیت‌های موجود در کد main | در حال تکمیل و معیارهای باز | مالکیت کد و آزمون | وضعیت |
+|---|---|---|---|---|---|
+| M01 | شرکت، واحد و مدیریت | تعریف سازمان و واحد، مدیر/مدیریت کاربران، پروفایل، لوگو، موقعیت، شبکه اجتماعی، اعتبار زمانی و پنل مدیریت | آزمون سراسری جداسازی داده/نقش، عنوان‌های قابل تنظیم، وراثت مجوزها، UX موبایل و چند دامنه خدمت | `src/pages/{admin,manage,users}.php`، `src/repositories/{administration,organization-profile,organization-validity}.php`، `public/assets/modules/{admin,manage,users}` | تکمیل نسبی |
+| M02 | هویت و امنیت حساب | ورود/ثبت‌نام، OTP، بازیابی، تغییر رمز، نشست/CSRF/CAPTCHA/rate-limit و آزمون‌های AJAX | تحویل واقعی OTP، آزمون بازیابی انتهابه‌انتها، نقش‌ها و انقضای نشست، تست موبایل/RTL | `src/pages/{auth,otp,reset,account}.php`، `src/core/identity.php`، `tests/{otp.php,ajax-auth.cjs,ajax-identity.cjs}` | تکمیل نسبی |
+| M03 | تقویم و زمان‌بندی | ساعات هفتگی/چندبازه، استراحت، تعطیلی و استثنا، ظرفیت و افق رزرو؛ `ScheduleRepository` | ارث‌بری کامل، تغییر قواعد کنار نوبت‌های موجود، هشدار تداخل، زمان‌های عبور از نیمه‌شب، تخصیص خودکار | `src/core/schedule.php`، `src/Application/Repository/ScheduleRepository.php`، `database/migrations/{020,031}_*.sql` | تکمیل نسبی |
+| M04 | ارائه‌دهنده، تخصص و منابع | ارائه‌دهندگان و تخصص واحد، ساعات/غیبت، ظرفیت و منابع قابل رزرو با تقویم؛ migrations 018–019، 040، 042–044، 047 | تخصیص خودکار، پوشش انتقال مالی، تقویم مستقل کامل، ارجاع ایمن و پرونده غیبت | `src/Application/Repository/{ProviderAvailabilityRepository,ResourceAvailabilityRepository}.php`، `src/services/{providers,provider-specialties,bookable-resources}.php` | تکمیل نسبی |
+| M05 | رزرو | رزرو و لغو، جلوگیری از تکرار، رزرو رایگان/پرداختی در مسیر جدا، مالکیت ظرفیت و ثبت مبلغ snapshot | آزمون بار/مسابقه و تمام مسیرهای ظرفیت، قفل منبع/ارائه‌دهنده، شرایط واقعی PSP و انتقال | `src/Application/Service/{BookingService,PaymentHoldService}.php`، `src/Application/Repository/BookingRepository.php`، `tests/{service-booking.php,concurrency.php}` | تکمیل نسبی |
+| M06 | تغییر و مدیریت نوبت | فهرست مدیریت، تقویم هفتگی و drag-drop پایه، جابه‌جایی/لغو و AJAX در مسیرهای منتخب | روزانه/ماهانه/لمس، انتقال بین واحد با تفاوت تعرفه و رضایت، آزمون همه interactions بدون reload | `src/pages/manage-bookings.php`، `src/views/partials/manager-calendar.php`، `public/assets/modules/manage-bookings`، `tests/browser/admin-calendar.spec.cjs` | تکمیل نسبی |
+| M07 | پیامک | صف ارسال، OTP، Kavenegar/Webhook، قالب، یادآور، retry و وضعیت گزارش | تحویل و بازیابی واقعی، پیامک کامل صف/پذیرش/جابجایی، worker در همزمانی بالا، هزینه و وضعیت مبهم | `src/Application/Infrastructure/Sms/`، `bin/{send-booking-sms,queue-reminders,reconcile-booking-sms}.php` | تکمیل نسبی |
+| M08 | پرداخت و استرداد | زرین‌پال، hold/checkout/confirmation، تأیید سمت سرور و recovery، چند پرداخت و top-up، fencing مالکیت ظرفیت؛ migrations 012–016، 045–049 | API واقعی، استرداد واقعی جزئی/کامل، مغایرت چند تراکنش، رسیدگی به review دیررس و سند بانک | `src/Application/Payment/ZarinpalGateway.php`، `src/Application/Service/Payment*.php`، `tests/{payment-topup.php,payment-refund.php,payment-verification-fencing.php}` | تکمیل نسبی / مانع P0 |
+| M09 | پذیرش | ثبت حضور/عدم مراجعه، شروع/پایان/تسویه خدمت؛ نقش پذیرش مجزا با migration 050 | آزمون وضعیت واقعی و مرزهای زمانی، هماهنگی غیبت/صف/مالی، بازیابی عملیات نامعلوم | `src/Application/Service/ReceptionService.php`، `src/pages/reception.php`، `tests/{reception-roles.php,reception-no-show-absence.php}` | تکمیل نسبی |
+| M10 | مالی پذیرش | حساب/پایانه، تخفیف و تأیید، اصلاحات append-only، بررسی مستقل دریافت، ورود CSV صورت‌حساب و مغایرت مستند؛ migrations 021–022، 051–055 | سقف اختصاصی هر شخص، تأیید بانک/PSP واقعی، گردش صندوق، استرداد مالی و اختلاف چندگانه | `src/Application/Service/{ManualCollectionLedger,BankStatementImportService,BankStatementDisputeService,DiscountApprovalService}.php`، `tests/{bank-statement-import.php,statement-disputes.php}` | تکمیل نسبی / مانع P0 |
+| M11 | رسید | شماره یکتا، snapshot غیرقابل تغییر و نمایش/چاپ مرورگر؛ CSS چاپ در رسانه print | PDF فارسی، QR امن، قالب 58/80/A4/A5، رسید لغو/تغییر/استرداد و دسترسی مشتری | `src/Application/Service/IssuedReceiptService.php`، `src/views/receipt.php`، `public/assets/modules/receipt/css/receipt.css`، `tests/issued-receipts.php` | تکمیل نسبی |
+| M12 | صف و مراجعه حضوری | بلیت عمومی و رویداد صف، فراخوان/تکرار/عدم پاسخ/بازگردانی، جایگاه صف مشتری؛ ثبت حضوری با توکن idempotent؛ migration 056 | انتظار بدون ساعت، ظرفیت/اولویت/ارجاع/توقف، تخمین زمان و تماس/پیامک واقعی، آزمون همزمانی دستگاه | `src/Application/Repository/QueueTicketRepository.php`، `src/Application/Service/WalkInBookingService.php`، `public/assets/modules/reception`، `tests/{queue-flow.php,reception-walkin.php}` | تکمیل نسبی |
+| M13 | نمایشگر | کلید نمایشگر، API محدود، grid/slide/hybrid، اعلان صوتی انتخابی و reconnect بدون refresh | حالت مرکزی چندواحدی، تنظیمات برند و اعلان، تست تلویزیون و بار/قطع اتصال | `src/Application/Controller/QueueSnapshotController.php`، `src/Application/Repository/DisplayRepository.php`، `public/assets/modules/queue-display`، `tests/queue-display-reconnect.cjs` | تکمیل نسبی |
+| M14 | گزارش و داشبورد | گزارش‌های نوبت، مالی، پیامک، CSV، بازه‌های تأییدشده و AJAX فیلترهای مشخص | نمودار و KPI، صفحه‌بندی جامع، صادرات کامل داده مستقل از صفحه و آزمون Excel، مالی/صف/کارکرد | `src/pages/reports.php`، `src/views/reports.php`، `src/repositories/{reports,payment-reports,sms-reports}.php`، `public/assets/modules/reports` | تکمیل نسبی |
+| M15 | معماری | لایه‌های Controller/Service/Repository/Domain و assetهای ماژول، برخی بازآرایی‌های MVC | حذف wrapperهای Legacy، تزریق وابستگی، PSR-12، تجزیه فایل‌های بزرگ، مالکیت صریح تمام فایل‌ها | `src/Application/`، `src/pages/`، `src/services/`، `tests/architecture.php` | تکمیل نسبی |
+| M16 | امنیت و حسابرسی | CSRF، کنترل نقش/tenant، hash رمز، rate-limit، هشدار مالی و audit | ممیزی تمام API/IDOR، تست نفوذ مستقل، secrets و کلید، آپلود، وابستگی‌ها، rate-limit تحت بار | `src/Application/Security/`، `src/core/{protection,audit}.php`، `docs/security-review.md` | تکمیل نسبی / مانع P0 |
+| M17 | بسته‌بندی و زیرساخت | Dockerfile، compose، schema و ۵۶ migration، CLIهای worker/recovery | تست نصب خالص، ارتقا از نسخه‌های قدیمی، cron/worker، TLS و backup/restore عملیاتی و rollback | `database/schema.sql`، `database/migrations/`، `bin/`، `compose.yaml` | تکمیل نسبی / مانع P0 |
+| M18 | تضمین کیفیت و انتشار | تست PHP/MySQL/Node/Playwright، CI موفق در Commit مبنا | ماتریس پذیرش همه ماژول‌ها، تست بار و Windows/XAMPP، آزمون سیستم واقعی، tag 1.0.0 پس از تایید | `tests/`، `.github/workflows/php-lint.yml`، `docs/release-checklist.md` | تکمیل نسبی |
+| M19 | تعرفه | سیاست‌های تعرفه، rule و snapshot قیمت، migration 023 | نسخه مستقل شرکت/واحد/شخص/خدمت/تاریخ/روز/ساعت، بیعانه ثابت و هزینه رزرو، انتقال با اختلاف قیمت | `src/Application/Domain/TariffResolver.php`، `src/repositories/tariffs.php` | تکمیل نسبی |
+| M20 | اشتراک | پلن و دوره اشتراک، پرداخت و recovery/refund و CLI، migrations 026–030، 032 | پرداخت واقعی اشتراک و بازپرداخت، منطق تاریخ شمسی در صورت تصمیم محصول، حسابرسی درآمد | `src/Application/Service/SubscriptionService.php`، `src/repositories/subscriptions.php`، `bin/recover-subscriptions.php` | تکمیل نسبی |
+| M21 | ارجاع | سیاست ارجاع مستقیم، سابقه assignment، فرم گروهی پایه، migrations 036–037، 041 | ارجاع توافقی/ظرفیت موقت، رضایت قابل اثبات مشتری، SMS، ارجاع بین واحدها/پرداخت | `src/services/referral-policies.php`، `src/views/partials/group-referral.php`، `tests/referral.php` | تکمیل نسبی |
+
+### وضعیت PRهای تکمیل‌شدهٔ آخر
+
+| PR | شرح | نتیجه |
+|---|---|---|
+| [#53](https://github.com/cognitive-kernel/Queuing-system/pull/53) | پیش‌اعتبارسنجی منطقه‌های AJAX و جلوگیری از تغییر نیمه‌کاره DOM | در `main` ادغام؛ تست سبز |
+| [#54](https://github.com/cognitive-kernel/Queuing-system/pull/54) | ثبت عدم مراجعه مستقل از غیبت ارائه‌دهنده و تست MySQL | در `main` ادغام؛ تست سبز |
+
+## اولویت‌های باز و معیار خروج
+
+| ID | اولویت | خروجی لازم برای بسته شدن |
+|---|---|---|
+| P0-01 | P0 | سناریوهای پرداخت واقعی و استرداد API واقعی همراه با شواهد مرجع بانک/PSP، خطای شبکه و idempotency |
+| P0-02 | P0 | تطبیق صورت‌حساب منبع معتبر، review دیررس، چند قسط/چند استرداد و تصمیم حسابرسی تفکیک وظایف |
+| P0-04 | P0 | جابه‌جایی بین واحدها با قفل ظرفیت مبدا/مقصد، رضایت، تعرفه، پرداخت و بازپرداخت قابل رهگیری |
+| P0-05 | P0 | ماتریس امنیت tenant/role، CSRF/IDOR/XSS/SQLi/upload، ممیزی کلید و تست نفوذ |
+| P0-06 | P0 | نصب پاک، مهاجرت پیوسته، backup/restore، TLS، Jobها، تست بار و بازیابی عملیاتی |
+| P1-01 | P1 | انواع کامل رسید، PDF فارسی، QR امن و چاپ چند قالب |
+| P1-02 | P1 | چرخه کامل تخفیف/دریافت/صندوق/بانک با سقف فردی و گزارش حسابرسی |
+| P1-03 | P1 | صف حضوری و تأخیر/اولویت/تخمین/توقف/ارجاع و پذیرش کاربردی |
+| P1-04 | P1 | نمایشگر چندواحدی، اعلان و صدا و تست سخت‌افزار |
+| P1-05 | P1 | داشبورد KPI، صف/ظرفیت/مالی، Excel/CSV کامل و صفحه‌بندی |
+| P1-06 | P1 | تقویم، ارث‌بری، استثنا، تخصیص و تداخل نوبت‌های موجود |
+| P1-07 | P1 | گردش رفع غیبت و رضایت/ارجاع/جبران مالی |
+| P1-08 | P1 | تعرفه‌های نسخه‌دار کامل و اختلاف مالی |
+| P1-09 | P1 | تحویل واقعی SMS، وضعیت نامعلوم، آزمون صف ارسال و هزینه |
+| P1-10 | P1 | آزمون نهایی اعتبار، نقش و اشتراک و پرداخت واقعی |
+| P1-11 | P1 | ارجاع توافقی/گروهی و ظرفیت موقت با رضایت و SMS |
+| P1-12 | P1 | تست واقعی OTP/CAPTCHA/بازنشانی و UX |
+| P2-01 | P2 | عدم refresh کامل همه رویدادهای محلی همه routeها + مرورگر واقعی و حفظ DOM نامرتبط |
+| P2-02 | P2 | حذف Legacy wrapper و مالکیت/جداسازی فایل‌ها + آزمون معماری |
+| P2-03 | P2 | RTL/موبایل/دسترس‌پذیری، عنوان‌های منعطف و UX |
+| P2-04 | P2 | همه گیت‌های انتشار و آزمون‌های Windows/XAMPP/Docker، tag فقط پس از تکمیل |
+
+**P0-03 (مالکیت ظرفیت پرداخت)** در کد انجام‌شده و در `main` موجود است؛ آزمایش عملیاتی بانک و رقابت بالا همچنان بخشی از P0-01/02/06 است. **۵ P0 + ۱۲ P1 + ۴ P2** در این Snapshot باز هستند. وجود کد MVP معیار بستن ردیف نیست.
+
+## وضعیت رابط کاربری بدون refresh کامل (قاعده قطعی)
+
+- هر فرم/دکمه/فیلتر محلی باید با `fetch` در همان origin و `X-Queue-Partial` فقط `data-ajax-region` مربوط و وابستگی‌های آن را عوض کند؛ `document` و DOM نامرتبط باید ثابت بمانند.
+- AJAX server-rendered باید قبل از دستکاری DOM، **همه منطقه‌های لازم را اعتبارسنجی کند**. region غایب، تکراری یا ناسازگار نباید تغییر جزئی تولید کند. region اختیاری فقط وقتی در قدیم و جدید هر دو غایب است قابل صرف‌نظر است.
+- فیلتر/صفحه‌بندی/تاریخ: URL/back-forward و تاریخ شمسی، فوکوس و اسکرول باید حفظ شوند؛ خروجی CSV/Excel/PDF، پرداخت بیرونی، پیمایش صریح، logout و چاپ استثنا هستند.
+- POST مالی/رزرو/صف: CSRF، نقش، مستأجر، token idempotency، جلوگیری از double-submit و **عدم تلاش مجدد خودکار** در وضعیت مبهم؛ fallback بدون JS ضروری است.
+- پرونده Issue [#33](https://github.com/cognitive-kernel/Queuing-system/issues/33) تا تست کامل تک‌تک routeهای تعاملی با مرورگر واقعی باز بماند.
+
+### ماتریس پوشش فعلی UI
+
+| route/مالک | کد و تست موجود | سطح اثبات | باز |
+|---|---|---|---|
+| `manage-bookings` | `public/assets/modules/manage-bookings/js/manage-bookings.js`؛ `tests/browser/admin-calendar.spec.cjs` | سناریوی انتخابی | تقویم کامل/لمس/حالات مالی |
+| `manage` | `public/assets/modules/manage/js/manage.js`؛ `tests/browser/manage-partial.spec.cjs` | سناریوهای انتخابی | همه عملیات/خطا و child-region |
+| `reception` | `public/assets/modules/reception/js/reception.js`؛ `tests/browser/reception-walkin-partial.spec.cjs` و `reception-queue-missed-partial.spec.cjs` | انتخابی | حالت‌های finance/صف و شرایط واقعی |
+| `dashboard` / `book` | `public/assets/modules/{dashboard,book}/js`؛ `tests/browser/customer-partial.spec.cjs` و `free-reservation-partial.spec.cjs` | انتخابی | PSP و لغوهای مبهم |
+| `reports` / `admin` | `public/assets/modules/{reports,admin}/js`؛ `tests/browser/report-partial.spec.cjs` و `admin-partial.spec.cjs` | انتخابی | صادرات و ناوبری تمام فیلترها |
+| `users` / `account` | `public/assets/modules/{users,account}/js`؛ `tests/browser/account-partial.spec.cjs` | انتخابی | ماتریس نقش‌ها و خطا |
+| `auth` / `otp` / `reset` | `public/assets/modules/{auth,otp}/js` و `public/assets/shared/js/identity-forms.js`؛ `tests/browser/auth-partial.spec.cjs`، `identity-flow-partial.spec.cjs` | انتخابی | چرخه واقعی session و SMS |
+| `queue-display` | `public/assets/modules/queue-display/js/queue-display.js`؛ `tests/queue-display-reconnect.cjs` | polling در fragment | تست تلویزیون/صدا/reconnect واقعی |
+
+## معماری و محل فایل‌ها
+
+```text
+src/Application/{Controller,Domain,Http,Repository,Service,Security,Infrastructure}/
+src/pages/                         # entry handlers / transitional adapter ownership
+src/views/partials/                # named form + panel partials
+src/repositories/, src/services/    # legacy compatibility: migration inventory still open
+public/assets/modules/<module>/css/<module>.css
+public/assets/modules/<module>/js/<module>.js
+public/assets/shared/css/*.css
+public/assets/shared/js/*.js
+database/schema.sql
+database/migrations/001_...sql ... 056_...sql
+tests/ and tests/browser/
+```
+
+- هر CSS/JS باید در مسیر صاحب ماژول باشد، مگر قابلیت اشتراکی مستند. انتقال PHP بدون اصلاح autoload، route، تست و تضمین backward compatibility ممنوع است. `src/views/layout.php` فقط دارایی route موجود را بار می‌کند؛ تلویزیون مالک layout مستقل است.
+- تشخیص باگ: ابتدا route/controller و View مربوط، سپس asset ماژول و shared dependency، بعد AJAX region و پاسخ شبکه، و سپس تست همان ماژول؛ ثبت علت، فایل و نتیجه آزمون در CHANGELOG و STATUS.
+- `tests/asset-layout.cjs` مکان دارایی‌ها/نبود `location.reload()` را می‌سنجد؛ این **اثبات رفتاری همه UIها نیست**.
+
+## وضعیت تست، Migration و انتشار
+
+| حوزه | شاهد کنونی | محدودیت/اقدام باز |
+|---|---|---|
+| CI شاخه main در مبنا | GitHub Actions run `49492120025`: success روی `a29c0f9` | صرفاً تست‌های CI، نه محیط تولید |
+| PHP/MySQL | فایل‌های `tests/*.php` و CI با MySQL | آزمون پاک/ارتقا، race روی محیط پر بار و داده قدیمی |
+| Browser | `tests/browser/*.spec.cjs`، Playwright | ماتریس کامل تمام کنش‌ها، دستگاه موبایل و تست واقعی |
+| Migration | ۵۶ فایل در `database/migrations/` + schema | **وجود فایل برابر اجرای migration در دیتابیس کاربر نیست**؛ باید fresh install و ارتقا و rollback بازیابی آزموده شود |
+| PSP/SMS | Gateway و worker پیاده‌شده | کلید و سند واقعی، خطای واقعی، webhook و delivery |
+| Release | `docs/release-checklist.md` | تگ 1.0.0 و تایید عملیاتی مجاز نیست |
+
+## دستورالعمل به‌روزرسانی سند
+
+1. پس از هر PR: شناسه M/P، وضعیت «کد/تست/محیط»، لینک PR، commit و CI را اضافه کنید. از تغییر جدول بدون شاهد پرهیز کنید.
+2. با هر تغییر asset: مسیر صاحب ماژول، dependencyها و تست no-reload/حفظ DOM نامرتبط را به‌روز کنید.
+3. با هر migration: شماره، ترتیب، سازگاری schema، نصب پاک، ارتقا و روش بازگشت را ثبت کنید.
+4. هنگام بسته‌شدن معیار: تست واحد/یکپارچه/مرورگر و تست واقعی مطابق ماهیت معیار را پیوست کنید؛ صرف merge یا CI سبز کافی نیست.
+5. این Snapshot مرجع وضعیت روز است؛ CHANGELOG و PROJECT_STATUS دفتر وقایع تاریخی و REQUIREMENTS قرارداد محصول می‌مانند.

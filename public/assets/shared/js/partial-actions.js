@@ -45,16 +45,23 @@ function initialize(config){
   const next=doc.getElementById(config.root);
   if(!next)throw new Error('بخش مورد نظر در پاسخ سرور موجود نیست.');
   if(!regions.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
+  if(new Set(regions).size!==regions.length)throw new Error('بخش تکراری در پاسخ جزئی درخواست شده است.');
   // Validate the entire response before changing any live DOM node.
   // A stale or incomplete server response must not leave the UI half-updated.
   const replacements=[];
   for(const name of regions){
+   if(typeof name!=='string'||!/^[a-z0-9-]+$/.test(name))
+    throw new Error('نام بخش مورد نظر نامعتبر است.');
    const selector='[data-ajax-region="'+name+'"]';
    const old=root.querySelector(selector);
    const fresh=next.querySelector(selector);
    // Optional regions absent on both sides are not part of this screen.
    if(!old&&!fresh)continue;
    if(!old||!fresh)throw new Error('بخش مورد انتظار در پاسخ سرور موجود نیست: '+name);
+   // Reject ambiguous duplicate fragments rather than silently selecting the
+   // first match and mixing regions from a stale or malformed response.
+   if(root.querySelectorAll(selector).length!==1||next.querySelectorAll(selector).length!==1)
+    throw new Error('بخش تکراری در پاسخ سرور یافت شد: '+name);
    replacements.push([old,document.importNode(fresh,true)]);
   }
   if(!replacements.length)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');

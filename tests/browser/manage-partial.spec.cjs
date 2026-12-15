@@ -92,7 +92,7 @@ test('manage does not capture another organization or other route navigation',as
 test('manager reception missed/requeue updates only reception panel without full page navigation',async({page})=>{
  await page.goto(server+'/?route=home');
  await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
- const panel=state=>`<div id="manager-workspace" data-partial-root>
+ const panel=state=>`<div id="manager-workspace" data-partial-root data-org="2">
  <div data-ajax-region="calendar" tabindex="-1"><p>تقویم ثابت</p></div>
  <div data-ajax-region="reception" tabindex="-1">
   <form method="post"><input type="hidden" name="csrf" value="dummy">

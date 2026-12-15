@@ -205,3 +205,60 @@ test('manager bookings reject a cross-tenant redirect without following it or re
  expect(await page.evaluate(()=>document===window.savedDocument &&
   document.getElementById('unrelated')===window.savedUnrelated)).toBe(true);
 });
+
+test('manager bookings reject duplicate workspace roots without partial changes or reload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form='<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+ '<form method="post"><input type="hidden" name="action" value="reception_arrive"><button>ثبت حضور</button></form>'+
+ '<p id="reception-state">اولیه</p></section></div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">ثابت</p>'+form+'</body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated');window.savedReception=document.querySelector('[data-ajax-region="reception"]')});
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',
+   body:JSON.stringify(req.method()==='POST'?{redirect:'/?route=manage-bookings&org=2'}:
+    {html:form.replace('اولیه','جدید')+form.replace('اولیه','نامعتبر')})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('یکتا');
+ await expect(page.locator('#reception-state')).toHaveText('اولیه');
+ expect(requests.map(x=>x.method)).toEqual(['POST','GET']);
+ expect(requests.every(x=>!x.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedReception)).toBe(true);
+});
+
+test('manager bookings reject a cross-tenant response HTML before any region changes',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form=org=>'<div id="manager-workspace" data-org="'+org+'"><section data-ajax-region="reception">'+
+ '<form method="post"><input type="hidden" name="action" value="reception_arrive"><button>ثبت حضور</button></form>'+
+ '<p id="reception-state">اولیه</p></section></div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">ثابت</p>'+form('2')+'</body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated');window.savedReception=document.querySelector('[data-ajax-region="reception"]')});
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',
+   body:JSON.stringify(req.method()==='POST'?{redirect:'/?route=manage-bookings&org=2'}:{html:form('3')})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('مجموعه دیگری');
+ expect(page.url()).toContain('org=2');
+ expect(requests.map(x=>x.method)).toEqual(['POST','GET']);
+ expect(requests.every(x=>!x.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedReception)).toBe(true);
+});

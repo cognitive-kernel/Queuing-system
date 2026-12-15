@@ -45,19 +45,17 @@ function initialize(config){
   const next=doc.getElementById(config.root);
   if(!next)throw new Error('بخش مورد نظر در پاسخ سرور موجود نیست.');
   if(!regions.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
-  let count=0;
+  // Validate the entire response before changing any live DOM node.
+  // A stale or incomplete server response must not leave the UI half-updated.
+  const replacements=[];
   for(const name of regions){
-   const old=root.querySelector('[data-ajax-region="'+name+'"]');
-   const fresh=next.querySelector('[data-ajax-region="'+name+'"]');
-   if(old&&fresh){
-    // No scripts, no inline event listeners; only server-rendered fragments.
-    old.replaceWith(document.importNode(fresh,true));
-    count++;
-   }else if(old&&!fresh){
-    old.remove();count++;
-   }
+   const selector='[data-ajax-region="'+name+'"]';
+   const old=root.querySelector(selector);
+   const fresh=next.querySelector(selector);
+   if(!old||!fresh)throw new Error('بخش مورد انتظار در پاسخ سرور موجود نیست: '+name);
+   replacements.push([old,document.importNode(fresh,true)]);
   }
-  if(!count)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');
+  for(const [old,fresh] of replacements)old.replaceWith(fresh);
   if(window.queueEnhance)window.queueEnhance(root);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);
   if(window.queueManageEnhance)window.queueManageEnhance(root);

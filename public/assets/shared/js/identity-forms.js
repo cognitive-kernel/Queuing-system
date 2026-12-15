@@ -87,13 +87,16 @@
      if(!updated.ok||payload.error||typeof payload.html!=='string')
       throw new Error('درخواست کد ثبت شده است؛ صفحه بازیابی را برای ادامه باز کنید.');
      const parsed=new DOMParser().parseFromString(payload.html,'text/html');
-     const incoming=parsed.getElementById('identity-workspace');
-     if(!incoming||incoming.dataset.identityRoute!=='reset')
+     const containers=parsed.querySelectorAll('#identity-workspace');
+     if(containers.length!==1||containers[0].dataset.identityRoute!=='reset')
       throw new Error('درخواست کد ثبت شده است؛ صفحه بازیابی را برای ادامه باز کنید.');
-     const current=root.querySelector('[data-ajax-region="identity-form"]');
-     const fresh=incoming.querySelector('[data-ajax-region="identity-form"]');
-     if(!current||!fresh)throw new Error('فرم جدید یافت نشد؛ صفحه بازیابی را باز کنید.');
-     current.replaceWith(document.importNode(fresh,true));
+     const currentForms=root.querySelectorAll('[data-ajax-region="identity-form"]');
+     const freshForms=containers[0].querySelectorAll('[data-ajax-region="identity-form"]');
+     if(currentForms.length!==1||freshForms.length!==1)
+      throw new Error('فرم جدید یکتا و معتبر نیست؛ صفحه بازیابی را باز کنید.');
+     // Validate the entire response and clone the replacement before changing live DOM.
+     const replacement=document.importNode(freshForms[0],true);
+     currentForms[0].replaceWith(replacement);
      window.queueEnhance?.(root);
      initializeCaptcha();
      root.querySelector('[data-ajax-region="identity-form"]')?.focus?.({preventScroll:true});

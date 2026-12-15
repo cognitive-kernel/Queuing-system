@@ -53,6 +53,10 @@ const jsFiles=[];function addJs(dir){for(const x of fs.readdirSync(dir,{withFile
 for(const d of jsDirs)addJs(d);
 for(const file of jsFiles)assert(!/\blocation\.reload\s*\(/.test(read(path.relative(root,file))),'full reload in '+file);
 
+const displayJs=read('public/assets/modules/queue-display/js/queue-display.js');
+assert.match(displayJs,/endpoint\.origin!==location\.origin/,'display token stays on same origin');
+assert.match(displayJs,/endpoint\.searchParams\.get\('route'\)!=='queue-snapshot'/,'display token sent only to snapshot route');
+assert.match(displayJs,/credentials:'same-origin'/,'display polling has explicit credential scope');
 const bookingJs=read('public/assets/modules/book/js/book.js');
 assert.match(bookingJs,/workspaces\.length!==1/,'book refresh rejects duplicate workspaces');
 assert.match(bookingJs,/oldSlots\.length!==1\|\|newSlots\.length!==1/,'book refresh rejects duplicate or missing slots');

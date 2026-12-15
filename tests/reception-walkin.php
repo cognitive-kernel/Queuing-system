@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core.php';
-require dirname(__DIR__).'/src/form-helpers.php';
+require dirname(__DIR__).'/src/core/form-helpers.php';
 
 function walkinCheck(bool $ok,string $label): void {
     if(!$ok)throw new RuntimeException($label);

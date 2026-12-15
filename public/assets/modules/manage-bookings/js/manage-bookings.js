@@ -57,9 +57,13 @@ document.addEventListener('DOMContentLoaded',()=>{
   return nearest?[nearest.dataset.ajaxRegion]:[];
  };
  const replaceRegions=(html,keys)=>{
+  if(typeof html!=='string')throw new Error('پاسخ مدیریت در سرور نامعتبر است.');
   const doc=new DOMParser().parseFromString(html,'text/html');
-  const nextRoot=doc.querySelector('#manager-workspace');
-  if(!nextRoot)throw new Error('بخش مدیریت در پاسخ سرور یافت نشد.');
+  const roots=doc.querySelectorAll('#manager-workspace');
+  if(roots.length!==1)throw new Error('ریشه بخش مدیریت باید یکتا باشد.');
+  const nextRoot=roots[0];
+  if(nextRoot.dataset.org!==workspace.dataset.org)
+   throw new Error('پاسخ مدیریت متعلق به مجموعه دیگری است؛ اطلاعات تغییر نکرد.');
   if(!Array.isArray(keys)||!keys.length)throw new Error('بخش مرتبط با عملیات تعیین نشده است.');
   if(new Set(keys).size!==keys.length)throw new Error('نام بخش تکراری است.');
   // Validate and prepare every requested existing panel before mutating live DOM.

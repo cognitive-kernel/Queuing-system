@@ -97,3 +97,34 @@ test('unknown outcome after SMS submission disables repeat until checked, with n
  expect(count).toBe(1);
  expect(page.url()).toContain('route=otp');
 });
+
+test('recovery rejects duplicate identity forms without reload or partial DOM mutation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reset'));
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="outside">بخش ثابت</aside>'+screen('reset','send')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.other=document.getElementById('outside');
+  window.form=document.querySelector('[data-ajax-region="identity-form"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='reset')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  if(req.method()==='POST')
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=reset'})});
+  const malformed=screen('reset','code').replace('</div></div></div>',
+   '</div><div data-ajax-region="identity-form">فرم تکراری</div></div></div>');
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:malformed})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/identity-forms.js'});
+ await page.getByRole('button',{name:'ارسال کد'}).click();
+ await expect(page.locator('[data-identity-status]')).toContainText('یکتا و معتبر نیست');
+ await expect(page.getByRole('button',{name:'ارسال کد'})).toBeVisible();
+ expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
+ expect(requests.every(r=>!r.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.getElementById('outside')===window.other &&
+  document.querySelector('[data-ajax-region="identity-form"]')===window.form)).toBe(true);
+});

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 require dirname(__DIR__).'/src/core.php';
-require dirname(__DIR__).'/src/reports.php';
+require dirname(__DIR__).'/src/controllers/reports.php';
 
 function manualReportAssert(bool $ok,string $label): void
 {

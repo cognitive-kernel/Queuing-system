@@ -1,5 +1,14 @@
 # تاریخچه توسعه
 
+## ۱۵ دسامبر ۲۰۲۶ — M15: حذف واسط‌های قدیمی هویت و بازیابی رمز
+
+- انتقال کامل منطق `otpPage()` و `resetPage()` به کنترلرهای PSR-4 مالک M02، با حفظ validation، CAPTCHA، محدودسازی کد، محدودیت عملیات، نشست و پاسخ‌های GET/POST.
+- حذف پنج فایل `src/controllers/{identity-bootstrap,otp,reset}.php` و `src/pages/{otp,reset}.php`؛ جایگزینی Bootstrap با require مستقیم `src/services/otp.php`.
+- اضافه‌شدن `tests/identity-controllers.php` و اجرای آن در workflow CI؛ به‌روزرسانی `tests/ajax-identity.cjs` و `tests/module-ownership.cjs` برای کنترل رگرسیون.
+- کاهش `migration-review` از ۸۹ به **۸۴**؛ مالکیت همه ۲۳۱ فایل PHP و ۳۶ دارایی CSS/JS حفظ شد. بدون Migration، تغییر منطق UI/JS/CSS، تغییر پرداخت یا دسترسی؛ انتقال فایل JS اختصاصی هویت به `public/assets/modules/identity/js/identity.js` و اصلاح Layout و Playwright ثبت شد. پروژه و M15 هنوز در حال توسعه و معیار جهانی AJAX (#33) باز است.
+
+
+
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
 
 **این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.

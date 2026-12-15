@@ -1,5 +1,11 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## کنترلرهای نام‌فضادار هویت و JavaScript ماژولی — ۱۵ دسامبر ۲۰۲۶
+
+مسیر OTP و بازیابی رمز در `Queue\\Controller\\OtpController` و `ResetController` (بدون adapter سراسری) همان خروجی `identity-workspace`/`identity-form` را می‌دهد. اسکریپت فقط برای routeهای `otp`/`reset` از `public/assets/modules/identity/js/identity.js` بارگذاری می‌شود؛ دیگر `shared/js/identity-forms.js` وجود ندارد. POST از همان origin با `X-Queue-Partial`، CAPTCHA، محدودسازی ارسال و بدون retry کور انجام می‌شود؛ خطا فقط پیام همان صفحه را تغییر می‌دهد، GET پس از ارسال موفق فقط فرم احراز را تعویض می‌کند. ناوبری تأییدشده به ثبت‌نام یا ورود، استثنای صریح است. تست `tests/identity-controllers.php` رفتار PHP و `tests/browser/identity-flow-partial.spec.cjs` حفظ document/DOM و درخواست‌های جزئی را بررسی می‌کنند. Issue #33 تا آزمون همه ماژول‌ها باز است. سیاست CSS/JS اختصاصی در پوشه ماژول و منع full-page refresh همچنان اجباری است.
+
+
+
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
 
 **این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.

@@ -1,5 +1,13 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## برش جاری M15 — ادغام مسیرهای OTP و بازیابی در کنترلرهای PSR-4 (۱۵ دسامبر ۲۰۲۶)
+
+بخش‌های جدید این سند نسبت به baselineهای پایین‌تر جدیدتر هستند. `OtpController` و `ResetController` اکنون خودشان منطق پاسخ GET/POST و نمایش fragment را اجرا می‌کنند؛ واسط‌های `src/controllers/{identity-bootstrap,otp,reset}.php` و `src/pages/{otp,reset}.php` حذف شده‌اند. تنها سرویس عمومی موردنیاز `src/services/otp.php` از `src/bootstrap.php` فراخوانی می‌شود. `tests/identity-controllers.php` بدون بانک و پیامک، جریان GET، CAPTCHA، ورودی نامعتبر، ارسال کد، محدودسازی عملیات و مراحل بازیابی را می‌سنجد؛ `tests/ajax-identity.cjs` و `tests/module-ownership.cjs` مسیرهای جدید را enforce می‌کنند.
+
+**مالکیت به‌روز:** ۲۳۱ PHP در `src` (۷۳ namespaced)، ۳۶ CSS/JS تحت asset، ۲۶۷ ورودی: ۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۸۴ migration-review**. معیارهای M15-A03/A05/A07 همچنان **جزئی** و پذیرش نهایی A01–A08 باز است. پیشرفت تخمینی M15=۴۴٪، کل=۴۸٪ بدون افزایش غیرمستند. پنج P0، دوازده P1، چهار P2 و Issue #33 باز می‌مانند. هیچ Migration، تغییر قیمت/بانک یا تغییر منطق CSS/JS صورت نگرفته است؛ JS اختصاصی OTP و بازیابی بدون تغییر محتوا از `shared/js/identity-forms.js` به `modules/identity/js/identity.js` منتقل و مالک آن M02 شده است. تمام عملیات محلی همچنان **AJAX بدون رفرش کامل صفحه** و دارایی‌های اختصاصی در `public/assets/modules/<module>/{css,js}` الزامی‌اند. نتیجه CI و Merge این برش باید با SHA مستقل تأیید شود.
+
+
+
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
 
 **این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.

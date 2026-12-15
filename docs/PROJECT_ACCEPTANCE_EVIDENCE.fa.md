@@ -1,5 +1,11 @@
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
+## M15/M02 incremental evidence — ۱۵ دسامبر ۲۰۲۶
+
+**شواهد جدید در کد (نه پذیرش نهایی):** دو کنترلر OTP/بازیابی در PSR-4 درخواست را بی‌واسطه اجرا می‌کنند؛ پنج adapter حذف، JavaScript هویت زیر `public/assets/modules/identity/js/identity.js` ثبت مالک شد. `tests/identity-controllers.php` به CI اضافه شده تا GET/POST، خطای ۴۲۲، CAPTCHA، ارسال کد، فرم reset و سرویس SMS غیرفعال را بدون شبکه بسنجد. `tests/ajax-identity.cjs` و `tests/browser/identity-flow-partial.spec.cjs` مسیر AJAX جزئی و نبود reload کامل در سناریوهای مشخص را بررسی می‌کنند. **نیازمند شواهد بیشتر:** OTP/Turnstile/SMS واقعی، نشست و نقش‌های مختلف، امنیت مستقل، all-module no-reload Issue #33 و M15-A01–A08. از سبزشدن CI به‌تنهایی تکمیل نهایی را نتیجه نگیرید. نتیجه واقعی CI برش و ادغام پس از تحقق جداگانه بررسی شود.
+
+
+
 ## M15 — توسعه متمرکز و مالکیت قابل‌اندازه‌گیری (۱۵ دسامبر ۲۰۲۶)
 
 **ماژول فعال M15 است؛ بعدی M01 و فقط پس از تکمیل تمام معیارهای پذیرش M15.** سند مرجع: `docs/M15_ARCHITECTURE_WORKSTREAM.fa.md`. ممیزی شاخه مبنا: ۲۳۶ فایل PHP در `src` (۷۳ فایل Namespaced و ۱۶۳ فایل بیرون از `src/Application`) و ۳۶ دارایی CSS/JS. `docs/M15_FILE_OWNERSHIP.json` برای **تمام ۲۷۲ فایل** مالک، لایه و وضعیت Lifecycle ثبت کرده است (۷۳ namespaced، ۳۶ modular، ۷۳ supported، ۹۰ migration-review). `tests/module-ownership.cjs` در CI نبود/افزودن فایل بدون مالک و عدم رعایت مسیر ماژولی را رد می‌کند. فایل `src/form-helpers.php` به `src/core/form-helpers.php` منتقل و Bootstrap و تست فراخوان آن اصلاح شد؛ فایل‌های PHP مسطح از ۸ به ۷ رسیدند. دیتابیس/Migration تغییر نکرده است.

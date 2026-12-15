@@ -1,3 +1,8 @@
+## Current M15 / M02 identity ownership and no-reload gate (2026-12-15)
+
+M02 OTP and password-reset route logic now lives **directly** in PSR-4 `src/Application/Controller/{OtpController,ResetController}.php`; do not recreate `src/controllers/{identity-bootstrap,otp,reset}.php` or `src/pages/{otp,reset}.php`. The shared OTP service is loaded by `src/bootstrap.php`, while the OTP/reset-only browser behavior is `public/assets/modules/identity/js/identity.js`, not `public/assets/shared/js/identity-forms.js`. Protect this with `tests/identity-controllers.php`, `tests/module-ownership.cjs`, `tests/asset-layout.cjs` and identity Playwright tests. Keep all module-specific assets under `public/assets/modules/<module>/{css,js}` and genuinely shared assets under `public/assets/shared/{css,js}`. Local buttons, forms, updates and filters must **never reload the whole document**; use same-origin partial AJAX and replace only the validated affected region/dependent regions. Do not retry unknown-outcome OTP or money actions automatically. M15 A01–A08 and global no-reload Issue #33 remain open; maintain provisional 44% M15 and ~48% project estimates until independently accepted. Full CI on the exact PR head must pass before any main merge.
+
+
 # Development rules
 
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)

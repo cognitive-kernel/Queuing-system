@@ -9,7 +9,7 @@ require __DIR__.'/core/init.php';
 require __DIR__.'/controllers/reports.php';
 require __DIR__.'/controllers/manage-bookings.php';
 require __DIR__.'/services/sms.php';
-require __DIR__.'/controllers/identity-bootstrap.php';
+require __DIR__.'/services/otp.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');

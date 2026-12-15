@@ -1,5 +1,11 @@
 # فهرست اولویت‌بندی‌شده کارهای باقی‌مانده — Queuing-system
 
+## Backlog به‌روز پس از انتقال کنترلرهای هویت — ۱۵ دسامبر ۲۰۲۶
+
+**این برش تکمیل شد:** حذف ۵ واسط Legacy در OTP/recovery و تغییر دو کلاس `OtpController`/`ResetController` به اجراکننده مستقیم؛ فایل JS اختصاصی به `public/assets/modules/identity/js/identity.js` منتقل و از shared حذف شد. **باز:** بازبینی ۸۴ فایل M15، DI و تفکیک legacy، مرور PSR-12 و فایل‌های بزرگ، ماتریس تست همه کلیک‌ها و فرم‌ها بدون refresh، تست SMS واقعی/CAPTCHA/OTP، آزمون امنیت tenant/role/CSRF و وابستگی‌های عملیاتی. **تعداد دسته‌های backlog بدون تغییر: ۵ P0 + ۱۲ P1 + ۴ P2.** این PR هیچ معیار پذیرش سراسری را بسته نمی‌داند. CSS/JS هر ماژول در `public/assets/modules/<module>/{css,js}` و همه عملیات محلی فقط با AJAX/تعویض پنل مرتبط، بدون full reload الزامی است. M15 ۴۴٪ و کل پروژه ۴۸٪ به‌صورت تخمینی و غیرقطعی. Migration جدید لازم نبود.
+
+
+
 ## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
 
 **این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.

@@ -17,7 +17,7 @@ async function load(page,route){
  await page.evaluate(q=>history.replaceState(null,'','/?route='+q),route);
  await page.setContent(`<html lang="fa" dir="rtl"><body><aside id="outside">بخش ثابت</aside>${screen(route)}</body></html>`);
  await page.evaluate(()=>{window.originalDocument=document;window.other=document.getElementById('outside')});
- await page.addScriptTag({url:server+'/assets/shared/js/identity-forms.js'});
+ await page.addScriptTag({url:server+'/assets/modules/identity/js/identity.js'});
 }
 test('OTP error stays in place and resets challenge; successful send explicitly navigates to registration',async({page})=>{
  await page.goto(server+'/?route=home');
@@ -36,7 +36,7 @@ test('OTP error stays in place and resets challenge; successful send explicitly 
    return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<html lang="fa"><meta charset="utf-8"><body><h1 id="registered">ثبت‌نام</h1></body></html>'});
   return route.continue();
  });
- await page.addScriptTag({url:server+'/assets/shared/js/identity-forms.js'});
+ await page.addScriptTag({url:server+'/assets/modules/identity/js/identity.js'});
  await page.getByRole('button',{name:'ارسال کد'}).click();
  await expect(page.locator('[data-identity-status]')).toHaveText('موبایل نامعتبر است.');
  await expect(page.locator('input[name=mobile]')).toHaveValue('09121234567');
@@ -70,7 +70,7 @@ test('recovery SMS send replaces only the code form; password reset success navi
    return route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:'<html><meta charset="utf-8"><body><h1 id="login-loaded">ورود</h1></body></html>'});
   return route.continue();
  });
- await page.addScriptTag({url:server+'/assets/shared/js/identity-forms.js'});
+ await page.addScriptTag({url:server+'/assets/modules/identity/js/identity.js'});
  await page.getByRole('button',{name:'ارسال کد'}).click();
  await expect(page.getByRole('button',{name:'تغییر رمز'})).toBeVisible();
  await expect(page.locator('[data-identity-status]')).toContainText('درخواست ارسال کد ثبت شد.');
@@ -118,7 +118,7 @@ test('recovery rejects duplicate identity forms without reload or partial DOM mu
    '</div><div data-ajax-region="identity-form">فرم تکراری</div></div></div>');
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:malformed})});
  });
- await page.addScriptTag({url:server+'/assets/shared/js/identity-forms.js'});
+ await page.addScriptTag({url:server+'/assets/modules/identity/js/identity.js'});
  await page.getByRole('button',{name:'ارسال کد'}).click();
  await expect(page.locator('[data-identity-status]')).toContainText('یکتا و معتبر نیست');
  await expect(page.getByRole('button',{name:'ارسال کد'})).toBeVisible();

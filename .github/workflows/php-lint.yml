@@ -126,6 +126,7 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_discount_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_discount_policies' AND column_name='direct_percent'),':',(SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_discount_requests'))")
           test "$actual" = "1:1"
       - run: php tests/reception-roles.php
+      - run: php tests/reception-no-show-absence.php
       - name: Validate manual receipt correction migration 052 against an existing schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only -e "CREATE DATABASE queue_receipt_upgrade"

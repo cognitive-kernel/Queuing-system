@@ -1,0 +1,1639 @@
+{
+  "schema_version": 1,
+  "policy": "Every PHP source file and every public module/shared asset is explicitly assigned; no file can be silently added/deleted without review.",
+  "snapshot_base": "6b5950507833022edb8e79297b6f30d3d40b3600",
+  "entries": [
+    {
+      "path": "public/assets/modules/account/css/account.css",
+      "owner": "M02",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/account/js/account.js",
+      "owner": "M02",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/admin/css/admin.css",
+      "owner": "M01",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/admin/js/admin.js",
+      "owner": "M01",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/auth/css/auth.css",
+      "owner": "M02",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/auth/js/auth.js",
+      "owner": "M02",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/book/css/book.css",
+      "owner": "M05",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/book/js/book.js",
+      "owner": "M05",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/dashboard/css/dashboard.css",
+      "owner": "M05",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/dashboard/js/dashboard.js",
+      "owner": "M05",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/home/css/home.css",
+      "owner": "M01",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/manage-bookings/css/manage-bookings.css",
+      "owner": "M06",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/manage-bookings/js/manage-bookings.js",
+      "owner": "M06",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/manage/css/manage.css",
+      "owner": "M01",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/manage/js/manage.js",
+      "owner": "M01",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/otp/css/otp.css",
+      "owner": "M02",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/queue-display/css/queue-display.css",
+      "owner": "M13",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/queue-display/js/queue-display.js",
+      "owner": "M13",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/receipt/css/receipt.css",
+      "owner": "M11",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/reception/css/reception.css",
+      "owner": "M09",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/reception/js/reception.js",
+      "owner": "M09",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/reports/css/reports.css",
+      "owner": "M14",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/reports/js/reports.js",
+      "owner": "M14",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/reset/css/reset.css",
+      "owner": "M02",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/users/css/users.css",
+      "owner": "M01",
+      "layer": "module-css-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/modules/users/js/users.js",
+      "owner": "M01",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/css/base.css",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/css/datepicker.css",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/css/location-map.css",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/app.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/datepicker.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/identity-forms.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/jalali.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/location-map.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/location-picker.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "public/assets/shared/js/partial-actions.js",
+      "owner": "foundation",
+      "layer": "shared-asset",
+      "state": "modular"
+    },
+    {
+      "path": "src/Application/Contracts/SmsSender.php",
+      "owner": "M07",
+      "layer": "psr4-contracts",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/AccountController.php",
+      "owner": "M02",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/AdminController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/AuthController.php",
+      "owner": "M02",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/BookController.php",
+      "owner": "M05",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/CancelController.php",
+      "owner": "M05",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/Controller.php",
+      "owner": "foundation",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ControllerFactory.php",
+      "owner": "foundation",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/DashboardController.php",
+      "owner": "M05",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/HomeController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/LogoutController.php",
+      "owner": "M02",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ManageBookingsController.php",
+      "owner": "M06",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ManageController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/OtpController.php",
+      "owner": "M02",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/PaymentReturnController.php",
+      "owner": "M08",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/QueueDisplayController.php",
+      "owner": "M13",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/QueueSnapshotController.php",
+      "owner": "M13",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ReceiptController.php",
+      "owner": "M11",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ReceptionController.php",
+      "owner": "M09",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ReportsController.php",
+      "owner": "M14",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ReserveController.php",
+      "owner": "M05",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/ResetController.php",
+      "owner": "M02",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/SubscriptionController.php",
+      "owner": "M20",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/SubscriptionReturnController.php",
+      "owner": "M20",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/TopUpController.php",
+      "owner": "M08",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Controller/UsersController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/AccountSession.php",
+      "owner": "M02",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/BookingPrice.php",
+      "owner": "M19",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/BookingRequest.php",
+      "owner": "M05",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/DiscountPolicy.php",
+      "owner": "M09",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/IntegrationPolicy.php",
+      "owner": "M01",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/NotificationTemplate.php",
+      "owner": "M07",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/PersianDate.php",
+      "owner": "M03",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/ReportPeriod.php",
+      "owner": "M14",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/SettlementBalance.php",
+      "owner": "M10",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/SubscriptionTerm.php",
+      "owner": "M20",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Domain/TariffResolver.php",
+      "owner": "M19",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Http/Middleware.php",
+      "owner": "foundation",
+      "layer": "psr4-http",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Http/Request.php",
+      "owner": "foundation",
+      "layer": "psr4-http",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Http/Router.php",
+      "owner": "foundation",
+      "layer": "psr4-http",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Infrastructure/Database.php",
+      "owner": "foundation",
+      "layer": "psr4-infrastructure",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Infrastructure/Sms/KavenegarSender.php",
+      "owner": "M07",
+      "layer": "psr4-infrastructure",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Infrastructure/Sms/WebhookSender.php",
+      "owner": "M07",
+      "layer": "psr4-infrastructure",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Payment/PaymentGateway.php",
+      "owner": "M08",
+      "layer": "psr4-payment",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Payment/ZarinpalGateway.php",
+      "owner": "M08",
+      "layer": "psr4-payment",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/BookingRepository.php",
+      "owner": "M05",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/DisplayRepository.php",
+      "owner": "M13",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/PaymentIntentRepository.php",
+      "owner": "M08",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ProviderAvailabilityRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/QueueTicketRepository.php",
+      "owner": "M12",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ReceptionAccountRepository.php",
+      "owner": "M10",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ResourceAvailabilityRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ScheduleRepository.php",
+      "owner": "M03",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Security/Csrf.php",
+      "owner": "M16",
+      "layer": "psr4-security",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Security/IntegrationSecret.php",
+      "owner": "M16",
+      "layer": "psr4-security",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/BankStatementDisputeService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/BankStatementImportService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/BookingMutationService.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/BookingService.php",
+      "owner": "M05",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/DiscountApprovalService.php",
+      "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/IssuedReceiptService.php",
+      "owner": "M11",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ManualCollectionLedger.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ManualReceiptCorrectionService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ManualReceiptReviewService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/PaymentCheckoutService.php",
+      "owner": "M08",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/PaymentConfirmationService.php",
+      "owner": "M08",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/PaymentHoldService.php",
+      "owner": "M08",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/PaymentTopUpService.php",
+      "owner": "M08",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ProviderAssignmentService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ReceptionService.php",
+      "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/SubscriptionService.php",
+      "owner": "M20",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/WalkInBookingService.php",
+      "owner": "M12",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Validation/Appointment.php",
+      "owner": "M05",
+      "layer": "psr4-validation",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/autoload.php",
+      "owner": "foundation",
+      "layer": "bootstrap-bridge",
+      "state": "supported"
+    },
+    {
+      "path": "src/bootstrap.php",
+      "owner": "foundation",
+      "layer": "bootstrap-bridge",
+      "state": "supported"
+    },
+    {
+      "path": "src/controllers/otp.php",
+      "owner": "M02",
+      "layer": "legacy-controller",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/controllers/reset.php",
+      "owner": "M02",
+      "layer": "legacy-controller",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/core.php",
+      "owner": "foundation",
+      "layer": "bootstrap-bridge",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/core/audit.php",
+      "owner": "M16",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/config.php",
+      "owner": "foundation",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/form-helpers.php",
+      "owner": "foundation",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/http.php",
+      "owner": "foundation",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/identity.php",
+      "owner": "M02",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/protection.php",
+      "owner": "M16",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/core/schedule.php",
+      "owner": "M03",
+      "layer": "core-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/manage-bookings.php",
+      "owner": "M06",
+      "layer": "bootstrap-bridge",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/otp.php",
+      "owner": "M02",
+      "layer": "bootstrap-bridge",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/account.php",
+      "owner": "M02",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/admin.php",
+      "owner": "M01",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/auth.php",
+      "owner": "M02",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/book.php",
+      "owner": "M05",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/cancel.php",
+      "owner": "M05",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/dashboard.php",
+      "owner": "M05",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/home.php",
+      "owner": "M01",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/logout.php",
+      "owner": "M02",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/manage-bookings.php",
+      "owner": "M06",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/manage.php",
+      "owner": "M01",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/otp.php",
+      "owner": "M02",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/reception.php",
+      "owner": "M09",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/reports.php",
+      "owner": "M14",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/reserve.php",
+      "owner": "M05",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/reset.php",
+      "owner": "M02",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/pages/users.php",
+      "owner": "M01",
+      "layer": "route-adapter",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/reports.php",
+      "owner": "M14",
+      "layer": "bootstrap-bridge",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/accounts.php",
+      "owner": "M02",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/administration.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/bookable-resources.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/booking-notifications.php",
+      "owner": "M07",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/booking-price-policy.php",
+      "owner": "M19",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/customer-bookings.php",
+      "owner": "M05",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/customer-topups.php",
+      "owner": "M08",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/dashboard.php",
+      "owner": "M05",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/directory.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/identity.php",
+      "owner": "M02",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/integration-policy.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/integrations.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/managed-bookings.php",
+      "owner": "M06",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/manager-recovery.php",
+      "owner": "M06",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/manual-receipt-reports.php",
+      "owner": "M14",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/organization-breaks.php",
+      "owner": "M03",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/organization-profile.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/organization-validity.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/organization.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/payment-history.php",
+      "owner": "M10",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/payment-reports.php",
+      "owner": "M14",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/provider-services.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/provider-specialties.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/providers.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/public-service-offerings.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/queue-displays.php",
+      "owner": "M13",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/referral-policies.php",
+      "owner": "M21",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/reports.php",
+      "owner": "M14",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/schedule-rules.php",
+      "owner": "M03",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/scheduling-policy.php",
+      "owner": "M03",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/service-types.php",
+      "owner": "M04",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/sms-reports.php",
+      "owner": "M14",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/sms-templates.php",
+      "owner": "M07",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/social-links.php",
+      "owner": "M01",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/subscription-period.php",
+      "owner": "M20",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/subscriptions.php",
+      "owner": "M20",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/repositories/tariffs.php",
+      "owner": "M19",
+      "layer": "legacy-repository",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/routes.php",
+      "owner": "foundation",
+      "layer": "bootstrap-bridge",
+      "state": "supported"
+    },
+    {
+      "path": "src/security/captcha.php",
+      "owner": "M16",
+      "layer": "security-helper",
+      "state": "supported"
+    },
+    {
+      "path": "src/services/administration.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/bookable-resources.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/booking.php",
+      "owner": "M05",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/customer-cancellation.php",
+      "owner": "M05",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/discount-policy.php",
+      "owner": "M09",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/integration-policy.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/integrations.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/manage-booking.php",
+      "owner": "M06",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/operator-roles.php",
+      "owner": "M09",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/organization-breaks.php",
+      "owner": "M03",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/organization-logo.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/organization-management.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/organization-profile.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/otp.php",
+      "owner": "M02",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/provider-absence-cases.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/provider-services.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/provider-specialties.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/providers.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/queue-displays.php",
+      "owner": "M13",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/reception-accounts.php",
+      "owner": "M10",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/referral-policies.php",
+      "owner": "M21",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/reminder-settings.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/report-export.php",
+      "owner": "M14",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/service-types.php",
+      "owner": "M04",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/sms-templates.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/sms.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/sms/kavenegar.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/sms/notification.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/sms/webhook.php",
+      "owner": "M07",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/social-links.php",
+      "owner": "M01",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/services/subscription-admin.php",
+      "owner": "M20",
+      "layer": "legacy-service",
+      "state": "migration-review"
+    },
+    {
+      "path": "src/views/account.php",
+      "owner": "M02",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/admin.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/auth.php",
+      "owner": "M02",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/book.php",
+      "owner": "M05",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/dashboard.php",
+      "owner": "M05",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/home.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/layout.php",
+      "owner": "foundation",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/manage-bookings.php",
+      "owner": "M06",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/manage.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/otp.php",
+      "owner": "M02",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/bank-statement-import.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/bookable-resources.php",
+      "owner": "M04",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/booking-notifications.php",
+      "owner": "M07",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/group-referral.php",
+      "owner": "M21",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/integration-policy.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/integrations.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/location-map.php",
+      "owner": "foundation",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/manager-calendar.php",
+      "owner": "M06",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/manual-receipt-corrections.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/manual-receipt-report.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/manual-receipt-reviews.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/operator-roles.php",
+      "owner": "M09",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/organization-breaks.php",
+      "owner": "M03",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/organization-identity.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/organization-validity.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/payment-history.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/payment-report.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/profile-form.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/profile-public.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/provider-services.php",
+      "owner": "M04",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/provider-specialties.php",
+      "owner": "M04",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/providers.php",
+      "owner": "M04",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/queue-displays.php",
+      "owner": "M13",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/reception-accounts.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/reception-operations.php",
+      "owner": "M09",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/reception-walkin.php",
+      "owner": "M12",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/reception.php",
+      "owner": "M09",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/referral-policy.php",
+      "owner": "M21",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/schedule-form.php",
+      "owner": "M03",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/schedule-tables.php",
+      "owner": "M03",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/scheduling-policy.php",
+      "owner": "M03",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/service-types.php",
+      "owner": "M04",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/sms-report.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/sms-templates.php",
+      "owner": "M07",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/social-form.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/social-public.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/statement-disputes.php",
+      "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/subscription-plans.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/subscription-receipt.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/subscription-refund-receipt.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/subscription-revenue.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/tariffs.php",
+      "owner": "M19",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/payment-return.php",
+      "owner": "M08",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/queue-display.php",
+      "owner": "M13",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/receipt.php",
+      "owner": "M11",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/reception-operator.php",
+      "owner": "M09",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/reports.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/reset.php",
+      "owner": "M02",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/subscription-return.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/subscription.php",
+      "owner": "M20",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/system-dashboard.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/users.php",
+      "owner": "M01",
+      "layer": "view",
+      "state": "supported"
+    }
+  ]
+}

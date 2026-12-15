@@ -56,5 +56,15 @@ const bootstrap=fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8');
 const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8');
 assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
 assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
+for(const [oldPath,newPath] of [
+ ['src/otp.php','src/controllers/identity-bootstrap.php'],
+ ['src/reports.php','src/controllers/reports.php'],
+ ['src/manage-bookings.php','src/controllers/manage-bookings.php']
+]){
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Obsolete root entrypoint must not be reintroduced: '+oldPath);
+ assert.ok(fs.existsSync(path.join(root,newPath)),'Migrated controller missing: '+newPath);
+ assert.ok(bootstrap.includes('/'+newPath.slice('src/'.length)),'Bootstrap must load '+newPath);
+ assert.ok(byPath.has(newPath),'New controller must have an explicit owner: '+newPath);
+}
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

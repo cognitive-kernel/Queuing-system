@@ -13,7 +13,8 @@
 - کل `src`: **۲۳۶ فایل PHP**؛ `src/Application`: **۷۳ فایل Namespaced/PSR-4**؛ خارج از `src/Application`: **۱۶۳ فایل**. این ۱۶۳ فایل لزوماً زائد نیستند؛ بسیاری از Viewها، Routeها و فایل‌های پشتیبانی فعال‌اند.
 - CSS/JS: **۳۶ فایل** زیر `public/assets/modules/<module>/{css,js}` یا `public/assets/shared/{css,js}`.
 - `docs/M15_FILE_OWNERSHIP.json`: فهرست صریح **۲۷۲ فایل PHP و دارایی frontend** با Owner (`M01` تا `M21` یا `foundation`)، لایه و وضعیت Lifecycle. شمارش: ۷۳ `namespaced`، ۳۶ `modular`، ۷۳ `supported` و **۹۰ `migration-review`**. این وضعیت‌ها بر اساس محل استقرار هستند و سند تأیید تکمیل کارکرد نیستند.
-- فایل مسطح `src/form-helpers.php` با محتوای یکسان به `src/core/form-helpers.php` منتقل شد. `src/bootstrap.php` و `tests/reception-walkin.php` به مسیر جدید اشاره می‌کنند؛ مسیر قبلی حذف شد. تعداد فایل‌های PHP مستقیم زیر `src/` از ۸ به **۷** کاهش یافته است.
+- فایل مسطح `src/form-helpers.php` با محتوای یکسان به `src/core/form-helpers.php` منتقل شد. `src/bootstrap.php` و `tests/reception-walkin.php` به مسیر جدید اشاره می‌کنند؛ مسیر قبلی حذف شد. تعداد فایل‌های PHP مستقیم زیر `src/` در نخستین برش از ۸ به **۷** کاهش یافته بود.
+- سه فایل مسطح دیگر نیز بدون تغییر در نام و رفتار توابع به مسیر متناسب `src/controllers` منتقل شدند: `src/otp.php` → `src/controllers/identity-bootstrap.php`، `src/reports.php` → `src/controllers/reports.php` و `src/manage-bookings.php` → `src/controllers/manage-bookings.php`. مسیرهای `__DIR__`، Bootstrap و سه تست وابسته اصلاح شدند؛ فایل‌های اصلی حذف و manifest مالکیت بازنویسی شد. مجموع فایل‌های مستقیم زیر `src/` اکنون **۴** است (از ۸ اولیه).
 - `tests/module-ownership.cjs` در CI فهرست Git، مالکیت، دسته‌بندی، ساختار CSS/JS و وجود/نبود مسیر قدیمی را کنترل می‌کند. `tests/asset-layout.cjs` و تست‌های مرورگر الزام عدم full reload و تغییر محدود به `data-ajax-region` را نگه می‌دارند. هیچ Migration دیتابیس در این PR وجود ندارد.
 
 ## معیارهای پذیرش M15 (Definition of Done)
@@ -23,7 +24,7 @@
 | M15-A01 | مالک مشخص برای همه PHP و CSS/JS با تست fail-closed در CI | پیاده‌سازی؛ منتظر CI | `docs/M15_FILE_OWNERSHIP.json`، `tests/module-ownership.cjs` |
 | M15-A02 | ساختار استاندارد و قابل‌ردیابی برای CSS/JS و shared واقعی | موجود؛ پذیرش سراسری باز | `tests/asset-layout.cjs`؛ بررسی وابستگی‌های shared |
 | M15-A03 | حذف wrapperهای Legacy بدون شکستن قرارداد Route/Autoload | باز | ۹۰ فایل در `migration-review`، وابستگی‌های function/require |
-| M15-A04 | انتقال تمام فایل‌های مسطح غیرضروری به پوشه مسئول | بخشی انجام‌شده | ۷ فایل PHP مسطح هنوز باقی‌اند؛ درباره Bootstrap/Routes باید تصمیم معماری گرفته شود |
+| M15-A04 | انتقال تمام فایل‌های مسطح غیرضروری به پوشه مسئول | بخشی انجام‌شده | ۴ فایل PHP مسطح باقی‌اند (autoload.php، bootstrap.php، core.php و routes.php)؛ درباره جایگاه Bootstrap/Routes باید تصمیم معماری گرفته شود |
 | M15-A05 | قرارداد namespace/autoload و تزریق وابستگی به جای require پراکنده | باز | `src/Application` و `src/{services,repositories,pages}` فعال کنار یکدیگر |
 | M15-A06 | تجزیه فایل‌های بزرگ، کاهش تکرار کد و انطباق سبکی/PSR-12 | باز | بازبینی مستقل و تست رگرسیون برای هر برش |
 | M15-A07 | آزمون معماری، رفتار AJAX بدون رفرش، نقش/tenant، امنیت و مسیرهای اصلی | بخشی انجام‌شده | آزمون مرورگر کامل و ممیزی نفوذ هنوز وجود ندارد |

@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__.'/services/manage-booking.php';
-require_once __DIR__.'/repositories/managed-bookings.php';
-require_once __DIR__.'/repositories/booking-notifications.php';
-require_once __DIR__.'/services/reception-accounts.php';
-require_once __DIR__.'/services/discount-policy.php';
-require_once __DIR__.'/repositories/providers.php';
+require_once __DIR__.'/../services/manage-booking.php';
+require_once __DIR__.'/../repositories/managed-bookings.php';
+require_once __DIR__.'/../repositories/booking-notifications.php';
+require_once __DIR__.'/../services/reception-accounts.php';
+require_once __DIR__.'/../services/discount-policy.php';
+require_once __DIR__.'/../repositories/providers.php';
 function manageBooking(int $org): void {
  requireManage($org);findOrg($org);
  if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
@@ -56,7 +56,7 @@ function manageBooking(int $org): void {
   }
   if ($action==='operator_role') {
    checkCsrf();
-   require_once __DIR__.'/services/operator-roles.php';
+   require_once __DIR__.'/../services/operator-roles.php';
    changeReceptionOperatorRole($org,$_POST);
    flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
    redirect(route('manage-bookings',['org'=>$org]));
@@ -156,7 +156,7 @@ function manageBooking(int $org): void {
  }
  $rows=managedBookings($org);
  $providers=managedProviders($org);
- require_once __DIR__.'/repositories/referral-policies.php';
+ require_once __DIR__.'/../repositories/referral-policies.php';
  $referralPolicy=referralPolicy($org);
  $notifications=organizationNotifications($org);
  $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
@@ -171,7 +171,7 @@ function manageBooking(int $org): void {
  $discountLimit=$discountPolicy['max_percent'];
  $discountDirectLimit=$discountPolicy['direct_percent'];
  $pendingDiscountRequests=$approvalService->requests($org);
- require_once __DIR__.'/services/operator-roles.php';
+ require_once __DIR__.'/../services/operator-roles.php';
  $assignedOperators=assignedReceptionOperators($org);
  $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(db()));
  $manualReceipts=$receiptCorrections->history($org);
@@ -184,5 +184,5 @@ function manageBooking(int $org): void {
   $entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));
   $entry['issued_receipts']=$receiptService->listForManager($org,(int)$entry['id']);
  }unset($entry);
- require __DIR__.'/views/manage-bookings.php';
+ require __DIR__.'/../views/manage-bookings.php';
 }

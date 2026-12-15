@@ -5,12 +5,12 @@ function reportScope(int $org): array {
  requireManage($org);findOrg($org);
  return [' AND (s.organization_id=? OR o.parent_id=?)',[$org,$org]];
 }
-require_once __DIR__.'/repositories/reports.php';
-require_once __DIR__.'/repositories/sms-reports.php';
-require_once __DIR__.'/repositories/payment-reports.php';
-require_once __DIR__.'/repositories/payment-history.php';
-require_once __DIR__.'/repositories/manual-receipt-reports.php';
-require_once __DIR__.'/services/report-export.php';
+require_once __DIR__.'/../repositories/reports.php';
+require_once __DIR__.'/../repositories/sms-reports.php';
+require_once __DIR__.'/../repositories/payment-reports.php';
+require_once __DIR__.'/../repositories/payment-history.php';
+require_once __DIR__.'/../repositories/manual-receipt-reports.php';
+require_once __DIR__.'/../services/report-export.php';
 function reportPage(int $org): void {
  $from=(string)($_GET['from']??date('Y-m-d',strtotime('-30 days')));
  $to=(string)($_GET['to']??date('Y-m-d',strtotime('+30 days')));
@@ -35,5 +35,5 @@ function reportPage(int $org): void {
  $paymentHistory=managerPaymentHistory($org,$from,$to);
  $manualReceiptReport=manualReceiptReportSummary($org,$from,$to);
  $managerPaymentView=true;
- require __DIR__.'/views/reports.php';
+ require __DIR__.'/../views/reports.php';
 }

@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }catch(error){
    // Do not automatically retry financial POSTs: the server may have committed
    // before a network interruption, and replay might duplicate an operation.
-   notify(error.message||'خطای ارتباط با سرور؛ قبل از تلاش دوباره وضعیت ثبت را بررسی کنید.',true);
+   notify('درخواست جزئی ناموفق بود؛ قبل از تلاش دوباره وضعیت عملیات را بررسی کنید.',true);
   }finally{
    busy=false;
    controls.forEach((el,i)=>{if(el.isConnected)el.disabled=disabledBefore[i]});

@@ -286,7 +286,7 @@ test('manager bookings reject a server HTTP redirect for POST without following 
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
- await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت');
+ await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('POST');
  expect(requests[0].navigation).toBe(false);
@@ -319,7 +319,7 @@ test('manager bookings reject HTTP redirects on partial GET without following or
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'فیلتر'}).click();
- await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت');
+ await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('GET');
  expect(requests[0].navigation).toBe(false);

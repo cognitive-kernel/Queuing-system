@@ -69,14 +69,14 @@ assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method
 assert.equal(php('topup','dashboard-workspace','POST'),null);
 assert.match(read('public/index.php'),/'dashboard','book'/);
 assert.match(read('src/views/layout.php'),/'dashboard','book'/);
-const queueRepository=read('src/repositories/customer-bookings.php');
-assert.match(queueRepository,/function customerQueuePositions\(int \$customerId\)/);
+const queueRepository=read('src/Application/Repository/CustomerBookingsRepository.php');
+assert.match(queueRepository,/function queuePositions\(int \$customerId\)/);
 assert.match(queueRepository,/b\.customer_id=\?/);
 assert.match(queueRepository,/ahead\.provider_id <=> mine\.provider_id/);
 assert.match(queueRepository,/ahead\.organization_id=mine\.organization_id/);
 assert.match(queueRepository,/ahead\.status='waiting'/);
 assert.match(queueRepository,/ahead\.id<mine\.id/);
-assert.match(read('src/Application/Controller/DashboardController.php'),/customerQueuePositions\(\(int\) \$u\['id'\]\)/);
+assert.match(read('src/Application/Controller/DashboardController.php'),/CustomerBookingsRepository::fromCurrentConnection\(\)->queuePositions\(\(int\) \$u\['id'\]\)/);
 assert.match(dashboard,/data-queue-refresh/);
 assert.match(dashboard,/customerQueuePositions|queuePositions/);
 assert.match(client,/\[data-queue-refresh\]/);

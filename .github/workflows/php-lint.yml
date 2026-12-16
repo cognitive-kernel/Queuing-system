@@ -43,6 +43,7 @@ jobs:
       - run: php tests/scoped-integration-repository-contracts.php
       - run: php tests/owned-repository-batch-contracts.php
       - run: php tests/management-repository-contracts.php
+      - run: php tests/customer-queue-repository-contracts.php
       - run: php tests/modular-policies-contracts.php
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php

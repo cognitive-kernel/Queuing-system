@@ -24,7 +24,6 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/services/bookable-resources.php';
           require_once dirname(__DIR__, 2).'/repositories/bookable-resources.php';
           require_once dirname(__DIR__, 2).'/services/organization-breaks.php';
-          require_once dirname(__DIR__, 2).'/repositories/service-types.php';
           require_once dirname(__DIR__, 2).'/services/service-types.php';
           require_once dirname(__DIR__, 2).'/repositories/provider-services.php';
           require_once dirname(__DIR__, 2).'/services/provider-services.php';
@@ -75,7 +74,7 @@ final class ManageController implements Controller
         $socialPlatforms=$socialService->platforms();
         $scheduling=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())))->forOrganization($org);
         $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->forManagement($org);
-        $serviceTypes=managedServiceTypes($org);
+        $serviceTypes=\Queue\Repository\ServiceTypesRepository::fromCurrentConnection()->managed($org);
         $providers=managedProviders($org);
         $specialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->managed($org);
         $providerSpecialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->assignments($org);

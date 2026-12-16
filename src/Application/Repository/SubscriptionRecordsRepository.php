@@ -33,8 +33,8 @@ public function savePlan(array $input): void {
     $pdo=$this->database->connection();
     $pdo->beginTransaction();
     try {
-        $changed=$this->database->query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months])->rowCount();
-        if($changed<1)\abort(404,'پلن یافت نشد یا تغییری نداشت.');
+        if($this->database->query('SELECT months FROM subscription_plans WHERE months=? FOR UPDATE',[$months])->fetchColumn()===false)\abort(404,'پلن یافت نشد.');
+        $this->database->query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months]);
         \audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
         $pdo->commit();
     } catch(\Throwable $e) {

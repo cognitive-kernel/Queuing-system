@@ -146,10 +146,10 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
 assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
-assert.match(adminDirect,/subscriptionRefundReceipt\(/,'Admin refund receipt remains reachable');
-assert.match(adminDirect,/subscriptionReceipt\(/,'Admin payment receipt remains reachable');
-assert.match(adminDirect,/exportSubscriptionPayments\(/,'Admin protected CSV exports remain reachable');
-assert.match(adminDirect,/recordSubscriptionRefund\(/,'Admin refund flow remains guarded');
+assert.match(adminDirect,/->refundReceipt\(/,'Admin refund receipt remains reachable');
+assert.match(adminDirect,/->receipt\(/,'Admin payment receipt remains reachable');
+assert.match(adminDirect,/->exportPayments\(/,'Admin protected CSV exports remain reachable');
+assert.match(adminDirect,/->recordRefund\(/,'Admin refund flow remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
 assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
@@ -438,7 +438,7 @@ for(const [file,owner,layer] of [
 }
 for(const p of ['src/Application/Controller/BookController.php','src/Application/Controller/ReserveController.php','src/Application/Service/BookingService.php','src/Application/Controller/ReceptionController.php','src/Application/Service/WalkInBookingService.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/BookingPricePolicyRepository/,'Booking pricing must use M19 repository: '+p);
-for(const p of ['src/Application/Controller/AdminController.php','src/repositories/subscriptions.php','src/services/subscription-admin.php'])
+for(const p of ['src/Application/Controller/AdminController.php','src/Application/Repository/SubscriptionRecordsRepository.php','src/Application/Service/SubscriptionAdministrationService.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SubscriptionPeriod::/,'Subscription reports must use M20 domain: '+p);
 for(const p of ['src/core/schedule.php','src/Application/Controller/ManageController.php','src/services/organization-management.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SchedulingPolicyRepository/,'Scheduling must use M03 repository: '+p);
@@ -651,5 +651,21 @@ for(const cls of ['ProviderManagementService','ProviderSpecialtyManagementServic
  assert.match(m04Controller,new RegExp(cls+'::fromCurrentConnection'),'M04 controller must call owned service');
 for(const old of ['providers','provider-specialties','bookable-resources'])
  assert.ok(!m04Controller.includes('/services/'+old+'.php'),'Legacy M04 import forbidden');
+for(const [oldPath,newPath,layer] of [
+ ['src/repositories/subscriptions.php','src/Application/Repository/SubscriptionRecordsRepository.php','psr4-repository'],
+ ['src/services/subscription-admin.php','src/Application/Service/SubscriptionAdministrationService.php','psr4-service']
+]){
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M20 legacy restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M20 legacy remains in manifest');
+ assert.equal(byPath.get(newPath)?.owner,'M20');
+ assert.equal(byPath.get(newPath)?.layer,layer);
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+}
+for(const name of ['AdminController','DashboardController','SubscriptionController']){
+ const src=fs.readFileSync(path.join(root,'src/Application/Controller/'+name+'.php'),'utf8');
+ assert.doesNotMatch(src,/\/repositories\/subscriptions\.php|\/services\/subscription-admin\.php/,'Legacy M20 require: '+name);
+ assert.match(src,/SubscriptionRecordsRepository/,'M20 reads require owned repository: '+name);
+}
+assert.match(adminDirect,/SubscriptionAdministrationService/,'M20 admin actions require owned service');
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

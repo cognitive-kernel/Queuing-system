@@ -15,8 +15,7 @@ final class DashboardController implements Controller
         $organizations = \managingOrgs((int) $u['id']);
         $operatorOrganizations = \operatorOrganizations((int) $u['id']);
 
-        require_once dirname(__DIR__, 2) . '/repositories/subscriptions.php';
-        $subscriptionCompanies = \subscriptionCompanies((int) $u['id']);
+        $subscriptionCompanies = \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection()->companies((int) $u['id']);
 
         $rows = [];
         if ((int) $u['is_superadmin']) {

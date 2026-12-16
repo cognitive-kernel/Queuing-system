@@ -44,6 +44,7 @@ jobs:
       - run: php tests/child-integration-policy-contracts.php
       - run: php tests/provider-owned-services-contracts.php
       - run: php tests/owned-service-and-break-contracts.php
+      - run: php tests/owned-provider-resource-catalog-contracts.php
       - run: php tests/owned-operator-logo-contracts.php
       - run: php tests/owned-account-display-contracts.php
       - run: php tests/owned-repository-batch-contracts.php

@@ -760,6 +760,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/BookableResourceManagementService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/BookingMutationService.php",
       "owner": "M06",
       "layer": "psr4-service",
@@ -868,7 +874,19 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ProviderManagementService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ProviderServiceAssignmentService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ProviderSpecialtyManagementService.php",
       "owner": "M04",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1060,12 +1078,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/services/bookable-resources.php",
-      "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
       "path": "src/services/integrations.php",
       "owner": "M01",
       "layer": "legacy-service",
@@ -1080,18 +1092,6 @@
     {
       "path": "src/services/otp.php",
       "owner": "M02",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/provider-specialties.php",
-      "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/providers.php",
-      "owner": "M04",
       "layer": "legacy-service",
       "state": "migration-review"
     },

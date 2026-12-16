@@ -125,7 +125,7 @@ if(!str_contains($readme,'industry-neutral') || !str_contains($requirements,'ØµÙ
  throw new RuntimeException('Industry-neutral domain contract is missing');
 }
 // Specialty management must be scoped by unit and separated from service catalog.
-$specialtyService=file_get_contents($root.'/src/services/provider-specialties.php');
+$specialtyService=file_get_contents($root.'/src/Application/Service/ProviderSpecialtyManagementService.php');
 $specialtyMigration=file_get_contents($root.'/database/migrations/040_provider_specialties.sql');
 $specialtyView=file_get_contents($root.'/src/views/partials/provider-specialties.php');
 if(!str_contains($specialtyService,'organization_id=? FOR UPDATE') ||
@@ -149,7 +149,7 @@ if(str_contains($managerBooking,"??date(") ||
 // Resource selection is independent of the specialist and must be enforced at
 // both booking and payment confirmation, not only in the public form.
 $resourceRepo=file_get_contents($root.'/src/Application/Repository/ResourceAvailabilityRepository.php');
-$resourceManagement=file_get_contents($root.'/src/services/bookable-resources.php');
+$resourceManagement=file_get_contents($root.'/src/Application/Service/BookableResourceManagementService.php');
 $resourceSchema=file_get_contents($root.'/database/schema.sql');
 $resourceForm=file_get_contents($root.'/src/views/partials/bookable-resources.php');
 if(!str_contains($resourceRepo,'resource_services') ||
@@ -405,4 +405,22 @@ if(!str_contains($csvSource,'while($row=$rows->fetch(PDO::FETCH_NUM))')
  || str_contains($csvBootstrap,'services/report-export.php')) {
  throw new RuntimeException('M14 CSV export safety or owned wiring regressed');
 }
+$m04Controller=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+foreach([
+ 'ProviderSpecialtyManagementService'=>'src/Application/Service/ProviderSpecialtyManagementService.php',
+ 'BookableResourceManagementService'=>'src/Application/Service/BookableResourceManagementService.php',
+ 'ProviderManagementService'=>'src/Application/Service/ProviderManagementService.php'
+] as $class=>$ownedPath){
+ $source=file_get_contents($root.'/'.$ownedPath);
+ if(!str_contains($source,'requireManage($org)')
+   || !str_contains($source,"organization_id=?")
+   || !str_contains($source,'FOR UPDATE')
+   || !str_contains($source,'rollBack')
+   || !str_contains($m04Controller,$class.'::fromCurrentConnection()'))
+  throw new RuntimeException('M04 owned provider/resource catalog safety regression: '.$class);
+}
+if(str_contains($m04Controller,"services/providers.php")
+ || str_contains($m04Controller,"services/provider-specialties.php")
+ || str_contains($m04Controller,"services/bookable-resources.php"))
+ throw new RuntimeException('M04 controller still loads legacy services');
 echo "Architecture checks passed\n";

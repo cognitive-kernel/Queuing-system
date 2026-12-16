@@ -490,6 +490,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/BookingNotificationsRepository.php",
+      "owner": "M07",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/BookingRepository.php",
       "owner": "M05",
       "layer": "psr4-repository",
@@ -816,12 +822,6 @@
     {
       "path": "src/repositories/bookable-resources.php",
       "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/booking-notifications.php",
-      "owner": "M07",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

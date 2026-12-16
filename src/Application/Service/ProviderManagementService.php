@@ -24,7 +24,7 @@ public function execute(int $org,string $action,array $input): void {
     \requireManage($org);
     $pdo=$this->database->connection();$pdo->beginTransaction();
     try {
-        $this->database->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org]);
+        if($this->database->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)\abort(404,'واحد یافت نشد.');
         if($action==='provider_create'){
             $this->database->query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label,active) VALUES(?,?,?,?,1)',[$org,$this->providerText($input,'full_name',150,true),$this->providerText($input,'job_title',150),$this->providerText($input,'location_label',150)]);
             $id=(int)$pdo->lastInsertId();

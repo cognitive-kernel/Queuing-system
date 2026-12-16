@@ -25,6 +25,8 @@ assert.match(js,/unregistered_mutation|به‌روزرسانی جزئی مجاز
 assert.match(js,/roots\.length!==1/,'duplicate manager workspaces are rejected');
 assert.match(js,/nextRoot\.dataset\.org!==workspace\.dataset\.org/,'cross-tenant manager responses are rejected');
 assert.match(js,/old\.replaceWith/,'only the affected region is replaced');
+assert.match(js,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'manager viewport captured before region swap');
+assert.match(js,/window\.scrollTo\(scrollX,scrollY\)/,'manager viewport restored after region swap');
 assert.doesNotMatch(js,/location\.reload\s*\(/,'no reload of entire page');
 assert.doesNotMatch(js,/workspace\.innerHTML\s*=/,'no wholesale workspace reset');
 assert.match(js,/busy=true/,'guard duplicate submit');

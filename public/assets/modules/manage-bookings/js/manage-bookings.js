@@ -87,7 +87,11 @@ function boot(){
    changes.push([oldList[0],document.importNode(nextList[0],true)]);
   }
   if(!changes.length)throw new Error('بخش مرتبط در پاسخ سرور پیدا نشد.');
+  // Keep the viewport steady when booking lists, calendars and dependent
+  // finance/reception regions change height after a scoped response.
+  const scrollX=window.scrollX,scrollY=window.scrollY;
   for(const [old,next] of changes)old.replaceWith(next);
+  window.scrollTo(scrollX,scrollY);
   if(window.queueEnhance)window.queueEnhance(workspace);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(workspace);
   initializeCalendar();

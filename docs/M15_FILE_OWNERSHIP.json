@@ -952,12 +952,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/organization-validity.php",
-      "owner": "M01",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/provider-services.php",
       "owner": "M04",
       "layer": "legacy-repository",
@@ -1032,12 +1026,6 @@
     {
       "path": "src/services/integrations.php",
       "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/manage-booking.php",
-      "owner": "M06",
       "layer": "legacy-service",
       "state": "migration-review"
     },

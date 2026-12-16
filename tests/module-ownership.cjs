@@ -123,11 +123,11 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy 
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
 assert.ok(bootstrap.includes('/repositories/reports.php'),'Reporting repo must be initialized');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
-assert.match(managerController,/changeManagedBooking\(/,'Direct manager controller must use audited booking service');
+assert.match(managerController,/BookingMutationService\(/,'Direct manager controller must use audited booking service');
 assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy manager controller must remain removed');
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
-assert.ok(bootstrap.includes('/services/manage-booking.php'),'M06 manager service must initialize before dispatch');
+assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
 assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
 assert.match(managerController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 controller');
 
@@ -339,7 +339,7 @@ assert.equal(byPath.get(bookController)?.owner,'M05','BookController must belong
 const bookSource=fs.readFileSync(path.join(root,bookController),'utf8');
 assert.match(bookSource,/implements Controller/);
 assert.doesNotMatch(bookSource,/\/pages\/book\.php/,'BookController must not delegate to old route adapter');
-assert.match(bookSource,/organizationAcceptsBookings\(/,'Booking must enforce tenant availability');
+assert.match(bookSource,/OrganizationDirectoryRepository::fromCurrentConnection\(\)->acceptsBookings\(/,'Booking must enforce tenant availability');
 assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
 assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
 assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');
@@ -370,7 +370,7 @@ assert.equal(byPath.get('src/core/routes.php')?.owner,'foundation','Route map mu
 assert.equal(byPath.get('src/core/routes.php')?.layer,'core-routing-allowlist','Route map must have explicit layer');
 assert.match(bootstrap,/require __DIR__\.'\/core\/init\.php'/,'Web bootstrap must load scoped initializer directly');
 assert.match(frontController,/\/src\/core\/routes\.php/,'Front controller must load scoped route allowlist');
-for(const part of ['autoload.php','config.php','http.php','identity.php','organization-validity.php','schedule.php','protection.php','audit.php','booking.php']){
+for(const part of ['autoload.php','config.php','http.php','identity.php','schedule.php','protection.php','audit.php','booking.php']){
  assert.ok(initializer.includes(part),'Core initializer missing required dependency: '+part);
 }
 for(const route of ['home','register','login','manage','book','reports','reception']){
@@ -550,5 +550,9 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
 assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer bookings require owned repository');
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8'),/ServiceTypesRepository::fromCurrentConnection\(\)->managed\(\$org\)/,'Service types are delegated to managed catalog repository');
 
+for(const legacy of ['src/services/manage-booking.php','src/repositories/organization-validity.php']){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy restored: '+legacy);
+ assert.ok(!byPath.has(legacy),'Migrated file still inventoried: '+legacy);
+}
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

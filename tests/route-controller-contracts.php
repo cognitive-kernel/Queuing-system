@@ -76,7 +76,7 @@ checkRoute(!str_contains($reportSource, 'reportPage('),
 // M06 no longer relies on a legacy global controller or route shim.
 $managerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
 checkRoute(str_contains($managerSource, 'if($request->method===\'POST\')')
-    && str_contains($managerSource, 'changeManagedBooking(')
+    && str_contains($managerSource, 'BookingMutationService(')
     && str_contains($managerSource, 'views/manage-bookings.php'),
     'Direct M06 controller preserves POST mutations and rendering');
 checkRoute(!str_contains($managerSource, 'manage' . 'Booking('),

@@ -11,7 +11,7 @@ final class BookController implements Controller
     {
         $orgId = (int) ($_GET['org'] ?? 0);
         $o = \findOrg($orgId);
-        if (!\organizationAcceptsBookings($orgId)) {
+        if (!\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->acceptsBookings($orgId)) {
             \abort(404, 'رزرو جدید این مجموعه در دسترس نیست.');
         }
 

@@ -30,7 +30,9 @@ function initialize(config){
  }
  async function request(url,method='GET',body){
   const response=await fetch(url.toString(),{
-   method,headers:header,credentials:'same-origin',cache:'no-store',
+   // Do not follow an implicit HTTP 30x into another route/tenant.
+   // Explicit JSON PRG targets are separately validated by routeUrl().
+   method,headers:header,credentials:'same-origin',cache:'no-store',redirect:'error',
    ...(body?{body}:{})
   });
   if(!(response.headers.get('content-type')||'').includes('application/json'))

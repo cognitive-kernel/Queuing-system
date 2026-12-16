@@ -199,3 +199,40 @@ test('export form uses native GET download, not JSON fragment navigation or page
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('[data-ajax-region="report-results"]')===window.initialResult)).toBe(true);
 });
+
+
+test('HTTP 302 from partial endpoint cannot follow another route or mutate the current document',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reports&org=2'));
+ await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+screen('نتیجه اولیه')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialPanel=document.querySelector('[data-ajax-region="report-results"]');
+  window.initialUnrelated=document.getElementById('unrelated');
+ });
+ let redirects=0,followed=0;
+ await page.route('**/*',async route=>{
+  const target=new URL(route.request().url());
+  if(target.searchParams.get('route')==='reports'){
+   redirects++;
+   return route.fulfill({status:302,headers:{location:'/?route=home'}});
+  }
+  if(target.searchParams.get('route')==='home'){
+   followed++;
+   return route.fulfill({status:200,contentType:'application/json',
+    body:JSON.stringify({html:screen('نتیجه جعلی')})});
+  }
+  return route.continue();
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/reports/js/reports.js'});
+ await page.getByRole('button',{name:'نمایش گزارش'}).click();
+ await expect(page.locator('[role="status"]')).toHaveClass(/error/);
+ expect(redirects).toBe(1);
+ expect(followed).toBe(0);
+ await expect(page.locator('[data-ajax-region="report-results"]')).toHaveText('نتیجه اولیه');
+ expect(page.url()).toContain('route=reports&org=2');
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.querySelector('[data-ajax-region="report-results"]')===window.initialPanel &&
+  document.getElementById('unrelated')===window.initialUnrelated)).toBe(true);
+});

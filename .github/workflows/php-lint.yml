@@ -39,6 +39,8 @@ jobs:
       - run: node tests/asset-layout.cjs
       - run: node tests/module-ownership.cjs
       - run: node tests/progress-evidence.cjs
+      - run: node tests/progress-dynamic.test.cjs
+      - run: node tests/progress-dynamic.cjs --check-docs
       - run: node tests/calendar.cjs
       - run: node tests/queue-display-reconnect.cjs
       - run: node --check public/assets/modules/queue-display/js/queue-display.js

@@ -36,8 +36,8 @@ assert.match(configAdmin,/actionRegions/,'admin POSTs update only allowlisted de
 assert.match(configAdmin,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
 assert.match(configAdmin,/regions:\['subscription-revenue'\]/);
 const reportController=read('src/Application/Controller/ReportsController.php');
-assert.match(reportController,/reportScope\(\$org\)/,'ReportsController validates tenant scope');
-assert.match(reportController,/reportData\(\$org/,'ReportsController owns report rendering');
+assert.match(reportController,/appointmentReports->scope\(\$org\)/,'ReportsController validates tenant scope');
+assert.match(reportController,/appointmentReports->data\(\$org/,'ReportsController owns report rendering');
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy report controller wrapper must remain removed');
 const reportView=read('src/views/reports.php');
 for(const part of ['id="reports-workspace"','data-ajax-region="report-filter"','data-ajax-region="report-results"','data-focus-key="report-submit"'])

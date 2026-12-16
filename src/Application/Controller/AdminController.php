@@ -60,7 +60,7 @@ final class AdminController implements Controller
            }elseif($action==='subscription_plan'){
             saveSubscriptionPlan($_POST);
            }elseif($action==='validity'){
-            saveOrganizationValidity((int)($_POST['org']??0),$_POST);
+            \Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->saveValidity((int)($_POST['org']??0),$_POST);
            }elseif($action==='toggle'){
             $org=(int)($_POST['org']??0);toggleOrganization($org);
            }else abort(400,'عملیات نامعتبر');

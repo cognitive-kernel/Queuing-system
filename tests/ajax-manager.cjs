@@ -49,7 +49,7 @@ for(const [file,region] of Object.entries(panels)){
  assert.ok(read(file).includes('data-ajax-region="'+region+'"'),file+' must have a stable AJAX region');
 }
 const managerController=read('src/Application/Controller/ManageBookingsController.php');
-assert.match(managerController,/changeManagedBooking\(/,'manager mutations stay inside direct module controller');
+assert.match(managerController,/BookingMutationService\(/,'manager mutations stay inside direct module controller');
 assert.match(managerController,/BookingNotificationsRepository/,'SMS retry and read use owned repository without changing partial navigation');
 assert.match(js,/['\"]notifications['\"]/,'notifications remain an independently refreshed region');
 assert.match(managerController,/\$request->method==='POST'/,'manager requires validated request method');

@@ -147,7 +147,12 @@ final class ManageBookingsController implements Controller
            \flash('ok','پیام در صف ارسال قرار گرفت.');
            \redirect(\route('manage-bookings',['org'=>$org]));
           }
-          \changeManagedBooking($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''));
+          $database = new \Queue\Infrastructure\Database(\db());
+          $service = new \Queue\Service\BookingMutationService(
+              $database, new \Queue\Repository\BookingRepository($database),
+              \availableSlots(...), \audit(...)
+          );
+          $service->change($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''));
           \flash('ok','تغییر نوبت ثبت شد؛ اطلاع‌رسانی پیامکی در صف ارسال قرار گرفت.');\redirect(\route('manage-bookings',['org'=>$org]));
          }
          $tehranToday=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d');

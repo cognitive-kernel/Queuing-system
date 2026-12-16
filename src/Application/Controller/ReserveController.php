@@ -24,7 +24,7 @@ final class ReserveController implements Controller
               $resourceId=$matches[4]==='0'?null:filter_var($matches[4],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
               if(!$serviceId||!$providerId||($matches[4]!=='0' && !$resourceId))abort(422,'انتخاب خدمت یا منبع نامعتبر است.');
           }
-          if(!organizationAcceptsBookings($org))abort(403,'رزرو جدید این مجموعه در دسترس نیست.');
+          if(!\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->acceptsBookings($org))abort(403,'رزرو جدید این مجموعه در دسترس نیست.');
           if(!validDate($date)||!validTime($time))abort(422,'تاریخ یا زمان نامعتبر');
           $policy=(new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
           $database=new \Queue\Infrastructure\Database(db());

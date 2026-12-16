@@ -7,6 +7,7 @@ $GLOBALS['allow_manage']=true;$GLOBALS['allow_admin']=true;
 $GLOBALS['scopes']=[];
 function superadmin(): array{if(!$GLOBALS['allow_admin'])throw new RuntimeException('admin only',403);return ['id'=>1];}
 function requireManage(int $org): array{if(!$GLOBALS['allow_manage'])throw new RuntimeException('manager only',403);return ['id'=>1];}
+function findOrg(int $org): array{return ['id'=>$org];}
 function reportScope(int $org): array{$GLOBALS['scopes'][]=$org;return [' AND s.organization_id=?',[$org]];}
 function abort(int $status,string $msg):never{throw new RuntimeException($msg,$status);}
 final class OwnedStatement extends PDOStatement{

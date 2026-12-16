@@ -10,6 +10,7 @@ function requireManage(int $org): array {
  if(!$GLOBALS['allow_manage'])throw new RuntimeException('forbidden',403);
  return ['id'=>1];
 }
+function findOrg(int $org): array {return ['id'=>$org];}
 function reportScope(int $org): array {
  $GLOBALS['scope_calls'][]=['scope',$org];
  if($org<1)throw new RuntimeException('invalid report scope',403);
@@ -61,7 +62,7 @@ $pdo->fetchRows=[['total'=>2,'failed'=>1]];
 $pdo->allRows=[[['name'=>'Clinic','total'=>2]]];
 $report=$sms->forPeriod(12,'2026-12-01','2026-12-15');
 ensureScoped((int)$report['summary']['total']===2&&count($report['groups'])===1,'SMS aggregate and group results');
-ensureScoped($GLOBALS['scope_calls']===[['scope',12]]&&count($pdo->calls)===2,'one authorization scope and two statements');
+ensureScoped($GLOBALS['scope_calls']===[['manager',12]]&&count($pdo->calls)===2,'one authorization scope and two statements');
 foreach($pdo->calls as $stmt)
  ensureScoped($stmt['params']===['2026-12-01','2026-12-15',12]&&str_contains($stmt['sql'],'s.organization_id=?'),'tenant/date scope bound to each aggregation');
 $pdo->calls=[];

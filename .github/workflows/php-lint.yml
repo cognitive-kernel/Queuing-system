@@ -45,6 +45,7 @@ jobs:
       - run: php tests/provider-owned-services-contracts.php
       - run: php tests/owned-service-and-break-contracts.php
       - run: php tests/owned-operator-logo-contracts.php
+      - run: php tests/owned-account-display-contracts.php
       - run: php tests/owned-repository-batch-contracts.php
       - run: php tests/organization-validity-contracts.php
       - run: php tests/management-repository-contracts.php

@@ -376,4 +376,23 @@ if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($orgManagementLogo,'OrganizationLogoService::fromCurrentConnection()')) {
  throw new RuntimeException('M01/M09 owned operator and logo security contracts regressed');
 }
+$ownedAccount=file_get_contents($root.'/src/Application/Service/ReceptionAccountManagementService.php');
+$ownedQueueDisplay=file_get_contents($root.'/src/Application/Service/QueueDisplayManagementService.php');
+$ownedManageBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$ownedManageDisplay=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$bootstrapCore=file_get_contents($root.'/src/bootstrap.php');
+if(!str_contains($ownedAccount,'requireManage($org)')
+ || !str_contains($ownedAccount,'ReceptionAccountRepository')
+ || !str_contains($ownedAccount,'organization_id=? FOR UPDATE')
+ || !str_contains($ownedAccount,'rollBack')
+ || !str_contains($ownedQueueDisplay,'requireManage($org)')
+ || !str_contains($ownedQueueDisplay,'organization_id=? AND active=1 FOR UPDATE')
+ || !str_contains($ownedQueueDisplay,'token_hash')
+ || !str_contains($ownedQueueDisplay,'rollBack')
+ || !str_contains($ownedManageBooking,'ReceptionAccountManagementService::fromCurrentConnection()')
+ || !str_contains($ownedManageDisplay,'QueueDisplayManagementService::fromCurrentConnection()')
+ || str_contains($bootstrapCore,'services/reception-accounts.php')
+ || str_contains($ownedManageDisplay,'services/queue-displays.php')) {
+ throw new RuntimeException('M10/M13 scoped mutation contracts regressed');
+}
 echo "Architecture checks passed\n";

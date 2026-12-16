@@ -35,6 +35,7 @@ final class BankStatementImportService
         fwrite($stream,preg_replace('/^\xEF\xBB\xBF/','',$content));
         rewind($stream);
         $records=[];
+        $seenReferences=[];
         try {
             $header=fgetcsv($stream,0,',','"','');
             if($header!==['external_id','amount_irr','posted_at','description']) {
@@ -54,8 +55,12 @@ final class BankStatementImportService
                 }
                 $dt=DateTimeImmutable::createFromFormat('!Y-m-d H:i:s',$posted,new DateTimeZone('UTC'));
                 if($dt===false || $dt->format('Y-m-d H:i:s')!==$posted) \abort(422,'تاریخ UTC معتبر نیست.');
-                if(isset($records[$external])) \abort(422,'شناسه تراکنش در فایل تکراری است.');
-                $records[$external]=[$line,$external,(int)$value,$posted,$description];
+                // MySQL account references use a case-insensitive collation.
+                // Reject those duplicates before opening a transaction.
+                $referenceKey=strtolower($external);
+                if(isset($seenReferences[$referenceKey])) \abort(422,'شناسه تراکنش در فایل تکراری است.');
+                $seenReferences[$referenceKey]=true;
+                $records[]=[$line,$external,(int)$value,$posted,$description];
             }
             if(!$records) \abort(422,'فایل صورت‌حساب بدون تراکنش است.');
         }finally{
@@ -72,47 +77,77 @@ final class BankStatementImportService
                 [$account,$org]
             )->fetch();
             if(!$accountRow) \abort(404,'حساب مقصد برای این واحد یافت نشد.');
-            // Fail the whole batch on an existing external identifier, including
-            // different file hashes. No skipping or silent reassignment.
-            foreach($records as $record){
-                if($this->db->query('SELECT id FROM reception_statement_lines WHERE account_id=? AND external_id=?',
-                    [$account,$record[1]])->fetchColumn()!==false) \abort(409,'شناسه تراکنش قبلاً وارد شده است.');
+            // Batch index lookups: at most 25 queries for a 5,000-line file,
+            // not one SELECT per line. The org/account row locks serialize
+            // concurrent imports while unique DB indexes remain authoritative.
+            $batches=array_chunk($records,200);
+            foreach($batches as $batch){
+                $references=array_column($batch,1);
+                $placeholders=implode(',',array_fill(0,count($references),'?'));
+                $existing=$this->db->query(
+                    'SELECT external_id FROM reception_statement_lines WHERE account_id=? AND external_id IN ('.$placeholders.') LIMIT 1',
+                    array_merge([$account],$references)
+                )->fetchColumn();
+                if($existing!==false) \abort(409,'شناسه تراکنش قبلاً وارد شده است.');
             }
             $sha=hash('sha256',$content);
             if($this->db->query('SELECT id FROM reception_statement_imports WHERE organization_id=? AND account_id=? AND file_sha256=?',
                 [$org,$account,$sha])->fetchColumn()!==false) \abort(409,'این فایل قبلاً وارد شده است.');
+
+            // A bank statement is evidence, not independent review.
+            // Match only previously accepted, tenant-owned POS/transfer receipts.
+            // Grouping by reference+amount preserves ambiguous-match detection.
+            $matches=[];
+            foreach($batches as $batch){
+                $references=array_column($batch,1);
+                $placeholders=implode(',',array_fill(0,count($references),'?'));
+                $candidates=$this->db->query(
+                    "SELECT r.transaction_reference AS reference_id,r.amount_irr,
+                            COUNT(*) AS candidate_count,MIN(r.id) AS receipt_id
+                     FROM reception_receipts r
+                     JOIN bookings b ON b.id=r.booking_id
+                     JOIN slots s ON s.id=b.slot_id
+                     JOIN reception_receipt_reviews v ON v.receipt_id=r.id AND v.decision='accepted'
+                     WHERE s.organization_id=? AND r.account_id=? AND r.method=?
+                       AND r.transaction_reference IN (".$placeholders.")
+                       AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
+                       AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.receipt_id=r.id)
+                     GROUP BY r.transaction_reference,r.amount_irr",
+                    array_merge([$org,$account,$accountRow['method']],$references)
+                )->fetchAll();
+                foreach($candidates as $candidate){
+                    $matches[strtolower((string)$candidate['reference_id'])][(string)$candidate['amount_irr']]=$candidate;
+                }
+            }
+
             $this->db->query(
                 'INSERT INTO reception_statement_imports(organization_id,account_id,source_label,file_sha256,line_count,imported_by) VALUES(?,?,?,?,?,?)',
                 [$org,$account,trim($source),$sha,count($records),$manager['id']]
             );
             $import=(int)$pdo->lastInsertId();
             $stats=['import_id'=>$import,'inserted'=>0,'matched'=>0,'ambiguous'=>0,'unmatched'=>0];
-            foreach($records as $record){
-                [$lineNo,$reference,$amount,$posted,$description]=$record;
-                // Exact account, method, transaction reference and amount.
-                // A manual receipt already corrected or rejected must not match.
-                $candidates=$this->db->query(
-                    "SELECT r.id FROM reception_receipts r
-                     JOIN bookings b ON b.id=r.booking_id
-                     JOIN slots s ON s.id=b.slot_id
-                     LEFT JOIN reception_receipt_reviews v ON v.receipt_id=r.id
-                     WHERE s.organization_id=? AND r.account_id=? AND r.method=?
-                       AND r.transaction_reference=? AND r.amount_irr=?
-                       AND (v.decision IS NULL OR v.decision='accepted')
-                       AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
-                       AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.receipt_id=r.id)
-                     LIMIT 2",[$org,$account,$accountRow['method'],$reference,$amount]
-                )->fetchAll();
-                $status=count($candidates)>1?'ambiguous':'unmatched';
-                $receipt=count($candidates)===1?(int)$candidates[0]['id']:null;
-                if($receipt!==null)$status='matched';
+            // Insert at most 100 records at a time (1,100 bound parameters);
+            // the enclosing transaction still rolls the *entire* file back.
+            foreach(array_chunk($records,100) as $batch){
+                $values=[];
+                $tuples=[];
+                foreach($batch as $record){
+                    [$lineNo,$reference,$amount,$posted,$description]=$record;
+                    $candidate=$matches[strtolower($reference)][(string)$amount]??null;
+                    $count=$candidate===null?0:(int)$candidate['candidate_count'];
+                    $status=$count>1?'ambiguous':($count===1?'matched':'unmatched');
+                    $receipt=$status==='matched'?(int)$candidate['receipt_id']:null;
+                    $tuples[]='('.implode(',',array_fill(0,11,'?')).')';
+                    array_push($values,$import,$account,$lineNo,$reference,$amount,$posted,$description,
+                        $receipt,$status,$receipt===null?null:$manager['id'],
+                        $receipt===null?null:gmdate('Y-m-d H:i:s'));
+                    $stats['inserted']++;
+                    $stats[$status]++;
+                }
                 $this->db->query(
-                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,match_status,matched_by,matched_at) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
-                    [$import,$account,$lineNo,$reference,$amount,$posted,$description,$receipt,$status,
-                     $receipt===null?null:$manager['id'],$receipt===null?null:gmdate('Y-m-d H:i:s')]
+                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,match_status,matched_by,matched_at) VALUES '.
+                    implode(',',$tuples),$values
                 );
-                $stats['inserted']++;
-                $stats[$status]++;
             }
             \audit('reception.statement_import',$org,['import_id'=>$import,'account_id'=>$account,
                 'inserted'=>$stats['inserted'],'matched'=>$stats['matched'],'ambiguous'=>$stats['ambiguous']]);

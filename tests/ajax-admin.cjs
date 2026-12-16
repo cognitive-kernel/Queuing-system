@@ -26,9 +26,11 @@ assert.match(shared,/عملیات برای به‌روزرسانی جزئی مج
 assert.match(shared,/\['sub_from','sub_to'\]/,'POST preserves report period');
 assert.match(shared,/notice_type/,'error flash severity preserved');
 assert.doesNotMatch(shared,/location\.reload\s*\(/);
-const page=read('src/pages/admin.php');
+const page=read('src/Application/Controller/AdminController.php');
 const csrf=page.indexOf('checkCsrf();');
 const action=page.indexOf("if($action==='org')");
+assert.match(page,/\$request->method==='POST'/,'Admin dispatch uses Request method');
+assert.doesNotMatch(page,/\/pages\/admin\.php/,'No legacy superadmin adapter');
 assert.ok(csrf>0&&csrf<action,'CSRF before any admin mutation');
 assert.match(page,/superadmin\(\)/);
 const php=(route,header,method,action,query='')=>{

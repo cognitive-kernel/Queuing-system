@@ -1,3 +1,11 @@
+## M15/M01 direct admin and scoped management controllers, no-reload gate (2026-12-16)
+
+The superadmin and organization management GET/POST controllers are `src/Application/Controller/{Admin,Manage}Controller.php`, **not** legacy `src/pages/{admin,manage}.php` adapters. Preserve original `superadmin`, `requireManage($org)`, CSRF and per-role rate limits before any mutation; preserve separate protected receipts, refund receipts, subscription CSV exports, gateway decisions and organization-display scoped mutations. `\Throwable` must remain globally qualified within namespaced controllers.
+
+Same-origin AJAX form actions and filters MUST update only affected `data-ajax-region` panels via `public/assets/modules/admin/js/admin.js`, `public/assets/modules/manage/js/manage.js` and shared `public/assets/shared/js/partial-actions.js`, without full document reload or automatic ambiguous financial mutation retry. CSV/downloads, receipts and genuine external PSP navigation are exceptions. Keep CSS and JS under their module-specific `public/assets/modules/<module>/{css,js}` folders.
+
+Run isolated M01 controller tests, Node AJAX contracts, architecture, ownership and dynamic progress scorecard checks. Current review backlog 68. Do not merge until current SHA push AND PR CI success.
+
 ## M15/M05 direct reserve controller and no-full-reload policy (2026-12-16)
 
 Checkout route `reserve` is handled directly by `src/Application/Controller/ReserveController.php` and must not reintroduce `src/pages/reserve.php`. Keep all authentication, CAPTCHA, CSRF via middleware, rate limits, scoped organization/service/provider/resource selection, server-side policy, payment callback HTTPS validation, transactional booking and strict no-financial-hold on partial POST. Ajax-free confirmed reservation must update only `booking-slots` and dependent regions without document reload; paid PSP navigation is a documented exception and no ambiguous POST may be retried automatically. Module CSS/JS stays in `public/assets/modules/book/{css,js}` and shared code in `public/assets/shared/{css,js}`. Tests, manifest, and docs must change atomically and final SHA push+PR CI must pass before merging; 70 migration-review candidates remain.

@@ -730,18 +730,6 @@
       "state": "supported"
     },
     {
-      "path": "src/pages/admin.php",
-      "owner": "M01",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/manage.php",
-      "owner": "M01",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/accounts.php",
       "owner": "M02",
       "layer": "legacy-repository",

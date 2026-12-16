@@ -179,3 +179,6 @@ Composition Root در `src/core/init.php` و نه فایل مسطح `src/core.ph
 ## M15 — مالکیت جزئیات AJAX (۱۵ دسامبر ۲۰۲۶)
 
 `public/assets/shared/js/partial-actions.js` یک ابزار مشترک واقعی است و در `shared/js` باقی می‌ماند؛ mapping اختصاصی `admin` و `manage` باید در `public/assets/modules/<module>/js/<module>.js` نگهداری شود. CSS هر بخش باید در `.../<module>/css/<module>.css` باشد. عملیاتی که mapping ندارد نباید موجب رفرش کامل شود؛ خطای همان بخش و بدون ارسال نشان دهید. دانلود فایل استثناست و باید پیش از دخالت AJAX شناسایی شود. `tests/asset-layout.cjs` و `tests/browser/partial-atomicity.spec.cjs` از این قاعده محافظت می‌کنند.
+
+### یادآوری ۱۶ دسامبر: قرارداد عدم رفرش
+تغییرات مالی M10 فقط سمت سرور بود؛ در هر توسعه بعدی صفحه‌های مالی، عملیات محلی باید با AJAX منطقه‌ای و فایل JS/CSS مالک‌دار اجرا شود. بارگیری دانلود CSV یا هدایت PSP مستثنی است.

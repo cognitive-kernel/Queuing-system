@@ -55,6 +55,7 @@ try{
         $receipts[$key]=(int)$pdo->lastInsertId();
     };
     $makeReceipt('matched','mine',30000);
+    $makeReceipt('pending','mine',18000);
     $makeReceipt('corrected','mine',25000);
     $makeReceipt('rejected','mine',15000);
     $makeReceipt('foreign','foreign',60000);
@@ -73,14 +74,15 @@ try{
         ['bank-matched-'.$suffix,30000,$today,'Cleared externally'],
         ['bank-corrected-'.$suffix,25000,$today,'Needs review'],
         ['bank-rejected-'.$suffix,15000,$today,'Rejected internally'],
+        ['bank-pending-'.$suffix,18000,$today,'Not independently reviewed'],
         ['unknown-'.$suffix,12000,$today,'Unmatched']
     ]);
     $result=$service->ingest($orgs['mine'],$accounts['mine'],$content,'POS report');
     $imports[]=$result['import_id'];
-    bankCheck($result['inserted']===4 && $result['matched']===1 && $result['unmatched']===3,
-        'only exact eligible receipt is linked; corrected and rejected remain unmatched');
+    bankCheck($result['inserted']===5 && $result['matched']===1 && $result['unmatched']===4,
+        'only independently accepted exact receipt is linked; pending, corrected and rejected remain unmatched');
     $lines=$service->lines($orgs['mine']);
-    bankCheck(count($lines)===4 && count(array_filter($lines,static fn($r):bool=>$r['match_status']==='matched'))===1,
+    bankCheck(count($lines)===5 && count(array_filter($lines,static fn($r):bool=>$r['match_status']==='matched'))===1,
         'tenant-scoped history exposes one match');
     bankCheck((int)query('SELECT receipt_id FROM reception_statement_lines WHERE import_id=? AND match_status=?',
         [$result['import_id'],'matched'])->fetchColumn()===$receipts['matched'],
@@ -113,6 +115,23 @@ try{
         "external_id,amount,posted_at,description\nABC,500,$today,Incomplete\n",'Invalid header');}
     catch(RuntimeException $e){$badHeaders=$e->getCode()===422;}
     bankCheck($badHeaders,'incorrect column header rejected');
+    $caseDuplicate=false;
+    try{$service->ingest($orgs['mine'],$accounts['mine'],
+        $csv([['Case-'.$suffix,100,$today,'one'],['case-'.$suffix,101,$today,'two']]),'Case collision');}
+    catch(RuntimeException $e){$caseDuplicate=$e->getCode()===422;}
+    bankCheck($caseDuplicate,'case-insensitive duplicate references rejected before write');
+
+    // Exercise both 200-key lookup batches and three 100-row bulk INSERTs.
+    $bulk=[];
+    for($i=0;$i<220;$i++){
+        $bulk[]=['bulk-'.$i.'-'.$suffix,1000+$i,$today,'Batch check'];
+    }
+    $bulkResult=$service->ingest($orgs['mine'],$accounts['mine'],$csv($bulk),'Chunked statement');
+    $imports[]=$bulkResult['import_id'];
+    bankCheck($bulkResult['inserted']===220 && $bulkResult['matched']===0
+        && $bulkResult['unmatched']===220,'multi-chunk import is complete and unmatched');
+    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE import_id=?',
+        [$bulkResult['import_id']])->fetchColumn()===220,'all bulk rows persisted once');
     $cross=false;
     try{$service->ingest($orgs['mine'],$accounts['foreign'],
         $csv([['cross-'.$suffix,500,$today,'Other account']]),'Foreign');}
@@ -124,7 +143,7 @@ try{
         $csv([['noaccess-'.$suffix,500,$today,'Unauthorized']]),'Not manager');}
     catch(RuntimeException $e){$denied=$e->getCode()===403;}
     bankCheck($denied,'non-manager cannot upload bank statement');
-    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===1,
+    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===2,
         'rejected batches leave no partial import');
 
     echo "Bank statement import, exact match, duplicate, validation and tenant checks passed\n";

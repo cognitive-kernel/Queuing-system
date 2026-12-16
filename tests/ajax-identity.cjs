@@ -17,6 +17,8 @@ assert.match(client,/\['register'\]/,'OTP send navigates only to register');
 assert.match(client,/containers\.length!==1/,'reject duplicate identity workspace containers');
 assert.match(client,/currentForms\.length!==1\|\|freshForms\.length!==1/,'reject missing or duplicate identity forms');
 assert.match(client,/currentForms\[0\]\.replaceWith\(replacement\)/,'only identity form is replaced after validation');
+assert.match(client,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'recovery viewport captured before scoped form replacement');
+assert.match(client,/window\.scrollTo\(scrollX,scrollY\)/,'recovery viewport restored after scoped form replacement');
 for(const p of ['src/views/otp.php','src/views/reset.php']){
  const view=read(p);
  assert.match(view,/id="identity-workspace"/);

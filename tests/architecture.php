@@ -261,7 +261,7 @@ $topupPresentation=file_get_contents($root.'/src/Application/Service/CustomerTop
 if(!str_contains($breakRepo,'requireManage($org)')
  ||!str_contains($breakRepo,'b.organization_id=o.parent_id')
  ||!str_contains($breakRepo,'LIMIT 100')
- ||!str_contains($smsReportRepo,'reportScope($org)')
+ ||!str_contains($smsReportRepo,'AppointmentReportsRepository($this->database))->scope($org)')
  ||!str_contains($smsReportRepo,'s.slot_date BETWEEN ? AND ?')
  ||!str_contains($integrationRepo,"['sms','payment']")
  ||!str_contains($integrationRepo,'IntegrationPolicy::owner')
@@ -277,9 +277,9 @@ $history=file_get_contents($root.'/src/Application/Repository/PaymentHistoryRepo
 $displays=file_get_contents($root.'/src/Application/Repository/QueueDisplaysRepository.php');
 if(!str_contains($directory,'requireManage($org)') || !str_contains($directory,'superadmin()')
  || !str_contains($directory,'WHERE organization_id=?')
- || !str_contains($finance,'reportScope($org)') || !str_contains($finance,'s.slot_date BETWEEN ? AND ?')
+ || !str_contains($finance,'AppointmentReportsRepository($this->database))->scope($org)') || !str_contains($finance,'s.slot_date BETWEEN ? AND ?')
  || !str_contains($finance,'PDOStatement') || !str_contains($history,'p.customer_id=?')
- || !str_contains($history,'reportScope($org)')
+ || !str_contains($history,'AppointmentReportsRepository($this->database))->scope($org)')
  || !str_contains($displays,'requireManage($org)')
  || !str_contains($displays,'d.organization_id=?')
  || !str_contains($displays,'dp.sort_order,dp.provider_id')) {

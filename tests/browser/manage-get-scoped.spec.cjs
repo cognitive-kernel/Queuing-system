@@ -52,3 +52,42 @@ test('manager same-route GET link and filter update only their own AJAX region',
     document.querySelector('[data-ajax-region="schedule-tables"]')===window.initialSchedule)).toBe(true);
  await expect(page.locator('[data-ajax-region="profile-form"]')).toBeFocused();
 });
+
+test('manager cross-tenant GET form action cannot navigate the document',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html lang="fa"><body><p id="outside">ثابت</p>'+
+  '<div id="manage-workspace" data-org="2"><div data-ajax-region="profile-form">'+
+  '<form method="get" action="/?route=manage&org=3"><button type="submit">فیلتر واحد دیگر</button></form>'+
+  '</div><div data-ajax-region="schedule-tables">تقویم ثابت</div></div></body></html>');
+ await page.evaluate(()=>{window.initialDocument=document;window.initialCalendar=document.querySelector('[data-ajax-region="schedule-tables"]');});
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected navigation'});});
+ await page.getByRole('button',{name:'فیلتر واحد دیگر'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('مجموعه فعلی مجاز نیست');
+ expect(requests).toBe(0);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.querySelector('[data-ajax-region="schedule-tables"]')===window.initialCalendar)).toBe(true);
+});
+
+test('manager tampered GET form fields cannot change tenant or reload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html><body><p id="outside">ثابت</p><div id="manage-workspace" data-org="2">'+
+ '<section data-ajax-region="profile-form"><form method="get" action="/?route=manage&org=2">'+
+ '<input type="hidden" name="org" value="3"><button type="submit">فیلتر اشتباه</button>'+
+ '</form></section><section data-ajax-region="schedule-tables">تقویم ثابت</section></div></body></html>');
+ await page.evaluate(()=>window.initialDocument=document);
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected'});});
+ await page.getByRole('button',{name:'فیلتر اشتباه'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('فیلتر به مجموعه یا مسیر دیگری مجاز نیست');
+ expect(requests).toBe(0);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.initialDocument)).toBe(true);
+});

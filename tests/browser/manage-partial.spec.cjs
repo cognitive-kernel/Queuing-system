@@ -122,9 +122,6 @@ test('manager reception missed/requeue updates only reception panel without full
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:panel(state)})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- // The script is injected after setContent in this fixture; trigger the event
- // that defer-loaded scripts receive naturally in the real application.
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'عدم پاسخ به فراخوان'}).click();
  await expect(page.locator('[data-ticket-state]')).toHaveText('missed');
  await page.getByRole('button',{name:'بازگرداندن به صف'}).click();
@@ -167,7 +164,6 @@ test('manager bookings reject missing dependent fragments before any UI mutation
    req.method()==='POST'?{redirect:'/?route=manage-bookings&org=2'}:{html:screen('تقویم تازه',false)})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('notifications');
  expect(requests.map(x=>x.method)).toEqual(['POST','GET']);
@@ -195,7 +191,6 @@ test('manager bookings reject a cross-tenant redirect without following it or re
    body:JSON.stringify({redirect:'/?route=manage-bookings&org=3'})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('مقصد بازگشت سرور معتبر نیست');
  expect(requests).toHaveLength(1);
@@ -224,7 +219,6 @@ test('manager bookings reject duplicate workspace roots without partial changes 
     {html:form.replace('اولیه','جدید')+form.replace('اولیه','نامعتبر')})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('یکتا');
  await expect(page.locator('#reception-state')).toHaveText('اولیه');
@@ -252,7 +246,6 @@ test('manager bookings reject a cross-tenant response HTML before any region cha
    body:JSON.stringify(req.method()==='POST'?{redirect:'/?route=manage-bookings&org=2'}:{html:form('3')})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('مجموعه دیگری');
  expect(page.url()).toContain('org=2');
@@ -284,7 +277,6 @@ test('manager bookings reject a server HTTP redirect for POST without following 
   return route.fulfill({status:302,headers:{location:'/?route=manage-bookings&org=3'}});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
  expect(requests).toHaveLength(1);
@@ -317,7 +309,6 @@ test('manager bookings reject HTTP redirects on partial GET without following or
   return route.fulfill({status:302,headers:{location:'/?route=manage-bookings&org=3'}});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'فیلتر'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
  expect(requests).toHaveLength(1);
@@ -345,7 +336,6 @@ test('manager rejects unknown local POST without network request or document nav
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:''})});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'عملیات ناشناخته'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('عملیات برای به‌روزرسانی جزئی مجاز نیست');
  expect(requests).toBe(0);
@@ -371,7 +361,6 @@ test('manager rejects a newly introduced server region before changing live DOM'
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت حضور'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('بخش جدید بدون محل مشخص');
  expect(requests).toBe(2);

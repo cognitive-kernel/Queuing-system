@@ -165,7 +165,7 @@ final class ManageBookingsController implements Controller
           $calendarDays[$day]=\availableSlots($org,$day);
          }
          $rows=\Queue\Repository\ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org);
-         $providers=\managedProviders($org);
+         $providers=\Queue\Repository\ProvidersRepository::fromCurrentConnection()->managedProviders($org);
          
          $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);

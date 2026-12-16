@@ -47,7 +47,6 @@ test('walk-in booking replaces only dependent reception regions and never retrie
  });
  await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
  await page.addScriptTag({url:server+'/assets/modules/reception/js/reception.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'ثبت نوبت حضوری'}).click();
  await expect(page.locator('[data-bookings]')).toHaveText('1');
  expect(requests.map(r=>r.method)).toEqual(['POST','GET']);

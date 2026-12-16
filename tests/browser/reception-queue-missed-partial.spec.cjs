@@ -48,7 +48,6 @@ test('called ticket missed/requeue only refreshes reception operations and never
  });
  await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
  await page.addScriptTag({url:server+'/assets/modules/reception/js/reception.js'});
- await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
  await page.getByRole('button',{name:'عدم پاسخ به فراخوان'}).click();
  await expect(page.locator('#ticket-state')).toHaveText('missed');
  await expect(page.locator('[data-focus-key="booking-44"]')).toBeFocused();

@@ -51,8 +51,7 @@ final class ReceptionController implements Controller
         $walkinServiceRequired=$walkinRepo->requiresServiceSelection($org);
         $walkinOptions=[];
         if($walkinServiceRequired){
-            require_once dirname(__DIR__, 2).'/repositories/public-service-offerings.php';
-            $walkinOptions=publicBookingOfferings($org,$walkinDate,$walkinSlots,(new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org));
+            $walkinOptions=\Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($org,$walkinDate,$walkinSlots,(new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org));
         }
         
         $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository(new \Queue\Infrastructure\Database(db())))->forDate($org,$date);

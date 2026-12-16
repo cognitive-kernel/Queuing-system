@@ -28,8 +28,7 @@ try {
     query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$org,'کاشت ناخن']);
     $specialty=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$provider,$specialty]);
-    require dirname(__DIR__).'/src/repositories/public-service-offerings.php';
-    $preview=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    $preview=\Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($preview)===1 && $preview[0]['specialties']==='کاشت ناخن','specialty visible in customer booking choices');
     // Shared resource capacity is independent from provider capacity and
     // scoped to the current business unit.
@@ -38,7 +37,7 @@ try {
     query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,?,?)',[$otherOrg,'صندلی ۱','chair',1]);
     $foreignChair=(int)$pdo->lastInsertId();
     query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$chair,$service]);
-    $preview=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    $preview=\Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($preview)===1 && (int)$preview[0]['resource_id']===$chair,'public service displays resource choice');
     $db=new Queue\Infrastructure\Database($pdo);
     $bookings=new Queue\Repository\BookingRepository($db);
@@ -211,7 +210,7 @@ try {
     serviceCheck($resources->available($chair,$booking,$date,'09:00','09:30'),'same booking excludes its resource allocation');
     serviceCheck($availability->available($provider,$booking,$date,'09:00','09:30'),'own booking excluded when checking a referral');
 
-    $options=publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
+    $options=\Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($options)===0,'public page hides full provider');
     echo "Service/provider booking checks passed\n";
 } finally {

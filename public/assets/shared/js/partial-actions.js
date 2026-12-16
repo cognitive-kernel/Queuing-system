@@ -5,7 +5,8 @@
  * depend on this script. No automatic replay of a POST on network failure. */
 function initialize(config){
  const root=document.getElementById(config.root);
- if(!root)return;
+ if(!root||root.dataset.partialBound==='1')return;
+ root.dataset.partialBound='1';
  const header={'X-Queue-Partial':config.root,'Accept':'application/json'};
  let active=false,submitter=null;
  const status=document.createElement('p');
@@ -155,7 +156,11 @@ function initialize(config){
   if(config.onlyGet && method!=='GET')return;
   const url=routeUrl(form.getAttribute('action')||location.href);
   if(!url)return;
-  if(config.route==='manage'&&!form.closest('[data-ajax-region]'))return;
+  if(config.route==='manage'&&!form.closest('[data-ajax-region]')){
+   event.preventDefault();
+   announce('بخش مربوط به فرم مدیریت مشخص نیست.',true);
+   return;
+  }
   const pressed=event.submitter||(submitter?.form===form?submitter:null);
   const data=new FormData(form);
   if(pressed?.name)data.set(pressed.name,pressed.value);

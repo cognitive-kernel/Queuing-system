@@ -25,7 +25,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
     $values=$input['social']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
     (new \Queue\Service\SocialLinksService(
         new \Queue\Repository\SocialLinksRepository(
-            new \Queue\Infrastructure\Database(\db())
+            new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())
         )
     ))->save($org,$values);return 'شبکه‌های اجتماعی ذخیره شدند.';
    }elseif($action==='profile'){

@@ -9,6 +9,12 @@ final class SocialLinksService
 {
     public function __construct(private readonly SocialLinksRepository $repository) {}
 
+    /** Keep the application's existing connection boundary out of controllers. */
+    public static function connection(): \PDO
+    {
+        return \db();
+    }
+
     /** @return array<string,array{0:string,1:array<int,string>}> */
     public function platforms(): array
     {

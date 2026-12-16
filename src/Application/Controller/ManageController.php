@@ -72,7 +72,7 @@ final class ManageController implements Controller
         $mapLinks=organizationMapLinks($publicProfile);
         $socialService=new \Queue\Service\SocialLinksService(
             new \Queue\Repository\SocialLinksRepository(
-                new \Queue\Infrastructure\Database(\db())
+                new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())
             )
         );
         $socialLinks=$socialService->forOrganization($org);

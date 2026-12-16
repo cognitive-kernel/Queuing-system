@@ -32,6 +32,7 @@ assert.match(shared,/link\.dataset\.fullNavigation==='true'/,'Deliberate full na
 assert.match(shared,/const rawAction=form\.getAttribute/,'Same-route mismatched tenant GET action cannot reload');
 assert.match(shared,/const sameTenant=target\.origin===location\.origin/,'Tampered GET/download tenant must be rejected');
 assert.match(shared,/if\(isDownload\)\{/,'Explicit downloads retain native GET behavior');
+assert.match(shared,/if\(active\)\{event\.preventDefault\(\);return;\}/,'In-flight second submission must never trigger a native document reload');
 assert.doesNotMatch(shared,/\b(?:window\.)?location\.reload\s*\(/);
 const policy=read('docs/UI_ASYNC_CONTRACT.fa.md');
 assert.ok(policy.includes('AJAX')&&policy.includes('manage'),'No-full-reload rule must stay documented');

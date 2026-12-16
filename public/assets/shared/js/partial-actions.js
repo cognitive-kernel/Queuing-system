@@ -149,6 +149,10 @@ function initialize(config){
   const button=event.target.closest('button');
   if(button?.form)submitter=button;
   const link=event.target.closest('a[href]');
+  if(active&&link&&!link.dataset.fullNavigation){
+   const pendingUrl=routeUrl(link.getAttribute('href'));
+   if(pendingUrl){event.preventDefault();return;}
+  }
   if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey
      ||event.button!==0||link.target||link.hasAttribute('download'))return;
   const url=routeUrl(link.getAttribute('href'));
@@ -172,7 +176,12 @@ function initialize(config){
  root.addEventListener('submit',event=>{
   const form=event.target;
   if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;
+  // While a request is pending, block repeated native submissions too. A
+  // duplicate POST must not escape to a full-page reload or double mutation.
+  if(active){event.preventDefault();return;}
   const method=(form.getAttribute('method')||'GET').toUpperCase();
+  // GET-only screens may contain payment/checkout forms that intentionally
+  // navigate. Do not intercept these POSTs in the shared handler.
   if(config.onlyGet && method!=='GET')return;
   const rawAction=form.getAttribute('action')||location.href;
   const url=routeUrl(rawAction);

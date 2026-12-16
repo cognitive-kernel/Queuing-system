@@ -236,3 +236,37 @@ test('HTTP 302 from partial endpoint cannot follow another route or mutate the c
   document.querySelector('[data-ajax-region="report-results"]')===window.initialPanel &&
   document.getElementById('unrelated')===window.initialUnrelated)).toBe(true);
 });
+
+test('second GET form submit during an in-flight partial request cannot trigger native page navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reports&org=2'));
+ await page.setContent('<html><body><aside id="outside">unchanged</aside>'+
+ '<div id="reports-workspace" data-org="2"><section data-ajax-region="report-filter">'+
+ '<form method="get" action="/?route=reports&org=2"><input name="term" value="first"><button id="submit" type="submit">Apply</button></form>'+
+ '</section><section data-ajax-region="report-results">old</section></div></body></html>');
+ await page.evaluate(()=>{window.initialDocument=document;window.initialOutside=document.getElementById('outside');});
+ let requests=0, release;
+ const latch=new Promise(resolve=>{release=resolve;});
+ await page.route('**/*',async route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='reports')return route.continue();
+  requests++;
+  await latch;
+  return route.fulfill({status:200,contentType:'application/json',
+   body:JSON.stringify({html:'<div id="reports-workspace" data-org="2"><section data-ajax-region="report-filter">'+
+   '<form method="get" action="/?route=reports&org=2"><button type="submit">Apply</button></form>'+
+   '</section><section data-ajax-region="report-results">new</section></div>'})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/reports/js/reports.js'});
+ await page.locator('#submit').click();
+ await expect(page.locator('[role=status]')).toContainText('در حال ثبت');
+ // dispatchEvent simulates a second submission from a keyboard or a script
+ // while the first asynchronous update is pending, independent of disabled buttons.
+ await page.locator('form').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ expect(requests).toBe(1);
+ expect(await page.evaluate(()=>document===window.initialDocument)).toBe(true);
+ release();
+ await expect(page.locator('[data-ajax-region="report-results"]')).toHaveText('new');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+ document.getElementById('outside')===window.initialOutside)).toBe(true);
+});

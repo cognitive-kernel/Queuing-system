@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/services/queue-displays.php';
 
 function displayCheck(bool $valid,string $label): void
 {
@@ -13,7 +12,7 @@ function displayReject(callable $fn,int $code,string $label): void
     throw new RuntimeException($label);
 }
 
-$pdo=db();$suffix=bin2hex(random_bytes(6));$oldSession=$_SESSION??[];
+$pdo=db();$displayService=\Queue\Service\QueueDisplayManagementService::fromCurrentConnection();$suffix=bin2hex(random_bytes(6));$oldSession=$_SESSION??[];
 $orgs=[];$providers=[];$user=0;
 try{
     foreach(['mine','other'] as $name){
@@ -32,7 +31,7 @@ try{
         'display_title'=>'Old title','display_mode'=>'grid','refresh_seconds'=>'5',
         'slide_seconds'=>'10','announcement_seconds'=>'8','providers'=>[(string)$providers['mine']]
     ];
-    $token=createQueueDisplay($orgs['mine'],$create);
+    $token=$displayService->create($orgs['mine'],$create);
     displayCheck((bool)preg_match('/^[a-f0-9]{64}$/D',$token),'created a random display token');
     $id=(int)query('SELECT id FROM queue_displays WHERE organization_id=?',[$orgs['mine']])->fetchColumn();
     $hashBefore=(string)query('SELECT token_hash FROM queue_displays WHERE id=?',[$id])->fetchColumn();
@@ -42,7 +41,7 @@ try{
         'refresh_seconds'=>'7','slide_seconds'=>'16','announcement_seconds'=>'12',
         'providers'=>[(string)$providers['mine']]
     ];
-    updateQueueDisplay($orgs['mine'],$edit);
+    $displayService->update($orgs['mine'],$edit);
     $updated=query('SELECT title,mode,refresh_seconds,slide_seconds,announcement_seconds,token_hash FROM queue_displays WHERE id=?',[$id])->fetch();
     displayCheck($updated['title']==='جدید'&&$updated['mode']==='single'
         &&(int)$updated['refresh_seconds']===7&&(int)$updated['slide_seconds']===16
@@ -55,22 +54,22 @@ try{
     $snapshot=new Queue\Repository\DisplayRepository(new Queue\Infrastructure\Database($pdo));
     displayCheck($snapshot->authenticate($token)['mode']==='single','old token still authenticates updated settings');
 
-    displayReject(fn()=>updateQueueDisplay($orgs['mine'],array_replace($edit,['providers'=>[(string)$providers['other']]])),
+    displayReject(fn()=>$displayService->update($orgs['mine'],array_replace($edit,['providers'=>[(string)$providers['other']]])),
         422,'cannot assign a cross-unit provider');
-    displayReject(fn()=>updateQueueDisplay($orgs['mine'],array_replace($edit,['providers'=>[(string)$providers['mine'],(string)$providers['mine']]])),
+    displayReject(fn()=>$displayService->update($orgs['mine'],array_replace($edit,['providers'=>[(string)$providers['mine'],(string)$providers['mine']]])),
         422,'duplicate providers must be rejected');
-    displayReject(fn()=>updateQueueDisplay($orgs['mine'],array_replace($edit,['announcement_seconds'=>'31'])),
+    displayReject(fn()=>$displayService->update($orgs['mine'],array_replace($edit,['announcement_seconds'=>'31'])),
         422,'out of range announcements must be rejected');
-    displayReject(fn()=>updateQueueDisplay($orgs['mine'],array_replace($edit,['display_id'=>'999999999'])),
+    displayReject(fn()=>$displayService->update($orgs['mine'],array_replace($edit,['display_id'=>'999999999'])),
         404,'other or unknown display cannot be edited');
-    displayReject(fn()=>updateQueueDisplay($orgs['other'],$edit),
+    displayReject(fn()=>$displayService->update($orgs['other'],$edit),
         403,'manager may not update another organization');
     displayCheck((string)query('SELECT token_hash FROM queue_displays WHERE id=?',[$id])->fetchColumn()===$hashBefore,
         'failed edits leave display unchanged');
     displayCheck((int)query('SELECT COUNT(*) FROM queue_display_providers WHERE display_id=?',[$id])->fetchColumn()===1,
         'failed edits preserve provider assignment');
-    revokeQueueDisplay($orgs['mine'],$id);
-    displayReject(fn()=>updateQueueDisplay($orgs['mine'],$edit),404,'revoked display cannot be edited');
+    $displayService->revoke($orgs['mine'],$id);
+    displayReject(fn()=>$displayService->update($orgs['mine'],$edit),404,'revoked display cannot be edited');
     displayCheck($snapshot->authenticate($token)===false,'revoked token is rejected');
     echo "Display settings, token preservation and tenant isolation checks passed\n";
 }finally{

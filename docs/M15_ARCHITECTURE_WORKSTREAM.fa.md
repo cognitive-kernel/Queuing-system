@@ -1,5 +1,12 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## ۱۶ دسامبر ۲۰۲۶ — M15/M14: حذف کنترلر Legacy گزارش
+- انجام‌شده در شاخه: `src/controllers/reports.php` حذف؛ دریافت و آماده‌سازی گزارش از مسیر PSR-4 `ReportsController` انجام می‌شود. `reportScope` به `src/repositories/reports.php` انتقال یافت و Bootstrap وابستگی‌های گزارش را مستقیم بار می‌کند. کنترل نقش/سازمان و دوره معتبر، مسیر کامل CSV و داده‌های پنل HTML و `data-ajax-region` حفظ شده‌اند.
+- تست‌ها: `tests/route-controller-contracts.php`، `tests/ajax-reports.cjs`، `tests/module-ownership.cjs`، `tests/report-finance.php` و `tests/manual-receipt-report.php` با مالک جدید هماهنگ شدند؛ نتیجه CI همین PR باید روی SHA نهایی تأیید شود.
+- موجودی این برش: **۲۲۱ PHP**، **۳۶ CSS/JS**، **۲۵۷ مدخل مالکیت**، **۷۴ migration-review**. این کاهش به معنی رفع ۷۴ باگ یا پذیرش کامل معماری نیست. پروژه **۴۸٪** و M15 **۴۴٪** تخمینی باقی می‌مانند؛ پنج P0، دوازده P1، چهار P2، Issue #33 و #68 بازند.
+- **الزام بدون رفرش:** همه عملیات و فیلترهای محلی AJAX روی region مرتبط و داده‌های وابسته، بدون تعویض Document؛ CSV/دانلود مسیر مجاز مستقل دارد. JS/CSS اختصاصی زیر `public/assets/modules/<module>/{css,js}` می‌ماند. هیچ migration یا تغییر داده/پرداخت در این PR وجود ندارد.
+
+
 ## ۱۵ دسامبر ۲۰۲۶ — M15/M05: حذف واسط رزرو عمومی
 
 **انجام‌شده:** `src/pages/book.php` حذف و منطق مستقیم در `BookController` مالک M05 مستقر شد. ترتیب `findOrg`، `organizationAcceptsBookings`، اصلاح تاریخ نامعتبر، `availableSlots`، پروفایل و شبکه‌های اجتماعی، `BookingPrice::calculate`، سیاست پرداخت، `requiresServiceSelection`، خدمت و انتخاب منابع، `currentUser` و View حفظ شد. تست `tests/book-controller-contracts.php` در CI از غیرفعال‌بودن tenant/عدم query قبل از اعتبارسنجی و GET-only بودن پشتیبانی می‌کند. Playwright یک سناریوی جدید برای duplicate `booking-slots` بدون تعویض DOM یا history دارد. JS/CSS و schema هیچ تغییری نکرده‌اند.

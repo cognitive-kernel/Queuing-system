@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // M15 direct PSR-4 route adapters contract; no real DB or HTTP provider.
 require dirname(__DIR__).'/src/autoload.php';
+require __DIR__.'/support-account-pdo.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_id('routeadaptertest');

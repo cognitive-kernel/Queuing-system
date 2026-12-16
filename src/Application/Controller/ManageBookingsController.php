@@ -142,7 +142,7 @@ final class ManageBookingsController implements Controller
            \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
           }
           if ($action==='retry_sms') {
-           if (!\retryOrganizationNotification($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');
+           if (!(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->retryFailed($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');
            \audit('booking.sms.retry',$org,['notification'=>$id]);
            \flash('ok','پیام در صف ارسال قرار گرفت.');
            \redirect(\route('manage-bookings',['org'=>$org]));
@@ -163,7 +163,7 @@ final class ManageBookingsController implements Controller
          $providers=\managedProviders($org);
          
          $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
-         $notifications=\organizationNotifications($org);
+         $notifications=(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
          $receptionRows=\query("SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,r.attendance,r.service_fee_irr,q.public_number,q.status queue_status FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id LEFT JOIN booking_receptions r ON r.booking_id=b.id LEFT JOIN queue_tickets q ON q.booking_id=b.id WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed' ORDER BY s.start_time,b.id",[$org,$receptionDate])->fetchAll();

@@ -405,5 +405,16 @@ for(const name of ['SmsTemplatesService','ReminderSettingsService']){
  assert.ok(manageActions.includes(name),'Manager action must use owned M07 service '+name);
 }
 
+
+for(const path of ['src/repositories/booking-notifications.php']){
+ assert.ok(!fs.existsSync(path.join(root,path)),'Removed M07 booking notification wrapper returned');
+ assert.ok(!byPath.has(path),'Removed M07 booking notification wrapper still owned');
+}
+const notifyPath='src/Application/Repository/BookingNotificationsRepository.php';
+assert.equal(byPath.get(notifyPath)?.owner,'M07','Booking notification repository must belong to M07');
+assert.equal(byPath.get(notifyPath)?.layer,'psr4-repository','Booking notification must be a namespaced repository');
+const notifyController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+assert.match(notifyController,/BookingNotificationsRepository/,'Manager notification actions must use the owned repository');
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

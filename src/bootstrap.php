@@ -14,7 +14,6 @@ require __DIR__.'/repositories/manual-receipt-reports.php';
 require __DIR__.'/services/report-export.php';
 require __DIR__.'/services/manage-booking.php';
 require __DIR__.'/repositories/managed-bookings.php';
-require __DIR__.'/repositories/booking-notifications.php';
 require __DIR__.'/services/reception-accounts.php';
 require __DIR__.'/services/discount-policy.php';
 require __DIR__.'/repositories/providers.php';

@@ -401,8 +401,6 @@ test('manager bookings rejects same-route cross-tenant form action without docum
  let requests=0;
  await page.route('**/*',route=>{if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();requests++;return route.fulfill({status:500,body:'unexpected navigation'});});
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- let requests=0;
- await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network mutation'});});
  await page.getByRole('button',{name:'ثبت حضور نامعتبر'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('فرم به مجموعه دیگری تعلق دارد');
  expect(requests).toBe(0);

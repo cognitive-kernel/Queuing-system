@@ -75,6 +75,7 @@ assert.match(displayJs,/endpoint\.searchParams\.get\('route'\)!=='queue-snapshot
 assert.match(displayJs,/credentials:'same-origin'/,'display polling has explicit credential scope');
 assert.match(displayJs,/redirect:'error'/,'display polling cannot forward credential-bearing requests via redirects');
 const bookingJs=read('public/assets/modules/book/js/book.js');
+assert.equal((bookingJs.match(/redirect:'error'/g)||[]).length,2,'free booking POST and the subsequent GET must reject HTTP redirects');
 assert.match(bookingJs,/workspaces\.length!==1/,'book refresh rejects duplicate workspaces');
 assert.match(bookingJs,/oldSlots\.length!==1\|\|newSlots\.length!==1/,'book refresh rejects duplicate or missing slots');
 assert.match(bookingJs,/oldSlots\[0\]\.replaceWith\(replacement\)/,'book refresh replaces only validated slot panel');

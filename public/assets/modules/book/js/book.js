@@ -65,7 +65,7 @@
      response=await fetch(dest,{
       method:'POST',credentials:'same-origin',cache:'no-store',
       headers:{'X-Queue-Partial':'book-workspace','Accept':'application/json'},
-      body:data
+      redirect:'error',body:data
      });
     }catch(error){uncertain=true;throw new Error('ارتباط قطع شد؛ پیش از تلاش دوباره وضعیت نوبت‌های خود را بررسی کنید.');}
     if(!(response.headers.get('content-type')||'').includes('application/json')){
@@ -92,7 +92,8 @@
      freshUrl.searchParams.set('date',String(data.get('date')));
      const updated=await fetch(freshUrl,{
       method:'GET',credentials:'same-origin',cache:'no-store',
-      headers:{'X-Queue-Partial':'book-workspace','Accept':'application/json'}
+      headers:{'X-Queue-Partial':'book-workspace','Accept':'application/json'},
+      redirect:'error'
      });
      if(!(updated.headers.get('content-type')||'').includes('application/json'))return;
      const payload=await updated.json();

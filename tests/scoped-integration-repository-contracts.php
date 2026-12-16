@@ -64,7 +64,7 @@ $report=$sms->forPeriod(12,'2026-12-01','2026-12-15');
 ensureScoped((int)$report['summary']['total']===2&&count($report['groups'])===1,'SMS aggregate and group results');
 ensureScoped($GLOBALS['scope_calls']===[['manager',12]]&&count($pdo->calls)===2,'one authorization scope and two statements');
 foreach($pdo->calls as $stmt)
- ensureScoped($stmt['params']===['2026-12-01','2026-12-15',12]&&str_contains($stmt['sql'],'s.organization_id=?'),'tenant/date scope bound to each aggregation');
+ ensureScoped($stmt['params']===['2026-12-01','2026-12-15',12,12]&&str_contains($stmt['sql'],'(s.organization_id=? OR o.parent_id=?)'),'tenant/date scope bound to each aggregation');
 $pdo->calls=[];
 try{$sms->forPeriod(12,'2026-12-15','2026-12-01');throw new RuntimeException('date bypass');}
 catch(RuntimeException $e){ensureScoped($e->getCode()===422,'invalid date period');}

@@ -10,7 +10,6 @@ require __DIR__.'/repositories/reports.php';
 require __DIR__.'/repositories/manual-receipt-reports.php';
 require __DIR__.'/services/report-export.php';
 require __DIR__.'/services/reception-accounts.php';
-require __DIR__.'/services/discount-policy.php';
 require __DIR__.'/services/sms.php';
 require __DIR__.'/services/otp.php';
 header('Content-Type: text/html; charset=utf-8');

@@ -1,3 +1,9 @@
+## M09 reception discount policy owner and mandatory partial UI contract (2026-12-16)
+
+Use `Queue\Service\ReceptionDiscountPolicyService` for policy writes; never restore `src/services/discount-policy.php` or `saveDiscountPolicy()`. Enforce `requireManage` before SQL, validate percentage caps, lock tenant context, bind parameters, audit inside transaction and roll back on failure. Run PHP/ownership/architecture/discount-approval tests and both CI events before merge.
+
+Local buttons, forms, and filters update only the validated `data-ajax-region`, never the whole document. Explicit navigation, logout, PSP, print, and downloads are exceptions. Keep module assets in `public/assets/modules/<module>/{css,js}`, shared in `public/assets/shared/{css,js}`. Browser/mobile all-click acceptance remains Issue #33; 26 legacy review files and 0/21 final module acceptances remain.
+
 ## M15/M01 owned public profiles: UTF-8, coordinates and AJAX panels (2026-12-16)
 
 `src/Application/Repository/OrganizationProfileRepository.php` and `src/Application/Service/OrganizationProfileService.php` own public organization data; do not reintroduce legacy `src/{services,repositories}/organization-profile.php`. Both public booking and tenant management must use the same validated profile service for nine public fields and OpenStreetMap/Google Maps URLs. All writes MUST validate field length/UTF-8, public email and phone, paired coordinates with limits ±90/±180, authorize with `requireManage`, lock/check the tenant row, use bound SQL, audit in transaction and roll back on error. Test with `php tests/organization-profile-contracts.php` in CI.

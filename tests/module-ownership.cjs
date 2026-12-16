@@ -559,5 +559,12 @@ for(const legacy of ['src/services/manage-booking.php','src/repositories/organiz
  assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy restored: '+legacy);
  assert.ok(!byPath.has(legacy),'Migrated file still inventoried: '+legacy);
 }
+const discountOwned='src/Application/Service/ReceptionDiscountPolicyService.php';
+assert.equal(byPath.get(discountOwned)?.owner,'M09','Reception discount service must belong to M09');
+assert.equal(byPath.get(discountOwned)?.layer,'psr4-service','Reception discount service must be PSR-4');
+assert.ok(!fs.existsSync(path.join(root,'src/services/discount-policy.php')),'Legacy discount policy helper must stay removed');
+assert.ok(!byPath.has('src/services/discount-policy.php'),'Legacy discount service remains inventoried');
+assert.doesNotMatch(bootstrap,/services\/discount-policy\.php/,'Bootstrap cannot include removed discount helper');
+assert.match(managerController,/ReceptionDiscountPolicyService/,'Manager must call owned discount service');
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

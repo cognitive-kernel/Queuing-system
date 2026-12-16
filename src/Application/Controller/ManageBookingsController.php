@@ -125,7 +125,7 @@ final class ManageBookingsController implements Controller
            \redirect(\route('manage-bookings',['org'=>$org]));
           }
           if ($action==='discount_policy') {
-           \checkCsrf();\saveDiscountPolicy($org,$_POST);
+           \checkCsrf();(new \Queue\Service\ReceptionDiscountPolicyService(new \Queue\Infrastructure\Database(\db())))->save($org,$_POST);
            \flash('ok','سقف تخفیف ذخیره شد.');\redirect(\route('manage-bookings',['org'=>$org]));
           }
           if (str_starts_with($action,'account_')) {

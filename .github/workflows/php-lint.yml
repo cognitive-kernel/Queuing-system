@@ -29,6 +29,7 @@ jobs:
       - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/core.php
       - run: php tests/otp.php
+      - run: php tests/owned-identity-otp-contracts.php
       - run: php tests/identity-controllers.php
       - run: php tests/auth-controller-contracts.php
       - run: php tests/admin-manage-controller-contracts.php

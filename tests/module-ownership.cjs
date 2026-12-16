@@ -73,7 +73,7 @@ for(const legacy of [
  assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed M02 legacy adapter reappeared: '+legacy);
  assert.ok(!byPath.has(legacy),'Removed M02 adapter has a stale ownership entry: '+legacy);
 }
-assert.match(bootstrap,/require __DIR__\.'\/services\/otp\.php'/,
+assert.doesNotMatch(bootstrap,/\/services\/otp\.php/,
  'SMS/OTP service must remain available to login and registration before dispatch');
 assert.doesNotMatch(bootstrap,/controllers\/identity-bootstrap\.php/,
  'Bootstrap must not load a legacy identity controller');
@@ -679,5 +679,19 @@ for(const [oldPath,newPath] of [
 }
 for(const p of ['src/bootstrap.php','src/Application/Controller/ReportsController.php','src/Application/Service/ReportCsvExportService.php'])
  assert.doesNotMatch(fs.readFileSync(path.join(root,p),'utf8'),/\/repositories\/(?:reports|manual-receipt-reports)\.php|\\reportScope\(/,'M14 no legacy report functions: '+p);
+for(const [oldPath,newPath,layer] of [
+ ['src/repositories/identity.php','src/Application/Repository/IdentityRepository.php','psr4-repository'],
+ ['src/services/otp.php','src/Application/Service/OtpService.php','psr4-service']
+]){
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M02 legacy restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M02 legacy remains in manifest');
+ assert.equal(byPath.get(newPath)?.owner,'M02');
+ assert.equal(byPath.get(newPath)?.layer,layer);
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+}
+const m02Bridge=fs.readFileSync(path.join(root,'src/core/identity.php'),'utf8');
+assert.doesNotMatch(m02Bridge,/\/repositories\/identity\.php/);
+assert.match(m02Bridge,/IdentityRepository::fromCurrentConnection\(\)/);
+assert.match(m02Bridge,/OtpService/);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

@@ -455,4 +455,18 @@ if(!str_contains($m14Reports,'requireManage($org)')
  || str_contains(file_get_contents($root.'/src/bootstrap.php'),'/repositories/reports.php')) {
  throw new RuntimeException('M14 tenant-scoped owned reporting contract regressed');
 }
+$m02Identity=file_get_contents($root.'/src/Application/Repository/IdentityRepository.php');
+$m02Otp=file_get_contents($root.'/src/Application/Service/OtpService.php');
+$m02Bridge=file_get_contents($root.'/src/core/identity.php');
+if(!str_contains($m02Identity,'organization_users')
+ || !str_contains($m02Identity,'reception_operator_roles')
+ || !str_contains($m02Identity,'a.user_id=? AND a.role=?')
+ || !str_contains($m02Otp,'hash_equals')
+ || !str_contains($m02Otp,'hash_hmac')
+ || !str_contains($m02Otp,"'otp-mobile'")
+ || !str_contains($m02Bridge,'IdentityRepository::fromCurrentConnection()')
+ || !str_contains($m02Bridge,'OtpService')
+ || str_contains(file_get_contents($root.'/src/bootstrap.php'),'/services/otp.php')) {
+ throw new RuntimeException('M02 identity/OTP module ownership or security guard regressed');
+}
 echo "Architecture checks passed\n";

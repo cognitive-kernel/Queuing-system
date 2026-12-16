@@ -96,16 +96,16 @@ checkOwnedAccountDisplay($pdo->calls===[] && $pdo->events===[],'authorization be
 $GLOBALS['allowOwnedManager']=true;
 $accounts->execute(7,'account_create',$accountInput);
 checkOwnedAccountDisplay($pdo->events===['begin','commit'],'account transaction');
-checkOwnedAccountDisplay($pdo->calls[2]->parameters===[7,'transfer','AB123'],'normalized, tenant-scoped uniqueness');
-checkOwnedAccountDisplay($pdo->calls[3]->parameters===[7,'transfer','Customer account','AB123'],'scoped account insert');
+checkOwnedAccountDisplay($pdo->calls[3]->parameters===[7,'transfer','AB123'],'normalized, tenant-scoped uniqueness');
+checkOwnedAccountDisplay($pdo->calls[4]->parameters===[7,'transfer','Customer account','AB123'],'scoped account insert');
 checkOwnedAccountDisplay($GLOBALS['ownedAudit'][0]===['reception.account_create',7,['account_id'=>37]],'account audit');
 
 $pdo->calls=[];$pdo->events=[];
 $accounts->execute(7,'account_enable',['id'=>'17']);
-checkOwnedAccountDisplay($pdo->calls[2]->parameters===[17,7]&&$pdo->calls[3]->parameters===[1,17,7],'activation scoped to tenant');
+checkOwnedAccountDisplay($pdo->calls[3]->parameters===[17,7]&&$pdo->calls[4]->parameters===[1,17,7],'activation scoped to tenant');
 $pdo->calls=[];$pdo->events=[];
 $accounts->execute(7,'account_policy',['policy'=>'mixed']);
-checkOwnedAccountDisplay($pdo->calls[2]->parameters===[7,'mixed'] &&
+checkOwnedAccountDisplay($pdo->calls[3]->parameters===[7,'mixed'] &&
     $pdo->events===['begin','commit'],'policy update and audit');
 
 $pdo->parent=2;$pdo->policy='central';$pdo->calls=[];$pdo->events=[];

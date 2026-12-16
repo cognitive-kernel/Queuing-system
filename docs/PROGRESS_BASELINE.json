@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "baseline_date": "2026-12-15",
+  "baseline_description": "Fixed planning estimate from original 21-module scorecard. Engineering improvement is scored separately from real-world acceptance. Neither is product readiness.",
+  "modules": [
+    {
+      "id": "M01",
+      "name": "شرکت، واحد و مدیریت",
+      "baseline_percent": 52
+    },
+    {
+      "id": "M02",
+      "name": "هویت، OTP و حساب",
+      "baseline_percent": 53
+    },
+    {
+      "id": "M03",
+      "name": "تقویم و زمان‌بندی",
+      "baseline_percent": 47
+    },
+    {
+      "id": "M04",
+      "name": "ارائه‌دهنده و منابع",
+      "baseline_percent": 47
+    },
+    {
+      "id": "M05",
+      "name": "رزرو و لغو",
+      "baseline_percent": 54
+    },
+    {
+      "id": "M06",
+      "name": "مدیریت نوبت",
+      "baseline_percent": 49
+    },
+    {
+      "id": "M07",
+      "name": "پیامک و اعلان",
+      "baseline_percent": 48
+    },
+    {
+      "id": "M08",
+      "name": "درگاه و استرداد",
+      "baseline_percent": 51
+    },
+    {
+      "id": "M09",
+      "name": "پذیرش",
+      "baseline_percent": 51
+    },
+    {
+      "id": "M10",
+      "name": "مالی و تسویه",
+      "baseline_percent": 50
+    },
+    {
+      "id": "M11",
+      "name": "رسید و چاپ",
+      "baseline_percent": 44
+    },
+    {
+      "id": "M12",
+      "name": "صف و حضوری",
+      "baseline_percent": 48
+    },
+    {
+      "id": "M13",
+      "name": "نمایشگر صف",
+      "baseline_percent": 49
+    },
+    {
+      "id": "M14",
+      "name": "گزارش و داشبورد",
+      "baseline_percent": 44
+    },
+    {
+      "id": "M15",
+      "name": "معماری و مالکیت فایل",
+      "baseline_percent": 44
+    },
+    {
+      "id": "M16",
+      "name": "امنیت و حسابرسی",
+      "baseline_percent": 46
+    },
+    {
+      "id": "M17",
+      "name": "استقرار و Migration",
+      "baseline_percent": 45
+    },
+    {
+      "id": "M18",
+      "name": "تست و انتشار",
+      "baseline_percent": 47
+    },
+    {
+      "id": "M19",
+      "name": "تعرفه",
+      "baseline_percent": 46
+    },
+    {
+      "id": "M20",
+      "name": "اشتراک",
+      "baseline_percent": 48
+    },
+    {
+      "id": "M21",
+      "name": "ارجاع",
+      "baseline_percent": 44
+    }
+  ],
+  "architecture": {
+    "module": "M15",
+    "initial_migration_review": 90,
+    "cleanup_weight_points": 20
+  },
+  "acceptance": {
+    "status_file": "docs/PROJECT_ACCEPTANCE_EVIDENCE.fa.md",
+    "verified_status": "verified",
+    "verification_weight_rule": "remaining percentage only after SHA and CI evidence in acceptance row"
+  },
+  "reporting": {
+    "precision_decimals": 2,
+    "require_all_21_modules": true
+  }
+}

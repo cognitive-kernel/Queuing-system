@@ -1,5 +1,14 @@
 # وضعیت توسعه و کارهای باقی‌مانده
 
+## ۱۶ دسامبر ۲۰۲۶ — ممیزی فعلی و تقویت گیت بدون رفرش
+
+- مبنای قابل بازتولید: `main` در tree SHA `1aba9d010b44ecd88ead92638b5bb6fba01105cf`؛ CI پایه [49561798031](https://github.com/cognitive-kernel/Queuing-system/actions/runs/49561798031) موفق. فهرست واقعی: ۴۵۵ فایل، ۲۲۲ PHP در `src`، ۳۶ CSS/JS، ۲۵۸ ownership entry شامل **۷۵ migration-review**، ۵۶ فایل SQL migration و ۶۷ فایل در `tests`. ارقام قدیمی این سند مربوط به برش‌های قبلی‌اند.
+- گزارش ۲۱ ماژول، کارهای انجام‌شده/در جریان/باز، پنج P0، دوازده P1، چهار P2 و درصدهای تخمینی در `docs/PROJECT_AUDIT_2026-12-16.fa.md` ثبت شد؛ پیشرفت تخمینی کل ۴۸٪ و M15 برابر ۴۴٪ بدون تغییر است.
+- `tests/asset-layout.cjs` برای کشف برخی روش‌های self-navigation/reload در JS ماژولی تقویت شده است. این یک محافظ کد است و **اثبات no-reload تمام کلیک‌ها نیست**؛ Issue #33 و معیارهای پذیرش M15 باز می‌مانند.
+- فایل‌های اختصاصی CSS/JS باید همیشه زیر `public/assets/modules/<module>/{css,js}` بمانند؛ تعامل داخلی فقط DOM پنل اثرپذیرفته و وابستگی‌هایش را با AJAX تغییر دهد. پاسخ نامعتبر/تکراری نباید هیچ DOM زنده‌ای را تغییر دهد.
+- CI همین شاخه و وضعیت merge باید بر اساس SHA نهایی و نتیجه Actions بررسی و پس از تحقق جداگانه ثبت شوند؛ این تغییر schema، داده یا جریان پولی ندارد.
+
+
 ## تازه‌ترین وضعیت — ۱۵ دسامبر ۲۰۲۶، BookController مستقیم
 
 برش M15/M05: `src/pages/book.php` حذف و rendering رزرو عمومی، با کنترل دسترسی به مجموعه، نرخ و خدمت، مستقیماً به `src/Application/Controller/BookController.php` منتقل شد. تست مستقل PHP و تست جدید Playwright رد fragment تکراری `booking-slots` اضافه شدند؛ فقط `booking-date` و `booking-slots` در GET AJAX مجاز به تعویض هستند. هیچ migration یا تغییر CSS/JS انجام نشد. موجودی **۲۲۲ PHP / ۳۶ دارایی / ۲۵۸ فایل با مالک** و **۷۵ migration-review** است؛ ۵ P0، ۱۲ P1، ۴ P2 و Issue #33 بازند. درصد کل≈۴۸٪، M15=۴۴٪ تخمینی.

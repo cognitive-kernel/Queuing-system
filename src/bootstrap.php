@@ -6,7 +6,6 @@ session_name('queue_session');
 session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS']!=='off','httponly'=>true,'samesite'=>'Lax']);
 session_start();
 require __DIR__.'/core/init.php';
-require __DIR__.'/services/sms.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');

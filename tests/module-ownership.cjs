@@ -709,5 +709,25 @@ for(const [controller,klass] of [['AdminController','SiteAdministrationService']
  assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
  assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
 }
+for(const [oldPath,newPath] of [
+ ['src/services/sms.php','src/Application/Service/SmsCodeDispatchService.php'],
+ ['src/services/sms/kavenegar.php','src/Application/Service/SmsKavenegarTransportService.php'],
+ ['src/services/sms/webhook.php','src/Application/Service/SmsWebhookTransportService.php'],
+ ['src/services/sms/notification.php','src/Application/Service/BookingSmsNotificationService.php']
+]){
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M07 legacy SMS code restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M07 legacy SMS remains inventoried: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,'M07');
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service');
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+}
+for(const p of ['src/bootstrap.php','bin/send-booking-sms.php']){
+ const source=fs.readFileSync(path.join(root,p),'utf8');
+ assert.doesNotMatch(source,/\/services\/sms(?:\/[^\s'"]+)?\.php/,'SMS legacy includes forbidden: '+p);
+}
+assert.match(fs.readFileSync(path.join(root,'bin/send-booking-sms.php'),'utf8'),/BookingSmsNotificationService/);
+for(const [file,klass] of [['KavenegarSender','SmsKavenegarTransportService'],['WebhookSender','SmsWebhookTransportService']])
+ assert.match(fs.readFileSync(path.join(root,'src/Application/Infrastructure/Sms/'+file+'.php'),'utf8'),new RegExp(klass));
+assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OtpService.php'),'utf8'),/SmsCodeDispatchService/);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

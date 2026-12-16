@@ -1,5 +1,11 @@
 # ممیزی به‌روز پروژه و گیت‌های پذیرش — ۱۶ دسامبر ۲۰۲۶
 
+## بسته فعلی M07 — پایان صف مهاجرت Legacy پیامک
+**کدنویسی در PR #120، مشروط به CI سبز و merge:** انتقال چهار transport و notification helper پیامک به سرویس مستقل PSR-4، حذف require از bootstrap/worker، اتصال adapterهای OTP، تزریق transport در `OtpService` و افزودن تست امن بدون شبکه، تفکیک خطای SMS و کنترل HTTPS/CRLF/no-redirect. دیتابیس به Migration جدید نیاز ندارد.
+**آمار کد:** ۲۵۰ فایل با مالک مشخص؛ ۱۳۹ namespaced، ۳۶ modular، ۷۵ supported، **۰ migration-review**، **۹۰/۹۰** مورد فهرست مهاجرت؛ M15=۶۴٫۰۰٪، کل=۴۸٫۹۰٪، باقی=۵۱٫۱۰٪، پذیرش نهایی **۰/۲۱**. اتمام فهرست فایل‌های Legacy با اتمام پروژه تفاوت دارد.
+**باز:** تست همه کلیک‌های واقعی AJAX بدون reload در دسکتاپ/موبایل (#33)، ارسال SMS واقعی/Kavenegar و تحویل retry، پرداخت/استرداد واقعی، امنیت، Migration و استقرار و پذیرش همه ماژول‌ها. UI asset در پوشه ماژول خود باقی می‌ماند.
+
+
 ## بسته فعلی M01 — سرویس‌های مالک‌دار شرکت، سازمان و یکپارچه‌سازی
 **کدنویسی در PR #119 مشروط به CI سبز و merge:** انتقال سه فایل Legacy سازمان/administration/integrations به سرویس مستقل PSR-4، اتصال Admin و Manage controllers، قفل parent root، اتمیک‌سازی create/toggle و audit همراه rollback، حفظ شرط زیرمجموعه مرکزی/مستقل برای SMS و پرداخت. تست PDO جدید برای مجوز، tenant scope، rollback و خطا؛ نیازی به Migration schema ندارد.
 **آمار کد:** ۲۵۰ فایل با مالک مشخص؛ ۱۳۵ namespaced، ۳۶ modular، ۷۵ supported، **۴ migration-review**، **۸۶/۹۰** مورد معماری؛ M15=۶۳٫۱۱٪، کل=۴۸٫۸۶٪، باقی=۵۱٫۱۴٪، پذیرش نهایی **۰/۲۱**.

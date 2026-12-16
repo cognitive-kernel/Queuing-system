@@ -65,7 +65,13 @@ $repository->operatorOrganizations(9);
 checkM02(end($pdo->calls)->params===[9] && str_contains(end($pdo->calls)->sql,'reception_operator_roles'),
  'operator organization list is bound and unit-local');
 
-$otp=new \Queue\Service\OtpService();
+$otp=new \Queue\Service\OtpService(
+ static fn(): string=>$GLOBALS['m02Provider'],
+ static function(string $mobile,string $code): void {
+   $GLOBALS['m02Events'][]=['sms',$mobile,$code];
+   if($GLOBALS['m02SmsFail'])throw new RuntimeException('SMS transport failure',503);
+ }
+);
 $_SESSION=[];
 checkM02($otp->enabled(),'configured SMS provider activates OTP');
 $GLOBALS['m02Provider']='disabled';

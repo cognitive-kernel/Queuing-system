@@ -488,4 +488,20 @@ if(!str_contains($m01Site,'superadmin()')
  || str_contains($m01ManageController,'services/organization-management.php')) {
  throw new RuntimeException('M01 scoped owned site/integration/organization management contract regressed');
 }
+$m07Worker=file_get_contents($root.'/bin/send-booking-sms.php');
+$m07Code=file_get_contents($root.'/src/Application/Service/SmsCodeDispatchService.php');
+$m07Notification=file_get_contents($root.'/src/Application/Service/BookingSmsNotificationService.php');
+$m07Webhook=file_get_contents($root.'/src/Application/Service/SmsWebhookTransportService.php');
+$m07Kavenegar=file_get_contents($root.'/src/Application/Service/SmsKavenegarTransportService.php');
+if(!str_contains($m07Worker,'BookingSmsNotificationService')
+ || str_contains($m07Worker,'services/sms.php')
+ || !str_contains($m07Code,'SmsCodeDispatchService')
+ || !str_contains($m07Notification,'idempotency_key')
+ || !str_contains($m07Notification,'booking-sms-')
+ || !str_contains($m07Notification,'max_redirects')
+ || !str_contains($m07Kavenegar,'verify/lookup.json')
+ || !str_contains($m07Webhook,'Authorization: Bearer')
+ || !str_contains($m07Webhook,'max_redirects')) {
+ throw new RuntimeException('M07 SMS transport owner, no-redirect and booking idempotency contracts regressed');
+}
 echo "Architecture checks passed\n";

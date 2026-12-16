@@ -42,6 +42,7 @@ jobs:
       - run: php tests/directory-dashboard-repository-contracts.php
       - run: php tests/scoped-integration-repository-contracts.php
       - run: php tests/owned-repository-batch-contracts.php
+      - run: php tests/organization-validity-contracts.php
       - run: php tests/management-repository-contracts.php
       - run: php tests/customer-queue-repository-contracts.php
       - run: php tests/modular-policies-contracts.php

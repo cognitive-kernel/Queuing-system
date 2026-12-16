@@ -874,6 +874,18 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/QueueDisplayManagementService.php",
+      "owner": "M13",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ReceptionAccountManagementService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ReceptionDiscountPolicyService.php",
       "owner": "M09",
       "layer": "psr4-service",
@@ -1074,18 +1086,6 @@
     {
       "path": "src/services/providers.php",
       "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/queue-displays.php",
-      "owner": "M13",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/reception-accounts.php",
-      "owner": "M10",
       "layer": "legacy-service",
       "state": "migration-review"
     },

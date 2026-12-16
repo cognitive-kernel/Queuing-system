@@ -15,7 +15,6 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/services/integrations.php';
           
           
-          require_once dirname(__DIR__, 2).'/services/queue-displays.php';
           require_once dirname(__DIR__, 2).'/services/providers.php';
           require_once dirname(__DIR__, 2).'/services/provider-specialties.php';
           require_once dirname(__DIR__, 2).'/services/bookable-resources.php';
@@ -35,13 +34,13 @@ final class ManageController implements Controller
             checkCsrf();manageProvider($org,$action,$_POST);flash('ok','تنظیمات ارائه‌دهنده ثبت شد.');redirect(route('manage',['org'=>$org]));
            }
            if($action==='display_create'){
-            checkCsrf();$_SESSION['new_display_token']=createQueueDisplay($org,$_POST);redirect(route('manage',['org'=>$org]));
+            checkCsrf();$_SESSION['new_display_token']=\Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->create($org,$_POST);redirect(route('manage',['org'=>$org]));
            }
            if($action==='display_edit'){
-            checkCsrf();updateQueueDisplay($org,$_POST);flash('ok','تنظیمات نمایشگر ذخیره شد.');redirect(route('manage',['org'=>$org]));
+            checkCsrf();\Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->update($org,$_POST);flash('ok','تنظیمات نمایشگر ذخیره شد.');redirect(route('manage',['org'=>$org]));
            }
            if($action==='display_revoke'){
-            checkCsrf();revokeQueueDisplay($org,(int)($_POST['display_id']??0));redirect(route('manage',['org'=>$org]));
+            checkCsrf();\Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->revoke($org,(int)($_POST['display_id']??0));redirect(route('manage',['org'=>$org]));
            }
            $message=manageOrganizationAction($org,$action,$_POST,$_FILES);
            flash('ok',$message);

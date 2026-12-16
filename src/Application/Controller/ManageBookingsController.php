@@ -130,7 +130,7 @@ final class ManageBookingsController implements Controller
           }
           if (str_starts_with($action,'account_')) {
            \checkCsrf();
-           \manageReceptionAccount($org,$action,$_POST);
+           \Queue\Service\ReceptionAccountManagementService::fromCurrentConnection()->execute($org,$action,$_POST);
            \flash('ok','تنظیمات مقصد دریافت ذخیره شد.');
            \redirect(\route('manage-bookings',['org'=>$org]));
           }

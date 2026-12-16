@@ -1,3 +1,9 @@
+## M10/M13 owned payment destination and queue display operations (2026-12-16)
+
+Do not restore `src/services/reception-accounts.php` or `src/services/queue-displays.php`. Use `Queue\Service\ReceptionAccountManagementService::fromCurrentConnection()->execute()` and `Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->{create,update,revoke}()`. Keep manager auth before database access, tenant/parent policies, row locks, active provider scoped checks, bound SQL, 256-bit random display tokens with hash-only storage, transactional audit and rollback. `php tests/owned-account-display-contracts.php` is mandatory in CI. Do not change database schema without tested migrations.
+
+All internal UI clicks/links/forms/filters must update only validated tenant-scoped `data-ajax-region` via AJAX and must not reload the whole page. Explicit navigation, logout, PSP, print and download are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` and true shared assets under `public/assets/shared/{css,js}`. Browser/mobile all-click UAT remains #33; architecture backlog #68 (17 legacy files). No module is fully verified yet (0/21).
+
 ## M01/M09 owned operator roles and secure logo upload (2026-12-16)
 
 Use `Queue\Service\ReceptionOperatorRoleService` for manager-scoped grants, revokes and operator lists. Do not restore `src/services/operator-roles.php` or its functions. Enforce manager auth before SQL, role/user eligibility, lock unit and user, bind every value and audit in transaction with rollback. Use `Queue\Service\OrganizationLogoService` for real HTTP uploads only; verify upload error and `is_uploaded_file`, <=1MiB, PNG/JPEG/WebP valid image and <=4096px dimensions; delete the uploaded file on database failure. Do not restore `src/services/organization-logo.php`.

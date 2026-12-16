@@ -615,5 +615,20 @@ assert.match(operatorActions,/ReceptionOperatorRoleService::fromCurrentConnectio
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
 const orgLogoActions=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
 assert.match(orgLogoActions,/OrganizationLogoService::fromCurrentConnection/);
+for(const [oldPath,newPath,owner] of [
+ ['src/services/reception-accounts.php','src/Application/Service/ReceptionAccountManagementService.php','M10'],
+ ['src/services/queue-displays.php','src/Application/Service/QueueDisplayManagementService.php','M13']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted legacy service restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted service remains in ownership inventory: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,owner,'Owned service must have module '+owner);
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
+}
+const scopedReceipts=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+const scopedDisplays=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.match(scopedReceipts,/ReceptionAccountManagementService::fromCurrentConnection/);
+assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
+assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
+assert.doesNotMatch(fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8'),/\/services\/reception-accounts\.php/);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

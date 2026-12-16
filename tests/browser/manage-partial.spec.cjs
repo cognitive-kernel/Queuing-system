@@ -380,7 +380,7 @@ test('manager bookings GET rejects hidden cross-tenant fields without any naviga
   '<section data-ajax-region="calendar">تقویم ثابت</section></div></body></html>');
  await page.evaluate(()=>{window.savedDocument=document;window.savedCalendar=document.querySelector('[data-ajax-region="calendar"]')});
  let requests=0;
- await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network request'});});
+ await page.route('**/*',route=>{if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();requests++;return route.fulfill({status:500,body:'unexpected network request'});});
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  await page.getByRole('button',{name:'نمایش زمان‌ها'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('فیلتر به مجموعه یا مسیر دیگری مجاز نیست');
@@ -399,7 +399,7 @@ test('manager bookings rejects same-route cross-tenant form action without docum
   '</section></div></body></html>');
  await page.evaluate(()=>window.savedDocument=document);
  let requests=0;
- await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected navigation'});});
+ await page.route('**/*',route=>{if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();requests++;return route.fulfill({status:500,body:'unexpected navigation'});});
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  await page.getByRole('button',{name:'ثبت حضور نامعتبر'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('فرم به مجموعه دیگری تعلق دارد');

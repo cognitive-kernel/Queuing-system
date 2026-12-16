@@ -1,15 +1,14 @@
 <?php
 declare(strict_types=1);
 
-require_once dirname(__DIR__).'/repositories/administration.php';
 
 function createOrganization(string $name, string $slug, int $parent): void
 {
     superadmin();
-    if ($parent && !isRootOrganization($parent)) {
+    if ($parent && !\Queue\Repository\AdministrationRepository::fromCurrentConnection()->isRootOrganization($parent)) {
         abort(422, 'والد باید شرکت اصلی باشد.');
     }
-    $id = insertOrganization($name, $slug, $parent);
+    $id = \Queue\Repository\AdministrationRepository::fromCurrentConnection()->insertOrganization($name, $slug, $parent);
     audit('org.created', $id);
 }
 
@@ -19,8 +18,8 @@ function createManager(string $name, string $first, string $last, string $pass, 
     findOrg($org);
     db()->beginTransaction();
     try {
-        $id = insertManagerAccount($name, $first, $last, password_hash($pass, PASSWORD_DEFAULT));
-        assignManager($id, $org);
+        $id = \Queue\Repository\AdministrationRepository::fromCurrentConnection()->insertManagerAccount($name, $first, $last, password_hash($pass, PASSWORD_DEFAULT));
+        \Queue\Repository\AdministrationRepository::fromCurrentConnection()->assignManager($id, $org);
         audit('manager.created', $org);
         db()->commit();
     } catch (Throwable $e) {
@@ -35,6 +34,6 @@ function toggleOrganization(int $org): void
 {
     superadmin();
     findOrg($org);
-    flipOrganizationStatus($org);
+    \Queue\Repository\AdministrationRepository::fromCurrentConnection()->flipOrganizationStatus($org);
     audit('org.toggled', $org);
 }

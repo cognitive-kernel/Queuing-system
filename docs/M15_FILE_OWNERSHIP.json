@@ -496,6 +496,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/AdministrationRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/BookingNotificationsRepository.php",
       "owner": "M07",
       "layer": "psr4-repository",
@@ -534,6 +540,18 @@
     {
       "path": "src/Application/Repository/IntegrationPolicyRepository.php",
       "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/IntegrationsRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ManagedBookingsRepository.php",
+      "owner": "M06",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -581,6 +599,12 @@
     },
     {
       "path": "src/Application/Repository/ProviderAvailabilityRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ProviderSpecialtiesRepository.php",
       "owner": "M04",
       "layer": "psr4-repository",
       "state": "namespaced"
@@ -666,6 +690,12 @@
     {
       "path": "src/Application/Repository/SystemDashboardRepository.php",
       "owner": "M14",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/TariffsRepository.php",
+      "owner": "M19",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -892,12 +922,6 @@
       "state": "supported"
     },
     {
-      "path": "src/repositories/administration.php",
-      "owner": "M01",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/bookable-resources.php",
       "owner": "M04",
       "layer": "legacy-repository",
@@ -916,18 +940,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/integrations.php",
-      "owner": "M01",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/managed-bookings.php",
-      "owner": "M06",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/manual-receipt-reports.php",
       "owner": "M14",
       "layer": "legacy-repository",
@@ -941,12 +953,6 @@
     },
     {
       "path": "src/repositories/provider-services.php",
-      "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/provider-specialties.php",
       "owner": "M04",
       "layer": "legacy-repository",
       "state": "migration-review"
@@ -978,12 +984,6 @@
     {
       "path": "src/repositories/subscriptions.php",
       "owner": "M20",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/tariffs.php",
-      "owner": "M19",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

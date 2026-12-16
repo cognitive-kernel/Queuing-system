@@ -159,7 +159,7 @@ final class ManageBookingsController implements Controller
           $day=$base->modify('+'.$i.' days')->format('Y-m-d');
           $calendarDays[$day]=\availableSlots($org,$day);
          }
-         $rows=\managedBookings($org);
+         $rows=\Queue\Repository\ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org);
          $providers=\managedProviders($org);
          
          $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);

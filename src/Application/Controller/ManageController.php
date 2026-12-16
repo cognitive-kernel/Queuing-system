@@ -23,7 +23,6 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/services/provider-specialties.php';
           require_once dirname(__DIR__, 2).'/services/bookable-resources.php';
           require_once dirname(__DIR__, 2).'/repositories/bookable-resources.php';
-          require_once dirname(__DIR__, 2).'/repositories/provider-specialties.php';
           require_once dirname(__DIR__, 2).'/services/organization-breaks.php';
           require_once dirname(__DIR__, 2).'/repositories/service-types.php';
           require_once dirname(__DIR__, 2).'/services/service-types.php';
@@ -58,7 +57,7 @@ final class ManageController implements Controller
            flash('ok',$message);
            redirect(route('manage',['org'=>$org]));
           }
-        $integrations=integrationSettings($org);
+        $integrations=\Queue\Repository\IntegrationsRepository::fromCurrentConnection()->settings($org);
         $integrationPolicy=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);
         foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
         $reminderMinutes=\Queue\Service\ReminderSettingsService::fromCurrentConnection()->minutes($org);
@@ -75,11 +74,11 @@ final class ManageController implements Controller
         $socialLinks=$socialService->forOrganization($org);
         $socialPlatforms=$socialService->platforms();
         $scheduling=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())))->forOrganization($org);
-        $tariffs=organizationTariffs($org);
+        $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->forManagement($org);
         $serviceTypes=managedServiceTypes($org);
         $providers=managedProviders($org);
-        $specialties=managedSpecialties($org);
-        $providerSpecialties=managedProviderSpecialties($org);
+        $specialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->managed($org);
+        $providerSpecialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->assignments($org);
         $bookableResources=managedBookableResources($org);
         $resourceServices=managedResourceServices($org);
         $resourceHours=managedResourceHours($org);

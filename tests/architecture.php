@@ -108,7 +108,7 @@ foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
 foreach(glob($root.'/src/views/partials/*.php') as $path){
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',file_get_contents($path)))throw new RuntimeException("Data access in partial: ".$path);
 }
-$managed=file_get_contents($root.'/src/repositories/managed-bookings.php');
+$managed=file_get_contents($root.'/src/Application/Repository/ManagedBookingsRepository.php');
 if (!str_contains($managed,"new DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Managed booking list must use Tehran business date');
 }
@@ -284,5 +284,23 @@ if(!str_contains($directory,'requireManage($org)') || !str_contains($directory,'
  || !str_contains($displays,'d.organization_id=?')
  || !str_contains($displays,'dp.sort_order,dp.provider_id')) {
  throw new RuntimeException('M01/M10/M13/M14 scoped owned directory, finance and display data regressions');
+}
+
+$tariffRepo=file_get_contents($root.'/src/Application/Repository/TariffsRepository.php');
+$integrationSettingsRepo=file_get_contents($root.'/src/Application/Repository/IntegrationsRepository.php');
+$adminRepo=file_get_contents($root.'/src/Application/Repository/AdministrationRepository.php');
+$specialtyRepo=file_get_contents($root.'/src/Application/Repository/ProviderSpecialtiesRepository.php');
+if(!str_contains($managed,'requireManage($org)')
+ ||!str_contains($managed,"b.status='confirmed'")
+ ||!str_contains($managed,'LIMIT 100')
+ ||!str_contains($tariffRepo,'requireManage($org)')
+ ||!str_contains($tariffRepo,'beginTransaction')
+ ||!str_contains($tariffRepo,'FOR UPDATE')
+ ||!str_contains($integrationSettingsRepo,'sms_secret=COALESCE')
+ ||!str_contains($integrationSettingsRepo,'requireManage($org)')
+ ||!str_contains($adminRepo,'superadmin()')
+ ||!str_contains($specialtyRepo,'requireManage($org)')
+ ||!str_contains($specialtyRepo,'a.organization_id=?')) {
+ throw new RuntimeException('M01/M04/M06/M19 PSR-4 scoped repository contract regressed');
 }
 echo "Architecture checks passed\n";

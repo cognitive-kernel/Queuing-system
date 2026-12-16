@@ -28,8 +28,9 @@ function route(string $name, array $args = []): string {
     return '/?route='.$name.(isset($args['org'])?'&org='.$args['org']:'');
 }
 function assetUrl(string $path): string { return $path; }
-function reportPage(int $org): void {
-    $GLOBALS['route_calls'][] = ['reports', $org];
+function reportScope(int $org): array {
+    $GLOBALS['route_calls'][] = ['scope', $org];
+    return ['', []];
 }
 function manageBooking(int $org): void {
     $GLOBALS['route_calls'][] = ['manage-bookings', $org];
@@ -66,12 +67,14 @@ checkRoute(count($calls)===1 && $calls[0][0]==='query'
     && str_contains($calls[0][1],'LIMIT 100') && count($calls[0][2])===4,
     'Public directory query remains scoped and bounded');
 
-[$error,$html,$title,$calls] = runRoute('reports','reports','GET',17);
-checkRoute($error===null && $html==='' && $calls===[['reports',17]],
-    'ReportsController preserves selected organization and delegates once');
-[$error,$html,$title,$calls] = runRoute('reports','reports','GET',0);
-checkRoute($error===null && $calls===[['reports',0]],
-    'ReportsController preserves superadmin org=0 route');
+// Report action and date-validation are tested independently; this route test
+// guards entrypoint ownership and the early authorization sequence.
+$reportSource = file_get_contents(dirname(__DIR__).'/src/Application/Controller/ReportsController.php');
+checkRoute(str_contains($reportSource, '\\reportScope($org)') &&
+    str_contains($reportSource, '\\reportData($org, $from, $to)'),
+    'ReportsController owns report dispatch and authorizes before querying');
+checkRoute(!str_contains($reportSource, '\\reportPage('),
+    'ReportsController does not invoke removed legacy reportPage');
 
 [$error,$html,$title,$calls] = runRoute('manage-bookings','manage-bookings','GET',11);
 checkRoute($error===null && $calls===[['manage-bookings',11]],

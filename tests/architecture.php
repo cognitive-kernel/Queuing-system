@@ -61,6 +61,12 @@ if(!str_contains($socialRepo,'WHERE organization_id=?')
  || !str_contains($socialService,'FILTER_VALIDATE_URL')) {
  throw new RuntimeException('M01 social links must use a tenant-scoped repository and server-side HTTPS validation');
 }
+$smsSettingsRepository=file_get_contents($root.'/src/Application/Repository/SmsTemplatesRepository.php');
+$reminderSettingsRepository=file_get_contents($root.'/src/Application/Repository/ReminderSettingsRepository.php');
+if(!str_contains($smsSettingsRepository,'organization_id=?') || !str_contains($smsSettingsRepository,'FOR UPDATE')
+ || !str_contains($reminderSettingsRepository,'organization_id=?') || !str_contains($reminderSettingsRepository,'FOR UPDATE')) {
+ throw new RuntimeException('M07 settings must use tenant-scoped transactions and organization lock');
+}
 $managerRecoverySource=file_get_contents($root.'/src/Application/Repository/ManagerRecoveryRepository.php');
 $managerRecoveryCli=file_get_contents($root.'/bin/reset-manager-password.php');
 if(!str_contains($managerRecoverySource,'organization_users WHERE user_id=users.id')

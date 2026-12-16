@@ -13,11 +13,11 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
    }elseif($action==='integrations'){
     saveIntegrationSettings($org,$input);return 'تنظیمات سرویس‌ها ذخیره شد.';
    }elseif($action==='reminder_settings'){
-    saveReminderSettings($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
+    \Queue\Service\ReminderSettingsService::fromCurrentConnection()->save($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
    }elseif($action==='sms_templates'){
     $values=$input['sms_templates']??null;
     if(!is_array($values))abort(422,'اطلاعات نامعتبر');
-    saveSmsTemplates($org,$values);return 'قالب پیامک ذخیره شد.';
+    \Queue\Service\SmsTemplatesService::fromCurrentConnection()->save($org,$values);return 'قالب پیامک ذخیره شد.';
    }elseif($action==='public_profile'){
     $values=$input['public_profile']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
     \Queue\Service\OrganizationProfileService::fromCurrentConnection()->save($org,$values);return 'مشخصات عمومی ذخیره شد.';

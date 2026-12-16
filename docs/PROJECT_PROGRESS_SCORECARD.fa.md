@@ -40,7 +40,7 @@
 <!-- DYNAMIC_PROGRESS_END -->
 
 ## ۱۶ دسامبر ۲۰۲۶ — M04: حذف دو سرویس Legacy ارائه‌دهندگان
-**کد:** `provider-absence-cases.php` و `provider-services.php` حذف و `ProviderAbsenceContactService` و `ProviderServiceAssignmentService` زیر `src/Application/Service/` ایجاد شدند. کنترلر مدیریت آن‌ها را مستقیم با `Queue\\Infrastructure\\Database` فراخوانی می‌کند؛ دیگر نیاز به require قدیمی ندارد. اعتبارسنجی ورودی، `requireManage` پیش از SQL، `FOR UPDATE` برای سازمان/پرونده/ارائه‌دهنده/خدمت، `organization_id` در کوئری‌ها، ثبت audit و rollback حفظ شده است. نبودن ردیف سازمان نیز به 404 صریح منجر می‌شود.
+**کد:** `provider-absence-cases.php` و `provider-services.php` حذف و `ProviderAbsenceContactService` و `ProviderServiceAssignmentService` زیر `src/Application/Service/` ایجاد شدند. کنترلر مدیریت آن‌ها را از طریق `fromCurrentConnection()` فراخوانی می‌کند و مستقیماً `db()` ندارد؛ دیگر نیاز به require قدیمی ندارد. اعتبارسنجی ورودی، `requireManage` پیش از SQL، `FOR UPDATE` برای سازمان/پرونده/ارائه‌دهنده/خدمت، `organization_id` در کوئری‌ها، ثبت audit و rollback حفظ شده است. نبودن ردیف سازمان نیز به 404 صریح منجر می‌شود.
 
 **تست:** `tests/provider-owned-services-contracts.php` مجوز، ورودی نامعتبر، جداسازی tenant، یادداشت تماس، تعرفه nullable، disable، ثبت audit و شکست SQL را پوشش می‌دهد و در CI قرار دارد. بدون migration دیتابیس.
 

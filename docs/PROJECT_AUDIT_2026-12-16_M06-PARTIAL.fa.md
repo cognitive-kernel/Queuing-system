@@ -4,6 +4,7 @@
 مبنا: `main` در آغاز این برش، SHA `4d833998bce0e360e9cf57606a9b5fccae2fb9ee`؛ آخرین CI سبز پایه [49752233961](https://github.com/cognitive-kernel/Queuing-system/actions/runs/49752233961). این سند وضعیت **مهندسی تخمینی** بر اساس فایل `docs/PROJECT_PROGRESS_SCORECARD.fa.md` در baseline است، نه آمادگی عرضه یا پذیرش محیط عملیاتی. برای آمار تازه فایل پویا و `node tests/progress-dynamic.cjs --json` مبناست؛ درصدها با صرف افزودن آزمون یا مستندات افزایش داده نمی‌شوند.
 
 ## اصلاحات این برش
+- **رفع ریشه‌ای علت رفرش:** افزودن `data-org` به ریشه `src/views/manage-bookings.php` تا شناسه tenant با URL و منطق AJAX مطابقت کند؛ بدون آن فرم‌ها از interception خارج می‌شدند. آزمون قرارداد HTML واقعی به `tests/ajax-manager.cjs` اضافه شد.
 - محدودسازی عملیات POST در `public/assets/modules/manage-bookings/js/manage-bookings.js`: عملیات ناشناس پیش از ارسال شبکه و بدون رفرش کامل سند رد می‌شود.
 - بررسی منطقه‌های جزئی درخواست‌شده به‌شکل کامل پیش از نصب fragment: منطقه جدید که در DOM فعلی محل مشخص ندارد، دیگر سکوتاً رها نمی‌شود؛ کل پاسخ با پیام خطا رد می‌شود.
 - دو آزمون مرورگری در `tests/browser/manage-partial.spec.cjs` برای POST ناشناس و منطقه جدید نامعتبر؛ گیت محافظ در `tests/ajax-manager.cjs`.

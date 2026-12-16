@@ -153,6 +153,19 @@ const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/Ma
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
 assert.match(manageDirect,/displayProviderAssignments\(\$org\)/,'Queue display assignments remain visible');
 
+// M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
+assert.ok(!fs.existsSync(path.join(root,'src/repositories/manager-recovery.php')),'Legacy password recovery query must stay removed');
+assert.ok(!byPath.has('src/repositories/manager-recovery.php'),'Deleted recovery adapter must leave ownership');
+const managerRecoveryPath='src/Application/Repository/ManagerRecoveryRepository.php';
+assert.equal(byPath.get(managerRecoveryPath)?.owner,'M06','Manager recovery repository retains its owning module');
+const managerRecovery=fs.readFileSync(path.join(root,managerRecoveryPath),'utf8');
+assert.match(managerRecovery,/final class ManagerRecoveryRepository/);
+assert.match(managerRecovery,/is_active=1/,'Manager reset must reject inactive accounts');
+assert.match(managerRecovery,/organization_users WHERE user_id=users.id/,'Manager reset must not affect regular customer accounts');
+const managerResetCli=fs.readFileSync(path.join(root,'bin/reset-manager-password.php'),'utf8');
+assert.match(managerResetCli,/new \\Queue\\Repository\\ManagerRecoveryRepository/);
+assert.doesNotMatch(managerResetCli,/\/src\/repositories\/manager-recovery\.php/);
+
 // Login and registration now use the direct M02 controller, not an old page adapter.
 const legacyAuth='src/pages/auth.php';
 assert.ok(!fs.existsSync(path.join(root,legacyAuth)),'Auth page adapter must remain removed');

@@ -1,3 +1,7 @@
+## M15/M06 manager recovery repository and CLI credential safety (2026-12-16)
+
+`bin/reset-manager-password.php` must call the owned `Queue\Repository\ManagerRecoveryRepository`, never recreate the legacy `src/repositories/manager-recovery.php`. Repository may only update active manager/superadmin accounts; preserve bound hash/username values, forced password update, 30-minute recovery TTL. CLI owns password hashing, transaction, audit and rollback and must not log secrets. Verify via isolated PDO contract tests in CI. Keep all local page clicks scoped to `data-ajax-region` only and module CSS/JS under `public/assets/modules/<module>/{css,js}`. No web UI behavior is changed by this CLI-only slice. Dynamic progress: 67 migration-review remain, 23/90 resolved; 0/21 modules finally accepted.
+
 ## M15/M01 direct admin and scoped management controllers, no-reload gate (2026-12-16)
 
 The superadmin and organization management GET/POST controllers are `src/Application/Controller/{Admin,Manage}Controller.php`, **not** legacy `src/pages/{admin,manage}.php` adapters. Preserve original `superadmin`, `requireManage($org)`, CSRF and per-role rate limits before any mutation; preserve separate protected receipts, refund receipts, subscription CSV exports, gateway decisions and organization-display scoped mutations. `\Throwable` must remain globally qualified within namespaced controllers.

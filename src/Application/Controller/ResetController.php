@@ -9,7 +9,7 @@ final class ResetController implements Controller
 {
     public function render(Request $request, string &$title): void
     {
-        require_once dirname(__DIR__, 2) . '/repositories/accounts.php';
+        $accountRepository = (new \Queue\Repository\CustomerAccountRepository(new \Queue\Infrastructure\Database(\db())));
 
         if (!\otpEnabled()) {
             \abort(503, 'سرویس پیامک فعال نیست.');
@@ -36,7 +36,7 @@ final class ResetController implements Controller
                 \abort(422, 'رمز جدید یا تکرار آن نامعتبر است.');
             }
             \verifyOtp($mobile, (string) ($_POST['otp'] ?? ''), 'reset');
-            \resetCustomerPassword($mobile, $new);
+            $accountRepository->resetCustomerPassword($mobile, $new);
             $_SESSION = [];
             session_regenerate_id(true);
             \flash('ok', 'در صورت وجود حساب مشتری فعال، رمز تغییر کرد.');

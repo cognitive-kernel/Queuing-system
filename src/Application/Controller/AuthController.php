@@ -9,7 +9,7 @@ final class AuthController implements Controller
 {
     public function render(Request $request, string &$title): void
     {
-        require_once dirname(__DIR__, 2) . '/repositories/accounts.php';
+        $accountRepository = (new \Queue\Repository\CustomerAccountRepository(new \Queue\Infrastructure\Database(\db())));
 
         if (\currentUser()) {
             \redirect(\route('dashboard'));
@@ -38,7 +38,7 @@ final class AuthController implements Controller
                     \abort(503, 'ثبت نام تا تنظیم سرویس پیامک غیرفعال است.');
                 }
                 try {
-                    $id = \createCustomer($mobile, $first, $last, $pass);
+                    $id = $accountRepository->createCustomer($mobile, $first, $last, $pass);
                 } catch (\PDOException $e) {
                     if ($e->getCode() === '23000') {
                         \abort(409, 'این موبایل قبلاً ثبت شده است.');
@@ -49,10 +49,10 @@ final class AuthController implements Controller
                 $login = trim((string) ($_POST['login'] ?? ''));
                 $login = \phone($login) ?? $login;
                 \rateLimit('login-account', 15, 900, mb_strtolower($login));
-                $u = \accountByLogin($login);
+                $u = $accountRepository->byLogin($login);
                 if (!$u || !(int) $u['is_active']
                     || ((int) $u['must_change_password']
-                        && !\accountRecoveryValid((int) $u['id']))
+                        && !$accountRepository->recoveryValid((int) $u['id']))
                     || !password_verify((string) ($_POST['password'] ?? ''), $u['password_hash'])) {
                     \abort(401, 'اطلاعات ورود صحیح نیست.');
                 }
@@ -64,7 +64,7 @@ final class AuthController implements Controller
             $_SESSION['session_version'] = (int) ($u['session_version'] ?? 0);
             $_SESSION['last_activity'] = time();
             $_SESSION['password_fingerprint'] =
-                \passwordFingerprint($verifiedHash ?? \accountPasswordHash($id));
+                \passwordFingerprint($verifiedHash ?? $accountRepository->passwordHash($id));
             unset($_SESSION['csrf']);
             \redirect(\route(!empty($u['must_change_password']) ? 'account' : 'dashboard'));
         }

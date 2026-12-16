@@ -54,7 +54,18 @@ assert.deepEqual(old,[],'legacy asset paths found');
 const jsDirs=[path.join(root,modules),path.join(root,shared,'js')];
 const jsFiles=[];function addJs(dir){for(const x of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,x.name);if(x.isDirectory())addJs(p);else if(p.endsWith('.js'))jsFiles.push(p);}}
 for(const d of jsDirs)addJs(d);
-for(const file of jsFiles)assert(!/\blocation\.reload\s*\(/.test(read(path.relative(root,file))),'full reload in '+file);
+// M15/P2-01: every module keeps local interactions in the current document.
+// Reject common alternative whole-page navigation shortcuts in module scripts;
+// explicit external PSP/navigation/download flows remain outside this rule.
+for(const file of jsFiles){
+ const relative=path.relative(root,file).replaceAll(path.sep,'/');
+ const code=read(relative);
+ assert.doesNotMatch(code,/\blocation\.reload\s*\(/,'full reload in '+relative);
+ if(relative.startsWith('public/assets/modules/')){
+  assert.doesNotMatch(code,/\b(?:window\.|document\.)?location\.(?:assign|replace)\s*\(\s*(?:location\.(?:href|toString\(\))|window\.location\.href)\s*\)/,
+    'Module cannot navigate to the current document to simulate a reload: '+relative);
+ }
+}
 
 const displayJs=read('public/assets/modules/queue-display/js/queue-display.js');
 assert.match(displayJs,/endpoint\.origin!==location\.origin/,'display token stays on same origin');

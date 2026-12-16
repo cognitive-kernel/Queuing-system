@@ -1,5 +1,12 @@
 # تاریخچه توسعه
 
+## ۱۶ دسامبر ۲۰۲۶ — M15/M14: حذف کنترلر Legacy گزارش
+- انجام‌شده در شاخه: `src/controllers/reports.php` حذف؛ دریافت و آماده‌سازی گزارش از مسیر PSR-4 `ReportsController` انجام می‌شود. `reportScope` به `src/repositories/reports.php` انتقال یافت و Bootstrap وابستگی‌های گزارش را مستقیم بار می‌کند. کنترل نقش/سازمان و دوره معتبر، مسیر کامل CSV و داده‌های پنل HTML و `data-ajax-region` حفظ شده‌اند.
+- تست‌ها: `tests/route-controller-contracts.php`، `tests/ajax-reports.cjs`، `tests/module-ownership.cjs`، `tests/report-finance.php` و `tests/manual-receipt-report.php` با مالک جدید هماهنگ شدند؛ نتیجه CI همین PR باید روی SHA نهایی تأیید شود.
+- موجودی این برش: **۲۲۱ PHP**، **۳۶ CSS/JS**، **۲۵۷ مدخل مالکیت**، **۷۴ migration-review**. این کاهش به معنی رفع ۷۴ باگ یا پذیرش کامل معماری نیست. پروژه **۴۸٪** و M15 **۴۴٪** تخمینی باقی می‌مانند؛ پنج P0، دوازده P1، چهار P2، Issue #33 و #68 بازند.
+- **الزام بدون رفرش:** همه عملیات و فیلترهای محلی AJAX روی region مرتبط و داده‌های وابسته، بدون تعویض Document؛ CSV/دانلود مسیر مجاز مستقل دارد. JS/CSS اختصاصی زیر `public/assets/modules/<module>/{css,js}` می‌ماند. هیچ migration یا تغییر داده/پرداخت در این PR وجود ندارد.
+
+
 ## ۱۶ دسامبر ۲۰۲۶ — ممیزی فعلی و تقویت گیت بدون رفرش
 
 - مبنای قابل بازتولید: `main` در tree SHA `1aba9d010b44ecd88ead92638b5bb6fba01105cf`؛ CI پایه [49561798031](https://github.com/cognitive-kernel/Queuing-system/actions/runs/49561798031) موفق. فهرست واقعی: ۴۵۵ فایل، ۲۲۲ PHP در `src`، ۳۶ CSS/JS، ۲۵۸ ownership entry شامل **۷۵ migration-review**، ۵۶ فایل SQL migration و ۶۷ فایل در `tests`. ارقام قدیمی این سند مربوط به برش‌های قبلی‌اند.

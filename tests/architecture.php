@@ -8,7 +8,7 @@ foreach($views as $name){
 }
 foreach(['admin','account','auth','users','home','dashboard','manage'] as $name){
  $controllerClass=ucfirst($name).'Controller';
- $controllerPath=in_array($name,['home','account','users','dashboard','book','auth'],true)
+ $controllerPath=in_array($name,['home','account','users','dashboard','book','auth','admin','manage'],true)
   ? $root.'/src/Application/Controller/'.$controllerClass.'.php'
   : $root.'/src/pages/'.$name.'.php';
  $source=file_get_contents($controllerPath);
@@ -27,6 +27,13 @@ if(str_contains($reserveController,'/pages/reserve.php')
  || !str_contains($reserveController,'PaymentHoldService')
  || !str_contains($reserveController,"partialRoute()==='reserve'")) {
  throw new RuntimeException('Reservation controller must be direct and guard partial financial holds');
+}
+foreach (['admin','manage'] as $name) {
+ $path=$root.'/src/Application/Controller/'.ucfirst($name).'Controller.php';
+ $source=file_get_contents($path);
+ if(str_contains($source,'/pages/'.$name.'.php') || !str_contains($source,'$request->method')) {
+  throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
+ }
 }
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');

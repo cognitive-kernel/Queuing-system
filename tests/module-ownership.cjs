@@ -130,6 +130,29 @@ assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager co
 assert.ok(bootstrap.includes('/services/manage-booking.php'),'M06 manager service must initialize before dispatch');
 assert.ok(bootstrap.includes('/repositories/managed-bookings.php'),'M06 repository must initialize before dispatch');
 
+// M01 superadmin and scoped organization management are direct PSR-4 controllers.
+for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
+ const oldPath='src/pages/'+name+'.php';
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Removed '+name+' legacy page must stay removed');
+ assert.ok(!byPath.has(oldPath),'Removed '+name+' adapter must not be in inventory');
+ const controllerPath='src/Application/Controller/'+name[0].toUpperCase()+name.slice(1)+'Controller.php';
+ assert.equal(byPath.get(controllerPath)?.owner,'M01','M01 must own '+name+' controller');
+ const source=fs.readFileSync(path.join(root,controllerPath),'utf8');
+ assert.doesNotMatch(source,new RegExp('/pages/'+name+'\\.php'),'Direct controller cannot delegate to old route');
+ assert.match(source,/\$request->method==='POST'/,'Admin/management POST uses Request method');
+ assert.ok(source.includes(role+'('),'Admin/management must enforce the original role guard');
+ assert.match(source,/checkCsrf\(\)/,'Management mutation CSRF guard must remain');
+}
+const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
+assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
+assert.match(adminDirect,/subscriptionRefundReceipt\(/,'Admin refund receipt remains reachable');
+assert.match(adminDirect,/subscriptionReceipt\(/,'Admin payment receipt remains reachable');
+assert.match(adminDirect,/exportSubscriptionPayments\(/,'Admin protected CSV exports remain reachable');
+assert.match(adminDirect,/recordSubscriptionRefund\(/,'Admin refund flow remains guarded');
+const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
+assert.match(manageDirect,/displayProviderAssignments\(\$org\)/,'Queue display assignments remain visible');
+
 // Login and registration now use the direct M02 controller, not an old page adapter.
 const legacyAuth='src/pages/auth.php';
 assert.ok(!fs.existsSync(path.join(root,legacyAuth)),'Auth page adapter must remain removed');

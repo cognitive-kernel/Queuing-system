@@ -9,6 +9,6 @@ final class WebhookSender implements SmsSender
 {
     public function send(string $mobile, string $code): void
     {
-        \deliverWebhookSms($mobile, $code);
+        (new \Queue\Service\SmsWebhookTransportService())->send($mobile,$code);
     }
 }

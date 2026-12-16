@@ -2,8 +2,6 @@
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') exit(1);
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/services/sms.php';
-require dirname(__DIR__).'/src/services/sms/notification.php';
 $bookingRepository=new \Queue\Repository\BookingRepository(new \Queue\Infrastructure\Database(db()));
 for ($i=0;$i<50;$i++) {
     $row=query("SELECT n.id,n.booking_id,n.event_type,n.mobile,n.message,n.attempts,s.organization_id FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE n.status='pending' AND n.superseded_at IS NULL AND n.next_attempt_at<=UTC_TIMESTAMP() ORDER BY n.id LIMIT 1")->fetch();
@@ -32,7 +30,7 @@ for ($i=0;$i<50;$i++) {
             continue;
         }
         $dispatchStarted=true;
-        sendBookingNotification($row['mobile'],$row['message'],$id,$integration);
+        (new \Queue\Service\BookingSmsNotificationService())->send($row['mobile'],$row['message'],$id,$integration);
         query("UPDATE booking_sms_outbox SET status='sent',claimed_at=NULL,sent_at=UTC_TIMESTAMP() WHERE id=? AND status='sending'",[$id]);
     } catch (Throwable $e) {
         if (!$dispatchStarted) {

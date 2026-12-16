@@ -39,7 +39,9 @@ const firstLine=acceptance.split('\n').find(line=>line.startsWith('| AC-001 |'))
 const duplicated=acceptance+'\n'+firstLine+'\n';
 assert.throws(()=>parseAcceptance(duplicated),/Duplicate acceptance/);
 const invalid={...baseline,architecture:{...baseline.architecture,initial_migration_review:1}};
-assert.throws(()=>calculate(invalid,inventory,acceptance),/rebaseline/);
+const overflow=JSON.parse(JSON.stringify(inventory));
+for(let i=0;i<2;i++)overflow.entries.push({path:'src/services/test-new-review-'+i+'.php',owner:'M07',layer:'legacy-service',state:'migration-review'});
+assert.throws(()=>calculate(invalid,overflow,acceptance),/rebaseline/);
 const table=markdown(original),doc=read('docs/PROJECT_PROGRESS_SCORECARD.fa.md');
 assert.equal(updateDocument(updateDocument(doc,table),table),updateDocument(doc,table),
  'Generated report must be byte-for-byte idempotent');

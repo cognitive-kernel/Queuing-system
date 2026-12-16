@@ -30,6 +30,7 @@ jobs:
       - run: php tests/core.php
       - run: php tests/otp.php
       - run: php tests/owned-identity-otp-contracts.php
+      - run: php tests/owned-sms-transport-contracts.php
       - run: php tests/identity-controllers.php
       - run: php tests/auth-controller-contracts.php
       - run: php tests/admin-manage-controller-contracts.php

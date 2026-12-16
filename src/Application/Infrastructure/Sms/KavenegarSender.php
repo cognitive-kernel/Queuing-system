@@ -9,6 +9,6 @@ final class KavenegarSender implements SmsSender
 {
     public function send(string $mobile, string $code): void
     {
-        \deliverKavenegarSms($mobile, $code);
+        (new \Queue\Service\SmsKavenegarTransportService())->send($mobile,$code);
     }
 }

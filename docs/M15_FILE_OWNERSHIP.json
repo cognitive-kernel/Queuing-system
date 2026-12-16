@@ -802,6 +802,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/BookingSmsNotificationService.php",
+      "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ChildIntegrationPolicyService.php",
       "owner": "M01",
       "layer": "psr4-service",
@@ -994,7 +1000,25 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/SmsCodeDispatchService.php",
+      "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/SmsKavenegarTransportService.php",
+      "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/SmsTemplatesService.php",
+      "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/SmsWebhookTransportService.php",
       "owner": "M07",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1100,30 +1124,6 @@
       "owner": "M16",
       "layer": "security-helper",
       "state": "supported"
-    },
-    {
-      "path": "src/services/sms.php",
-      "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/sms/kavenegar.php",
-      "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/sms/notification.php",
-      "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/sms/webhook.php",
-      "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
     },
     {
       "path": "src/views/account.php",

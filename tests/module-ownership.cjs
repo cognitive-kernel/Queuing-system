@@ -384,5 +384,26 @@ for(const dir of ['bin','tests']){
  }
 }
 
+
+for(const removed of ['src/repositories/sms-templates.php','src/services/sms-templates.php','src/services/reminder-settings.php']){
+ assert.ok(!fs.existsSync(path.join(root,removed)),'M07 legacy notification settings returned: '+removed);
+ assert.ok(!byPath.has(removed),'M07 obsolete entry in ownership manifest: '+removed);
+}
+for(const [target,layer] of [
+ ['src/Application/Repository/SmsTemplatesRepository.php','psr4-repository'],
+ ['src/Application/Repository/ReminderSettingsRepository.php','psr4-repository'],
+ ['src/Application/Service/SmsTemplatesService.php','psr4-service'],
+ ['src/Application/Service/ReminderSettingsService.php','psr4-service']
+]){
+ assert.equal(byPath.get(target)?.owner,'M07','Notification settings must have M07 owner: '+target);
+ assert.equal(byPath.get(target)?.layer,layer,'Notification settings layer incorrect: '+target);
+}
+const manageNotifications=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const manageActions=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
+for(const name of ['SmsTemplatesService','ReminderSettingsService']){
+ assert.ok(manageNotifications.includes(name),'Manager GET must use owned M07 service '+name);
+ assert.ok(manageActions.includes(name),'Manager action must use owned M07 service '+name);
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

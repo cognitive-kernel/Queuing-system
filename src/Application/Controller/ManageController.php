@@ -12,10 +12,8 @@ final class ManageController implements Controller
         $module = 'manage';
         require_once dirname(__DIR__, 2).'/services/organization-management.php';
           
-          require_once dirname(__DIR__, 2).'/services/sms-templates.php';
           require_once dirname(__DIR__, 2).'/services/integrations.php';
           require_once dirname(__DIR__, 2).'/services/integration-policy.php';
-          require_once dirname(__DIR__, 2).'/services/reminder-settings.php';
           
           require_once dirname(__DIR__, 2).'/services/organization-logo.php';
           
@@ -65,8 +63,8 @@ final class ManageController implements Controller
         $integrations=integrationSettings($org);
         $integrationPolicy=integrationPolicyContext($org);
         foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
-        $reminderMinutes=reminderMinutes($org);
-        $smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
+        $reminderMinutes=\Queue\Service\ReminderSettingsService::fromCurrentConnection()->minutes($org);
+        $smsTemplates=\Queue\Service\SmsTemplatesService::fromCurrentConnection()->forOrganization($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
         $profileService=\Queue\Service\OrganizationProfileService::fromCurrentConnection();
         $publicProfile=$profileService->forOrganization($org);
         $profileFields=$profileService->fields();

@@ -23,13 +23,15 @@ assert.ok(view.includes('data-org="'), 'must bind manager tenant to the root');
 for(const panel of panels)assert.ok(view.includes('data-ajax-region="'+panel+'"'),panel);
 const code=read('public/assets/modules/manage/js/manage.js');
 for(const action of ['profile','logo','public_profile','weekly','override','delete_weekly',
- 'social_links','scheduling_policy','break_create','sms_templates','integrations','tariff_create','service_create',
+ 'social_links','scheduling_policy','break_create','reminder_settings','sms_templates','integrations','tariff_create','service_create',
  'specialty_assign','provider_enable','provider_absence','resource_create',
  'referral_policy_save','display_create','display_edit','display_revoke']){
  assert.ok(code.includes(action+':'), 'missing panel mapping for '+action);
 }
 assert.match(code,/public_profile:\['profile-form'\]/,'Public profile must update the profile panel only');
 assert.match(code,/social_links:\['social-form'\]/,'Social links must update their own panel only');
+assert.match(code,/reminder_settings:\['sms-templates'\]/,'Reminder setting must not refresh entire document');
+assert.match(code,/sms_templates:\['sms-templates'\]/,'SMS templates must only refresh notification panel');
 assert.match(code,/scheduling_policy:\['scheduling-policy'\]/,'Scheduling policy must update its panel only');
 assert.match(code,/referral_policy_save:\['referral-policy'\]/,'Referral policy must update its panel only');
 assert.match(code,/weekly:\['schedule-tables'\]/,'Weekly schedule change must update schedule table only');

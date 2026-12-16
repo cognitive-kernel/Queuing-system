@@ -50,7 +50,7 @@ final class ManageBookingsController implements Controller
            \flash('ok','ارائه‌دهنده تخصیص یافت.');\redirect(\route('manage-bookings',['org'=>$org]));
           }
           if ($action==='issue_receipt') {
-           requireFinance($org);
+           \requireFinance($org);
            \checkCsrf();
            $type=(string)($_POST['receipt_type']??'booking');
            $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(\db()));
@@ -139,7 +139,7 @@ final class ManageBookingsController implements Controller
            $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(\db()));
            $service->execute($org,$id,substr($action,10),$_POST);
            \flash('ok','عملیات پذیرش ثبت شد.');
-           \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
+           \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
           }
           if ($action==='retry_sms') {
            if (!\retryOrganizationNotification($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');
@@ -150,11 +150,11 @@ final class ManageBookingsController implements Controller
           \changeManagedBooking($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''));
           \flash('ok','تغییر نوبت ثبت شد؛ اطلاع‌رسانی پیامکی در صف ارسال قرار گرفت.');\redirect(\route('manage-bookings',['org'=>$org]));
          }
-         $tehranToday=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+         $tehranToday=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d');
          $date=(string)($_GET['date']??$tehranToday);if(!\validDate($date))\abort(422,'تاریخ نامعتبر');
          $slots=\availableSlots($org,$date);
          $calendarDays=[];
-         $base=new DateTimeImmutable($date,new DateTimeZone('Asia/Tehran'));
+         $base=new \DateTimeImmutable($date,new \DateTimeZone('Asia/Tehran'));
          for($i=0;$i<7;$i++){
           $day=$base->modify('+'.$i.' days')->format('Y-m-d');
           $calendarDays[$day]=\availableSlots($org,$day);
@@ -164,7 +164,7 @@ final class ManageBookingsController implements Controller
          require_once dirname(__DIR__, 2).'/repositories/referral-policies.php';
          $referralPolicy=\referralPolicy($org);
          $notifications=\organizationNotifications($org);
-         $receptionDate=(string)($_GET['reception_date']??(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
+         $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
          $receptionRows=\query("SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,r.attendance,r.service_fee_irr,q.public_number,q.status queue_status FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id LEFT JOIN booking_receptions r ON r.booking_id=b.id LEFT JOIN queue_tickets q ON q.booking_id=b.id WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed' ORDER BY s.start_time,b.id",[$org,$receptionDate])->fetchAll();
          $allReceptionAccounts=\query('SELECT id,method,label,destination_identifier,active FROM reception_payment_accounts WHERE organization_id=? ORDER BY label',[$org])->fetchAll();

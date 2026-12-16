@@ -313,7 +313,7 @@ assert.match(dashboardSource,/implements Controller/);
 assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
-assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
+assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->queuePositions\(/,'Customer queue state must remain available from owned repository');
 assert.match(dashboardSource,/PaymentHistoryRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer payment history must remain available through owned repository');
 
 // M05 checkout now runs exclusively through direct ReserveController.
@@ -536,6 +536,19 @@ for(const [file,token] of [
 ]){
  assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(token),'Missing namespaced repository in '+file);
 }
+
+
+// 2026-12-16: customer queue and managed service catalog must have owned repositories.
+for(const legacy of ["src/repositories/customer-bookings.php","src/repositories/service-types.php"]){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy repository restored: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed repository remains in inventory: '+legacy);
+}
+for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRepository.php","M05","psr4-repository"],["src/Application/Repository/ServiceTypesRepository.php","M04","psr4-repository"]]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership: '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
+}
+assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer's own bookings require owned repository');
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8'),/ServiceTypesRepository::fromCurrentConnection\(\)->managed\(\$org\)/,'Service types are delegated to managed catalog repository');
 
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

@@ -12,7 +12,6 @@ final class DashboardController implements Controller
         $u = \requireUser();
         $title = 'داشبورد';
 
-        require_once dirname(__DIR__, 2) . '/repositories/customer-bookings.php';
         $organizations = \managingOrgs((int) $u['id']);
         $operatorOrganizations = \operatorOrganizations((int) $u['id']);
 
@@ -26,8 +25,8 @@ final class DashboardController implements Controller
             return;
         }
 
-        $rows = \customerBookings((int) $u['id']);
-        $queuePositions = \customerQueuePositions((int) $u['id']);
+        $rows = \Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->forCustomer((int) $u['id']);
+        $queuePositions = \Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions((int) $u['id']);
 
         \Queue\Service\CustomerTopUpPresentationService::attach($rows);
 

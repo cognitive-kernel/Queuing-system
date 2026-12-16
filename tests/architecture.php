@@ -303,4 +303,16 @@ if(!str_contains($managed,'requireManage($org)')
  ||!str_contains($specialtyRepo,'a.organization_id=?')) {
  throw new RuntimeException('M01/M04/M06/M19 PSR-4 scoped repository contract regressed');
 }
+
+$customerQueueRepo=file_get_contents($root.'/src/Application/Repository/CustomerBookingsRepository.php');
+$serviceCatalogRepo=file_get_contents($root.'/src/Application/Repository/ServiceTypesRepository.php');
+if(!str_contains($customerQueueRepo,'b.customer_id=?')
+ ||!str_contains($customerQueueRepo,'ahead.provider_id <=> mine.provider_id')
+ ||!str_contains($customerQueueRepo,'ahead.organization_id=mine.organization_id')
+ ||!str_contains($customerQueueRepo,"ahead.status='waiting'")
+ ||!str_contains($customerQueueRepo,'ahead.id<mine.id')
+ ||!str_contains($serviceCatalogRepo,'requireManage($org)')
+ ||!str_contains($serviceCatalogRepo,'WHERE organization_id=?')) {
+ throw new RuntimeException('M04/M05 owned service catalog and customer queue tenant scoping regressed');
+}
 echo "Architecture checks passed\n";

@@ -526,6 +526,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/CustomerBookingsRepository.php",
+      "owner": "M05",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/DirectoryRepository.php",
       "owner": "M01",
       "layer": "psr4-repository",
@@ -666,6 +672,12 @@
     {
       "path": "src/Application/Repository/SchedulingPolicyRepository.php",
       "owner": "M03",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ServiceTypesRepository.php",
+      "owner": "M04",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -928,12 +940,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/customer-bookings.php",
-      "owner": "M05",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/identity.php",
       "owner": "M02",
       "layer": "legacy-repository",
@@ -972,12 +978,6 @@
     {
       "path": "src/repositories/reports.php",
       "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/service-types.php",
-      "owner": "M04",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

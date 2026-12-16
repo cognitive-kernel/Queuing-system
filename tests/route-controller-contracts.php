@@ -75,6 +75,11 @@ checkRoute(str_contains($reportSource, 'reportScope($org)') &&
     'ReportsController owns report dispatch and authorizes before querying');
 checkRoute(!str_contains($reportSource, 'reportPage('),
     'ReportsController does not invoke removed legacy reportPage');
+$guard=$GLOBALS['route_calls'];
+\reportScope(17);
+checkRoute($GLOBALS['route_calls'] === array_merge($guard,[['scope',17]]),
+    'Report tenant scope remains callable without HTTP report adapter');
+
 
 [$error,$html,$title,$calls] = runRoute('manage-bookings','manage-bookings','GET',11);
 checkRoute($error===null && $calls===[['manage-bookings',11]],

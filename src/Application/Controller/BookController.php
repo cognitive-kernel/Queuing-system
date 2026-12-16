@@ -54,12 +54,11 @@ final class BookController implements Controller
         }
         unset($slot);
 
-        require_once dirname(__DIR__, 2) . '/repositories/public-service-offerings.php';
         $serviceSelectionRequired = (new \Queue\Repository\BookingRepository(
             new \Queue\Infrastructure\Database(\db())
         ))->requiresServiceSelection($orgId);
         $serviceOptions = $serviceSelectionRequired
-            ? \publicBookingOfferings($orgId, $date, $slots, $policy)
+            ? \Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($orgId, $date, $slots, $policy)
             : [];
         $customer = \currentUser();
         require dirname(__DIR__, 2) . '/views/book.php';

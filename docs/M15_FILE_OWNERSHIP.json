@@ -502,6 +502,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/BookableResourcesRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/BookingNotificationsRepository.php",
       "owner": "M07",
       "layer": "psr4-repository",
@@ -610,7 +616,25 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/ProviderServicesRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/ProviderSpecialtiesRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ProvidersRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/PublicServiceOfferingsRepository.php",
       "owner": "M04",
       "layer": "psr4-repository",
       "state": "namespaced"
@@ -934,12 +958,6 @@
       "state": "supported"
     },
     {
-      "path": "src/repositories/bookable-resources.php",
-      "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/identity.php",
       "owner": "M02",
       "layer": "legacy-repository",
@@ -948,24 +966,6 @@
     {
       "path": "src/repositories/manual-receipt-reports.php",
       "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/provider-services.php",
-      "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/providers.php",
-      "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/public-service-offerings.php",
-      "owner": "M04",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

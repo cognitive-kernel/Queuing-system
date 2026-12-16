@@ -1,7 +1,9 @@
+(function(){
 'use strict';
-document.addEventListener('DOMContentLoaded',()=>{
+function boot(){
  const workspace=document.getElementById('manager-workspace');
- if(!workspace)return;
+ if(!workspace||workspace.dataset.managerBound==='1')return;
+ workspace.dataset.managerBound='1';
  const partialHeader='X-Queue-Partial';
  let busy=false;
  let lastSubmitter=null;
@@ -243,4 +245,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   });
  }
  initializeCalendar();
-});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});
+else boot();
+})();

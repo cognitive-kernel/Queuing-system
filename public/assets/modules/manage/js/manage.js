@@ -14,7 +14,6 @@ function enhance(root=document){
  });
 }
 window.queueManageEnhance=enhance;
-enhance();
 const actionRegions={
  profile:['organization-identity'],
  logo:['organization-identity'],
@@ -71,9 +70,14 @@ const actionRegions={
  display_edit:['queue-displays'],
  display_revoke:['queue-displays']
 };
+function boot(){
+ enhance();
 window.queuePartialActions?.({
  root:'manage-workspace',route:'manage',
  regions:Object.values(actionRegions).flat().filter((value,index,all)=>all.indexOf(value)===index),
  actionRegions,focusRegion:true
 });
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});
+else boot();
 })();

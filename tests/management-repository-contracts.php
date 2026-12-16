@@ -67,3 +67,32 @@ $administration->assignManager(42,12);
 $administration->flipOrganizationStatus(12);
 mustManagement(end($pdo->calls)['params']===[12]&&str_contains(end($pdo->calls)['sql'],'manual_enabled'),'admin status flips preserve manual flag');
 echo "M01/M04/M06/M19 management, tenant, credential, tariff and admin repository contracts passed\n";
+
+$pdo=new ManagementPDO();
+$database=new \Queue\Infrastructure\Database($pdo);
+foreach ([
+    new \Queue\Repository\ProvidersRepository($database),
+    new \Queue\Repository\ProviderServicesRepository($database),
+    new \Queue\Repository\BookableResourcesRepository($database),
+] as $repo) {
+    foreach (get_class_methods($repo) as $method) {
+        if (in_array($method,['__construct','fromCurrentConnection'],true)) continue;
+        $before=count($pdo->calls);
+        $GLOBALS['allow_manage']=false;
+        try {
+            $repo->$method(12);
+            throw new RuntimeException("Missing role check for $method");
+        } catch (RuntimeException $error) {
+            mustManagement($error->getCode()===403 && count($pdo->calls)===$before,$method);
+        }
+        $GLOBALS['allow_manage']=true;
+        $repo->$method(12);
+        $call=end($pdo->calls);
+        mustManagement($call['params'][0]===12 && str_contains($call['sql'],'organization_id=?')
+            && substr_count($call['sql'],'?')===count($call['params']),$method);
+        if ($method==='providerAbsenceCases') {
+            mustManagement(str_contains($call['sql'],'p.organization_id=c.organization_id'),'case provider scope');
+        }
+    }
+}
+mustManagement(count($pdo->calls)===12,'all M04 management queries');

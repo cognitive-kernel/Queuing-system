@@ -22,6 +22,12 @@ $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBoo
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
  throw new RuntimeException('Reception read repository must scope by tenant and requested date');
 }
+$reserveController=file_get_contents($root.'/src/Application/Controller/ReserveController.php');
+if(str_contains($reserveController,'/pages/reserve.php')
+ || !str_contains($reserveController,'PaymentHoldService')
+ || !str_contains($reserveController,"partialRoute()==='reserve'")) {
+ throw new RuntimeException('Reservation controller must be direct and guard partial financial holds');
+}
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');
  $css=file_get_contents($path);

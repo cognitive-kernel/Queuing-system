@@ -742,12 +742,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/pages/reserve.php",
-      "owner": "M05",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/accounts.php",
       "owner": "M02",
       "layer": "legacy-repository",

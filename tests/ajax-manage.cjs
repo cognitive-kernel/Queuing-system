@@ -45,6 +45,8 @@ assert.match(partial,/config\.route==='manage'/);
 assert.match(partial,/config\.actionRegions\?\.\[mutation\]/,'unknown mutation must be guarded before fetch');
 assert.match(partial,/عملیات برای به‌روزرسانی جزئی مجاز نیست/,'unknown mutation must be blocked without full-page navigation');
 assert.match(partial,/form\.closest\('\[data-ajax-region\]'\)/);
+assert.match(partial,/getRegionsForGet\(link\)/,'Manager link must update own section');
+assert.match(partial,/getRegionsForGet\(form\)/,'Manager filter must update own section');
 assert.match(partial,/event\.preventDefault\(\)/);
 assert.match(partial,/document\.importNode\(fresh,true\)/);
 assert.doesNotMatch(partial,/location\.reload\s*\(/);

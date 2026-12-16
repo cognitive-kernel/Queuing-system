@@ -134,6 +134,17 @@ function initialize(config){
    buttons.forEach((v,i)=>{if(v.isConnected)v.disabled=disabled[i]});
   }
  }
+ // Local manager GET controls may refresh only the panel containing the
+ // clicked link or submitted filter, never the entire management workspace.
+ function getRegionsForGet(element){
+  if(config.route!=='manage')return config.regions;
+  const panel=element.closest('[data-ajax-region]');
+  if(!panel||!root.contains(panel))return null;
+  const region=panel.dataset.ajaxRegion;
+  if(!region||!/^[a-z0-9-]+$/.test(region)||
+     root.querySelectorAll('[data-ajax-region="'+region+'"]').length!==1)return null;
+  return [region];
+ }
  root.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(button?.form)submitter=button;
@@ -146,8 +157,17 @@ function initialize(config){
   // same-route refresh links with an explicit region update may be handled.
   const hash=url.hash;
   if(hash && hash!==location.hash)return;
+  const regions=getRegionsForGet(link);
+  if(!regions){
+   // A deliberate full navigation requires an explicit opt-in; accidental
+   // same-route links without a panel may not reload the management page.
+   if(link.dataset.fullNavigation==='true')return;
+   event.preventDefault();
+   announce('ناحیه مربوط به این پیوند مشخص نیست.',true);
+   return;
+  }
   event.preventDefault();
-  navigate(url,'GET',null,config.regions);
+  navigate(url,'GET',null,regions);
  });
  root.addEventListener('submit',event=>{
   const form=event.target;
@@ -173,7 +193,9 @@ function initialize(config){
    event.preventDefault();
    submitter=null;
    if(!routeUrl(target)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}
-   navigate(target,'GET',null,config.regions,config.filterFocusKey||null);
+   const regions=getRegionsForGet(form);
+   if(!regions){announce('ناحیه مربوط به این فیلتر مشخص نیست.',true);return;}
+   navigate(target,'GET',null,regions,config.filterFocusKey||null);
   }else if(method==='POST'){
    const mutation=String(data.get('action')||'');
    // The server also validates the action, but client-side unknown actions must

@@ -1,3 +1,7 @@
+## Scoped manager GET navigation contract (2026-12-16)
+
+Shared AJAX script `public/assets/shared/js/partial-actions.js` must select the unique closest `data-ajax-region` for `manage` same-route GET links and GET forms. Never refresh all management panels for an unrelated GET filter or link. Reject missing/duplicate local regions without reload; only `data-full-navigation="true"` may opt in to an explicit same-route browser navigation. Non-manage routes retain their configured GET region sets. On POST, use exact validated `actionRegions`. Assert document identity, unrelated DOM identity and X-Queue-Partial with `tests/browser/manage-get-scoped.spec.cjs`; browser/mobile all-click acceptance remains #33. Preserve atomic response validation and tenant/route checks; module assets must stay under `public/assets/modules/<module>/{css,js}`, shared under `public/assets/shared/{css,js}`.
+
 ## M03/M04 service catalog and organization breaks ownership (2026-12-16)
 
 Do not restore `src/services/organization-breaks.php` or `src/services/service-types.php`. Use `Queue\Service\OrganizationBreakManagementService::fromCurrentConnection()->execute` (M03) and `Queue\Service\ServiceTypeManagementService::fromCurrentConnection()->execute` (M04). Require manager, serialize organization/parent row, validate business fields, scope SQL to organization, audit inside transactions, roll back on every error. CI runs `php tests/owned-service-and-break-contracts.php`.

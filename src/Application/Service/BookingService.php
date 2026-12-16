@@ -37,8 +37,7 @@ final class BookingService
             if (!$selected || $selected['remaining'] < 1) {
                 \abort(409, 'ظرفیت این ساعت تکمیل شده است.');
             }
-            require_once dirname(__DIR__,2).'/repositories/booking-price-policy.php';
-            $policy=\bookingPricePolicy($request->organizationId);
+            $policy=(new \Queue\Repository\BookingPricePolicyRepository($this->database))->forOrganization($request->organizationId);
             $choice=$this->repository->selectedService($request->serviceId,$request->providerId,$request->organizationId);
             if ($choice && (int)$choice['duration_minutes'] !== (int)((\strtotime('1970-01-01 '.$selected['end'].' UTC')-\strtotime('1970-01-01 '.$request->time.' UTC'))/60)) {
                 \abort(409,'مدت خدمت با بازه نوبت سازگار نیست.');

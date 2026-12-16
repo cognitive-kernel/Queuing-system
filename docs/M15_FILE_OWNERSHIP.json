@@ -430,6 +430,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Domain/SubscriptionPeriod.php",
+      "owner": "M20",
+      "layer": "psr4-domain",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Domain/SubscriptionTerm.php",
       "owner": "M20",
       "layer": "psr4-domain",
@@ -492,6 +498,12 @@
     {
       "path": "src/Application/Repository/BookingNotificationsRepository.php",
       "owner": "M07",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/BookingPricePolicyRepository.php",
+      "owner": "M19",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -575,6 +587,12 @@
     },
     {
       "path": "src/Application/Repository/ScheduleRulesRepository.php",
+      "owner": "M03",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/SchedulingPolicyRepository.php",
       "owner": "M03",
       "layer": "psr4-repository",
       "state": "namespaced"
@@ -826,12 +844,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/booking-price-policy.php",
-      "owner": "M19",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/customer-bookings.php",
       "owner": "M05",
       "layer": "legacy-repository",
@@ -952,12 +964,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/scheduling-policy.php",
-      "owner": "M03",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/service-types.php",
       "owner": "M04",
       "layer": "legacy-repository",
@@ -966,12 +972,6 @@
     {
       "path": "src/repositories/sms-reports.php",
       "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/subscription-period.php",
-      "owner": "M20",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

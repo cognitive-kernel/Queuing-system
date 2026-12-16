@@ -146,8 +146,7 @@ final class WalkInBookingService
             }elseif($resource!==null){
                 \abort(422,'منبع بدون انتخاب خدمت معتبر نیست.');
             }
-            require_once dirname(__DIR__,2).'/repositories/booking-price-policy.php';
-            $policy=\bookingPricePolicy($org);
+            $policy=(new \Queue\Repository\BookingPricePolicyRepository($this->db))->forOrganization($org);
             $fee=(int)($choice['fee_irr']??$selected['price_irr']);
             // Booking fee is the full service liability. No PSP charge, fake
             // payment proof or accepted cash is recorded by the receptionist.

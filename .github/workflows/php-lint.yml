@@ -38,6 +38,7 @@ jobs:
       - run: php tests/organization-profile-contracts.php
       - run: php tests/notification-settings-contracts.php
       - run: php tests/booking-notification-repository-contracts.php
+      - run: php tests/modular-policies-contracts.php
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php
       - run: php tests/account-users-controllers.php

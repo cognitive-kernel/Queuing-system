@@ -76,7 +76,7 @@ final class ManageController implements Controller
         );
         $socialLinks=$socialService->forOrganization($org);
         $socialPlatforms=$socialService->platforms();
-        $scheduling=schedulingPolicy($org);
+        $scheduling=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())))->forOrganization($org);
         $tariffs=organizationTariffs($org);
         $serviceTypes=managedServiceTypes($org);
         $providers=managedProviders($org);

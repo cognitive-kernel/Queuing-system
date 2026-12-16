@@ -19,16 +19,15 @@ function saveSubscriptionPlan(array $input): void {
     audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
 }
 
-require_once __DIR__.'/subscription-period.php';
 function subscriptionRevenue(array $period): array {
     superadmin();
-    [$paid,$pp]=subscriptionPeriodWhere('p.paid_at',$period);
-    [$refund,$rp]=subscriptionPeriodWhere('r.recorded_at',$period);
+    [$paid,$pp]=\Queue\Domain\SubscriptionPeriod::where('p.paid_at',$period);
+    [$refund,$rp]=\Queue\Domain\SubscriptionPeriod::where('r.recorded_at',$period);
     return query("SELECT months,SUM(payment_count) AS payment_count,SUM(gross) AS amount_irr,SUM(refunded) AS refunded_irr,SUM(gross)-SUM(refunded) AS net_irr FROM (SELECT p.months,COUNT(*) AS payment_count,SUM(p.amount_irr) AS gross,0 AS refunded FROM subscription_payments p WHERE p.paid_at IS NOT NULL AND p.provider_reference IS NOT NULL $paid GROUP BY p.months UNION ALL SELECT p.months,0,0,SUM(r.amount_irr) FROM subscription_refunds r JOIN subscription_payments p ON p.id=r.payment_id WHERE 1=1 $refund GROUP BY p.months) ledger GROUP BY months ORDER BY months",array_merge($pp,$rp))->fetchAll();
 }
 function subscriptionAdminHistory(array $period): array {
     superadmin();
-    [$where,$params]=subscriptionPeriodWhere('p.created_at',$period);
+    [$where,$params]=\Queue\Domain\SubscriptionPeriod::where('p.created_at',$period);
     return query("SELECT p.id,(p.authority IS NULL AND p.status='review' AND p.paid_at IS NULL AND p.created_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 10 MINUTE)) AS can_attach_authority,(p.authority IS NOT NULL AND p.paid_at IS NULL) AS can_retry, (SELECT COALESCE(SUM(r.amount_irr),0) FROM subscription_refunds r WHERE r.payment_id=p.id) AS refunded_irr,o.name,p.months,p.amount_irr,p.status,p.created_at,p.paid_at,p.provider_reference,p.previous_until,p.extended_until FROM subscription_payments p JOIN organizations o ON o.id=p.organization_id WHERE 1=1 $where ORDER BY p.id DESC LIMIT 200",$params)->fetchAll();
 }
 

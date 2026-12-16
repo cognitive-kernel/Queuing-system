@@ -416,5 +416,26 @@ assert.equal(byPath.get(notifyPath)?.layer,'psr4-repository','Booking notificati
 const notifyController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 assert.match(notifyController,/BookingNotificationsRepository/,'Manager notification actions must use the owned repository');
 
+
+// M03/M19/M20 policy modules are PSR-4 owned; legacy global wrappers must not return.
+for(const legacyFile of ['src/repositories/booking-price-policy.php','src/repositories/subscription-period.php','src/repositories/scheduling-policy.php']){
+ assert.ok(!fs.existsSync(path.join(root,legacyFile)),'Migrated policy wrapper returned: '+legacyFile);
+ assert.ok(!byPath.has(legacyFile),'Legacy policy wrapper reappeared in ownership manifest: '+legacyFile);
+}
+for(const [file,owner,layer] of [
+ ['src/Application/Repository/BookingPricePolicyRepository.php','M19','psr4-repository'],
+ ['src/Application/Domain/SubscriptionPeriod.php','M20','psr4-domain'],
+ ['src/Application/Repository/SchedulingPolicyRepository.php','M03','psr4-repository']
+]){
+ assert.equal(byPath.get(file)?.owner,owner,'Policy requires explicit module owner: '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Policy must be namespaced: '+file);
+}
+for(const p of ['src/Application/Controller/BookController.php','src/Application/Controller/ReserveController.php','src/Application/Service/BookingService.php','src/Application/Controller/ReceptionController.php','src/Application/Service/WalkInBookingService.php'])
+ assert.match(fs.readFileSync(path.join(root,p),'utf8'),/BookingPricePolicyRepository/,'Booking pricing must use M19 repository: '+p);
+for(const p of ['src/Application/Controller/AdminController.php','src/repositories/subscriptions.php','src/services/subscription-admin.php'])
+ assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SubscriptionPeriod::/,'Subscription reports must use M20 domain: '+p);
+for(const p of ['src/core/schedule.php','src/Application/Controller/ManageController.php','src/services/organization-management.php'])
+ assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SchedulingPolicyRepository/,'Scheduling must use M03 repository: '+p);
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

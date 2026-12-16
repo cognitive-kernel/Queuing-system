@@ -7,7 +7,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
    if($action==='tariff_create'){
     createOrganizationTariff($org,$input);return 'نسخه تعرفه ثبت شد.';
    }elseif($action==='scheduling_policy'){
-    saveSchedulingPolicy($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
+    (new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\db())))->save($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
    }elseif($action==='integration_policy'){
     saveChildIntegrationPolicy($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
    }elseif($action==='integrations'){

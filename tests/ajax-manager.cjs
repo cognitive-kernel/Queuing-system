@@ -45,6 +45,10 @@ const panels={
 for(const [file,region] of Object.entries(panels)){
  assert.ok(read(file).includes('data-ajax-region="'+region+'"'),file+' must have a stable AJAX region');
 }
+const managerController=read('src/Application/Controller/ManageBookingsController.php');
+assert.match(managerController,/changeManagedBooking\(/,'manager mutations stay inside direct module controller');
+assert.match(managerController,/\$request->method==='POST'/,'manager requires validated request method');
+assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'obsolete manager wrapper must not reappear');
 const view=read('src/views/manage-bookings.php');
 assert.match(view,/id="manager-workspace"/);
 assert.match(view,/data-ajax-region="bookings"/);

@@ -488,6 +488,8 @@ test('manager booking POST rejects hidden cross-tenant fields without any fetch 
   '</section></div></body></html>');
  await page.evaluate(()=>{window.savedDocument=document;window.savedOther=document.getElementById('outside');});
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network mutation'});});
  await page.getByRole('button',{name:'ثبت حضور نامعتبر'}).click();
  await expect(page.locator('#manager-ajax-status')).toContainText('پارامتر مسیر یا مجموعه');
  expect(requests).toBe(0);

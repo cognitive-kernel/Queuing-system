@@ -32,9 +32,6 @@ function reportScope(int $org): array {
     $GLOBALS['route_calls'][] = ['scope', $org];
     return ['', []];
 }
-function manageBooking(int $org): void {
-    $GLOBALS['route_calls'][] = ['manage-bookings', $org];
-}
 function abort(int $status, string $message): never {
     throw new RuntimeException('abort:'.$message, $status);
 }
@@ -75,12 +72,14 @@ checkRoute(str_contains($reportSource, 'reportScope($org)') &&
     'ReportsController owns report dispatch and authorizes before querying');
 checkRoute(!str_contains($reportSource, 'reportPage('),
     'ReportsController does not invoke removed legacy reportPage');
-[$error,$html,$title,$calls] = runRoute('manage-bookings','manage-bookings','GET',11);
-checkRoute($error===null && $calls===[['manage-bookings',11]],
-    'ManageBookingsController preserves selected organization GET');
-[$error,$html,$title,$calls] = runRoute('manage-bookings','manage-bookings','POST',11);
-checkRoute($error===null && $calls===[['manage-bookings',11]],
-    'ManageBookingsController preserves POST mutations behind middleware');
+// M06 no longer relies on a legacy global controller or route shim.
+$managerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
+checkRoute(str_contains($managerSource, 'if($request->method===\'POST\')')
+    && str_contains($managerSource, 'changeManagedBooking(')
+    && str_contains($managerSource, 'views/manage-bookings.php'),
+    'Direct M06 controller preserves POST mutations and rendering');
+checkRoute(!str_contains($managerSource, 'manageBooking('),
+    'Direct M06 controller cannot delegate to removed legacy manager function');
 
 $_SESSION = ['user_id'=>123, 'csrf'=>'secret', 'session_version'=>3];
 [$error,$html,$title,$calls] = runRoute('logout','logout','GET');

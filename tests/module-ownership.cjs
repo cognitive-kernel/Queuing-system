@@ -547,7 +547,7 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
  assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership: '+file);
  assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
 }
-assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer's own bookings require owned repository');
+assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer bookings require owned repository');
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8'),/ServiceTypesRepository::fromCurrentConnection\(\)->managed\(\$org\)/,'Service types are delegated to managed catalog repository');
 
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;

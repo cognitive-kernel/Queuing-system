@@ -151,7 +151,7 @@ assert.match(adminDirect,/exportSubscriptionPayments\(/,'Admin protected CSV exp
 assert.match(adminDirect,/recordSubscriptionRefund\(/,'Admin refund flow remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
-assert.match(manageDirect,/displayProviderAssignments\(\$org\)/,'Queue display assignments remain visible');
+assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
 assert.ok(!fs.existsSync(path.join(root,'src/repositories/manager-recovery.php')),'Legacy password recovery query must stay removed');

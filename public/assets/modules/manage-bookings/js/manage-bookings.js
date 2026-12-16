@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    throw new Error('آدرس به‌روزرسانی معتبر نیست.');
   const response=await fetch(url.toString(),{
    method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-   credentials:'same-origin',cache:'no-store'
+   credentials:'same-origin',cache:'no-store',redirect:'error'
   });
   return readJson(response);
  };
@@ -122,12 +122,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     response=await fetch(requestUrl.toString(),{
      method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-     credentials:'same-origin',cache:'no-store'
+     credentials:'same-origin',cache:'no-store',redirect:'error'
     });
    }else{
     response=await fetch(target.toString(),{
      method:'POST',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-     body:data,credentials:'same-origin',cache:'no-store'
+     body:data,credentials:'same-origin',cache:'no-store',redirect:'error'
     });
    }
    const result=await readJson(response);
@@ -155,7 +155,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   }catch(error){
    // Do not automatically retry financial POSTs: the server may have committed
    // before a network interruption, and replay might duplicate an operation.
-   notify(error.message||'خطای ارتباط با سرور؛ قبل از تلاش دوباره وضعیت ثبت را بررسی کنید.',true);
+   notify(error?.name==='TypeError'?'درخواست جزئی ناموفق بود؛ قبل از تلاش دوباره وضعیت عملیات را بررسی کنید.':(error?.message||'خطای ارتباط با سرور؛ قبل از تلاش دوباره وضعیت ثبت را بررسی کنید.'),true);
   }finally{
    busy=false;
    controls.forEach((el,i)=>{if(el.isConnected)el.disabled=disabledBefore[i]});

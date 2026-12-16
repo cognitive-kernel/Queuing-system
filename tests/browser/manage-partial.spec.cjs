@@ -262,3 +262,69 @@ test('manager bookings reject a cross-tenant response HTML before any region cha
   document.getElementById('unrelated')===window.savedUnrelated &&
   document.querySelector('[data-ajax-region="reception"]')===window.savedReception)).toBe(true);
 });
+
+
+test('manager bookings reject a server HTTP redirect for POST without following it or reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa"><body><p id="unrelated">ثابت</p>'+
+  '<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+  '<form method="post"><input type="hidden" name="action" value="reception_arrive"><button>ثبت حضور</button></form>'+
+  '<p id="reception-state">اولیه</p></section></div></body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;
+  window.savedRegion=document.querySelector('[data-ajax-region="reception"]');
+  window.savedUnrelated=document.getElementById('unrelated');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({url:req.url(),method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:302,headers:{location:'/?route=manage-bookings&org=3'}});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
+ expect(requests).toHaveLength(1);
+ expect(requests[0].method).toBe('POST');
+ expect(requests[0].navigation).toBe(false);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedRegion &&
+  document.getElementById('reception-state').textContent==='اولیه')).toBe(true);
+});
+
+test('manager bookings reject HTTP redirects on partial GET without following or navigating',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa"><body><p id="unrelated">ثابت</p>'+
+  '<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+  '<form method="get" action="/?route=manage-bookings&org=2"><input name="reception_date" value="2026-12-16">'+
+  '<button>فیلتر</button></form><p id="reception-state">اولیه</p></section></div></body></html>');
+ await page.evaluate(()=>{
+  window.savedDocument=document;
+  window.savedRegion=document.querySelector('[data-ajax-region="reception"]');
+  window.savedUnrelated=document.getElementById('unrelated');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),u=new URL(req.url());
+  if(u.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:302,headers:{location:'/?route=manage-bookings&org=3'}});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'فیلتر'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('وضعیت عملیات را بررسی کنید');
+ expect(requests).toHaveLength(1);
+ expect(requests[0].method).toBe('GET');
+ expect(requests[0].navigation).toBe(false);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedRegion)).toBe(true);
+});

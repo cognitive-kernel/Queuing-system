@@ -166,6 +166,31 @@ const managerResetCli=fs.readFileSync(path.join(root,'bin/reset-manager-password
 assert.match(managerResetCli,/new \\Queue\\Repository\\ManagerRecoveryRepository/);
 assert.doesNotMatch(managerResetCli,/\/src\/repositories\/manager-recovery\.php/);
 
+// M01 public/manager social links use owned namespaced service and repository.
+for(const name of ['src/repositories/social-links.php','src/services/social-links.php']) {
+ assert.ok(!fs.existsSync(path.join(root,name)),'Old social-links adapter must remain deleted: '+name);
+ assert.ok(!byPath.has(name),'Old social-links file must not be in ownership manifest');
+}
+for(const [file,klass,layer] of [
+ ['src/Application/Repository/SocialLinksRepository.php','SocialLinksRepository','psr4-repository'],
+ ['src/Application/Service/SocialLinksService.php','SocialLinksService','psr4-service']
+]) {
+ const source=fs.readFileSync(path.join(root,file),'utf8');
+ assert.equal(byPath.get(file)?.owner,'M01','Social links must remain owned by M01');
+ assert.equal(byPath.get(file)?.layer,layer,'Expected namespaced layer');
+ assert.match(source,new RegExp('final class '+klass),'Social links entry must be PSR-4 autoloadable');
+}
+const socialService=fs.readFileSync(path.join(root,'src/Application/Service/SocialLinksService.php'),'utf8');
+assert.match(socialService,/requireManage\(\$organizationId\)/,'Only manager may modify links');
+assert.match(socialService,/FILTER_VALIDATE_URL/,'Social links must use server-side URL validation');
+const socialRepository=fs.readFileSync(path.join(root,'src/Application/Repository/SocialLinksRepository.php'),'utf8');
+assert.match(socialRepository,/WHERE organization_id=\?/,'Social links read/write must scope tenant');
+assert.match(socialRepository,/FOR UPDATE/,'Social links replacement must lock organization row');
+for(const file of ['src/Application/Controller/BookController.php','src/Application/Controller/ManageController.php']) {
+ const source=fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(source,/SocialLinksService/,'Book and manage must share owned social links service');
+ assert.doesNotMatch(source,/services\/social-links\.php/,'No social-links adapter can be loaded');
+}
 // Login and registration now use the direct M02 controller, not an old page adapter.
 const legacyAuth='src/pages/auth.php';
 assert.ok(!fs.existsSync(path.join(root,legacyAuth)),'Auth page adapter must remain removed');

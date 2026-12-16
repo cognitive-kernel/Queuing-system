@@ -35,6 +35,14 @@ foreach (['admin','manage'] as $name) {
   throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
  }
 }
+$socialRepo=file_get_contents($root.'/src/Application/Repository/SocialLinksRepository.php');
+$socialService=file_get_contents($root.'/src/Application/Service/SocialLinksService.php');
+if(!str_contains($socialRepo,'WHERE organization_id=?')
+ || !str_contains($socialRepo,'FOR UPDATE')
+ || !str_contains($socialService,'requireManage($organizationId)')
+ || !str_contains($socialService,'FILTER_VALIDATE_URL')) {
+ throw new RuntimeException('M01 social links must use a tenant-scoped repository and server-side HTTPS validation');
+}
 $managerRecoverySource=file_get_contents($root.'/src/Application/Repository/ManagerRecoveryRepository.php');
 $managerRecoveryCli=file_get_contents($root.'/bin/reset-manager-password.php');
 if(!str_contains($managerRecoverySource,'organization_users WHERE user_id=users.id')

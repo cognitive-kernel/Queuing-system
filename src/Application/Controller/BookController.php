@@ -23,13 +23,18 @@ final class BookController implements Controller
         $title = $o['name'];
         $slots = \availableSlots($orgId, $date);
 
-        require_once dirname(__DIR__, 2) . '/services/social-links.php';
+        
         require_once dirname(__DIR__, 2) . '/services/organization-profile.php';
         $publicProfile = \organizationProfile($orgId);
         $profileFields = \profileFields();
         $mapLinks = \organizationMapLinks($publicProfile);
-        $socialLinks = \organizationSocialLinks($orgId);
-        $socialPlatforms = \socialPlatforms();
+        $socialService = new \Queue\Service\SocialLinksService(
+            new \Queue\Repository\SocialLinksRepository(
+                new \Queue\Infrastructure\Database(\db())
+            )
+        );
+        $socialLinks = $socialService->forOrganization($orgId);
+        $socialPlatforms = $socialService->platforms();
 
         require_once dirname(__DIR__, 2) . '/repositories/booking-price-policy.php';
         $policy = \bookingPricePolicy($orgId);

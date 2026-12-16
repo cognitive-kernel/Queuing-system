@@ -11,7 +11,7 @@ final class ManageController implements Controller
     {
         $module = 'manage';
         require_once dirname(__DIR__, 2).'/services/organization-management.php';
-          require_once dirname(__DIR__, 2).'/services/social-links.php';
+          
           require_once dirname(__DIR__, 2).'/services/sms-templates.php';
           require_once dirname(__DIR__, 2).'/services/integrations.php';
           require_once dirname(__DIR__, 2).'/services/integration-policy.php';
@@ -70,8 +70,13 @@ final class ManageController implements Controller
         $publicProfile=organizationProfile($org);
         $profileFields=profileFields();
         $mapLinks=organizationMapLinks($publicProfile);
-        $socialLinks=organizationSocialLinks($org);
-        $socialPlatforms=socialPlatforms();
+        $socialService=new \Queue\Service\SocialLinksService(
+            new \Queue\Repository\SocialLinksRepository(
+                new \Queue\Infrastructure\Database(\db())
+            )
+        );
+        $socialLinks=$socialService->forOrganization($org);
+        $socialPlatforms=$socialService->platforms();
         $scheduling=schedulingPolicy($org);
         $tariffs=organizationTariffs($org);
         $serviceTypes=managedServiceTypes($org);

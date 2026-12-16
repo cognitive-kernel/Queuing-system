@@ -550,6 +550,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/SocialLinksRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Security/Csrf.php",
       "owner": "M16",
       "layer": "psr4-security",
@@ -648,6 +654,12 @@
     {
       "path": "src/Application/Service/ReceptionService.php",
       "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/SocialLinksService.php",
+      "owner": "M01",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -928,12 +940,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/social-links.php",
-      "owner": "M01",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/subscription-period.php",
       "owner": "M20",
       "layer": "legacy-repository",
@@ -1128,12 +1134,6 @@
     {
       "path": "src/services/sms/webhook.php",
       "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/social-links.php",
-      "owner": "M01",
       "layer": "legacy-service",
       "state": "migration-review"
     },

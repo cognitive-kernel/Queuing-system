@@ -46,7 +46,10 @@ final class ReserveController implements Controller
               $checkout=new \Queue\Service\PaymentCheckoutService($database,new \Queue\Payment\ZarinpalGateway());
               redirect($checkout->start($token,(int)$u['id'],$callback));
           }
-          $ref=createBooking($org,$date,$time,(int)$u['id'],$serviceId,$providerId,$resourceId);
+          $bookingRequest = new \Queue\Domain\BookingRequest(
+              $org, (int)$u['id'], $date, $time, $serviceId, $providerId, $resourceId
+          );
+          $ref = \Queue\Service\BookingService::fromCurrentConnection()->create($bookingRequest);
           if(partialRoute()==='reserve'){
               header('Content-Type: application/json; charset=utf-8');
               header('Cache-Control: no-store');

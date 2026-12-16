@@ -4,7 +4,12 @@ require dirname(__DIR__).'/src/core/init.php';
 if(($argv[1]??'')==='worker'){
  $id=(int)$argv[2];$user=(int)$argv[3];
  $slot=query('SELECT organization_id,slot_date,start_time FROM slots WHERE id=?',[$id])->fetch();
- try{createBooking((int)$slot['organization_id'],$slot['slot_date'],substr($slot['start_time'],0,5),$user);}
+ try {
+     $request = new \Queue\Domain\BookingRequest(
+         (int)$slot['organization_id'], $user, $slot['slot_date'], substr($slot['start_time'],0,5)
+     );
+     \Queue\Service\BookingService::fromCurrentConnection()->create($request);
+ }
  catch(RuntimeException $e){if($e->getCode()!==409)throw $e;}
  exit;
 }

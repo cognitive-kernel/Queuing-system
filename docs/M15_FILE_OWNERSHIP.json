@@ -1000,18 +1000,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/services/booking.php",
-      "owner": "M05",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/customer-cancellation.php",
-      "owner": "M05",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
       "path": "src/services/discount-policy.php",
       "owner": "M09",
       "layer": "legacy-service",

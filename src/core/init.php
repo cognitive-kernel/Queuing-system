@@ -12,4 +12,3 @@ require_once __DIR__.'/identity.php';
 require_once __DIR__.'/schedule.php';
 require_once __DIR__.'/protection.php';
 require_once __DIR__.'/audit.php';
-require_once dirname(__DIR__).'/services/booking.php';

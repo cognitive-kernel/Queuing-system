@@ -370,9 +370,14 @@ assert.equal(byPath.get('src/core/routes.php')?.owner,'foundation','Route map mu
 assert.equal(byPath.get('src/core/routes.php')?.layer,'core-routing-allowlist','Route map must have explicit layer');
 assert.match(bootstrap,/require __DIR__\.'\/core\/init\.php'/,'Web bootstrap must load scoped initializer directly');
 assert.match(frontController,/\/src\/core\/routes\.php/,'Front controller must load scoped route allowlist');
-for(const part of ['autoload.php','config.php','http.php','identity.php','schedule.php','protection.php','audit.php','booking.php']){
+for(const part of ['autoload.php','config.php','http.php','identity.php','schedule.php','protection.php','audit.php']){
  assert.ok(initializer.includes(part),'Core initializer missing required dependency: '+part);
 }
+for (const name of ['booking','customer-cancellation']) {
+ const legacy='src/services/'+name+'.php';
+ assert.ok(!fs.existsSync(path.join(root,legacy)) && !byPath.has(legacy) && !initializer.includes('/services/'+name+'.php'));
+}
+assert.ok(cancelSource.includes('BookingMutationService::fromCurrentConnection()->cancelCustomerBooking('));
 for(const route of ['home','register','login','manage','book','reports','reception']){
  assert.ok(routeMap.includes("'"+route+"'=>"),'Route allowlist missing '+route);
 }

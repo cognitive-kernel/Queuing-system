@@ -118,10 +118,10 @@ for(const [route,owner] of [
 }
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/HomeController.php'),'utf8'),/publicOrganizations\(\)/);
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/LogoutController.php'),'utf8'),/session_regenerate_id\(true\)/);
-assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/reportData\(/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/AppointmentReportsRepository/);
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy reports controller must remain removed');
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
-assert.ok(bootstrap.includes('/repositories/reports.php'),'Reporting repo must be initialized');
+assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 assert.match(managerController,/BookingMutationService\(/,'Direct manager controller must use audited booking service');
 assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');

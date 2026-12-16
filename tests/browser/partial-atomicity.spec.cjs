@@ -363,10 +363,10 @@ test('scoped management POST rejects forged hidden organization before sending a
   '<input name="action" value="profile"><input name="org" value="3">'+
   '<button type="submit">ثبت داده دستکاری‌شده</button></form></section></div></body></html>');
  await page.evaluate(()=>{window.savedDocument=document;window.savedOther=document.getElementById('outside');});
- let requests=0;
- await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network mutation'});});
  await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
  await page.evaluate(()=>window.queuePartialActions({root:'manage-workspace',route:'manage',regions:['profile-form'],actionRegions:{profile:['profile-form']}}));
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network mutation'});});
  await page.getByRole('button',{name:'ثبت داده دستکاری‌شده'}).click();
  await expect(page.locator('[role=status]')).toContainText('پارامتر مسیر یا مجموعه');
  expect(requests).toBe(0);

@@ -1216,6 +1216,12 @@
       "state": "supported"
     },
     {
+      "path": "src/views/partials/booking-trend.php",
+      "owner": "M14",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
       "path": "src/views/partials/group-referral.php",
       "owner": "M21",
       "layer": "view",

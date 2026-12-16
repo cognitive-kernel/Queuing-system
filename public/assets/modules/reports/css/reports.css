@@ -1,1 +1,21 @@
 .page-reports .grid>.panel{min-width:0}.page-reports .grid h2{overflow-wrap:anywhere}
+
+.page-reports .booking-rates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 2rem;
+}
+.page-reports .booking-rates strong {
+  margin-inline-start: .4rem;
+  font-variant-numeric: tabular-nums;
+}
+.page-reports .booking-trend caption {
+  text-align: start;
+  padding-block: .75rem;
+}
+.page-reports .booking-trend meter {
+  display: block;
+  width: 100%;
+  min-width: 9rem;
+  height: 1.4rem;
+}

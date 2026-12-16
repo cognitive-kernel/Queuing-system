@@ -772,6 +772,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ChildIntegrationPolicyService.php",
+      "owner": "M01",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/CustomerTopUpPresentationService.php",
       "owner": "M08",
       "layer": "psr4-service",
@@ -1002,12 +1008,6 @@
     {
       "path": "src/services/bookable-resources.php",
       "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/integration-policy.php",
-      "owner": "M01",
       "layer": "legacy-service",
       "state": "migration-review"
     },

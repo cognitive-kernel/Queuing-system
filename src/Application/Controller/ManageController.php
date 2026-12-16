@@ -13,7 +13,6 @@ final class ManageController implements Controller
         require_once dirname(__DIR__, 2).'/services/organization-management.php';
           
           require_once dirname(__DIR__, 2).'/services/integrations.php';
-          require_once dirname(__DIR__, 2).'/services/integration-policy.php';
           
           require_once dirname(__DIR__, 2).'/services/organization-logo.php';
           

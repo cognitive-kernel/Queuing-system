@@ -325,4 +325,14 @@ if(!str_contains($discountPolicy,'requireManage($org)')
  || !str_contains($managerDiscount,'ReceptionDiscountPolicyService')) {
  throw new RuntimeException('M09 owned reception discount policy guard regressed');
 }
+$childPolicyService=file_get_contents($root.'/src/Application/Service/ChildIntegrationPolicyService.php');
+$orgManagement=file_get_contents($root.'/src/services/organization-management.php');
+if(!str_contains($childPolicyService,'requireManage($org)')
+ || !str_contains($childPolicyService,'IntegrationPolicyRepository')
+ || !str_contains($childPolicyService,'FOR UPDATE')
+ || !str_contains($childPolicyService,'beginTransaction')
+ || !str_contains($childPolicyService,'rollBack')
+ || !str_contains($orgManagement,'ChildIntegrationPolicyService::fromCurrentConnection()->save($org,$input)')) {
+ throw new RuntimeException('M01 child integration policy owner and root lock regressed');
+}
 echo "Architecture checks passed\n";

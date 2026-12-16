@@ -9,7 +9,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
    }elseif($action==='scheduling_policy'){
     (new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\db())))->save($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
    }elseif($action==='integration_policy'){
-    saveChildIntegrationPolicy($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
+    \Queue\Service\ChildIntegrationPolicyService::fromCurrentConnection()->save($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
    }elseif($action==='integrations'){
     saveIntegrationSettings($org,$input);return 'تنظیمات سرویس‌ها ذخیره شد.';
    }elseif($action==='reminder_settings'){

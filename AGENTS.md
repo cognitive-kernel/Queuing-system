@@ -1,3 +1,9 @@
+## M01 child integration policy root-only lock and full-page reload ban (2026-12-16)
+
+The only writer for child SMS/payment inheritance is `Queue\Service\ChildIntegrationPolicyService`, invoked from `src/services/organization-management.php`. Never restore `src/services/integration-policy.php`. Authorize the manager and root organization, validate allowed policy enums, and re-check root ownership with `SELECT parent_id ... FOR UPDATE` inside the same transaction before bound upsert, audit and rollback. Run `php tests/child-integration-policy-contracts.php` and all CI gates.
+
+Every local action (button, form, filter) must update only its validated tenant-scoped AJAX region without a full reload. True navigation, logout, PSP, print and downloads are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click E2E/mobile acceptance is still #33, architecture cleanup #68 (25 legacy reviews), 0/21 modules accepted.
+
 ## M09 reception discount policy owner and mandatory partial UI contract (2026-12-16)
 
 Use `Queue\Service\ReceptionDiscountPolicyService` for policy writes; never restore `src/services/discount-policy.php` or `saveDiscountPolicy()`. Enforce `requireManage` before SQL, validate percentage caps, lock tenant context, bind parameters, audit inside transaction and roll back on failure. Run PHP/ownership/architecture/discount-approval tests and both CI events before merge.

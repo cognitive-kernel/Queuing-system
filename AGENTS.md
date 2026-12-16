@@ -1,3 +1,11 @@
+## M15/M01 owned public profiles: UTF-8, coordinates and AJAX panels (2026-12-16)
+
+`src/Application/Repository/OrganizationProfileRepository.php` and `src/Application/Service/OrganizationProfileService.php` own public organization data; do not reintroduce legacy `src/{services,repositories}/organization-profile.php`. Both public booking and tenant management must use the same validated profile service for nine public fields and OpenStreetMap/Google Maps URLs. All writes MUST validate field length/UTF-8, public email and phone, paired coordinates with limits ±90/±180, authorize with `requireManage`, lock/check the tenant row, use bound SQL, audit in transaction and roll back on error. Test with `php tests/organization-profile-contracts.php` in CI.
+
+Management form `public_profile` must only replace the `data-ajax-region="profile-form"` panel, never fully reload the document. Apply this to all local click actions and filters; only navigation, logout, downloads and external PSP are documented exceptions. CSS/JS must remain in `public/assets/modules/<module>/{css,js}` or `public/assets/shared/{css,js}`. Issue #33 remains open pending real-browser and tenant acceptance.
+
+Current engineering estimate 48.27%, M15 50.67%; 60 migration-review files left (32 repositories and 28 services). Zero of 21 modules have final acceptance. Never call this release-ready based only on scorecard percentages.
+
 ## M15/M03/M21 calendar and referral policies: owned repositories and AJAX (2026-12-16)
 
 `src/Application/Repository/ScheduleRulesRepository.php` owns organization-scoped weekday rules and dated overrides. `src/Application/Repository/ReferralPoliciesRepository.php` and `src/Application/Service/ReferralPolicyService.php` own referral reads, role validation and writes. Do not restore legacy `src/repositories/{schedule-rules,referral-policies}.php` or `src/services/referral-policies.php`. Preserve organization `FOR UPDATE` locking, overlap rejection, checked tenant existence, bound parameters, auditing, transaction rollback, and closed-date NULL slot fields. Validate referral flags as exactly '0'/'1' after `requireManage`. Run `php tests/calendar-referral-repository-contracts.php` in CI.

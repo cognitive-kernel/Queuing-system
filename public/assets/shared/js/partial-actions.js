@@ -149,7 +149,9 @@ function initialize(config){
   const button=event.target.closest('button');
   if(button?.form)submitter=button;
   const link=event.target.closest('a[href]');
-  if(active&&link&&!link.dataset.fullNavigation){
+  // Deliberate native navigation must bypass partial interception.
+  if(link?.dataset.fullNavigation==='true')return;
+  if(active&&link){
    const pendingUrl=routeUrl(link.getAttribute('href'));
    if(pendingUrl){event.preventDefault();return;}
   }
@@ -175,7 +177,8 @@ function initialize(config){
  });
  root.addEventListener('submit',event=>{
   const form=event.target;
-  if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;
+  if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented||
+     form.dataset.fullNavigation==='true')return;
   // While a request is pending, block repeated native submissions too. A
   // duplicate POST must not escape to a full-page reload or double mutation.
   if(active){event.preventDefault();return;}

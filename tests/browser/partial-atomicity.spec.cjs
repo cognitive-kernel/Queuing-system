@@ -270,3 +270,47 @@ test('second GET form submit during an in-flight partial request cannot trigger 
  expect(await page.evaluate(()=>document===window.initialDocument&&
  document.getElementById('outside')===window.initialOutside)).toBe(true);
 });
+
+
+test('explicit same-route link uses native navigation instead of partial JSON',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html><body><div id="manage-workspace" data-org="2">'+
+ '<section data-ajax-region="profile-form"><a data-full-navigation="true" '+
+ 'href="/?route=manage&org=2&pane=native">باز کردن صفحه مستقل</a></section></div></body></html>');
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.evaluate(()=>window.queuePartialActions({root:'manage-workspace',route:'manage',regions:['profile-form']}));
+ let partial=0,native=0;
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('pane')!=='native')return route.continue();
+  if(route.request().headers()['x-queue-partial'])partial++;else native++;
+  return route.fulfill({status:200,contentType:'text/html',body:'<html><head><meta charset="utf-8"></head><body><h1>ناوبری عمدی</h1></body></html>'});
+ });
+ await page.getByRole('link',{name:'باز کردن صفحه مستقل'}).click();
+ await expect(page.getByRole('heading',{name:'ناوبری عمدی'})).toBeVisible();
+ expect(partial).toBe(0);
+ expect(native).toBe(1);
+ expect(page.url()).toContain('pane=native');
+});
+
+test('explicit same-route GET form uses native navigation instead of partial JSON',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html><body><div id="manage-workspace" data-org="2">'+
+ '<section data-ajax-region="profile-form"><form method="get" data-full-navigation="true" '+
+ 'action="/?route=manage&org=2"><input type="hidden" name="pane" value="native-form">'+
+ '<button type="submit">باز کردن فرم مستقل</button></form></section></div></body></html>');
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.evaluate(()=>window.queuePartialActions({root:'manage-workspace',route:'manage',regions:['profile-form']}));
+ let partial=0,native=0;
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('pane')!=='native-form')return route.continue();
+  if(route.request().headers()['x-queue-partial'])partial++;else native++;
+  return route.fulfill({status:200,contentType:'text/html',body:'<html><head><meta charset="utf-8"></head><body><h1>فرم مستقل</h1></body></html>'});
+ });
+ await page.getByRole('button',{name:'باز کردن فرم مستقل'}).click();
+ await expect(page.getByRole('heading',{name:'فرم مستقل'})).toBeVisible();
+ expect(partial).toBe(0);
+ expect(native).toBe(1);
+ expect(page.url()).toContain('pane=native-form');
+});

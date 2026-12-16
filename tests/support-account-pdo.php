@@ -19,6 +19,10 @@ final class AccountTestStatement extends \PDOStatement
     {
         return $this->result->fetchColumn();
     }
+    public function fetchAll(int $mode=\PDO::FETCH_DEFAULT,mixed ...$args): array
+    {
+        return $this->result->fetchAll();
+    }
     public function rowCount(): int
     {
         return $this->result->rowCount();

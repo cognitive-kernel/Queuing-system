@@ -243,4 +243,14 @@ if(!str_contains($customerAccountRepo,'WHERE username=? OR phone=?')
  ||!str_contains($customerAccountRepo,'password_hash=?')
  ||!str_contains($customerAccountRepo,'recovery_expires_at>UTC_TIMESTAMP()'))
  throw new RuntimeException('M02 customer account identity, isolation and guarded password mutations regressed');
+
+$directorySource=file_get_contents($root.'/src/Application/Repository/DirectoryRepository.php');
+$dashboardSource=file_get_contents($root.'/src/Application/Repository/SystemDashboardRepository.php');
+if(!str_contains($directorySource,'session_version=session_version+1')
+ ||!str_contains($directorySource,'AND is_superadmin=0')
+ ||!str_contains($directorySource,'parent_id')
+ ||!str_contains($dashboardSource,'superadmin()')
+ ||!str_contains($dashboardSource,'s.slot_date=?')) {
+ throw new RuntimeException('M01/M14 directory and dashboard authorization or validity guard missing');
+}
 echo "Architecture checks passed\n";

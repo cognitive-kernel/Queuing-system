@@ -4,6 +4,7 @@ declare(strict_types=1);
 // M15/M05 direct dashboard contract. The read-only repositories are real;
 // SQL rows and authentication are controlled locally, without a test database.
 require dirname(__DIR__) . '/src/autoload.php';
+require __DIR__.'/support-account-pdo.php';
 
 $GLOBALS['dashboard_calls'] = [];
 $GLOBALS['dashboard_user'] = ['id'=>17,'first_name'=>'مشتری','is_superadmin'=>0];

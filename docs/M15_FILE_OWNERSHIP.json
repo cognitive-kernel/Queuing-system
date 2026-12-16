@@ -520,6 +520,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/DirectoryRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/DisplayRepository.php",
       "owner": "M13",
       "layer": "psr4-repository",
@@ -612,6 +618,12 @@
     {
       "path": "src/Application/Repository/SocialLinksRepository.php",
       "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/SystemDashboardRepository.php",
+      "owner": "M14",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -852,18 +864,6 @@
     {
       "path": "src/repositories/customer-topups.php",
       "owner": "M08",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/dashboard.php",
-      "owner": "M05",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/directory.php",
-      "owner": "M01",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

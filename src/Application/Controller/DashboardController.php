@@ -21,8 +21,7 @@ final class DashboardController implements Controller
 
         $rows = [];
         if ((int) $u['is_superadmin']) {
-            require_once dirname(__DIR__, 2) . '/repositories/dashboard.php';
-            $metrics = \systemDashboardMetrics();
+            $metrics = \Queue\Repository\SystemDashboardRepository::fromCurrentConnection()->systemDashboardMetrics();
             require dirname(__DIR__, 2) . '/views/system-dashboard.php';
             return;
         }

@@ -76,7 +76,7 @@ function runAuth(string $route, string $method = 'GET', array $input = []): arra
     ob_start();
     try {
         (new \Queue\Controller\ControllerFactory())
-            ->create($route)->render(new \Queue\Http\Request($method, $route), $title);
+            ->create('auth')->render(new \Queue\Http\Request($method, $route), $title);
     } catch (RuntimeException $exception) {
         $error = $exception;
     } finally {

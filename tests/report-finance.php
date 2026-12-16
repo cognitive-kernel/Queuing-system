@@ -2,8 +2,6 @@
 declare(strict_types=1);
 
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/repositories/reports.php';
-require dirname(__DIR__).'/src/repositories/manual-receipt-reports.php';
 
 function reportCheck(bool $ok, string $message): void
 {

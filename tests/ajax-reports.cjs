@@ -35,6 +35,10 @@ const configAdmin=read('public/assets/modules/admin/js/admin.js');
 assert.match(configAdmin,/actionRegions/,'admin POSTs update only allowlisted dependent regions');
 assert.match(configAdmin,/blockedQueryKeys:\['export','receipt','refund_receipt'\]/);
 assert.match(configAdmin,/regions:\['subscription-revenue'\]/);
+const reportController=read('src/Application/Controller/ReportsController.php');
+assert.match(reportController,/reportScope\\(\\$org\\)/,'ReportsController validates tenant scope');
+assert.match(reportController,/reportData\\(\\$org/,'ReportsController owns report rendering');
+assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy report controller wrapper must remain removed');
 const reportView=read('src/views/reports.php');
 for(const part of ['id="reports-workspace"','data-ajax-region="report-filter"','data-ajax-region="report-results"','data-focus-key="report-submit"'])
  assert.ok(reportView.includes(part),part);

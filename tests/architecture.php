@@ -125,7 +125,7 @@ if(!str_contains($readme,'industry-neutral') || !str_contains($requirements,'ØµÙ
  throw new RuntimeException('Industry-neutral domain contract is missing');
 }
 // Specialty management must be scoped by unit and separated from service catalog.
-$specialtyService=file_get_contents($root.'/src/services/provider-specialties.php');
+$specialtyService=file_get_contents($root.'/src/Application/Service/ProviderSpecialtyManagementService.php');
 $specialtyMigration=file_get_contents($root.'/database/migrations/040_provider_specialties.sql');
 $specialtyView=file_get_contents($root.'/src/views/partials/provider-specialties.php');
 if(!str_contains($specialtyService,'organization_id=? FOR UPDATE') ||
@@ -149,7 +149,7 @@ if(str_contains($managerBooking,"??date(") ||
 // Resource selection is independent of the specialist and must be enforced at
 // both booking and payment confirmation, not only in the public form.
 $resourceRepo=file_get_contents($root.'/src/Application/Repository/ResourceAvailabilityRepository.php');
-$resourceManagement=file_get_contents($root.'/src/services/bookable-resources.php');
+$resourceManagement=file_get_contents($root.'/src/Application/Service/BookableResourceManagementService.php');
 $resourceSchema=file_get_contents($root.'/database/schema.sql');
 $resourceForm=file_get_contents($root.'/src/views/partials/bookable-resources.php');
 if(!str_contains($resourceRepo,'resource_services') ||

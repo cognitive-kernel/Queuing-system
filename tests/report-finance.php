@@ -88,3 +88,21 @@ try {
     if (isset($orgs['parent'])) query('DELETE FROM organizations WHERE id=?',[$orgs['parent']]);
     foreach ($users as $id) query('DELETE FROM users WHERE id=?',[$id]);
 }
+
+function renderBookingTrend(array $r): string
+{
+    ob_start();
+    require dirname(__DIR__).'/src/views/partials/booking-trend.php';
+    return ob_get_clean();
+}
+$emptyTrend=renderBookingTrend(['summary'=>['total'=>0],'daily'=>[]]);
+reportCheck(str_contains($emptyTrend,'رزروی ثبت نشده') && !str_contains($emptyTrend,'<meter'),'empty trend');
+$trend=renderBookingTrend([
+    'summary'=>['total'=>'4','confirmed'=>'3','cancelled'=>'1'],
+    'daily'=>[
+        ['slot_date'=>'2026-12-01','total'=>'1','confirmed'=>'1'],
+        ['slot_date'=>'2026-12-02','total'=>'3','confirmed'=>'2'],
+    ],
+]);
+reportCheck(str_contains($trend,'75.0٪') && str_contains($trend,'25.0٪'),'weighted booking rates');
+reportCheck(substr_count($trend,'<meter')===2 && str_contains($trend,'max="3" value="1"'),'common daily scale');

@@ -844,6 +844,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ReceptionDiscountPolicyService.php",
+      "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ReceptionService.php",
       "owner": "M09",
       "layer": "psr4-service",
@@ -996,12 +1002,6 @@
     {
       "path": "src/services/bookable-resources.php",
       "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/discount-policy.php",
-      "owner": "M09",
       "layer": "legacy-service",
       "state": "migration-review"
     },

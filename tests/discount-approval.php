@@ -32,8 +32,7 @@ try{
             'password_fingerprint'=>passwordFingerprint($hash)];
     };
     $login($users['manager']);
-    require_once dirname(__DIR__).'/src/services/discount-policy.php';
-    saveDiscountPolicy($org,['max_percent'=>'40','direct_percent'=>'10']);
+    (new \Queue\Service\ReceptionDiscountPolicyService(new \Queue\Infrastructure\Database($pdo)))->save($org,['max_percent'=>'40','direct_percent'=>'10']);
     $day=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
     foreach([1,2,3] as $n){
         query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,?)',

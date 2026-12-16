@@ -46,6 +46,7 @@ jobs:
       - run: php tests/management-repository-contracts.php
       - run: php tests/customer-queue-repository-contracts.php
       - run: php tests/modular-policies-contracts.php
+      - run: php tests/discount-policy-contracts.php
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php
       - run: php tests/account-users-controllers.php

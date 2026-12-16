@@ -315,4 +315,14 @@ if(!str_contains($customerQueueRepo,'b.customer_id=?')
  ||!str_contains($serviceCatalogRepo,'WHERE organization_id=?')) {
  throw new RuntimeException('M04/M05 owned service catalog and customer queue tenant scoping regressed');
 }
+$discountPolicy=file_get_contents($root.'/src/Application/Service/ReceptionDiscountPolicyService.php');
+$managerDiscount=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+if(!str_contains($discountPolicy,'requireManage($org)')
+ || !str_contains($discountPolicy,'beginTransaction')
+ || !str_contains($discountPolicy,'ReceptionAccountRepository')
+ || !str_contains($discountPolicy,'ON DUPLICATE KEY UPDATE')
+ || !str_contains($discountPolicy,'rollBack')
+ || !str_contains($managerDiscount,'ReceptionDiscountPolicyService')) {
+ throw new RuntimeException('M09 owned reception discount policy guard regressed');
+}
 echo "Architecture checks passed\n";

@@ -17,7 +17,6 @@ function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
 require_once dirname(__DIR__).'/repositories/tariffs.php';
-require_once dirname(__DIR__).'/repositories/organization-breaks.php';
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date)) return [];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
@@ -36,7 +35,7 @@ function availableSlots(int $orgId, string $date): array {
     } else {
         $rules=$repository->rules($orgId,weekday($date));
     }
-    $breaks=effectiveBreaks($orgId,$date);
+    $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->effective($orgId,$date);
     $tariffs=tariffRules($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];

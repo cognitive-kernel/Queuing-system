@@ -19,10 +19,9 @@ final class TopUpController implements Controller
         $booking=filter_var($_POST['booking_id']??null,FILTER_VALIDATE_INT,
             ['options'=>['min_range'=>1]]);
         if(!$booking)\abort(422,'شناسه نوبت نامعتبر است.');
-        require_once dirname(__DIR__,2).'/repositories/integration-policy.php';
         $db=new \Queue\Infrastructure\Database(\db());
         $topup=new \Queue\Service\PaymentTopUpService(
-            $db,new \Queue\Repository\PaymentIntentRepository($db),\effectiveIntegration(...)
+            $db,new \Queue\Repository\PaymentIntentRepository($db),(new \Queue\Repository\IntegrationPolicyRepository($db))->effective(...)
         );
         $token=$topup->create((int)$booking,(int)$user['id']);
         $checkout=new \Queue\Service\PaymentCheckoutService(

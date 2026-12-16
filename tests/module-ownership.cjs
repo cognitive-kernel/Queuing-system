@@ -468,5 +468,28 @@ for(const [file,repoName] of [
  assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(repoName),'Controller must use owned repository: '+file);
 }
 
+
+// 2026-12-16: scoped read repositories, integration ownership and top-up presentation.
+for(const legacy of ["src/repositories/sms-reports.php","src/repositories/organization-breaks.php","src/repositories/customer-topups.php","src/repositories/integration-policy.php"]){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated PSR-4 wrapper restored: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed legacy wrapper still owned: '+legacy);
+}
+for(const [file,owner,layer] of [["src/Application/Repository/SmsReportsRepository.php","M14","psr4-repository"],["src/Application/Repository/OrganizationBreaksRepository.php","M03","psr4-repository"],["src/Application/Service/CustomerTopUpPresentationService.php","M08","psr4-service"],["src/Application/Repository/IntegrationPolicyRepository.php","M01","psr4-repository"]]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong owner: '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Wrong PSR-4 layer: '+file);
+}
+for(const [file,re,old] of [
+ ['src/Application/Controller/ReportsController.php',/SmsReportsRepository/,'smsReportData('],
+ ['src/core/schedule.php',/OrganizationBreaksRepository/,'effectiveBreaks('],
+ ['src/Application/Controller/ManageController.php',/OrganizationBreaksRepository/,'managedBreaks('],
+ ['src/Application/Controller/DashboardController.php',/CustomerTopUpPresentationService/,'attachCustomerTopUpBalances('],
+ ['src/Application/Controller/ReserveController.php',/IntegrationPolicyRepository/,'effectiveIntegration('],
+ ['src/Application/Controller/TopUpController.php',/IntegrationPolicyRepository/,'effectiveIntegration(']
+]){
+ const contents=fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(contents,re,'Missing PSR-4 delegation: '+file);
+ assert.ok(!contents.includes(old),'Legacy global helper referenced: '+file+' / '+old);
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

@@ -34,7 +34,7 @@ final class ReportsController implements Controller
             \exportReport($r);
         }
 
-        $smsReport = \smsReportData($org, $from, $to);
+        $smsReport = \Queue\Repository\SmsReportsRepository::fromCurrentConnection()->forPeriod($org, $from, $to);
         $paymentReport = \paymentReportData($org, $from, $to);
         $paymentHistory = \managerPaymentHistory($org, $from, $to);
         $manualReceiptReport = \manualReceiptReportSummary($org, $from, $to);

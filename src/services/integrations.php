@@ -1,14 +1,13 @@
 <?php
 declare(strict_types=1);
 require_once dirname(__DIR__).'/repositories/integrations.php';
-require_once dirname(__DIR__).'/repositories/integration-policy.php';
 function saveIntegrationSettings(int $org,array $input): void {
     requireManage($org);
     $sms=$input['sms_provider']??null;$pay=$input['payment_provider']??null;$mode=$input['booking_mode']??null;
     $percent=filter_var($input['deposit_percent']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>100]]);
     $sender=$input['sms_sender']??'';$key=$input['sms_key']??'';$merchant=$input['merchant']??'';
     if(!in_array($sms,['inherit','disabled','kavenegar'],true)||!in_array($pay,['inherit','disabled','zarinpal'],true)||!in_array($mode,['inherit','free','deposit','full'],true)||$percent===false||!is_string($sender)||!preg_match('/^[0-9]{0,40}$/D',$sender)||!is_string($key)||!is_string($merchant))abort(422,'تنظیمات نامعتبر');
-    $context=integrationPolicyContext($org);
+    $context=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);
     if($context['parent_id']!==null){
         if($context['parent_sms_policy']==='central' && ($sms!=='inherit'||$key!==''))abort(403,'سرویس پیامکی متمرکز است.');
         if($context['parent_payment_policy']==='central' && ($pay!=='inherit'||$merchant!==''))abort(403,'درگاه پرداخت متمرکز است.');

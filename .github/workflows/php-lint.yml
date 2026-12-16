@@ -40,6 +40,7 @@ jobs:
       - run: php tests/booking-notification-repository-contracts.php
       - run: php tests/customer-account-repository-contracts.php
       - run: php tests/directory-dashboard-repository-contracts.php
+      - run: php tests/scoped-integration-repository-contracts.php
       - run: php tests/modular-policies-contracts.php
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php
@@ -63,6 +64,7 @@ jobs:
       - run: node tests/ajax-reception-users.cjs
       - run: node tests/ajax-reception-walkin.cjs
       - run: node tests/ajax-reports.cjs
+      - run: node tests/partial-no-reload-contracts.cjs
       - run: node tests/ajax-manage.cjs
       - run: node tests/ajax-account.cjs
       - run: node tests/ajax-customer.cjs

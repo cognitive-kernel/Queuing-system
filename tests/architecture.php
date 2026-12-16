@@ -253,4 +253,21 @@ if(!str_contains($directorySource,'session_version=session_version+1')
  ||!str_contains($dashboardSource,'s.slot_date=?')) {
  throw new RuntimeException('M01/M14 directory and dashboard authorization or validity guard missing');
 }
+
+$breakRepo=file_get_contents($root.'/src/Application/Repository/OrganizationBreaksRepository.php');
+$smsReportRepo=file_get_contents($root.'/src/Application/Repository/SmsReportsRepository.php');
+$integrationRepo=file_get_contents($root.'/src/Application/Repository/IntegrationPolicyRepository.php');
+$topupPresentation=file_get_contents($root.'/src/Application/Service/CustomerTopUpPresentationService.php');
+if(!str_contains($breakRepo,'requireManage($org)')
+ ||!str_contains($breakRepo,'b.organization_id=o.parent_id')
+ ||!str_contains($breakRepo,'LIMIT 100')
+ ||!str_contains($smsReportRepo,'reportScope($org)')
+ ||!str_contains($smsReportRepo,'s.slot_date BETWEEN ? AND ?')
+ ||!str_contains($integrationRepo,"['sms','payment']")
+ ||!str_contains($integrationRepo,'IntegrationPolicy::owner')
+ ||!str_contains($integrationRepo,'IntegrationSecret::decrypt')
+ ||!str_contains($topupPresentation,"PAYMENT_ENABLED")
+ ||!str_contains($topupPresentation,'confirmed')) {
+ throw new RuntimeException('M01/M03/M08/M14 scoped integrations, breaks, SMS reports and payment presentation contracts regressed');
+}
 echo "Architecture checks passed\n";

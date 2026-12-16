@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const root=path.resolve(__dirname,'..');
+const read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const modules=['admin','manage','reports','reception','users','account','auth','dashboard','book','manage-bookings'];
+for(const name of modules){
+ const asset='public/assets/modules/'+name+'/js/'+name+'.js';
+ const contents=read(asset);
+ new vm.Script(contents,{filename:asset});
+ assert.doesNotMatch(contents,/\\b(?:window\\.)?location\\.reload\\s*\\(/,'Full document reload prohibited: '+name);
+}
+const shared=read('public/assets/shared/js/partial-actions.js');
+new vm.Script(shared);
+assert.match(shared,/document\\.importNode\\(fresh,true\\)/,'Only scoped server regions are installed');
+assert.match(shared,/roots\\.length!==1/,'Malformed HTML or duplicate roots must be rejected');
+assert.match(shared,/new Set\\(regions\\)/,'Duplicate target regions must not update DOM');
+assert.match(shared,/next\\.dataset\\.org!==root\\.dataset\\.org/,'Never update wrong tenant');
+assert.match(shared,/redirect:'error'/,'Never follow cross-route redirects automatically');
+assert.match(shared,/hash!==location\\.hash/,'Intentional anchor navigation must work');
+assert.match(shared,/config\\.actionRegions\\?\\.\\[mutation\\]/,'Unknown management POST must not cause full-page fallback');
+assert.doesNotMatch(shared,/\\b(?:window\\.)?location\\.reload\\s*\\(/);
+const policy=read('docs/UI_ASYNC_CONTRACT.fa.md');
+assert.ok(policy.includes('AJAX')&&policy.includes('manage'),'No-full-reload rule must stay documented');
+console.log('10 module interaction scripts, shared AJAX atomic region/tenant contract and no-reload guard passed');

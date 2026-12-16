@@ -26,7 +26,6 @@ final class ReserveController implements Controller
           }
           if(!organizationAcceptsBookings($org))abort(403,'رزرو جدید این مجموعه در دسترس نیست.');
           if(!validDate($date)||!validTime($time))abort(422,'تاریخ یا زمان نامعتبر');
-          require_once dirname(__DIR__, 2).'/repositories/integration-policy.php';
           $policy=(new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
           $database=new \Queue\Infrastructure\Database(db());
           $repository=new \Queue\Repository\BookingRepository($database);
@@ -42,7 +41,7 @@ final class ReserveController implements Controller
               if(config('PAYMENT_ENABLED','0')!=='1')abort(503,'پرداخت آنلاین هنوز فعال نیست.');
               $callback=config('PAYMENT_CALLBACK_URL');
               if(!filter_var($callback,FILTER_VALIDATE_URL)||parse_url($callback,PHP_URL_SCHEME)!=='https'||parse_url($callback,PHP_URL_FRAGMENT)!==null)abort(503,'تنظیمات بازگشت پرداخت ناقص است.');
-              $hold=new \Queue\Service\PaymentHoldService($database,new \Queue\Repository\BookingRepository($database),new \Queue\Repository\PaymentIntentRepository($database),availableSlots(...),(new \Queue\Repository\BookingPricePolicyRepository($database))->forOrganization(...),effectiveIntegration(...));
+              $hold=new \Queue\Service\PaymentHoldService($database,new \Queue\Repository\BookingRepository($database),new \Queue\Repository\PaymentIntentRepository($database),availableSlots(...),(new \Queue\Repository\BookingPricePolicyRepository($database))->forOrganization(...),(new \Queue\Repository\IntegrationPolicyRepository($database))->effective(...));
               $token=$hold->hold(new \Queue\Domain\BookingRequest($org,(int)$u['id'],$date,$time,$serviceId,$providerId,$resourceId));
               $checkout=new \Queue\Service\PaymentCheckoutService($database,new \Queue\Payment\ZarinpalGateway());
               redirect($checkout->start($token,(int)$u['id'],$callback));

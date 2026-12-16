@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/repositories/customer-bookings.php';
+require dirname(__DIR__).'/src/autoload.php';
 
 function positionCheck(bool $ok,string $label): void {
     if(!$ok)throw new RuntimeException($label);
@@ -47,24 +47,24 @@ try {
     $otherOrg=$insert('second','stranger',$providers['second'],$base);
     $unassigned=$insert('first','stranger',null,$base);
     $ownNull=$insert('first','customer',null,'2026-12-15 07:31:00');
-    $positions=customerQueuePositions($users['customer']);
+    $positions=\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer']);
     positionCheck(count($positions)===2,'only the authenticated customer bookings are returned');
     positionCheck($positions[$mine]['status']==='waiting' && $positions[$mine]['ahead']===2,'queue count respects time, id, provider and tenant');
     positionCheck($positions[$ownNull]['ahead']===1,'unassigned queue stays in its own bucket');
     positionCheck(!isset($positions[$older])&&!isset($positions[$otherOrg])&&!isset($positions[$otherProvider]),'no strangers are exposed');
     query("UPDATE queue_tickets SET status='called' WHERE booking_id=?",[$older]);
-    positionCheck(customerQueuePositions($users['customer'])[$mine]['ahead']===1,'called ticket no longer waiting ahead');
+    positionCheck(\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine]['ahead']===1,'called ticket no longer waiting ahead');
     query("UPDATE queue_tickets SET status='missed' WHERE booking_id=?",[$equalBefore]);
-    positionCheck(customerQueuePositions($users['customer'])[$mine]['ahead']===0,'missed tickets are not counted ahead');
+    positionCheck(\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine]['ahead']===0,'missed tickets are not counted ahead');
     query("UPDATE queue_tickets SET status='called' WHERE booking_id=?",[$mine]);
-    $called=customerQueuePositions($users['customer'])[$mine];
+    $called=\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine];
     positionCheck($called['status']==='called' && $called['ahead']===null,'called owner no longer has a waiting position');
     query("UPDATE bookings SET status='cancelled' WHERE id=?",[$older]);
     query("UPDATE queue_tickets SET status='waiting' WHERE booking_id=?",[$older]);
     query("UPDATE queue_tickets SET status='waiting' WHERE booking_id=?",[$mine]);
-    positionCheck(customerQueuePositions($users['customer'])[$mine]['ahead']===0,'canceled booking never inflates queue position');
+    positionCheck(\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine]['ahead']===0,'canceled booking never inflates queue position');
     query("UPDATE queue_tickets SET status='finished' WHERE booking_id=?",[$mine]);
-    positionCheck(!isset(customerQueuePositions($users['customer'])[$mine]),'finished ticket is not a live position');
+    positionCheck(!isset(\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine]),'finished ticket is not a live position');
     echo "Customer queue position and tenant/provider isolation checks passed\n";
 } finally {
     if($pdo->inTransaction())$pdo->rollBack();

@@ -166,6 +166,35 @@ const managerResetCli=fs.readFileSync(path.join(root,'bin/reset-manager-password
 assert.match(managerResetCli,/new \\Queue\\Repository\\ManagerRecoveryRepository/);
 assert.doesNotMatch(managerResetCli,/\/src\/repositories\/manager-recovery\.php/);
 
+// Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
+for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed legacy file returned '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed legacy inventory entry returned '+legacy);
+}
+for(const [file,owner,layer] of [
+ ['src/Application/Repository/ScheduleRulesRepository.php','M03','psr4-repository'],
+ ['src/Application/Repository/ReferralPoliciesRepository.php','M21','psr4-repository'],
+ ['src/Application/Service/ReferralPolicyService.php','M21','psr4-service']
+]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong owner '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Wrong layer '+file);
+ assert.ok(fs.existsSync(path.join(root,file)),'Owned code missing '+file);
+}
+const calendarRepo=fs.readFileSync(path.join(root,'src/Application/Repository/ScheduleRulesRepository.php'),'utf8');
+const referralRepo=fs.readFileSync(path.join(root,'src/Application/Repository/ReferralPoliciesRepository.php'),'utf8');
+const referralSvc=fs.readFileSync(path.join(root,'src/Application/Service/ReferralPolicyService.php'),'utf8');
+assert.match(calendarRepo,/FOR UPDATE/);
+assert.match(calendarRepo,/organization_id=\?/);
+assert.match(referralRepo,/requireManage\(\$org\)/);
+assert.match(referralRepo,/FOR UPDATE/);
+assert.match(referralSvc,/requireManage\(\$org\)/);
+for(const file of ['src/Application/Controller/ManageController.php','src/Application/Controller/ManageBookingsController.php']){
+ const source=fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(source,/ReferralPoliciesRepository::fromCurrentConnection/);
+ assert.doesNotMatch(source,/repositories\/referral-policies\.php/);
+}
+assert.match(fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8'),/ScheduleRulesRepository/);
+
 // M01 public/manager social links use owned namespaced service and repository.
 for(const name of ['src/repositories/social-links.php','src/services/social-links.php']) {
  assert.ok(!fs.existsSync(path.join(root,name)),'Old social-links adapter must remain deleted: '+name);

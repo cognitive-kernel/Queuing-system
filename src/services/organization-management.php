@@ -35,18 +35,19 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
    }elseif($action==='logo'){
     saveOrganizationLogo($org,$uploads['logo']??null);
    }elseif($action==='weekly'||$action==='override'){
+    $rules=new \Queue\Repository\ScheduleRulesRepository(new \Queue\Infrastructure\Database(db()));
     $start=(string)($input['start']??'');$end=(string)($input['end']??'');$mins=(int)($input['minutes']??0);$cap=(int)($input['capacity']??0);$price=(string)($input['price']??'');
     if($action==='weekly'){
      $day=(int)($input['weekday']??-1);if($day<0||$day>6)abort(422,'روز نامعتبر');rule($start,$end,$mins,$cap,$price);
-     insertWeeklyRule($org,$day,$start,$end,$mins,$cap,$price);
+     $rules->insertWeeklyRule($org,$day,$start,$end,$mins,$cap,$price);
     }else{
      $date=(string)($input['date']??'');$closed=isset($input['closed'])?1:0;
      if(!validDate($date)||$date<date('Y-m-d'))abort(422,'تاریخ نامعتبر');
      if(!$closed)rule($start,$end,$mins,$cap,$price);
-     upsertDateOverride($org,$date,$closed,$start,$end,$mins,$cap,$price);
+     $rules->upsertDateOverride($org,$date,$closed,$start,$end,$mins,$cap,$price);
     }
    }elseif($action==='delete_weekly'){
-    deleteWeeklyRule($org,(int)($input['id']??0));
+    (new \Queue\Repository\ScheduleRulesRepository(new \Queue\Infrastructure\Database(db())))->deleteWeeklyRule($org,(int)($input['id']??0));
    }else abort(400,'عملیات نامعتبر');
    audit('organization.'.$action,$org);return 'ذخیره شد؛ رزروهای قبلی خودکار لغو نمی‌شوند.';
 }

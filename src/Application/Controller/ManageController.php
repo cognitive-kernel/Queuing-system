@@ -18,7 +18,7 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/services/reminder-settings.php';
           require_once dirname(__DIR__, 2).'/services/organization-profile.php';
           require_once dirname(__DIR__, 2).'/services/organization-logo.php';
-          require_once dirname(__DIR__, 2).'/repositories/schedule-rules.php';
+          
           require_once dirname(__DIR__, 2).'/repositories/organization.php';
           require_once dirname(__DIR__, 2).'/services/queue-displays.php';
           require_once dirname(__DIR__, 2).'/repositories/queue-displays.php';
@@ -34,12 +34,12 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/repositories/provider-services.php';
           require_once dirname(__DIR__, 2).'/services/provider-services.php';
           require_once dirname(__DIR__, 2).'/services/provider-absence-cases.php';
-          require_once dirname(__DIR__, 2).'/repositories/referral-policies.php';
-          require_once dirname(__DIR__, 2).'/services/referral-policies.php';
+          
+          
           $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
           if($request->method==='POST'){
            rateLimit('manage',80,3600,(string)$u['id']);$action=(string)($_POST['action']??'');
-           if($action==='referral_policy_save'){checkCsrf();saveReferralPolicy($org,$_POST);flash('ok','سیاست ارجاع ثبت شد.');redirect(route('manage',['org'=>$org]));}
+           if($action==='referral_policy_save'){checkCsrf();(new \Queue\Service\ReferralPolicyService(\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()))->save($org,$_POST);flash('ok','سیاست ارجاع ثبت شد.');redirect(route('manage',['org'=>$org]));}
            if($action==='absence_case_contact'){checkCsrf();recordAbsenceCaseContact($org,$_POST);flash('ok','نتیجه تماس ثبت شد.');redirect(route('manage',['org'=>$org]));}
            if(in_array($action,['specialty_create','specialty_edit','specialty_enable','specialty_disable','specialty_assign','specialty_unassign'],true)){checkCsrf();manageSpecialty($org,$action,$_POST);flash('ok','تخصص واحد ثبت شد.');redirect(route('manage',['org'=>$org]));}
            if(in_array($action,['resource_create','resource_edit','resource_enable','resource_disable','resource_service_attach','resource_service_detach','resource_hours_add','resource_hours_delete','resource_absence_add','resource_absence_delete','resource_opening_add','resource_opening_delete'],true)){checkCsrf();manageBookableResource($org,$action,$_POST);flash('ok','منبع قابل رزرو ثبت شد.');redirect(route('manage',['org'=>$org]));}
@@ -88,7 +88,7 @@ final class ManageController implements Controller
         $resourceHours=managedResourceHours($org);
         $resourceAbsences=managedResourceAbsences($org);
         $resourceDateOpenings=managedResourceDateOpenings($org);
-        $referralPolicy=referralPolicy($org);
+        $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
         $providerServices=managedProviderServices($org);
         $providerSchedules=managedProviderSchedules($org);
         $providerDateOpenings=managedProviderDateOpenings($org);

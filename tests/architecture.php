@@ -35,6 +35,15 @@ foreach (['admin','manage'] as $name) {
   throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
  }
 }
+$scheduleRepoSource=file_get_contents($root.'/src/Application/Repository/ScheduleRulesRepository.php');
+$referralRepoSource=file_get_contents($root.'/src/Application/Repository/ReferralPoliciesRepository.php');
+$referralServiceSource=file_get_contents($root.'/src/Application/Service/ReferralPolicyService.php');
+if(!str_contains($scheduleRepoSource,'FOR UPDATE') || !str_contains($scheduleRepoSource,'organization_id=?')
+ || !str_contains($referralRepoSource,'organization_id=?') || !str_contains($referralRepoSource,'requireManage($org)')
+ || !str_contains($referralServiceSource,'requireManage($org)')) {
+ throw new RuntimeException('Calendar and referral repositories require tenant lock and role guard');
+}
+
 $socialRepo=file_get_contents($root.'/src/Application/Repository/SocialLinksRepository.php');
 $socialService=file_get_contents($root.'/src/Application/Service/SocialLinksService.php');
 if(!str_contains($socialRepo,'WHERE organization_id=?')

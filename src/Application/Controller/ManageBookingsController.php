@@ -161,8 +161,8 @@ final class ManageBookingsController implements Controller
          }
          $rows=\managedBookings($org);
          $providers=\managedProviders($org);
-         require_once dirname(__DIR__, 2).'/repositories/referral-policies.php';
-         $referralPolicy=\referralPolicy($org);
+         
+         $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
          $notifications=\organizationNotifications($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');

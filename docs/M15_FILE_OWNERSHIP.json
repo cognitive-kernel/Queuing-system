@@ -538,6 +538,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/ReferralPoliciesRepository.php",
+      "owner": "M21",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/ResourceAvailabilityRepository.php",
       "owner": "M04",
       "layer": "psr4-repository",
@@ -545,6 +551,12 @@
     },
     {
       "path": "src/Application/Repository/ScheduleRepository.php",
+      "owner": "M03",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ScheduleRulesRepository.php",
       "owner": "M03",
       "layer": "psr4-repository",
       "state": "namespaced"
@@ -654,6 +666,12 @@
     {
       "path": "src/Application/Service/ReceptionService.php",
       "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ReferralPolicyService.php",
+      "owner": "M21",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -898,20 +916,8 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/referral-policies.php",
-      "owner": "M21",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/reports.php",
       "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/schedule-rules.php",
-      "owner": "M03",
       "layer": "legacy-repository",
       "state": "migration-review"
     },
@@ -1080,12 +1086,6 @@
     {
       "path": "src/services/reception-accounts.php",
       "owner": "M10",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/referral-policies.php",
-      "owner": "M21",
       "layer": "legacy-service",
       "state": "migration-review"
     },

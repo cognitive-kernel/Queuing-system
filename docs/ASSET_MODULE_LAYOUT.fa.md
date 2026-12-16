@@ -1,3 +1,9 @@
+## ۱۶ دسامبر ۲۰۲۶ — M05/M12: حفظ اسکرول در بازخوانی پنل مشتری و زمان‌های رزرو
+
+- در `public/assets/modules/dashboard/js/dashboard.js` پنل‌های `customer-bookings` و `customer-payments` پس از اعتبارسنجی اتمیک و با حفظ موقعیت `scrollX/scrollY` جایگزین می‌شوند. عملیات لغو همچنان POST با CSRF و بدون تکرار خودکار است؛ تازه‌سازی صف فقط بخش `customer-bookings` را تغییر می‌دهد.
+- در `public/assets/modules/book/js/book.js` به‌روزرسانی موفق رزرو رایگان صرفاً ناحیه `booking-slots` را با حفظ viewport تعویض می‌کند. مسیر پرداخت آنلاین همچنان ناوبری واقعی درگاه است. فیلتر GET از `partial-actions.js` استفاده می‌کند.
+- `tests/browser/customer-partial.spec.cjs` دو سناریوی مرورگر و `tests/ajax-customer.cjs` و `tests/partial-no-reload-contracts.cjs` قرارداد ثابت‌ماندن سند/بخش نامرتبط/اسکرول را پوشش می‌دهند. JS/CSS اختصاصی زیر `public/assets/modules/<module>/{js,css}` و دارایی مشترک زیر `public/assets/shared` قرار می‌گیرند. تغییر schema لازم نیست. پوشش کل Issue #33 و پذیرش نهایی تمام ماژول‌ها هنوز باقی است.
+
 # ماژول‌بندی دارایی‌ها و تعاملات بدون رفرش — ۱۴ دسامبر ۲۰۲۶
 
 ## برش BookController — ۱۵ دسامبر ۲۰۲۶

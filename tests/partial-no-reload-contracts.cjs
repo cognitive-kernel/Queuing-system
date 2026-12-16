@@ -14,6 +14,8 @@ for(const name of modules){
  assert.doesNotMatch(contents,/\b(?:window\.)?location\.reload\s*\(/,'Full document reload prohibited: '+name);
 }
 const booking=read('public/assets/modules/book/js/book.js');
+assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
+assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');
 assert.equal((booking.match(/redirect:'error'/g)||[]).length,2,'Free booking POST/GET must not follow 3xx (PSP, login or tenant redirect)');
 assert.match(booking,/uncertain=true;throw new Error/,'Unknown booking POST outcome must not retry automatically');
 const shared=read('public/assets/shared/js/partial-actions.js');

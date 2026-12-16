@@ -292,3 +292,48 @@ test('book filter rejects duplicate slots fragments atomically without navigatin
     document.querySelector('[data-ajax-region="booking-date"]')===window.oldDate &&
     document.querySelector('[data-ajax-region="booking-slots"]')===window.oldSlots)).toBe(true);
 });
+
+test('dashboard queue refresh keeps viewport during shrinking scoped result',async({page})=>{
+ await onOrigin(page,'route=dashboard');
+ const screen=(height,label)=>'<div id="dashboard-workspace"><section data-ajax-region="customer-bookings" style="height:'+height+'px">'+
+ '<button type="button" data-queue-refresh>به‌روزرسانی صف</button><span data-queue-refresh-status></span><p id="status-text">'+label+'</p></section>'+
+ '<section data-ajax-region="customer-payments">پرداخت ثابت</section></div>';
+ await page.setContent('<html lang="fa"><body style="margin:0"><div style="height:1300px"></div><aside id="unrelated">ثابت</aside>'+screen(1100,'قدیم')+'<div style="height:1600px"></div></body></html>');
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated');window.savedPayment=document.querySelector('[data-ajax-region="customer-payments"]');window.scrollTo(0,1250)});
+ const before=await page.evaluate(()=>window.scrollY);
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='dashboard')return route.continue();
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen(200,'جدید')})});
+ });
+ await page.getByRole('button',{name:'به‌روزرسانی صف'}).click();
+ await expect(page.locator('#status-text')).toHaveText('جدید');
+ const now=await page.evaluate(()=>({y:window.scrollY,doc:document===window.savedDocument,unrelated:document.getElementById('unrelated')===window.savedUnrelated,payment:document.querySelector('[data-ajax-region="customer-payments"]')===window.savedPayment}));
+ expect(now.y).toBe(before);
+ expect(now.doc&&now.unrelated&&now.payment).toBe(true);
+});
+
+test('confirmed free booking replaces only slots without scrolling or replaying POST',async({page})=>{
+ await onOrigin(page,'route=book&org=2');
+ const slots=(height,label)=>'<div data-ajax-region="booking-slots" tabindex="-1" style="height:'+height+'px"><p id="slot-result">'+label+'</p><form method="post" action="/?route=reserve"><input name="org" value="2"><input name="date" value="2026-12-20"><input type="radio" name="selection" value="1" data-ajax-free="1" checked><button type="submit">رزرو رایگان</button></form></div>';
+ const frame=(height,label)=>'<div id="book-workspace" data-org="2"><div data-ajax-region="booking-date"><input name="date" value="2026-12-20"></div>'+slots(height,label)+'</div>';
+ await page.setContent('<html lang="fa"><body style="margin:0"><div style="height:1200px"></div><aside id="unrelated">ثابت</aside>'+frame(1000,'قبلی')+'<div style="height:1600px"></div></body></html>');
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/book/js/book.js'});
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated');window.savedDate=document.querySelector('[data-ajax-region="booking-date"]');window.scrollTo(0,1150)});
+ const before=await page.evaluate(()=>window.scrollY);
+ const requests=[];
+ await page.route('**/*',route=>{
+  const u=new URL(route.request().url());
+  if(!['reserve','book'].includes(u.searchParams.get('route')))return route.continue();
+  requests.push(route.request().method());
+  if(u.searchParams.get('route')==='reserve')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({reference:'0123456789ABCDEF',message:'رزرو ثبت شد.'})});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:frame(200,'جدید')})});
+ });
+ await page.getByRole('button',{name:'رزرو رایگان'}).click();
+ await expect(page.locator('#slot-result')).toHaveText('جدید');
+ const now=await page.evaluate(()=>({y:window.scrollY,doc:document===window.savedDocument,unrelated:document.getElementById('unrelated')===window.savedUnrelated,date:document.querySelector('[data-ajax-region="booking-date"]')===window.savedDate}));
+ expect(now.y).toBe(before);
+ expect(now.doc&&now.unrelated&&now.date).toBe(true);
+ expect(requests).toEqual(['POST','GET']);
+});

@@ -28,6 +28,7 @@ for(const action of ['profile','logo','public_profile','weekly','override','dele
  'referral_policy_save','display_create','display_edit','display_revoke']){
  assert.ok(code.includes(action+':'), 'missing panel mapping for '+action);
 }
+assert.match(code,/public_profile:\['profile-form'\]/,'Public profile must update the profile panel only');
 assert.match(code,/social_links:\['social-form'\]/,'Social links must update their own panel only');
 assert.match(code,/scheduling_policy:\['scheduling-policy'\]/,'Scheduling policy must update its panel only');
 assert.match(code,/referral_policy_save:\['referral-policy'\]/,'Referral policy must update its panel only');

@@ -24,10 +24,11 @@ final class BookController implements Controller
         $slots = \availableSlots($orgId, $date);
 
         
-        require_once dirname(__DIR__, 2) . '/services/organization-profile.php';
-        $publicProfile = \organizationProfile($orgId);
-        $profileFields = \profileFields();
-        $mapLinks = \organizationMapLinks($publicProfile);
+        
+        $profileService = \Queue\Service\OrganizationProfileService::fromCurrentConnection();
+        $publicProfile = $profileService->forOrganization($orgId);
+        $profileFields = $profileService->fields();
+        $mapLinks = $profileService->mapLinks($publicProfile);
         $socialService = new \Queue\Service\SocialLinksService(
             new \Queue\Repository\SocialLinksRepository(
                 new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())

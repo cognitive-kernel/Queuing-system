@@ -508,6 +508,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/OrganizationProfileRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/PaymentIntentRepository.php",
       "owner": "M08",
       "layer": "psr4-repository",
@@ -630,6 +636,12 @@
     {
       "path": "src/Application/Service/ManualReceiptReviewService.php",
       "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/OrganizationProfileService.php",
+      "owner": "M01",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -856,12 +868,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/organization-profile.php",
-      "owner": "M01",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/organization-validity.php",
       "owner": "M01",
       "layer": "legacy-repository",
@@ -1037,12 +1043,6 @@
     },
     {
       "path": "src/services/organization-management.php",
-      "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/organization-profile.php",
       "owner": "M01",
       "layer": "legacy-service",
       "state": "migration-review"

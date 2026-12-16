@@ -16,7 +16,7 @@ final class ManageController implements Controller
           require_once dirname(__DIR__, 2).'/services/integrations.php';
           require_once dirname(__DIR__, 2).'/services/integration-policy.php';
           require_once dirname(__DIR__, 2).'/services/reminder-settings.php';
-          require_once dirname(__DIR__, 2).'/services/organization-profile.php';
+          
           require_once dirname(__DIR__, 2).'/services/organization-logo.php';
           
           require_once dirname(__DIR__, 2).'/repositories/organization.php';
@@ -67,9 +67,10 @@ final class ManageController implements Controller
         foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
         $reminderMinutes=reminderMinutes($org);
         $smsTemplates=organizationSmsTemplates($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
-        $publicProfile=organizationProfile($org);
-        $profileFields=profileFields();
-        $mapLinks=organizationMapLinks($publicProfile);
+        $profileService=\Queue\Service\OrganizationProfileService::fromCurrentConnection();
+        $publicProfile=$profileService->forOrganization($org);
+        $profileFields=$profileService->fields();
+        $mapLinks=$profileService->mapLinks($publicProfile);
         $socialService=new \Queue\Service\SocialLinksService(
             new \Queue\Repository\SocialLinksRepository(
                 new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())

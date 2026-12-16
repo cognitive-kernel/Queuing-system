@@ -35,6 +35,7 @@ jobs:
       - run: php tests/manager-recovery-repository.php
       - run: php tests/social-links-contracts.php
       - run: php tests/calendar-referral-repository-contracts.php
+      - run: php tests/organization-profile-contracts.php
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php
       - run: php tests/account-users-controllers.php

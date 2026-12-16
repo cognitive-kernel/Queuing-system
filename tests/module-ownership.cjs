@@ -166,6 +166,31 @@ const managerResetCli=fs.readFileSync(path.join(root,'bin/reset-manager-password
 assert.match(managerResetCli,/new \\Queue\\Repository\\ManagerRecoveryRepository/);
 assert.doesNotMatch(managerResetCli,/\/src\/repositories\/manager-recovery\.php/);
 
+// Owned M01 public-profile validation, scoping and persistence.
+for(const legacy of ['src/repositories/organization-profile.php','src/services/organization-profile.php']){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed public-profile adapter returned '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed profile inventory entry returned '+legacy);
+}
+for(const [file,layer] of [
+ ['src/Application/Repository/OrganizationProfileRepository.php','psr4-repository'],
+ ['src/Application/Service/OrganizationProfileService.php','psr4-service']
+]){
+ assert.equal(byPath.get(file)?.owner,'M01','Public-profile ownership '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Public-profile layer '+file);
+}
+const profileRepository=fs.readFileSync(path.join(root,'src/Application/Repository/OrganizationProfileRepository.php'),'utf8');
+const profileService=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationProfileService.php'),'utf8');
+assert.match(profileRepository,/WHERE organization_id=\?/,'Public-profile SELECT must be scoped');
+assert.match(profileRepository,/FOR UPDATE/,'Public-profile write must lock tenant');
+assert.match(profileService,/requireManage\(\$org\)/,'Public-profile write requires tenant manager');
+assert.match(profileService,/mb_check_encoding/,'Public-profile UTF-8 validation');
+for(const file of ['src/Application/Controller/BookController.php','src/Application/Controller/ManageController.php']){
+ const source=fs.readFileSync(path.join(root,file),'utf8');
+ assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
+ assert.doesNotMatch(source,/services\/organization-profile\.php/);
+}
+assert.match(fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8'),/OrganizationProfileService::fromCurrentConnection\(\)->save/);
+
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
 for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {
  assert.ok(!fs.existsSync(path.join(root,legacy)),'Removed legacy file returned '+legacy);

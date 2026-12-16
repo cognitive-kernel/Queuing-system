@@ -56,9 +56,7 @@ const bootstrap=fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8');
 const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8');
 assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
 assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
-for(const [oldPath,newPath] of [
- ['src/manage-bookings.php','src/controllers/manage-bookings.php']
-]){
+for(const [oldPath,newPath] of [] ){
  assert.ok(!fs.existsSync(path.join(root,oldPath)),'Obsolete root entrypoint must not be reintroduced: '+oldPath);
  assert.ok(fs.existsSync(path.join(root,newPath)),'Migrated controller missing: '+newPath);
  assert.ok(bootstrap.includes('/'+newPath.slice('src/'.length)),'Bootstrap must load '+newPath);
@@ -126,7 +124,13 @@ assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsC
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy reports controller must remain removed');
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
 assert.ok(bootstrap.includes('/repositories/reports.php'),'Reporting repo must be initialized');
-assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8'),/manageBooking\(/);
+const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+assert.match(managerController,/changeManagedBooking\(/,'Direct manager controller must use audited booking service');
+assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
+assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy manager controller must remain removed');
+assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
+assert.ok(bootstrap.includes('/services/manage-booking.php'),'M06 manager service must initialize before dispatch');
+assert.ok(bootstrap.includes('/repositories/managed-bookings.php'),'M06 repository must initialize before dispatch');
 
 // Account and user management are now direct PSR-4 controllers (M02/M01).
 for(const [route,owner] of [['account','M02'],['users','M01']]){

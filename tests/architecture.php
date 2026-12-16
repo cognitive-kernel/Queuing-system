@@ -361,4 +361,19 @@ if(!str_contains($ownedServiceTypes,'requireManage($org)')
  || !str_contains($managedServiceController,'OrganizationBreakManagementService::fromCurrentConnection()')) {
  throw new RuntimeException('M03/M04 owned break and catalog guards regressed');
 }
+$ownedOperator=file_get_contents($root.'/src/Application/Service/ReceptionOperatorRoleService.php');
+$ownedLogo=file_get_contents($root.'/src/Application/Service/OrganizationLogoService.php');
+$operatorController=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$orgManagementLogo=file_get_contents($root.'/src/services/organization-management.php');
+if(!str_contains($ownedOperator,'requireManage($org)')
+ || !str_contains($ownedOperator,'organization_id=? AND user_id=? AND role=?')
+ || !str_contains($ownedOperator,'FOR UPDATE')
+ || !str_contains($ownedOperator,'rollBack')
+ || !str_contains($ownedLogo,'is_uploaded_file')
+ || !str_contains($ownedLogo,'move_uploaded_file')
+ || !str_contains($ownedLogo,'@unlink($destination)')
+ || !str_contains($operatorController,'ReceptionOperatorRoleService::fromCurrentConnection()')
+ || !str_contains($orgManagementLogo,'OrganizationLogoService::fromCurrentConnection()')) {
+ throw new RuntimeException('M01/M09 owned operator and logo security contracts regressed');
+}
 echo "Architecture checks passed\n";

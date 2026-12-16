@@ -61,8 +61,8 @@ final class ManageBookingsController implements Controller
           }
           if ($action==='operator_role') {
            \checkCsrf();
-           require_once dirname(__DIR__, 2).'/services/operator-roles.php';
-           \changeReceptionOperatorRole($org,$_POST);
+           
+           \Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection()->change($org,$_POST);
            \flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
            \redirect(\route('manage-bookings',['org'=>$org]));
           }
@@ -181,8 +181,8 @@ final class ManageBookingsController implements Controller
          $discountLimit=$discountPolicy['max_percent'];
          $discountDirectLimit=$discountPolicy['direct_percent'];
          $pendingDiscountRequests=$approvalService->requests($org);
-         require_once dirname(__DIR__, 2).'/services/operator-roles.php';
-         $assignedOperators=\assignedReceptionOperators($org);
+         
+         $assignedOperators=\Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection()->assigned($org);
          $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(\db()));
          $manualReceipts=$receiptCorrections->history($org);
          $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(\db())))->pending($org);

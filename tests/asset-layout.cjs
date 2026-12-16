@@ -25,6 +25,10 @@ for(const kind of ['css','js']){
  for(const file of fs.readdirSync(dir))assert(file.endsWith('.'+kind),'wrong shared asset category '+file);
 }
 const managerAsync=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
+assert.match(managerAsync,/if\(busy\)\{event\.preventDefault\(\);return;\}/,'manager bookings duplicate submits cannot fall through to native reload');
+assert.match(managerAsync,/requestUrl\.searchParams\.get\('org'\)!==workspace\.dataset\.org/,'manager GET filters must be revalidated after FormData');
+assert.match(managerAsync,/attempted\.searchParams\.get\('route'\)==='manage-bookings'/,'invalid same-route tenant action must not navigate');
+
 assert.equal((managerAsync.match(/redirect:'error'/g)||[]).length,3,'manager local GET/POST/refresh must refuse HTTP redirects');
 const layout=read('src/views/layout.php');
 assert.match(layout,/assets\/modules\//);

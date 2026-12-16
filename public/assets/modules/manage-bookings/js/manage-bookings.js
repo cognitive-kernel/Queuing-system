@@ -123,6 +123,11 @@ function boot(){
     for(const [key,value] of data.entries()){
      if(typeof value==='string')requestUrl.searchParams.set(key,value);
     }
+    // Revalidate route and tenant after hidden GET fields have been added.
+    if(requestUrl.origin!==window.location.origin||
+       requestUrl.searchParams.get('route')!=='manage-bookings'||
+       requestUrl.searchParams.get('org')!==workspace.dataset.org)
+     throw new Error('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.');
     response=await fetch(requestUrl.toString(),{
      method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
      credentials:'same-origin',cache:'no-store',redirect:'error'
@@ -174,7 +179,18 @@ function boot(){
   const submitter=event.submitter||((lastSubmitter&&lastSubmitter.form===form)?lastSubmitter:null);
   lastSubmitter=null;
   if(event.defaultPrevented)return;
-  if(!urlForForm(form))return;
+  // Pending asynchronous requests may not fall through to native submission.
+  if(busy){event.preventDefault();return;}
+  if(!urlForForm(form)){
+   const raw=form.getAttribute('action')||window.location.href;
+   const attempted=new URL(raw,window.location.href);
+   if(attempted.origin===window.location.origin &&
+      attempted.searchParams.get('route')==='manage-bookings'){
+    event.preventDefault();
+    notify('فرم به مجموعه دیگری تعلق دارد.',true);
+   }
+   return;
+  }
   event.preventDefault();
   // Refuse unknown local mutations before any network request. They must
   // never fall back to a full-page submission or an unrelated parent panel.

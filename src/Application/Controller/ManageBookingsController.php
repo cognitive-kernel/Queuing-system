@@ -13,7 +13,7 @@ final class ManageBookingsController implements Controller
         $org = (int) ($_GET['org'] ?? 0);
         
          \requireManage($org);\findOrg($org);
-         if(($_SERVER['REQUEST_METHOD']??'GET')==='POST'){
+         if($request->method==='POST'){
           \rateLimit('manager-booking',60,600);
           $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
           if ($action==='refer_group') {

@@ -222,4 +222,17 @@ if(!str_contains($ownershipMigration,'capacity_reserved')
    ||!str_contains($resourceAvailability,'i.capacity_reserved=1')) {
     throw new RuntimeException('Each bank payment must own its hold before capacity can be released');
 }
+
+$pricingPolicy=file_get_contents($root.'/src/Application/Repository/BookingPricePolicyRepository.php');
+$subscriptionPeriodDomain=file_get_contents($root.'/src/Application/Domain/SubscriptionPeriod.php');
+$schedulingPolicyRepo=file_get_contents($root.'/src/Application/Repository/SchedulingPolicyRepository.php');
+if(!str_contains($pricingPolicy,'WHERE o.id=?')
+   ||!str_contains($pricingPolicy,"parent_mode")
+   ||!str_contains($subscriptionPeriodDomain,"'Asia/Tehran'")
+   ||!str_contains($subscriptionPeriodDomain,"['p.created_at','p.paid_at','r.recorded_at']")
+   ||!str_contains($schedulingPolicyRepo,'organization_id=?')
+   ||!str_contains($schedulingPolicyRepo,'FOR UPDATE')
+   ||!str_contains($schedulingPolicyRepo,'rollBack()')) {
+ throw new RuntimeException('M03/M19/M20 policies must keep tenancy, Tehran UTC boundaries, transaction safety');
+}
 echo "Architecture checks passed\n";

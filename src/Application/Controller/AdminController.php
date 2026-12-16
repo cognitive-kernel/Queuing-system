@@ -35,7 +35,7 @@ final class AdminController implements Controller
             require dirname(__DIR__, 2).'/views/partials/subscription-receipt.php';
             return;
           }
-          $subscriptionPeriod=subscriptionPeriod($_GET);
+          $subscriptionPeriod=\Queue\Domain\SubscriptionPeriod::fromInput($_GET);
           if($request->method==='GET' && in_array($_GET['export']??'',['subscriptions','subscription-refunds'],true)){rateLimit('subscription-export',10,600);exportSubscriptionPayments($_GET['export']==='subscription-refunds',$subscriptionPeriod);}
           if($request->method==='POST'){
            checkCsrf();

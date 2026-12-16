@@ -37,8 +37,7 @@ final class BookController implements Controller
         $socialLinks = $socialService->forOrganization($orgId);
         $socialPlatforms = $socialService->platforms();
 
-        require_once dirname(__DIR__, 2) . '/repositories/booking-price-policy.php';
-        $policy = \bookingPricePolicy($orgId);
+        $policy = (new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($orgId);
         foreach ($slots as &$slot) {
             try {
                 $slot['booking_price'] = \Queue\Domain\BookingPrice::calculate(

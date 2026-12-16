@@ -16,14 +16,13 @@ function timeOf(int $seconds): string {
 function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
-require_once dirname(__DIR__).'/repositories/scheduling-policy.php';
 require_once dirname(__DIR__).'/repositories/tariffs.php';
 require_once dirname(__DIR__).'/repositories/organization-breaks.php';
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date)) return [];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
-    $policy=schedulingPolicy($orgId);
-    [$earliest,$latest]=schedulingBounds($policy,$now);
+    $policy=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($orgId);
+    [$earliest,$latest]=\Queue\Repository\SchedulingPolicyRepository::bounds($policy,$now);
     if($date<$earliest->format('Y-m-d') || $date>$latest->format('Y-m-d')) return [];
     $gap=(int)$policy['gap_minutes']*60;
     $repository = new \Queue\Repository\ScheduleRepository(new \Queue\Infrastructure\Database(db()));

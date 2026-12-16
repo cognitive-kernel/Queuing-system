@@ -526,6 +526,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/ReceptionBookingListRepository.php",
+      "owner": "M09",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/ResourceAvailabilityRepository.php",
       "owner": "M04",
       "layer": "psr4-repository",
@@ -732,12 +738,6 @@
     {
       "path": "src/pages/manage.php",
       "owner": "M01",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/pages/reception.php",
-      "owner": "M09",
       "layer": "route-adapter",
       "state": "migration-review"
     },

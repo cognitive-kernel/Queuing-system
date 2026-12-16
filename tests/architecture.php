@@ -14,6 +14,14 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
+$receptionSource=file_get_contents($root.'/src/Application/Controller/ReceptionController.php');
+if(str_contains($receptionSource,'/pages/reception.php') || str_contains($receptionSource,'FROM bookings b')) {
+ throw new RuntimeException('Reception controller must not embed old route adapter or raw SQL');
+}
+$receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
+if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
+ throw new RuntimeException('Reception read repository must scope by tenant and requested date');
+}
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');
  $css=file_get_contents($path);

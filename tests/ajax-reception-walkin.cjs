@@ -5,7 +5,7 @@ const path=require('node:path');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const service=read('src/Application/Service/WalkInBookingService.php');
-const page=read('src/pages/reception.php');
+const page=read('src/Application/Controller/ReceptionController.php');
 const view=read('src/views/partials/reception-walkin.php');
 const layout=read('src/views/reception-operator.php');
 const js=read('public/assets/shared/js/partial-actions.js');

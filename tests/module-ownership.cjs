@@ -143,6 +143,21 @@ assert.match(authSource,/session_regenerate_id\(true\)/,'Authentication must reg
 assert.match(authSource,/unset\(\$_SESSION\['csrf'\]\)/,'Auth must rotate session CSRF');
 assert.match(authSource,/passwordFingerprint\(/,'Auth must create a login fingerprint');
 
+// Reception dispatch and read-side SQL are owned by M09; old page entry is gone.
+const receptionLegacy='src/pages/reception.php';
+assert.ok(!fs.existsSync(path.join(root,receptionLegacy)),'Reception page adapter must not return');
+assert.ok(!byPath.has(receptionLegacy),'Reception adapter must leave ownership inventory');
+const receptionControllerPath='src/Application/Controller/ReceptionController.php';
+const receptionRepoPath='src/Application/Repository/ReceptionBookingListRepository.php';
+assert.equal(byPath.get(receptionControllerPath)?.owner,'M09');
+assert.equal(byPath.get(receptionRepoPath)?.owner,'M09');
+const receptionController=fs.readFileSync(path.join(root,receptionControllerPath),'utf8');
+assert.doesNotMatch(receptionController,/\/pages\/reception\.php/,'Reception must not load a legacy page');
+assert.match(receptionController,/ReceptionBookingListRepository/,'Read queries belong to M09 repository');
+assert.match(receptionController,/checkCsrf\(\)/,'Reception mutations require CSRF');
+assert.match(receptionController,/requireReception\(\$org\)/,'Reception requires scoped operator role');
+assert.match(receptionController,/\$request->method === 'POST'/,'Reception method must come from request object');
+
 // Account and user management are now direct PSR-4 controllers (M02/M01).
 for(const [route,owner] of [['account','M02'],['users','M01']]){
  const legacy='src/pages/'+route+'.php';

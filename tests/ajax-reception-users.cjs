@@ -60,7 +60,7 @@ for(const doc of ['AGENTS.md','docs/UI_ASYNC_CONTRACT.fa.md','docs/PROJECT_REQUI
 const queueUi=read('src/views/partials/reception-operations.php');
 const queueBackend=read('src/Application/Repository/QueueTicketRepository.php');
 const queueService=read('src/Application/Service/ReceptionService.php');
-const receptionRouter=read('src/pages/reception.php');
+const receptionRouter=read('src/Application/Controller/ReceptionController.php');
 for(const action of ['mark_missed','requeue_missed']){
  assert.ok(queueUi.includes('value="reception_'+action+'"'),'queue UI action '+action);
  assert.ok(queueBackend.includes("'"+action+"'"),'backend queue transition '+action);

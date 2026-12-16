@@ -80,6 +80,7 @@ docker compose exec app php bin/create-superadmin.php
 
 - [الزامات کامل و معیار پذیرش](docs/PROJECT_REQUIREMENTS.fa.md)
 - [وضعیت توسعه و نواقص](docs/PROJECT_STATUS.fa.md)
+- [ممیزی ۲۱ ماژول، درصد پیشرفت، کارهای باز و اصلاحات بدون رفرش M06 (۱۶ دسامبر ۲۰۲۶)](docs/PROJECT_AUDIT_2026-12-16_M06-PARTIAL.fa.md)
 - [تاریخچه تغییرات](docs/CHANGELOG.fa.md)
 - [طراحی نمایشگر صف](docs/QUEUE_DISPLAY.fa.md)
 - [GitHub Actions](https://github.com/cognitive-kernel/Queuing-system/actions)

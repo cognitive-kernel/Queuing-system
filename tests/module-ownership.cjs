@@ -200,6 +200,20 @@ assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must 
 assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
 assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
 
+// M05 checkout now runs exclusively through direct ReserveController.
+const oldReservation='src/pages/reserve.php';
+assert.ok(!fs.existsSync(path.join(root,oldReservation)),'Legacy reservation page must stay removed');
+assert.ok(!byPath.has(oldReservation),'Legacy reservation must not be in ownership manifest');
+const reservationControllerPath='src/Application/Controller/ReserveController.php';
+assert.equal(byPath.get(reservationControllerPath)?.owner,'M05','Reservation controller belongs to M05');
+const reservationSource=fs.readFileSync(path.join(root,reservationControllerPath),'utf8');
+assert.doesNotMatch(reservationSource,/\/pages\/reserve\.php/,'Reservation cannot include legacy adapter');
+assert.match(reservationSource,/\$request->method!=='POST'/,'Reservation method must use request abstraction');
+assert.match(reservationSource,/partialRoute\(\)==='reserve'/,'Free reservations must preserve scoped partial API');
+assert.match(reservationSource,/PaymentHoldService/,'Paid reservation must retain server-side hold');
+assert.ok(reservationSource.indexOf("partialRoute()==='reserve' &&")<
+ reservationSource.indexOf('PaymentHoldService'),'Partial requests must not create paid holds');
+
 // M05 public booking form must be dispatched by the owned PSR-4 controller.
 const oldBookPage='src/pages/book.php';
 assert.ok(!fs.existsSync(path.join(root,oldBookPage)),'Removed book route adapter must not return');

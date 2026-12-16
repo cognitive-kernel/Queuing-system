@@ -130,6 +130,19 @@ assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager co
 assert.ok(bootstrap.includes('/services/manage-booking.php'),'M06 manager service must initialize before dispatch');
 assert.ok(bootstrap.includes('/repositories/managed-bookings.php'),'M06 repository must initialize before dispatch');
 
+// Login and registration now use the direct M02 controller, not an old page adapter.
+const legacyAuth='src/pages/auth.php';
+assert.ok(!fs.existsSync(path.join(root,legacyAuth)),'Auth page adapter must remain removed');
+assert.ok(!byPath.has(legacyAuth),'Removed auth page must leave ownership inventory');
+const authController='src/Application/Controller/AuthController.php';
+assert.equal(byPath.get(authController)?.owner,'M02','Auth controller must belong to identity module');
+const authSource=fs.readFileSync(path.join(root,authController),'utf8');
+assert.doesNotMatch(authSource,/\/pages\/auth\.php/,'Auth route must not use a page adapter');
+assert.match(authSource,/checkChallenge\(\)/,'CAPTCHA must protect login and registration');
+assert.match(authSource,/session_regenerate_id\(true\)/,'Authentication must regenerate session');
+assert.match(authSource,/unset\(\$_SESSION\['csrf'\]\)/,'Auth must rotate session CSRF');
+assert.match(authSource,/passwordFingerprint\(/,'Auth must create a login fingerprint');
+
 // Account and user management are now direct PSR-4 controllers (M02/M01).
 for(const [route,owner] of [['account','M02'],['users','M01']]){
  const legacy='src/pages/'+route+'.php';

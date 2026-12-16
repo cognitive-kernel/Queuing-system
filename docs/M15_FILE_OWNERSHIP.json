@@ -730,12 +730,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/pages/auth.php",
-      "owner": "M02",
-      "layer": "route-adapter",
-      "state": "migration-review"
-    },
-    {
       "path": "src/pages/manage.php",
       "owner": "M01",
       "layer": "route-adapter",

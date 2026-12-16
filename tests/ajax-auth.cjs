@@ -18,7 +18,7 @@ const view=read('src/views/auth.php');
 assert.match(view,/id="auth-workspace"/);
 assert.match(view,/data-ajax-region="identity-form"/);
 assert.match(view,/csrfField\(\)/);
-const controller=read('src/pages/auth.php');
+const controller=read('src/Application/Controller/AuthController.php');
 assert.match(controller,/checkChallenge\(\)/,'CAPTCHA remains mandatory');
 assert.match(controller,/session_regenerate_id\(true\)/,'session fixation protection remains');
 assert.match(controller,/unset\(\$_SESSION\['csrf'\]\)/,'new session rotates CSRF');

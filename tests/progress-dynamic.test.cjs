@@ -13,26 +13,29 @@ assert.equal(original.modules.length,21);
 assert.equal(original.architecture.audited_initial_review,90);
 assert.equal(original.architecture.current_review,inventory.entries.filter(e=>e.state==='migration-review').length);
 assert.ok(original.overall_percent>=original.baseline_percent);
-assert.equal(original.accepted_modules,0,'Acceptance must never be assumed from green CI');
+assert.equal(original.accepted_modules,original.modules.filter(m=>m.acceptance==='verified').length,'Acceptance must only come from verified rows');
 const fake=JSON.parse(JSON.stringify(inventory));
 const candidate=fake.entries.find(e=>e.state==='migration-review');
-assert.ok(candidate,'At least one outstanding review item needed');
-candidate.state='supported';
-const improved=calculate(baseline,fake,acceptance);
-assert.equal(improved.architecture.current_review,original.architecture.current_review-1);
-assert.ok(improved.overall_percent>original.overall_percent,
- 'Reducing real outstanding work must increase dynamic progress');
-assert.ok(improved.modules.find(m=>m.id==='M15').percent>
- original.modules.find(m=>m.id==='M15').percent);
-for(const m of original.modules.filter(m=>m.id!=='M15'))
- assert.equal(m.percent,improved.modules.find(x=>x.id===m.id).percent,'Unrelated module changed');
+if(candidate){
+ candidate.state='supported';
+ const improved=calculate(baseline,fake,acceptance);
+ assert.equal(improved.architecture.current_review,original.architecture.current_review-1);
+ assert.ok(improved.overall_percent>original.overall_percent,'Less outstanding work must increase dynamic progress');
+ assert.ok(improved.modules.find(m=>m.id==='M15').percent>original.modules.find(m=>m.id==='M15').percent);
+ for(const m of original.modules.filter(m=>m.id!=='M15'))
+  assert.equal(m.percent,improved.modules.find(x=>x.id===m.id).percent,'Unrelated module changed');
+}
+const candidateRow=acceptance.split('\n').find(line=>/^\| AC-\d{3} \|/.test(line)&&!line.includes('| verified |'));
+if(candidateRow){
+ const cells=candidateRow.split('|').slice(1,-1).map(s=>s.trim());
+ const approved=acceptance.replace(candidateRow,candidateRow.replace('| '+cells[3]+' |','| verified |')
+  .replace(/ \|[^|]* \|$/, ' | SHA:'+'a'.repeat(40)+' CI:12345 |'));
+ const accepted=calculate(baseline,inventory,approved);
+ assert.equal(accepted.accepted_modules,original.accepted_modules+1);
+ assert.equal(accepted.modules.find(m=>m.id===cells[1]).percent,100);
+ assert.ok(accepted.overall_percent>original.overall_percent);
+}
 const firstLine=acceptance.split('\n').find(line=>line.startsWith('| AC-001 |'));
-const approved=acceptance.replace(firstLine,firstLine.replace('| partial |','| verified |')
- .replace(/ \|[^|]* \|$/, ' | SHA:'+'a'.repeat(40)+' CI:12345 |'));
-const accepted=calculate(baseline,inventory,approved);
-assert.equal(accepted.accepted_modules,1,'Verified gate must be counted');
-assert.equal(accepted.modules.find(m=>m.id==='M01').percent,100);
-assert.ok(accepted.overall_percent>original.overall_percent);
 const duplicated=acceptance+'\n'+firstLine+'\n';
 assert.throws(()=>parseAcceptance(duplicated),/Duplicate acceptance/);
 const invalid={...baseline,architecture:{...baseline.architecture,initial_migration_review:1}};

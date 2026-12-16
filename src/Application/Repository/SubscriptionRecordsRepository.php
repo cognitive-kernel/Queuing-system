@@ -30,8 +30,17 @@ public function savePlan(array $input): void {
     $price=filter_var($input['price_irr']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000000000]]);
     $active=isset($input['active'])?1:0;
     if(!in_array($months,[1,3,6,12],true)||$price===false||($active&&$price===0))\abort(422,'پلن یا قیمت نامعتبر است.');
-    $this->database->query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months]);
-    \audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
+    $pdo=$this->database->connection();
+    $pdo->beginTransaction();
+    try {
+        $changed=$this->database->query('UPDATE subscription_plans SET price_irr=?,active=? WHERE months=?',[$price,$active,$months])->rowCount();
+        if($changed<1)\abort(404,'پلن یافت نشد یا تغییری نداشت.');
+        \audit('subscription.plan_updated',null,['months'=>$months,'price_irr'=>$price,'active'=>$active]);
+        $pdo->commit();
+    } catch(\Throwable $e) {
+        if($pdo->inTransaction())$pdo->rollBack();
+        throw $e;
+    }
 }
 
 public function revenue(array $period): array {

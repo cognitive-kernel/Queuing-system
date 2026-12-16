@@ -74,7 +74,7 @@ if(substr_count($adminSubscription,'data-calendar data-allow-past data-clearable
 }
 $managerBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
 if(str_contains($managerBooking,"??date(") ||
-   !str_contains($managerBooking,"new DateTimeZone('Asia/Tehran')")) {
+   !str_contains($managerBooking,"new \\DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Manager booking dates must follow Tehran');
 }
 // Resource selection is independent of the specialist and must be enforced at

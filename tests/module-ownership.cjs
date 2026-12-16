@@ -313,7 +313,7 @@ assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard 
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
 assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
-assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
+assert.match(dashboardSource,/PaymentHistoryRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer payment history must remain available through owned repository');
 
 // M05 checkout now runs exclusively through direct ReserveController.
 const oldReservation='src/pages/reserve.php';

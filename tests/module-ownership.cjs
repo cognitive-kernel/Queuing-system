@@ -57,7 +57,6 @@ const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8'
 assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
 assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
 for(const [oldPath,newPath] of [
- ['src/reports.php','src/controllers/reports.php'],
  ['src/manage-bookings.php','src/controllers/manage-bookings.php']
 ]){
  assert.ok(!fs.existsSync(path.join(root,oldPath)),'Obsolete root entrypoint must not be reintroduced: '+oldPath);

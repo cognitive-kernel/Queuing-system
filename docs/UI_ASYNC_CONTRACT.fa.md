@@ -1,5 +1,14 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## ۱۶ دسامبر ۲۰۲۶ — محدودسازی GET مدیریت به همان پنل و منع بازآفرینی غیرمرتبط
+
+**اصلاح اجرایی:** در `public/assets/shared/js/partial-actions.js`، لینک GET هم‌مسیر و فرم فیلتر GET مسیر `manage` دیگر `config.regions` سراسری (تمام پنل‌های مدیریت) را بازنویسی نمی‌کنند. تابع `getRegionsForGet(element)` پنل والد `data-ajax-region` را تشخیص می‌دهد، یکتایی و اعتبار نام آن را بررسی می‌کند و تنها **همان پنل** را با پاسخ JSON همان سازمان، پس از کنترل همه نواحی و قبل از تغییر DOM، جایگزین می‌کند. در صورت نامشخص/تکراری‌بودن پنل، لینک محلی خطا را بدون full reload نمایش می‌دهد؛ ناوبری صریح با `data-full-navigation="true"` مستثنا است. لینک به route دیگر از ابتدا ناوبری عادی است.
+
+**تست:** `tests/browser/manage-get-scoped.spec.cjs` با Playwright کلیک لینک GET و فیلتر GET را اجرا و یکسان‌ماندن document، عنصر خارج از workspace، پنل مشخصات سازمان، پنل جدول زمان‌بندی و سرآیند `X-Queue-Partial` را بررسی می‌کند. تست‌های Node `tests/ajax-manage.cjs` و `tests/partial-no-reload-contracts.cjs` نیز الزام را قفل می‌کنند. نباید ادعا شود تمامی کلیک‌های واقعی یا دستگاه موبایل تست شده‌اند؛ #33 همچنان باز است.
+
+**قواعد دائمی:** هر عملیات داخلی AJAX فقط بخش هدف و وابستگی‌های صریح مورد نیاز را تغییر دهد. برای GET مدیریت از نزدیک‌ترین region یکتا استفاده شود؛ برای POST از `actionRegions` تعریف‌شده استفاده شود. تغییر مسیر صریح، خروج، PSP، چاپ و دانلود می‌توانند صفحه را عوض کنند. CSS/JS مخصوص هر ماژول زیر `public/assets/modules/<module>/{css,js}` و مشترک زیر `public/assets/shared/{css,js}` باقی بماند.
+
+
 ## ۱۶ دسامبر ۲۰۲۶ — M15/M01/M06: انتقال یک‌باره دو بخش Legacy به مالک ماژول
 
 دو فایل `src/repositories/organization-validity.php` و `src/services/manage-booking.php` حذف و منطق آن‌ها در `OrganizationDirectoryRepository` و `ManageBookingsController` با `BookingMutationService` قرار گرفت. بررسی تاریخ اعتبار مجموعه بر مبنای تهران، superadmin، parent tenant، قفل سطر، audit، SQL پارامتری، transaction و rollback محفوظ است. ورود CLI نیز مستقیم به Repository ماژول متصل شد. کد UI و CSS دست‌نخورده، مسیر AJAX بدون reload حفظ شد؛ تست کامل تعاملات Issue #33 هنوز باز است. دارایی ماژول باید در `public/assets/modules/<module>/{css,js}` بماند و هر فایل مالک مشخص داشته باشد. بدون migration دیتابیس.

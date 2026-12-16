@@ -514,6 +514,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/CustomerAccountRepository.php",
+      "owner": "M02",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/DisplayRepository.php",
       "owner": "M13",
       "layer": "psr4-repository",
@@ -824,12 +830,6 @@
       "owner": "M03",
       "layer": "core-helper",
       "state": "supported"
-    },
-    {
-      "path": "src/repositories/accounts.php",
-      "owner": "M02",
-      "layer": "legacy-repository",
-      "state": "migration-review"
     },
     {
       "path": "src/repositories/administration.php",

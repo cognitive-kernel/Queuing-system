@@ -141,6 +141,10 @@ function initialize(config){
      ||event.button!==0||link.target||link.hasAttribute('download'))return;
   const url=routeUrl(link.getAttribute('href'));
   if(!url)return;
+  // Do not swallow intentional navigation to a different fragment: only
+  // same-route refresh links with an explicit region update may be handled.
+  const hash=url.hash;
+  if(hash && hash!==location.hash)return;
   event.preventDefault();
   navigate(url,'GET',null,config.regions);
  });

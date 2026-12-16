@@ -437,5 +437,18 @@ for(const p of ['src/Application/Controller/AdminController.php','src/repositori
 for(const p of ['src/core/schedule.php','src/Application/Controller/ManageController.php','src/services/organization-management.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SchedulingPolicyRepository/,'Scheduling must use M03 repository: '+p);
 
+
+for(const pathName of ['src/repositories/accounts.php']){
+ assert.ok(!fs.existsSync(path.join(root,pathName)),'M02 account legacy wrapper returned');
+ assert.ok(!byPath.has(pathName),'M02 account legacy inventory returned');
+}
+assert.equal(byPath.get('src/Application/Repository/CustomerAccountRepository.php')?.owner,'M02','Customer accounts repository must belong to M02');
+assert.equal(byPath.get('src/Application/Repository/CustomerAccountRepository.php')?.layer,'psr4-repository','Customer accounts must use PSR4 repository');
+for(const controller of ['AuthController','AccountController','ResetController']){
+ const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
+ assert.match(s,/CustomerAccountRepository/,'M02 route uses owned account repository: '+controller);
+ assert.doesNotMatch(s,/repositories\/accounts\.php/,'Old accounts wrapper must not be loaded in '+controller);
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

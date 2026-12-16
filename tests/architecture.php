@@ -235,4 +235,12 @@ if(!str_contains($pricingPolicy,'WHERE o.id=?')
    ||!str_contains($schedulingPolicyRepo,'rollBack()')) {
  throw new RuntimeException('M03/M19/M20 policies must keep tenancy, Tehran UTC boundaries, transaction safety');
 }
+
+$customerAccountRepo=file_get_contents($root.'/src/Application/Repository/CustomerAccountRepository.php');
+if(!str_contains($customerAccountRepo,'WHERE username=? OR phone=?')
+ ||!str_contains($customerAccountRepo,'AND is_superadmin=0')
+ ||!str_contains($customerAccountRepo,'NOT EXISTS (SELECT 1 FROM organization_users')
+ ||!str_contains($customerAccountRepo,'password_hash=?')
+ ||!str_contains($customerAccountRepo,'recovery_expires_at>UTC_TIMESTAMP()'))
+ throw new RuntimeException('M02 customer account identity, isolation and guarded password mutations regressed');
 echo "Architecture checks passed\n";

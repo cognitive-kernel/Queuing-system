@@ -49,11 +49,7 @@ function challengeField(): string { return '<span class="captcha"></span>'; }
 function esc(string|int|null $value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-function db(): object {
-    return new class {
-        public function lastInsertId(): string { return '42'; }
-    };
-}
+require __DIR__.'/support-account-pdo.php';
 function query(string $sql, array $params = []): object {
     $GLOBALS['auth_events'][] = str_starts_with($sql, 'INSERT') ? 'sql:insert' : 'sql:read';
     return new class($sql) {

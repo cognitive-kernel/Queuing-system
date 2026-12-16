@@ -38,4 +38,11 @@ for(const route of ['account','manage','reports']){
 assert.match(read('public/index.php'),/'manage','account','dashboard','book','reset','reception'/);
 for(const route of ['manage','account','dashboard','book','reception'])
  assert.ok(read('src/views/layout.php').includes("'"+route+"'"),'partial script route enabled in layout: '+route);
+
+const accountsRepo=read('src/Application/Repository/CustomerAccountRepository.php');
+for(const term of ['byLogin','passwordHash','resetCustomerPassword','replacePassword','recoveryValid'])
+ assert.ok(accountsRepo.includes('function '+term+'('),'M02 repository missing '+term);
+for(const name of ['AuthController','AccountController','ResetController'])
+ assert.match(read('src/Application/Controller/'+name+'.php'),/CustomerAccountRepository/,'M02 '+name+' still uses a global helper');
+
 console.log('Account CSRF validation, token rotation and no-reload route verified');

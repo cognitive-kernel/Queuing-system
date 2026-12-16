@@ -9,16 +9,16 @@ final class AccountController implements Controller
 {
     public function render(Request $request, string &$title): void
     {
-        require_once dirname(__DIR__, 2) . '/repositories/accounts.php';
         $u = \requireUser();
         $title = 'امنیت حساب';
 
         if ($request->method === 'POST') {
             \checkCsrf();
             \rateLimit('password-change', 5, 900, (string) $u['id']);
+            $accountRepository = \Queue\Repository\CustomerAccountRepository::fromCurrentConnection();
             $old = (string) ($_POST['old'] ?? '');
             $new = (string) ($_POST['new'] ?? '');
-            $hash = \accountPasswordHash((int) $u['id']);
+            $hash = $accountRepository->passwordHash((int) $u['id']);
             if (!password_verify($old, $hash)) {
                 \abort(403, 'رمز فعلی صحیح نیست.');
             }
@@ -27,7 +27,7 @@ final class AccountController implements Controller
                 \abort(422, 'رمز جدید باید ۱۲ تا ۷۲ بایت باشد و با تکرار آن یکسان باشد.');
             }
             $next = password_hash($new, PASSWORD_DEFAULT);
-            if (!\replaceAccountPassword((int) $u['id'], $hash, $next)) {
+            if (!$accountRepository->replacePassword((int) $u['id'], $hash, $next)) {
                 \abort(409, 'حساب تغییر کرده است؛ دوباره وارد شوید.');
             }
             session_regenerate_id(true);

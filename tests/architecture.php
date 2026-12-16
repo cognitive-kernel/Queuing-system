@@ -326,7 +326,7 @@ if(!str_contains($discountPolicy,'requireManage($org)')
  throw new RuntimeException('M09 owned reception discount policy guard regressed');
 }
 $childPolicyService=file_get_contents($root.'/src/Application/Service/ChildIntegrationPolicyService.php');
-$orgManagement=file_get_contents($root.'/src/services/organization-management.php');
+$orgManagement=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
 if(!str_contains($childPolicyService,'requireManage($org)')
  || !str_contains($childPolicyService,'IntegrationPolicyRepository')
  || !str_contains($childPolicyService,'FOR UPDATE')
@@ -364,7 +364,7 @@ if(!str_contains($ownedServiceTypes,'requireManage($org)')
 $ownedOperator=file_get_contents($root.'/src/Application/Service/ReceptionOperatorRoleService.php');
 $ownedLogo=file_get_contents($root.'/src/Application/Service/OrganizationLogoService.php');
 $operatorController=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
-$orgManagementLogo=file_get_contents($root.'/src/services/organization-management.php');
+$orgManagementLogo=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
 if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($ownedOperator,'organization_id=? AND user_id=? AND role=?')
  || !str_contains($ownedOperator,'FOR UPDATE')
@@ -468,5 +468,24 @@ if(!str_contains($m02Identity,'organization_users')
  || !str_contains($m02Bridge,'OtpService')
  || str_contains(file_get_contents($root.'/src/bootstrap.php'),'/services/otp.php')) {
  throw new RuntimeException('M02 identity/OTP module ownership or security guard regressed');
+}
+$m01Site=file_get_contents($root.'/src/Application/Service/SiteAdministrationService.php');
+$m01Integration=file_get_contents($root.'/src/Application/Service/IntegrationSettingsService.php');
+$m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
+$m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
+$m01ManageController=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+if(!str_contains($m01Site,'superadmin()')
+ || !str_contains($m01Site,'beginTransaction')
+ || !str_contains($m01Site,'rollBack')
+ || !str_contains($m01Integration,'requireManage($org)')
+ || !str_contains($m01Integration,'parent_sms_policy')
+ || !str_contains($m01Integration,'IntegrationSecret::encrypt')
+ || !str_contains($m01Org,'requireManage($org)')
+ || !str_contains($m01Org,'IntegrationSettingsService')
+ || !str_contains($m01AdminController,'SiteAdministrationService::fromCurrentConnection()')
+ || !str_contains($m01ManageController,'OrganizationManagementService::fromCurrentConnection()')
+ || str_contains($m01AdminController,'services/administration.php')
+ || str_contains($m01ManageController,'services/organization-management.php')) {
+ throw new RuntimeException('M01 scoped owned site/integration/organization management contract regressed');
 }
 echo "Architecture checks passed\n";

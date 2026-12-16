@@ -35,6 +35,14 @@ foreach (['admin','manage'] as $name) {
   throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
  }
 }
+$managerRecoverySource=file_get_contents($root.'/src/Application/Repository/ManagerRecoveryRepository.php');
+$managerRecoveryCli=file_get_contents($root.'/bin/reset-manager-password.php');
+if(!str_contains($managerRecoverySource,'organization_users WHERE user_id=users.id')
+ || !str_contains($managerRecoverySource,'must_change_password=1')
+ || !str_contains($managerRecoveryCli,'ManagerRecoveryRepository')
+ || str_contains($managerRecoveryCli,'/repositories/manager-recovery.php')) {
+ throw new RuntimeException('Manager recovery requires a scoped PSR-4 repository and the original CLI safety rules');
+}
 foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  $name=basename($path,'.css');
  $css=file_get_contents($path);

@@ -502,6 +502,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/ManagerRecoveryRepository.php",
+      "owner": "M06",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/PaymentIntentRepository.php",
       "owner": "M08",
       "layer": "psr4-repository",
@@ -803,12 +809,6 @@
     },
     {
       "path": "src/repositories/managed-bookings.php",
-      "owner": "M06",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/manager-recovery.php",
       "owner": "M06",
       "layer": "legacy-repository",
       "state": "migration-review"

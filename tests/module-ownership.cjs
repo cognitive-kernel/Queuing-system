@@ -339,7 +339,7 @@ assert.equal(byPath.get(bookController)?.owner,'M05','BookController must belong
 const bookSource=fs.readFileSync(path.join(root,bookController),'utf8');
 assert.match(bookSource,/implements Controller/);
 assert.doesNotMatch(bookSource,/\/pages\/book\.php/,'BookController must not delegate to old route adapter');
-assert.match(bookSource,/organizationAcceptsBookings\(/,'Booking must enforce tenant availability');
+assert.match(bookSource,/OrganizationDirectoryRepository::fromCurrentConnection\(\)->acceptsBookings\(/,'Booking must enforce tenant availability');
 assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
 assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
 assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');

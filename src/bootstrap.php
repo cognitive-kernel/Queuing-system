@@ -7,7 +7,6 @@ session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS'
 session_start();
 require __DIR__.'/core/init.php';
 require __DIR__.'/services/sms.php';
-require __DIR__.'/services/otp.php';
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');

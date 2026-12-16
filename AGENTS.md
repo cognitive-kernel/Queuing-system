@@ -1,3 +1,9 @@
+## M02 owned identity and one-time codes (2026-12-16)
+
+Do not restore `src/repositories/identity.php` or `src/services/otp.php`. `Queue\Repository\IdentityRepository` owns parametrized session, manager and unit-local reception role reads; `Queue\Service\OtpService` owns OTP delivery and verification. The existing `src/core/identity.php` API bridges these classes and must not embed SQL or duplicate security policy. OTP must be six random decimal digits with keyed HMAC, bound to mobile and purpose, sent only after dual IP/mobile throttle and expiring in 300 seconds with at most five tries; it must be single use and fail closed on provider exceptions. Run `php tests/owned-identity-otp-contracts.php` and `php tests/otp.php` before merge.
+
+Local clicks/forms/filters must update only validated `data-ajax-region` without reloading the document. Explicit navigation, logout, PSP, printing and file downloading are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click desktop/mobile acceptance remains issue #33, architecture legacy backlog #68 (7 files). No module is fully verified yet (0/21).
+
 ## M14 owned reporting repositories (2026-12-16)
 
 Do not restore `src/repositories/reports.php` or `src/repositories/manual-receipt-reports.php` or their bootstrap requires. `Queue\Repository\AppointmentReportsRepository` owns `scope`, `data` and `rows`; `ManualReceiptReportsRepository` owns `summary` and `rows` using the same scoped report policy. All downstream SMS/payment/report repositories must consume owned tenant scope, never global `reportScope`. Run the full MySQL `tests/manual-receipt-report.php`, architecture and ownership checks. Keep complete streaming CSV downloads, never paginate the exported data, and never conflate internally accepted receipt with verified bank transaction.

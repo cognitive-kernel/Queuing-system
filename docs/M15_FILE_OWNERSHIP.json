@@ -556,6 +556,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/IdentityRepository.php",
+      "owner": "M02",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/IntegrationPolicyRepository.php",
       "owner": "M01",
       "layer": "psr4-repository",
@@ -856,6 +862,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/OtpService.php",
+      "owner": "M02",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/PaymentCheckoutService.php",
       "owner": "M08",
       "layer": "psr4-service",
@@ -1066,12 +1078,6 @@
       "state": "supported"
     },
     {
-      "path": "src/repositories/identity.php",
-      "owner": "M02",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/security/captcha.php",
       "owner": "M16",
       "layer": "security-helper",
@@ -1092,12 +1098,6 @@
     {
       "path": "src/services/organization-management.php",
       "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/otp.php",
-      "owner": "M02",
       "layer": "legacy-service",
       "state": "migration-review"
     },

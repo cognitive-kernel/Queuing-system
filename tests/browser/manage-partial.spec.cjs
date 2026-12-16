@@ -437,3 +437,41 @@ test('manager bookings duplicate submit during pending POST does not replay muta
  await expect(page.locator('#state')).toHaveText('جدید');
  expect(await page.evaluate(()=>document===window.savedDocument&&document.getElementById('unrelated')===window.savedOther)).toBe(true);
 });
+
+test('manager scoped booking update preserves viewport and unrelated DOM after height reduction',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const screen=(height,label)=>'<div id="manager-workspace" data-org="2">'+
+  '<section data-ajax-region="reception" style="height:'+height+'px">'+
+  '<form method="get" action="/?route=manage-bookings&org=2">'+
+  '<input type="hidden" name="route" value="manage-bookings">'+
+  '<input type="hidden" name="org" value="2">'+
+  '<input name="reception_date" value="2026-12-16">'+
+  '<button type="submit">فیلتر پذیرش</button></form>'+
+  '<p id="reception-state">'+label+'</p></section></div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body style="margin:0">'+
+  '<div style="height:1400px">بالا</div><aside id="unrelated">ثابت</aside>'+
+  screen(1000,'قبلی')+'<div style="height:1500px">پایین</div></body></html>');
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>{
+  window.savedDocument=document;
+  window.savedUnrelated=document.getElementById('unrelated');
+  window.scrollTo(0,1250);
+ });
+ const before=await page.evaluate(()=>window.scrollY);
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:screen(200,'جدید')
+  })});
+ });
+ await page.getByRole('button',{name:'فیلتر پذیرش'}).click();
+ await expect(page.locator('#reception-state')).toHaveText('جدید');
+ const actual=await page.evaluate(()=>({
+  y:window.scrollY,documentSame:document===window.savedDocument,
+  unrelatedSame:document.getElementById('unrelated')===window.savedUnrelated
+ }));
+ expect(actual.y).toBe(before);
+ expect(actual.documentSame).toBe(true);
+ expect(actual.unrelatedSame).toBe(true);
+});

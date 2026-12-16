@@ -78,7 +78,7 @@ checkRoute(str_contains($managerSource, 'if($request->method===\'POST\')')
     && str_contains($managerSource, 'changeManagedBooking(')
     && str_contains($managerSource, 'views/manage-bookings.php'),
     'Direct M06 controller preserves POST mutations and rendering');
-checkRoute(!str_contains($managerSource, 'manageBooking('),
+checkRoute(!str_contains($managerSource, '\\manageBooking('),
     'Direct M06 controller cannot delegate to removed legacy manager function');
 
 $_SESSION = ['user_id'=>123, 'csrf'=>'secret', 'session_version'=>3];

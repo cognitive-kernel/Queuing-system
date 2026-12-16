@@ -676,12 +676,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/controllers/reports.php",
-      "owner": "M14",
-      "layer": "legacy-controller",
-      "state": "migration-review"
-    },
-    {
       "path": "src/core/audit.php",
       "owner": "M16",
       "layer": "core-helper",

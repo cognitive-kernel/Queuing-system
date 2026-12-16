@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 // M15 M05 customer cancellation contract, isolated from production database.
 require dirname(__DIR__) . '/src/autoload.php';
-require_once dirname(__DIR__) . '/src/services/customer-cancellation.php';
 
 $GLOBALS['cancel_events'] = [];
 function abort(int $status, string $message): never {

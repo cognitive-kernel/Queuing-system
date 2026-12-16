@@ -11,12 +11,23 @@ use Queue\Repository\BookingRepository;
 
 final class BookingMutationService
 {
+    public static function fromCurrentConnection(): self
+    {
+        $database = new Database(\db());
+        return new self($database, new BookingRepository($database), \availableSlots(...), \audit(...));
+    }
+
     public function __construct(
         private readonly Database $database,
         private readonly BookingRepository $repository,
         private readonly Closure $availability,
         private readonly Closure $audit
     ) {
+    }
+
+    public function cancelCustomerBooking(int $id, int $customerId): void
+    {
+        $this->change(0, $id, 'cancel', customer: $customerId);
     }
 
     public function change(int $org, int $id, string $action, string $date = '', string $time = '', ?int $customer = null): void

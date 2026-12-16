@@ -43,14 +43,13 @@ try{
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'original absence case preserved after deletion');
     // A customer cancellation invalidates stale notifications without
     // erasing the persisted absence case or inventing a bank refund.
-    require_once dirname(__DIR__).'/src/services/customer-cancellation.php';
     $repository->enqueueNotification($booking,'reassigned',$date,'09:00');
     alertAssert((bool)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn(),'reassignment message is pending before cancellation');
     $reassignment=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
     $warning=(int)query("SELECT id FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence' ORDER BY id DESC LIMIT 1",[$booking])->fetchColumn();
     // Restore a queued, unsent alert for cancellation-path regression testing.
     query("UPDATE booking_sms_outbox SET superseded_at=NULL,status='pending' WHERE id=?",[$warning]);
-    cancelCustomerBooking($booking,$user);
+    \Queue\Service\BookingMutationService::fromCurrentConnection()->cancelCustomerBooking($booking,$user);
     alertAssert((bool)query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$reassignment])->fetchColumn(),'cancellation supersedes reassignment message');
     alertAssert((bool)query('SELECT superseded_at FROM booking_sms_outbox WHERE id=?',[$warning])->fetchColumn(),'cancellation supersedes absence message');
     alertAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot])->fetchColumn()===0,'cancellation releases slot capacity');

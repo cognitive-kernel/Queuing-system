@@ -54,7 +54,8 @@ assert.equal(php('reserve','dashboard-workspace','POST'),null);
 const free=read('src/Application/Controller/ReserveController.php');
 assert.ok(free.indexOf("partialRoute()==='reserve' &&") < free.indexOf('PaymentHoldService'),
  'a paid booking cannot start a payment hold on an AJAX request');
-assert.ok(free.indexOf('createBooking(')<free.indexOf("'reference'=>$ref"),
+const createAt=free.indexOf('BookingService::fromCurrentConnection()->create($bookingRequest)');
+assert.ok(createAt>=0 && createAt<free.indexOf("'reference'=>$ref"),
  'only a committed booking returns a reference');
 assert.match(free,/policy\['mode'\]!=='free' && !\$freeService/,
  'server revalidates the pricing policy and free selection');

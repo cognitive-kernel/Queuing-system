@@ -186,3 +186,6 @@ Use namespaced BookingPricePolicyRepository, SchedulingPolicyRepository and Subs
 
 ## M02 customer accounts and AJAX fragment navigation (2026-12-16)
 Customer identity persistence belongs to PSR-4 CustomerAccountRepository, never legacy src/repositories/accounts.php. All login/signup/account/recovery mutations use parameterized SQL, customer-only password reset, CAS password changes, audited controller auth, rotated session and CSRF. Local actions must not reload the document; preserve native hash anchors and cross-route/PSP/CSV/print/logout navigations. Modular CSS/JS in public/assets/modules/<module>/css and js; shared assets only in public/assets/shared/css and js. Keep contract tests and full CI green before any merge.
+
+## M01/M14 directory and dashboard migration (2026-12-16)
+Use owned PSR-4 DirectoryRepository and SystemDashboardRepository. Never reintroduce src/repositories/directory.php or dashboard.php. Public organization list checks own and parent validity, directory user toggle must invalidate sessions and exclude superadmin, system metrics require superadmin and Tehran-local date. Run directory-dashboard-repository-contracts.php and all previous CI checks before merge. All in-page actions must update only their scoped AJAX regions, never reload whole document; modular CSS/JS belongs under public/assets/modules/<module>/{css,js}.

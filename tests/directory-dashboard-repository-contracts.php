@@ -44,5 +44,5 @@ $GLOBALS['allowSystem']=true;
 $stats=$metrics->systemDashboardMetrics();
 mustDirectory($stats===['organizations'=>7,'users'=>7,'appointments'=>7,'nominal'=>'7'],'metrics types');
 mustDirectory(count($pdo->calls)===4,'exactly four scalar metrics');
-mustDirectory($pdo->calls[2]['params']===[date('Y-m-d')]&&$pdo->calls[3]['params']===[date('Y-m-d')],'Tehran date parameter');
+mustDirectory($pdo->calls[2]['params']===[(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')]&&$pdo->calls[3]['params']===[(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d')],'Tehran date parameter');
 echo "M01/M14 directory and dashboard prepared queries, role and offset guards passed\n";

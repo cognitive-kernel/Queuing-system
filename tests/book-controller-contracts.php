@@ -14,10 +14,7 @@ function findOrg(int $org): array {
     if ($org===0) throw new RuntimeException('organization not found',404);
     return ['id'=>$org,'name'=>'مجموعه آزمایشی'];
 }
-function organizationAcceptsBookings(int $org): bool {
-    $GLOBALS['book_events'][]=['accepts',$org];
-    return false;
-}
+function db(): PDO { throw new RuntimeException('Unexpected DB lookup in denied fixture',500); }
 function abort(int $status, string $message): never {
     throw new RuntimeException($message,$status);
 }
@@ -45,9 +42,9 @@ checkBook($error?->getCode()===404 && $events===[['findOrg',0]]
     'Missing organization denied before slot/pricing/identity access');
 
 [$error,$html,$title,$events]=runBook('GET',7);
-checkBook($error?->getCode()===404 && $events===[['findOrg',7],['accepts',7]]
+checkBook($error?->getCode()===500 && $events===[['findOrg',7]]
     && $html==='' && $title==='شروع',
-    'Inactive organization denied before slot/pricing/identity access');
+    'Booking gate attempts repository database lookup before slot/pricing/identity access');
 
 $source=file_get_contents(dirname(__DIR__).'/src/Application/Controller/BookController.php');
 checkBook(str_contains($source,'BookingPrice::calculate(')

@@ -1,3 +1,11 @@
+## M15/M03/M21 calendar and referral policies: owned repositories and AJAX (2026-12-16)
+
+`src/Application/Repository/ScheduleRulesRepository.php` owns organization-scoped weekday rules and dated overrides. `src/Application/Repository/ReferralPoliciesRepository.php` and `src/Application/Service/ReferralPolicyService.php` own referral reads, role validation and writes. Do not restore legacy `src/repositories/{schedule-rules,referral-policies}.php` or `src/services/referral-policies.php`. Preserve organization `FOR UPDATE` locking, overlap rejection, checked tenant existence, bound parameters, auditing, transaction rollback, and closed-date NULL slot fields. Validate referral flags as exactly '0'/'1' after `requireManage`. Run `php tests/calendar-referral-repository-contracts.php` in CI.
+
+Mandatory AJAX: local form submission, scheduling policy edits, calendar rules, referral changes, filters and buttons must replace only the dependent `data-ajax-region` panels via `public/assets/modules/manage/js/manage.js` and shared `public/assets/shared/js/partial-actions.js`. Never perform a full page reload for local interactions; legitimate navigation, logout, downloads and external PSP are exceptions. Keep each module's CSS and JS at `public/assets/modules/<module>/{css,js}` and shared foundation only in `public/assets/shared/{css,js}`. Issue #33 stays open until browser/tenant/financial acceptance passes.
+
+Engineering estimate 48.25%, M15 50.22%, 62 migration-review pending; none of 21 modules have final acceptance. Never describe these planning scores as release readiness.
+
 ## M15/M01 owned social links, tenant guards and AJAX panels (2026-12-16)
 
 Both public booking and tenant management MUST use `Queue\Service\SocialLinksService` + `Queue\Repository\SocialLinksRepository`, never recreate legacy `src/services/social-links.php` or `src/repositories/social-links.php`. Preserve the 12 approved social platforms, server-side HTTPS/domain validation, administrator role guard, tenant-scoped parameterized reads, row-locked transactional replace, audit and rollback. `tests/social-links-contracts.php` must run in PHP CI.

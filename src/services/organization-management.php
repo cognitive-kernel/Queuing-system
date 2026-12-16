@@ -20,7 +20,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
     saveSmsTemplates($org,$values);return 'قالب پیامک ذخیره شد.';
    }elseif($action==='public_profile'){
     $values=$input['public_profile']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
-    saveOrganizationProfile($org,$values);return 'مشخصات عمومی ذخیره شد.';
+    \Queue\Service\OrganizationProfileService::fromCurrentConnection()->save($org,$values);return 'مشخصات عمومی ذخیره شد.';
    }elseif($action==='social_links'){
     $values=$input['social']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
     (new \Queue\Service\SocialLinksService(

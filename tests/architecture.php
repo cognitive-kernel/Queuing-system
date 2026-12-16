@@ -35,6 +35,15 @@ foreach (['admin','manage'] as $name) {
   throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
  }
 }
+$publicProfileRepo=file_get_contents($root.'/src/Application/Repository/OrganizationProfileRepository.php');
+$publicProfileSvc=file_get_contents($root.'/src/Application/Service/OrganizationProfileService.php');
+if(!str_contains($publicProfileRepo,'WHERE organization_id=?')
+ || !str_contains($publicProfileRepo,'FOR UPDATE')
+ || !str_contains($publicProfileSvc,'requireManage($org)')
+ || !str_contains($publicProfileSvc,'mb_check_encoding')) {
+ throw new RuntimeException('M01 public profile must validate UTF-8 and preserve tenant transaction and role guard');
+}
+
 $scheduleRepoSource=file_get_contents($root.'/src/Application/Repository/ScheduleRulesRepository.php');
 $referralRepoSource=file_get_contents($root.'/src/Application/Repository/ReferralPoliciesRepository.php');
 $referralServiceSource=file_get_contents($root.'/src/Application/Service/ReferralPolicyService.php');

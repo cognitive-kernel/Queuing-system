@@ -314,3 +314,42 @@ test('explicit same-route GET form uses native navigation instead of partial JSO
  expect(native).toBe(1);
  expect(page.url()).toContain('pane=native-form');
 });
+
+test('scoped AJAX update preserves scroll position and unrelated DOM',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reports&org=2'));
+ const markup='<html lang="fa" dir="rtl"><body style="margin:0">'+
+  '<div style="height:1400px" id="above">بالا</div><aside id="unrelated">ثابت</aside>'+
+  '<div id="reports-workspace" data-org="2">'+
+  '<section data-ajax-region="report-filter"><form method="get" action="/?route=reports&org=2">'+
+  '<button type="submit">به‌روزرسانی</button></form></section>'+
+  '<section data-ajax-region="report-results" style="height:1000px">قبل</section></div>'+
+  '<div style="height:1400px">پایین</div></body></html>';
+ await page.setContent(markup);
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.evaluate(()=>{
+  window.queuePartialActions({root:'reports-workspace',route:'reports',regions:['report-filter','report-results']});
+  window.scrollTo(0,1250);
+  window.initialDocument=document;
+  window.initialUnrelated=document.getElementById('unrelated');
+ });
+ const before=await page.evaluate(()=>window.scrollY);
+ await page.route('**/*',route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='reports')return route.continue();
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:'<div id="reports-workspace" data-org="2">'+
+    '<section data-ajax-region="report-filter"><form method="get" action="/?route=reports&org=2">'+
+    '<button type="submit">به‌روزرسانی</button></form></section>'+
+    '<section data-ajax-region="report-results" style="height:200px">بعد</section></div>'
+  })});
+ });
+ await page.getByRole('button',{name:'به‌روزرسانی'}).click();
+ await expect(page.locator('[data-ajax-region="report-results"]')).toHaveText('بعد');
+ const after=await page.evaluate(()=>({
+  y:window.scrollY,documentSame:document===window.initialDocument,
+  unrelatedSame:document.getElementById('unrelated')===window.initialUnrelated
+ }));
+ expect(after.documentSame).toBe(true);
+ expect(after.unrelatedSame).toBe(true);
+ expect(after.y).toBe(before);
+});

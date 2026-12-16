@@ -96,7 +96,9 @@
       throw new Error('فرم جدید یکتا و معتبر نیست؛ صفحه بازیابی را باز کنید.');
      // Validate the entire response and clone the replacement before changing live DOM.
      const replacement=document.importNode(freshForms[0],true);
+     const scrollX=window.scrollX,scrollY=window.scrollY;
      currentForms[0].replaceWith(replacement);
+     window.scrollTo(scrollX,scrollY);
      window.queueEnhance?.(root);
      initializeCaptcha();
      root.querySelector('[data-ajax-region="identity-form"]')?.focus?.({preventScroll:true});

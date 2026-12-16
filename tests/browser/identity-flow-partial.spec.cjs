@@ -128,3 +128,27 @@ test('recovery rejects duplicate identity forms without reload or partial DOM mu
   document.getElementById('outside')===window.other &&
   document.querySelector('[data-ajax-region="identity-form"]')===window.form)).toBe(true);
 });
+
+test('recovery SMS replaces only its local form and maintains scroll despite a shorter result',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=reset'));
+ const frame=(height,step)=>screen('reset',step).replace('data-ajax-region="identity-form" tabindex="-1"','data-ajax-region="identity-form" tabindex="-1" style="height:'+height+'px"');
+ await page.setContent('<html lang="fa" dir="rtl"><body style="margin:0"><div style="height:1250px">بالا</div><aside id="outside">بخش ثابت</aside>'+frame(1000,'send')+'<div style="height:1600px">پایین</div></body></html>');
+ await page.addScriptTag({url:server+'/assets/modules/identity/js/identity.js'});
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('outside');window.scrollTo(0,1200)});
+ const before=await page.evaluate(()=>window.scrollY);
+ const requests=[];
+ await page.route('**/*',route=>{
+  const u=new URL(route.request().url()),req=route.request();
+  if(u.searchParams.get('route')!=='reset')return route.continue();
+  requests.push({method:req.method(),navigation:req.isNavigationRequest()});
+  const data=req.method()==='POST'?{redirect:'/?route=reset'}:{html:frame(200,'code'),notice:'کد ارسال شد.'};
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+ });
+ await page.getByRole('button',{name:'ارسال کد'}).click();
+ await expect(page.getByRole('button',{name:'تغییر رمز'})).toBeVisible();
+ const after=await page.evaluate(()=>({y:window.scrollY,doc:document===window.savedDocument,unrelated:document.getElementById('outside')===window.savedUnrelated}));
+ expect(after.y).toBe(before);
+ expect(after.doc&&after.unrelated).toBe(true);
+ expect(requests).toEqual([{method:'POST',navigation:false},{method:'GET',navigation:false}]);
+});

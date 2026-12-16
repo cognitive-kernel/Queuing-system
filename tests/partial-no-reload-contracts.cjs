@@ -18,6 +18,8 @@ assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'fr
 assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');
 assert.equal((booking.match(/redirect:'error'/g)||[]).length,2,'Free booking POST/GET must not follow 3xx (PSP, login or tenant redirect)');
 assert.match(booking,/uncertain=true;throw new Error/,'Unknown booking POST outcome must not retry automatically');
+const identity=read('public/assets/modules/identity/js/identity.js');
+assert.match(identity,/window\.scrollTo\(scrollX,scrollY\)/,'recovery SMS must preserve page position after scoped form replacement');
 const shared=read('public/assets/shared/js/partial-actions.js');
 new vm.Script(shared);
 assert.match(shared,/document\.importNode\(fresh,true\)/,'Only scoped server regions are installed');

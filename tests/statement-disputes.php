@@ -54,6 +54,12 @@ try {
         $receipts[$key]=(int)$pdo->lastInsertId();
     };
     $makeReceipt('manual','mine',30000,$users['manager']);
+    // Manually linked receipts require an independent accepted review.
+    // First exercise the pending state, then approve with a distinct reviewer.
+    $makeReceipt('rejected','mine',30000,$users['manager']);
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
+           VALUES(?,'rejected',?,'Evidence invalid','reject-proof')",
+        [$receipts['rejected'],$users['reviewer']]);
     $makeReceipt('wrong','mine',31000,$users['manager']);
     $makeReceipt('self','mine',30000,$users['reviewer']);
     $makeReceipt('foreign','other',30000,$users['manager']);
@@ -71,6 +77,17 @@ try {
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['wrong'],'Mismatch','file-1');}
     catch(RuntimeException $e){$badAmount=$e->getCode()===409;}
     disputeCheck($badAmount,'mismatched amount blocked');
+    $pending=false;
+    try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],'Pending must fail','pending-proof');}
+    catch(RuntimeException $e){$pending=$e->getCode()===409;}
+    disputeCheck($pending,'a pending receipt cannot bypass independent acceptance');
+    $rejected=false;
+    try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['rejected'],'Rejected must fail','rejected-proof');}
+    catch(RuntimeException $e){$rejected=$e->getCode()===409;}
+    disputeCheck($rejected,'a rejected receipt cannot be manually linked');
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
+           VALUES(?,'accepted',?,'Independent source reviewed','accepted-proof')",
+        [$receipts['manual'],$users['reviewer']]);
     $self=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['self'],'Self match','file-2');}
     catch(RuntimeException $e){$self=$e->getCode()===409;}
@@ -111,7 +128,10 @@ try {
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
     }
-    foreach($receipts as $id)query('DELETE FROM reception_receipts WHERE id=?',[$id]);
+    foreach($receipts as $id){
+        query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
+        query('DELETE FROM reception_receipts WHERE id=?',[$id]);
+    }
     foreach($bookings as $id){
         query('DELETE FROM booking_receptions WHERE booking_id=?',[$id]);
         query('DELETE FROM bookings WHERE id=?',[$id]);

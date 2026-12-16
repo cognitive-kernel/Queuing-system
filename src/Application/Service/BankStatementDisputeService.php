@@ -49,9 +49,11 @@ final class BankStatementDisputeService
                 [$lineId])->fetchColumn()!==false) \abort(409,'برای این تراکنش قبلاً تصمیم ثبت شده است.');
 
             if($decision==='manual_link'){
-                // A manual link is not automatic acceptance: independent
-                // documentary confirmation requires that the receipt is not
-                // corrected, rejected, or already assigned to any bank line.
+                // A human manual link is not bank API verification. However,
+                // the referenced receipt must already have an independent
+                // accepted internal review, not merely an unresolved/pending
+                // entry. Otherwise the dispute could bypass four-eyes review.
+                // Corrected, rejected or already-linked receipts remain blocked.
                 $receipt=$this->db->query(
                     "SELECT r.id,r.actor_id,r.method,r.account_id,r.amount_irr,
                             COALESCE(v.decision,'pending') review_decision
@@ -65,7 +67,7 @@ final class BankStatementDisputeService
                 if(!$receipt || (int)$receipt['account_id']!==(int)$line['account_id']
                    || !in_array($receipt['method'],['pos','transfer'],true)
                    || (int)$receipt['amount_irr']!==(int)$line['amount_irr']
-                   || $receipt['review_decision']==='rejected'
+                   || $receipt['review_decision']!=='accepted'
                    || (int)$receipt['actor_id']===(int)$manager['id']) {
                     \abort(409,'دریافت برای این مغایرت قابل پیوند نیست.');
                 }

@@ -31,8 +31,7 @@ final class DashboardController implements Controller
 
         \Queue\Service\CustomerTopUpPresentationService::attach($rows);
 
-        require_once dirname(__DIR__, 2) . '/repositories/payment-history.php';
-        $paymentHistory = \customerPaymentHistory((int) $u['id']);
+        $paymentHistory = \Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forCustomer((int) $u['id']);
         $managerPaymentView = false;
         require dirname(__DIR__, 2) . '/views/dashboard.php';
     }

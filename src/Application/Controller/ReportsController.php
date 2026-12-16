@@ -21,7 +21,7 @@ final class ReportsController implements Controller
 
         if (($_GET['format'] ?? '') === 'payments-csv') {
             \rateLimit('report-export', 20, 600);
-            \exportPayments(\paymentExportRows($org, $from, $to));
+            \exportPayments(\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($org, $from, $to));
         }
         if (($_GET['format'] ?? '') === 'manual-receipts-csv') {
             \rateLimit('report-export', 20, 600);
@@ -35,8 +35,8 @@ final class ReportsController implements Controller
         }
 
         $smsReport = \Queue\Repository\SmsReportsRepository::fromCurrentConnection()->forPeriod($org, $from, $to);
-        $paymentReport = \paymentReportData($org, $from, $to);
-        $paymentHistory = \managerPaymentHistory($org, $from, $to);
+        $paymentReport = \Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->summary($org, $from, $to);
+        $paymentHistory = \Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forManager($org, $from, $to);
         $manualReceiptReport = \manualReceiptReportSummary($org, $from, $to);
         $managerPaymentView = true;
         require dirname(__DIR__, 2) . '/views/reports.php';

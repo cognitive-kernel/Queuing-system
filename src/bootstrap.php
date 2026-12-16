@@ -7,8 +7,6 @@ session_set_cookie_params(['secure'=>!empty($_SERVER['HTTPS'])&&$_SERVER['HTTPS'
 session_start();
 require __DIR__.'/core/init.php';
 require __DIR__.'/repositories/reports.php';
-require __DIR__.'/repositories/payment-reports.php';
-require __DIR__.'/repositories/payment-history.php';
 require __DIR__.'/repositories/manual-receipt-reports.php';
 require __DIR__.'/services/report-export.php';
 require __DIR__.'/services/manage-booking.php';

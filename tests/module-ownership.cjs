@@ -151,7 +151,7 @@ assert.match(adminDirect,/exportSubscriptionPayments\(/,'Admin protected CSV exp
 assert.match(adminDirect,/recordSubscriptionRefund\(/,'Admin refund flow remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
-assert.match(manageDirect,/displayProviderAssignments\(\$org\)/,'Queue display assignments remain visible');
+assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
 assert.ok(!fs.existsSync(path.join(root,'src/repositories/manager-recovery.php')),'Legacy password recovery query must stay removed');
@@ -313,7 +313,7 @@ assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard 
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
 assert.match(dashboardSource,/customerQueuePositions\(/,'Customer queue state must remain available');
-assert.match(dashboardSource,/customerPaymentHistory\(/,'Customer payment history must remain available');
+assert.match(dashboardSource,/PaymentHistoryRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer payment history must remain available through owned repository');
 
 // M05 checkout now runs exclusively through direct ReserveController.
 const oldReservation='src/pages/reserve.php';
@@ -489,6 +489,28 @@ for(const [file,re,old] of [
  const contents=fs.readFileSync(path.join(root,file),'utf8');
  assert.match(contents,re,'Missing PSR-4 delegation: '+file);
  assert.ok(!contents.includes(old),'Legacy global helper referenced: '+file+' / '+old);
+}
+
+
+// 2026-12-16: M01/M10/M13/M14 owned directory, finance and queue display reads.
+for(const legacy of ["src/repositories/organization.php","src/repositories/payment-reports.php","src/repositories/payment-history.php","src/repositories/queue-displays.php"]){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy repository restored: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed repository remains in inventory: '+legacy);
+}
+for(const [file,owner,layer] of [["src/Application/Repository/OrganizationDirectoryRepository.php","M01","psr4-repository"],["src/Application/Repository/PaymentReportsRepository.php","M14","psr4-repository"],["src/Application/Repository/PaymentHistoryRepository.php","M10","psr4-repository"],["src/Application/Repository/QueueDisplaysRepository.php","M13","psr4-repository"]]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership for '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer for '+file);
+}
+for(const [file,expected] of [
+ ['src/Application/Controller/ManageController.php','OrganizationDirectoryRepository'],
+ ['src/Application/Controller/ManageController.php','QueueDisplaysRepository'],
+ ['src/Application/Controller/AdminController.php','OrganizationDirectoryRepository'],
+ ['src/Application/Controller/ReportsController.php','PaymentReportsRepository'],
+ ['src/Application/Controller/ReportsController.php','PaymentHistoryRepository'],
+ ['src/Application/Controller/DashboardController.php','PaymentHistoryRepository'],
+ ['src/services/organization-management.php','OrganizationDirectoryRepository']
+]){
+ assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(expected),'Controller/service must use owned repository: '+file);
 }
 
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;

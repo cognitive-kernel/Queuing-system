@@ -15,7 +15,8 @@ final class AuthController implements Controller
             \redirect(\route('dashboard'));
         }
 
-        $register = $request->route === 'register';
+        $page = $request->route;
+        $register = $page === 'register';
         $title = $register ? 'ثبت‌نام' : 'ورود';
 
         if ($request->method === 'POST') {

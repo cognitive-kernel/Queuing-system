@@ -31,6 +31,8 @@ assert.match(shared,/next\.dataset\.org!==root\.dataset\.org/,'Never update wron
 assert.match(shared,/redirect:'error'/,'Never follow cross-route redirects automatically');
 assert.match(shared,/hash!==location\.hash/,'Intentional anchor navigation must work');
 assert.match(shared,/config\.actionRegions\?\.\[mutation\]/,'Unknown management POST must not cause full-page fallback');
+assert.match(shared,/suppliedRoute=data\.get\('route'\),suppliedOrg=data\.get\('org'\)/,'POST hidden scope fields must be validated before fetch');
+assert.match(shared,/String\(suppliedOrg\)!==root\.dataset\.org/,'A forged POST tenant cannot trigger partial mutation');
 assert.match(shared,/getRegionsForGet\(link\)/,'Manager links must use nearest validated region');
 assert.match(shared,/getRegionsForGet\(form\)/,'Manager GET forms must use nearest validated region');
 assert.match(shared,/root\.querySelectorAll\('\[data-ajax-region="'\+region\+'"\]'\)\.length!==1/,'Manager GET target must be unique');

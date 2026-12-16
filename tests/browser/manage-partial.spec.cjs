@@ -475,3 +475,22 @@ test('manager scoped booking update preserves viewport and unrelated DOM after h
  expect(actual.documentSame).toBe(true);
  expect(actual.unrelatedSame).toBe(true);
 });
+
+test('manager booking POST rejects hidden cross-tenant fields without any fetch or page navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html><body><aside id="outside">ثابت</aside>'+ 
+  '<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+  '<form method="post" action="/?route=manage-bookings&org=2">'+
+  '<input name="org" value="3"><button name="action" value="reception_arrive">ثبت حضور نامعتبر</button></form>'+ 
+  '</section></div></body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedOther=document.getElementById('outside');});
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network mutation'});});
+ await page.getByRole('button',{name:'ثبت حضور نامعتبر'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('پارامتر مسیر یا مجموعه');
+ expect(requests).toBe(0);
+ expect(await page.evaluate(()=>document===window.savedDocument&&document.getElementById('outside')===window.savedOther)).toBe(true);
+ expect(page.url()).toContain('org=2');
+});

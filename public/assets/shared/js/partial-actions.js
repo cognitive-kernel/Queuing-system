@@ -246,6 +246,14 @@ function initialize(config){
    }
    event.preventDefault();
    submitter=null;
+   // A manipulated POST action or hidden tenant value must never bypass the
+   // current workspace context, even when the form's action URL was valid.
+   const suppliedRoute=data.get('route'),suppliedOrg=data.get('org');
+   if((suppliedRoute!==null&&String(suppliedRoute)!==config.route)||
+      (root.hasAttribute('data-org')&&suppliedOrg!==null&&String(suppliedOrg)!==root.dataset.org)){
+    announce('پارامتر مسیر یا مجموعه در فرم نامعتبر است؛ درخواست ارسال نشد.',true);
+    return;
+   }
    if(config.route==='reception'&&!url.searchParams.has('org'))
     url.searchParams.set('org',root.dataset.org);
    if(config.route==='reception'){

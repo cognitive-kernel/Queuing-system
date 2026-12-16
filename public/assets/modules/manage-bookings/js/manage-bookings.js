@@ -137,6 +137,12 @@ function boot(){
      credentials:'same-origin',cache:'no-store',redirect:'error'
     });
    }else{
+    // Reject a manipulated hidden route/tenant on POST as well as GET.
+    // URL-only validation is insufficient for a FormData mutation.
+    const suppliedRoute=data.get('route'),suppliedOrg=data.get('org');
+    if((suppliedRoute!==null&&String(suppliedRoute)!=='manage-bookings')||
+       (suppliedOrg!==null&&String(suppliedOrg)!==workspace.dataset.org))
+     throw new Error('پارامتر مسیر یا مجموعه در فرم نامعتبر است؛ درخواست ارسال نشد.');
     response=await fetch(target.toString(),{
      method:'POST',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
      body:data,credentials:'same-origin',cache:'no-store',redirect:'error'

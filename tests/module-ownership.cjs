@@ -406,9 +406,9 @@ for(const name of ['SmsTemplatesService','ReminderSettingsService']){
 }
 
 
-for(const path of ['src/repositories/booking-notifications.php']){
- assert.ok(!fs.existsSync(path.join(root,path)),'Removed M07 booking notification wrapper returned');
- assert.ok(!byPath.has(path),'Removed M07 booking notification wrapper still owned');
+for(const removedFile of ['src/repositories/booking-notifications.php']){
+ assert.ok(!fs.existsSync(path.join(root,removedFile)),'Removed M07 booking notification wrapper returned');
+ assert.ok(!byPath.has(removedFile),'Removed M07 booking notification wrapper still owned');
 }
 const notifyPath='src/Application/Repository/BookingNotificationsRepository.php';
 assert.equal(byPath.get(notifyPath)?.owner,'M07','Booking notification repository must belong to M07');

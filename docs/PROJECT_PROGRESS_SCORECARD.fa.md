@@ -42,7 +42,7 @@
 ## ۱۶ دسامبر ۲۰۲۶ — M14: CSV اختصاصی، سراسری و مقاوم به فرمول
 **انجام‌شده:** `src/services/report-export.php` حذف و با `src/Application/Service/ReportCsvExportService.php` مالک‌دار جایگزین شد. خروجی دانلود CSV نوبت، پرداخت و دریافت دستی از کنترلر گزارش به سرویس جدید متصل است. حفاظت برابر CSV/spreadsheet formula injection شامل `=`، `+`، `-`، `@`، whitespace/control prefix؛ escape استاندارد RFC، BOM UTF-8 و no-store، stream تمام ردیف‌های مجاز تا انتها. دانلود طبق استثنای مستند نیازمند جایگزینی AJAX region نیست.
 **تست:** `tests/owned-report-csv-contracts.php` محتوای فارسی، multilines/quotes، formula injection، NULL و عدد، تمام ردیف‌ها و قرارداد stream را در CI می‌سنجد؛ کد Controller/Bootstrap/ownership guard به‌روز شد.
-**امتیاز قابل شمارش:** ۷۴/۹۰ مورد معماری؛ **۱۶ migration-review**؛ ۱۲۳ فایل namespaced؛ M15=۶۰٫۴۴٪، کل مهندسی=۴۸٫۷۳٪، باقی=۵۱٫۲۷٪، ۰/۲۱ پذیرش نهایی.
+**امتیاز قابل شمارش:** ۷۴/۹۰ مورد معماری؛ **۱۶ migration-review**؛ ۱۲۳ فایل namespaced؛ M15=۶۰٫۴۴٪، کل مهندسی=۴۸٫۷۴٪، باقی=۵۱٫۲۶٪، ۰/۲۱ پذیرش نهایی.
 **UI و assets:** فرم/دکمه/فیلترهای درون صفحه فقط `data-ajax-region` مرتبط را با AJAX به‌روز کنند؛ دانلود، چاپ، درگاه پرداخت، logout و ناوبری صریح از این قانون مستثنا هستند. CSS/JS مخصوص هر ماژول باید در `public/assets/modules/<module>/{css,js}` بماند.
 
 

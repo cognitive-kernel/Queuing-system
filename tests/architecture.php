@@ -423,4 +423,23 @@ if(str_contains($m04Controller,"services/providers.php")
  || str_contains($m04Controller,"services/provider-specialties.php")
  || str_contains($m04Controller,"services/bookable-resources.php"))
  throw new RuntimeException('M04 controller still loads legacy services');
+$m20Repo=file_get_contents($root.'/src/Application/Repository/SubscriptionRecordsRepository.php');
+$m20Admin=file_get_contents($root.'/src/Application/Service/SubscriptionAdministrationService.php');
+$m20Controller=file_get_contents($root.'/src/Application/Controller/AdminController.php');
+$m20Dash=file_get_contents($root.'/src/Application/Controller/DashboardController.php');
+$m20Subscription=file_get_contents($root.'/src/Application/Controller/SubscriptionController.php');
+if(!str_contains($m20Repo,'superadmin()')
+ || !str_contains($m20Repo,"u.role='manager'")
+ || !str_contains($m20Repo,'subscription_refunds')
+ || !str_contains($m20Admin,'superadmin()')
+ || !str_contains($m20Admin,'FOR UPDATE')
+ || !str_contains($m20Admin,'rollBack')
+ || !str_contains($m20Controller,'SubscriptionAdministrationService')
+ || !str_contains($m20Controller,'SubscriptionRecordsRepository')
+ || !str_contains($m20Dash,'SubscriptionRecordsRepository')
+ || !str_contains($m20Subscription,'SubscriptionRecordsRepository')
+ || str_contains($m20Controller,'services/subscription-admin.php')
+ || str_contains($m20Controller,'repositories/subscriptions.php')) {
+ throw new RuntimeException('M20 owned subscription administration, tenant receipt or rollback contracts regressed');
+}
 echo "Architecture checks passed\n";

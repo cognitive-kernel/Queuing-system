@@ -724,6 +724,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/SubscriptionRecordsRepository.php",
+      "owner": "M20",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/SystemDashboardRepository.php",
       "owner": "M14",
       "layer": "psr4-repository",
@@ -958,6 +964,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/SubscriptionAdministrationService.php",
+      "owner": "M20",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/SubscriptionService.php",
       "owner": "M20",
       "layer": "psr4-service",
@@ -1060,12 +1072,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/subscriptions.php",
-      "owner": "M20",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/security/captcha.php",
       "owner": "M16",
       "layer": "security-helper",
@@ -1116,12 +1122,6 @@
     {
       "path": "src/services/sms/webhook.php",
       "owner": "M07",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/subscription-admin.php",
-      "owner": "M20",
       "layer": "legacy-service",
       "state": "migration-review"
     },

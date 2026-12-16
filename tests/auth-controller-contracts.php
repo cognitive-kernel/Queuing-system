@@ -43,7 +43,6 @@ function verifyOtp(string $phone, string $code): void {
 function config(string $key, string $default = ''): string {
     return $key === 'APP_ENV' ? $GLOBALS['auth_env'] : $default;
 }
-function accountRecoveryValid(int $id): bool { return $GLOBALS['auth_recovery']; }
 function passwordFingerprint(string $hash): string { return 'fp:' . substr($hash, 0, 8); }
 function csrfField(): string { return '<input name="csrf" value="stub-token">'; }
 function challengeField(): string { return '<span class="captcha"></span>'; }
@@ -62,7 +61,10 @@ function query(string $sql, array $params = []): object {
         public function fetch(): array|false {
             return $GLOBALS['auth_account'] ?? false;
         }
-        public function fetchColumn(): string {
+        public function fetchColumn(): string|int {
+            if (str_contains($this->sql, 'recovery_expires_at>UTC_TIMESTAMP()')) {
+                return $GLOBALS['auth_recovery'] ? 1 : 0;
+            }
             return password_hash('registered-password', PASSWORD_DEFAULT);
         }
     };

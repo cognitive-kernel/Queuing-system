@@ -348,4 +348,17 @@ if(!str_contains($contactService,'requireManage($org)')
  || !str_contains($managerM04,'ProviderServiceAssignmentService')) {
  throw new RuntimeException('M04 owned provider policy contracts regressed');
 }
+$ownedServiceTypes=file_get_contents($root.'/src/Application/Service/ServiceTypeManagementService.php');
+$ownedBreaks=file_get_contents($root.'/src/Application/Service/OrganizationBreakManagementService.php');
+$managedServiceController=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+if(!str_contains($ownedServiceTypes,'requireManage($org)')
+ || !str_contains($ownedServiceTypes,'service_types WHERE id=? AND organization_id=? FOR UPDATE')
+ || !str_contains($ownedServiceTypes,'rollBack')
+ || !str_contains($ownedBreaks,'requireManage($org)')
+ || !str_contains($ownedBreaks,'organization_breaks WHERE id=? AND organization_id=? FOR UPDATE')
+ || !str_contains($ownedBreaks,'rollBack')
+ || !str_contains($managedServiceController,'ServiceTypeManagementService::fromCurrentConnection()')
+ || !str_contains($managedServiceController,'OrganizationBreakManagementService::fromCurrentConnection()')) {
+ throw new RuntimeException('M03/M04 owned break and catalog guards regressed');
+}
 echo "Architecture checks passed\n";

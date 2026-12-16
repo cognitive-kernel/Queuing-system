@@ -1,3 +1,9 @@
+## M03/M04 service catalog and organization breaks ownership (2026-12-16)
+
+Do not restore `src/services/organization-breaks.php` or `src/services/service-types.php`. Use `Queue\Service\OrganizationBreakManagementService::fromCurrentConnection()->execute` (M03) and `Queue\Service\ServiceTypeManagementService::fromCurrentConnection()->execute` (M04). Require manager, serialize organization/parent row, validate business fields, scope SQL to organization, audit inside transactions, roll back on every error. CI runs `php tests/owned-service-and-break-contracts.php`.
+
+Local clicks, buttons, forms and filters must update only their validated tenant-scoped AJAX region without full-page reload. Explicit navigation, logout, PSP, printing and downloads are exceptions. CSS/JS must stay under `public/assets/modules/<module>/{css,js}`, or truly shared `public/assets/shared/{css,js}`. All-click browser/mobile verification remains issue #33, architecture cleanup #68 (21 legacy files), final module acceptance 0/21.
+
 ## M04 owned provider contact/pricing services and AJAX-only local interactions (2026-12-16)
 
 Use `Queue\Service\ProviderAbsenceContactService` and `Queue\Service\ProviderServiceAssignmentService` from the management controller. Do not restore `src/services/provider-{absence-cases,services}.php`. Always require manager, validate inputs before SQL, lock organization and tenant-scoped related records, bind values, audit inside transaction, roll back on error. Test with `php tests/provider-owned-services-contracts.php` in CI.

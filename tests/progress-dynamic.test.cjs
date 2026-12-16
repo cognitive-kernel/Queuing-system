@@ -40,7 +40,7 @@ const duplicated=acceptance+'\n'+firstLine+'\n';
 assert.throws(()=>parseAcceptance(duplicated),/Duplicate acceptance/);
 const invalid={...baseline,architecture:{...baseline.architecture,initial_migration_review:1}};
 const overflow=JSON.parse(JSON.stringify(inventory));
-overflow.entries.push({path:'src/services/test-new-review.php',owner:'M07',layer:'legacy-service',state:'migration-review'});
+for(let i=0;i<2;i++)overflow.entries.push({path:'src/services/test-new-review-'+i+'.php',owner:'M07',layer:'legacy-service',state:'migration-review'});
 assert.throws(()=>calculate(invalid,overflow,acceptance),/rebaseline/);
 const table=markdown(original),doc=read('docs/PROJECT_PROGRESS_SCORECARD.fa.md');
 assert.equal(updateDocument(updateDocument(doc,table),table),updateDocument(doc,table),

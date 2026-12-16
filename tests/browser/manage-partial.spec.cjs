@@ -368,3 +368,72 @@ test('manager rejects a newly introduced server region before changing live DOM'
   document.querySelector('[data-ajax-region="reception"]')===window.savedReception &&
   !document.querySelector('[data-ajax-region="notifications"]'))).toBe(true);
 });
+
+test('manager bookings GET rejects hidden cross-tenant fields without any navigation or fetch',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa"><body><p id="unrelated">ثابت</p>'+
+  '<div id="manager-workspace" data-org="2"><section data-ajax-region="date-filter">'+
+  '<form method="get" action="/?route=manage-bookings&org=2">'+
+  '<input type="hidden" name="route" value="manage-bookings">'+
+  '<input type="hidden" name="org" value="3"><button>نمایش زمان‌ها</button></form></section>'+
+  '<section data-ajax-region="calendar">تقویم ثابت</section></div></body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedCalendar=document.querySelector('[data-ajax-region="calendar"]')});
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected network request'});});
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'نمایش زمان‌ها'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('فیلتر به مجموعه یا مسیر دیگری مجاز نیست');
+ expect(requests).toBe(0);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.savedDocument&&
+  document.querySelector('[data-ajax-region="calendar"]')===window.savedCalendar)).toBe(true);
+});
+
+test('manager bookings rejects same-route cross-tenant form action without document reload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa"><body><p id="unrelated">ثابت</p>'+
+  '<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+  '<form method="post" action="/?route=manage-bookings&org=3"><button name="action" value="reception_arrive">ثبت حضور نامعتبر</button></form>'+
+  '</section></div></body></html>');
+ await page.evaluate(()=>window.savedDocument=document);
+ let requests=0;
+ await page.route('**/*',route=>{requests++;return route.fulfill({status:500,body:'unexpected navigation'});});
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت حضور نامعتبر'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('فرم به مجموعه دیگری تعلق دارد');
+ expect(requests).toBe(0);
+ expect(page.url()).toContain('org=2');
+ expect(await page.evaluate(()=>document===window.savedDocument)).toBe(true);
+});
+
+test('manager bookings duplicate submit during pending POST does not replay mutation or navigate',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const screen='<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+  '<form method="post" action="/?route=manage-bookings&org=2">'+
+  '<input type="hidden" name="csrf" value="dummy">'+
+  '<button name="action" value="reception_arrive">ثبت حضور</button></form>'+
+  '<p id="state">اولیه</p></section></div>';
+ await page.setContent('<html lang="fa"><body><p id="unrelated">ثابت</p>'+screen+'</body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedOther=document.getElementById('unrelated')});
+ let calls=0,release;
+ const latch=new Promise(resolve=>{release=resolve;});
+ await page.route('**/*',async route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();
+  calls++;
+  await latch;
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:screen.replace('اولیه','جدید')})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('در حال ثبت');
+ await page.locator('form').evaluate(form=>form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ expect(calls).toBe(1);
+ expect(await page.evaluate(()=>document===window.savedDocument)).toBe(true);
+ release();
+ await expect(page.locator('#state')).toHaveText('جدید');
+ expect(await page.evaluate(()=>document===window.savedDocument&&document.getElementById('unrelated')===window.savedOther)).toBe(true);
+});

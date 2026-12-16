@@ -820,6 +820,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/OrganizationLogoService.php",
+      "owner": "M01",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/OrganizationProfileService.php",
       "owner": "M01",
       "layer": "psr4-service",
@@ -869,6 +875,12 @@
     },
     {
       "path": "src/Application/Service/ReceptionDiscountPolicyService.php",
+      "owner": "M09",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ReceptionOperatorRoleService.php",
       "owner": "M09",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1037,18 +1049,6 @@
     },
     {
       "path": "src/services/integrations.php",
-      "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/operator-roles.php",
-      "owner": "M09",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/organization-logo.php",
       "owner": "M01",
       "layer": "legacy-service",
       "state": "migration-review"

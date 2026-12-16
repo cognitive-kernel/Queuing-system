@@ -1,5 +1,13 @@
 # فهرست اولویت‌بندی‌شده کارهای باقی‌مانده — Queuing-system
 
+## تصویر معتبر باقی‌مانده — ۱۶ دسامبر ۲۰۲۶، بعد از بسته M01/M09
+- **انجام‌شده (در انتظار CI/merge بسته جاری):** انتقال سرویس‌های نقش اپراتور و لوگوی شرکت به PSR-4، اتصال مستقیم کنترلر/تست‌ها، کنترل tenant، نوع و حجم آپلود، rollback و حذف فایل ناقص. تست مستقل به CI اضافه شد.
+- **درحال انجام:** تعیین‌تکلیف باقی ۱۹ فایل Legacy و آزمون همهٔ عملیات UI بدون full reload، focus/scroll و ارزیابی موبایل/مرورگر واقعی، مرجع Issue #33 و #68.
+- **باقی:** پنج مورد P0، دوازده مورد P1 و چهار مورد P2 ثبت‌شده در جدول‌های همین سند؛ اتصال واقعی پیامک، پرداخت/استرداد/بانک، ایمنی، استقرار/migration/backup/recovery، پذیرش ۲۱ ماژول. تست واقعی HTTP آپلود لوگو نیز باز است.
+- **شاخص پویا:** معماری ۷۱/۹۰، M15=۵۹٫۷۸٪، کل مهندسی=۴۸٫۷۰٪، باقی=۵۱٫۳۰٪، **۰/۲۱ ماژول تأیید نهایی**. درصد تک‌تک ماژول‌ها در `docs/PROJECT_PROGRESS_SCORECARD.fa.md` است و نباید با تعدد commit افزایش مصنوعی یابد.
+- **قانون اجباری:** کلیک/فرم/فیلتر محلی فقط `data-ajax-region` مرتبط را با AJAX و کنترل سازمان تغییر دهد؛ document کامل reload نشود. ناوبری واقعی، logout، PSP، چاپ و دانلود استثنا هستند. دارایی ماژولی زیر `public/assets/modules/<module>/{css,js}`، دارایی مشترک زیر `public/assets/shared/{css,js}`.
+
+
 ## ۱۶ دسامبر ۲۰۲۶ — M15/M01/M06: انتقال یک‌باره دو بخش Legacy به مالک ماژول
 
 دو فایل `src/repositories/organization-validity.php` و `src/services/manage-booking.php` حذف و منطق آن‌ها در `OrganizationDirectoryRepository` و `ManageBookingsController` با `BookingMutationService` قرار گرفت. بررسی تاریخ اعتبار مجموعه بر مبنای تهران، superadmin، parent tenant، قفل سطر، audit، SQL پارامتری، transaction و rollback محفوظ است. ورود CLI نیز مستقیم به Repository ماژول متصل شد. کد UI و CSS دست‌نخورده، مسیر AJAX بدون reload حفظ شد؛ تست کامل تعاملات Issue #33 هنوز باز است. دارایی ماژول باید در `public/assets/modules/<module>/{css,js}` بماند و هر فایل مالک مشخص داشته باشد. بدون migration دیتابیس.

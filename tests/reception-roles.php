@@ -2,7 +2,6 @@
 declare(strict_types=1);
 
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/services/operator-roles.php';
 
 function operatorAssert(bool $ok,string $label): void
 {
@@ -10,6 +9,7 @@ function operatorAssert(bool $ok,string $label): void
 }
 
 $pdo=db();
+$roles=\Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
 $orgs=[];
@@ -32,9 +32,9 @@ try {
             'password_fingerprint'=>passwordFingerprint($hash)];
     };
     $login($users['manager']);
-    changeReceptionOperatorRole($orgs['mine'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'grant']);
-    changeReceptionOperatorRole($orgs['mine'],['user_id'=>$users['finance'],'role'=>'finance','operator_action'=>'grant']);
-    operatorAssert(count(assignedReceptionOperators($orgs['mine']))===2,'manager sees assigned unit roles');
+    $roles->change($orgs['mine'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'grant']);
+    $roles->change($orgs['mine'],['user_id'=>$users['finance'],'role'=>'finance','operator_action'=>'grant']);
+    operatorAssert(count($roles->assigned($orgs['mine']))===2,'manager sees assigned unit roles');
     $login($users['reception']);
     operatorAssert(canOperateReception($orgs['mine']),'reception operator can attend unit');
     operatorAssert(!canOperateFinance($orgs['mine']),'reception operator cannot transact or discount');
@@ -54,12 +54,12 @@ try {
         'finance role allows reception and finance but not manager settings');
     operatorAssert(!canManage($orgs['mine']),'finance operator cannot manage the unit');
     $login($users['manager']);
-    changeReceptionOperatorRole($orgs['mine'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'revoke']);
+    $roles->change($orgs['mine'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'revoke']);
     $login($users['reception']);
     operatorAssert(!canOperateReception($orgs['mine']),'revoked operator loses access immediately');
     $login($users['manager']);
     $blocked=false;
-    try{changeReceptionOperatorRole($orgs['other'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'grant']);}
+    try{$roles->change($orgs['other'],['user_id'=>$users['reception'],'role'=>'reception','operator_action'=>'grant']);}
     catch(RuntimeException $e){$blocked=$e->getCode()===403;}
     operatorAssert($blocked,'manager cannot assign operator to other tenant');
     query('UPDATE users SET is_active=0 WHERE id=?',[$users['finance']]);

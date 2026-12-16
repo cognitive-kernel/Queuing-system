@@ -33,7 +33,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');
     \Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->updateIdentity($org,$name,$desc);
    }elseif($action==='logo'){
-    saveOrganizationLogo($org,$uploads['logo']??null);
+    \Queue\Service\OrganizationLogoService::fromCurrentConnection()->save($org,$uploads['logo']??null);
    }elseif($action==='weekly'||$action==='override'){
     $rules=new \Queue\Repository\ScheduleRulesRepository(new \Queue\Infrastructure\Database(db()));
     $start=(string)($input['start']??'');$end=(string)($input['end']??'');$mins=(int)($input['minutes']??0);$cap=(int)($input['capacity']??0);$price=(string)($input['price']??'');

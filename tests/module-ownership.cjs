@@ -450,5 +450,23 @@ for(const controller of ['AuthController','AccountController','ResetController']
  assert.doesNotMatch(s,/repositories\/accounts\.php/,'Old accounts wrapper must not be loaded in '+controller);
 }
 
+
+// M01/M14 directory and privileged dashboard must remain owned PSR-4 repositories.
+for(const legacyFile of ['src/repositories/directory.php','src/repositories/dashboard.php']){
+ assert.ok(!fs.existsSync(path.join(root,legacyFile)),'Migrated M01/M14 repository restored: '+legacyFile);
+ assert.ok(!byPath.has(legacyFile),'Migrated M01/M14 file remained in ownership manifest: '+legacyFile);
+}
+for(const [file,owner] of [['src/Application/Repository/DirectoryRepository.php','M01'],['src/Application/Repository/SystemDashboardRepository.php','M14']]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong repository owner: '+file);
+ assert.equal(byPath.get(file)?.layer,'psr4-repository','Wrong repository layer: '+file);
+}
+for(const [file,repoName] of [
+ ['src/Application/Controller/HomeController.php','DirectoryRepository'],
+ ['src/Application/Controller/UsersController.php','DirectoryRepository'],
+ ['src/Application/Controller/DashboardController.php','SystemDashboardRepository']
+]){
+ assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(repoName),'Controller must use owned repository: '+file);
+}
+
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

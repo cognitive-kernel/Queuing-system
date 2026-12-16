@@ -10,8 +10,7 @@ final class HomeController implements Controller
     public function render(Request $request, string &$title): void
     {
         $title = 'مجموعه‌ها';
-        require_once dirname(__DIR__, 2) . '/repositories/directory.php';
-        $organizations = \publicOrganizations();
+        $organizations = \Queue\Repository\DirectoryRepository::fromCurrentConnection()->publicOrganizations();
         require dirname(__DIR__, 2) . '/views/home.php';
     }
 }

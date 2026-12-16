@@ -566,5 +566,14 @@ assert.ok(!fs.existsSync(path.join(root,'src/services/discount-policy.php')),'Le
 assert.ok(!byPath.has('src/services/discount-policy.php'),'Legacy discount service remains inventoried');
 assert.doesNotMatch(bootstrap,/services\/discount-policy\.php/,'Bootstrap cannot include removed discount helper');
 assert.match(managerController,/ReceptionDiscountPolicyService/,'Manager must call owned discount service');
+const childIntegration='src/Application/Service/ChildIntegrationPolicyService.php';
+assert.equal(byPath.get(childIntegration)?.owner,'M01','Integration policy service must belong to M01');
+assert.equal(byPath.get(childIntegration)?.layer,'psr4-service','Integration policy service must be PSR-4');
+assert.ok(!fs.existsSync(path.join(root,'src/services/integration-policy.php')),'Legacy child policy must stay removed');
+assert.ok(!byPath.has('src/services/integration-policy.php'),'Deleted integration policy remains inventoried');
+const mgmtOwned=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
+assert.match(mgmtOwned,/ChildIntegrationPolicyService::fromCurrentConnection\(\)->save/,'Management must call owned child policy service');
+const manageController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.doesNotMatch(manageController,/\/services\/integration-policy\.php/,'Manager may not load removed helper');
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

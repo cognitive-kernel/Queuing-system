@@ -630,5 +630,10 @@ assert.match(scopedReceipts,/ReceptionAccountManagementService::fromCurrentConne
 assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
 assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
 assert.doesNotMatch(fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8'),/\/services\/reception-accounts\.php/);
+assert.ok(!fs.existsSync(path.join(root,'src/services/report-export.php')),'Legacy CSV export restored');
+assert.ok(!byPath.has('src/services/report-export.php'),'Legacy CSV remains in manifest');
+assert.equal(byPath.get('src/Application/Service/ReportCsvExportService.php')?.owner,'M14');
+assert.equal(byPath.get('src/Application/Service/ReportCsvExportService.php')?.layer,'psr4-service');
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/ReportCsvExportService/);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

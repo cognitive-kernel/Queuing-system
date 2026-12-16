@@ -916,6 +916,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ReportCsvExportService.php",
+      "owner": "M14",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ServiceTypeManagementService.php",
       "owner": "M04",
       "layer": "psr4-service",
@@ -1086,12 +1092,6 @@
     {
       "path": "src/services/providers.php",
       "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/report-export.php",
-      "owner": "M14",
       "layer": "legacy-service",
       "state": "migration-review"
     },

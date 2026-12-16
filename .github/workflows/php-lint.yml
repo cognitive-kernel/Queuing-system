@@ -58,6 +58,7 @@ jobs:
       - run: php tests/cancel-controller-contracts.php
       - run: php tests/dashboard-controller-contracts.php
       - run: php tests/book-controller-contracts.php
+      - run: php tests/owned-report-csv-contracts.php
       - run: php tests/architecture.php
       - run: node tests/asset-layout.cjs
       - run: node tests/module-ownership.cjs

@@ -1,3 +1,9 @@
+## M14 streaming CSV report service (2026-12-16)
+
+The only owner of export streaming for appointment, payment and manual receipt CSV is `Queue\Service\ReportCsvExportService`. Do not restore global `exportReport`/`exportPayments`/`exportManualReceipts` or `src/services/report-export.php`. Verify authorized tenant scope and dates before streaming; use UTF-8 BOM, secure filename, no-store, standard CSV escaping and cell-level injection protection before writing every value, including whitespace/control prefixes before formula tokens. Never paginate full data exports using currently visible table results. CI must include `php tests/owned-report-csv-contracts.php`. File downloads are an explicit exception to in-place AJAX region updates.
+
+Every other local UI action must update only validated tenant-scoped `data-ajax-region` and dependencies via AJAX without whole-document reload. Exceptions: explicit navigation, logout, PSP, printing and file downloading. Module CSS/JS goes under `public/assets/modules/<module>/{css,js}`; reusable shared CSS/JS under `public/assets/shared/{css,js}`. Outstanding: 16 legacy review items, 0/21 modules fully accepted.
+
 ## M10/M13 owned payment destination and queue display operations (2026-12-16)
 
 Do not restore `src/services/reception-accounts.php` or `src/services/queue-displays.php`. Use `Queue\Service\ReceptionAccountManagementService::fromCurrentConnection()->execute()` and `Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->{create,update,revoke}()`. Keep manager auth before database access, tenant/parent policies, row locks, active provider scoped checks, bound SQL, 256-bit random display tokens with hash-only storage, transactional audit and rollback. `php tests/owned-account-display-contracts.php` is mandatory in CI. Do not change database schema without tested migrations.

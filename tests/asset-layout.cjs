@@ -24,6 +24,8 @@ for(const kind of ['css','js']){
  assert(fs.statSync(dir).isDirectory());
  for(const file of fs.readdirSync(dir))assert(file.endsWith('.'+kind),'wrong shared asset category '+file);
 }
+const managerAsync=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
+assert.equal((managerAsync.match(/redirect:'error'/g)||[]).length,3,'manager local GET/POST/refresh must refuse HTTP redirects');
 const layout=read('src/views/layout.php');
 assert.match(layout,/assets\/modules\//);
 assert.match(layout,/assets\/shared\/css\/base\.css/);

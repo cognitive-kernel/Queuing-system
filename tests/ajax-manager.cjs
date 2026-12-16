@@ -27,6 +27,7 @@ assert.doesNotMatch(js,/location\.reload\s*\(/,'no reload of entire page');
 assert.doesNotMatch(js,/workspace\.innerHTML\s*=/,'no wholesale workspace reset');
 assert.match(js,/busy=true/,'guard duplicate submit');
 assert.match(js,/credentials:'same-origin'/,'carry session cookies to same-origin only');
+assert.equal((js.match(/redirect:'error'/g)||[]).length,3,'all manager GET and POST fetches must reject implicit HTTP redirects');
 assert.match(js,/method:'POST'/,'POSTs retain server CSRF validation');
 assert.match(shared,/window\.queueEnhance=enhance/,'confirmation and date render handlers can be rebound');
 assert.match(picker,/window\.queueDatepickerEnhance=enhance/,'Jalali calendar is reinitialized after a partial update');

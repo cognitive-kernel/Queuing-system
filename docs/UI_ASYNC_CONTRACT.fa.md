@@ -1,5 +1,12 @@
 # قرارداد اجباری رابط کاربری بدون بازنشانی کامل صفحه — M06 / P2-01
 
+## 2026-12-16 — M06: محافظت Redirect در مدیریت نوبت‌ها (AJAX)
+
+در `public/assets/modules/manage-bookings/js/manage-bookings.js` هر سه درخواست `fetch` (POST فرم، GET فیلتر و GET پس از پاسخ PRG) به `redirect: 'error'` مجهز شدند. Redirect خودکار HTTP 302/307 به صفحه، سازمان یا مبدأ دیگر دنبال نمی‌شود. به جای تغییر مسیر یا reload کل صفحه، پیام خطا در همان `manager-ajax-status` نمایش داده می‌شود و DOM بخش‌های دیگر بدون تغییر می‌ماند. هیچ POST مالی/رزرو به‌صورت خودکار تکرار نمی‌شود؛ ممکن است سرور عملیات را ثبت کرده باشد، پس کاربر باید وضعیت را بررسی کند. کنترل role، CSRF و tenant در سرور همچنان الزامی است. دو سناریوی Playwright جدید برای جلوگیری از Follow Redirect در GET و POST و حفظ `document`، پنل و سازمان و نیز تست‌های ساختاری CI اضافه شده است.
+
+**الزام توسعه آتی:** هر کلیک داخلی، فرم و فیلتر تنها `data-ajax-region` مربوط را با Fetch و اعتبارسنجی پاسخی اتمیک به‌روز کند. ناوبری صریح، خروج، PSP، چاپ و دانلود استثنا هستند. CSS/JS باید فقط در `public/assets/modules/<module>/{css,js}` و موارد واقعاً مشترک در `public/assets/shared/{css,js}` قرار گیرد. پذیرش همه صفحات در مرورگر/موبایل هنوز انجام نشده و Issue #33 باز است. تغییر این نوبت نیازمند Migration نیست. درصدهای پیشرفت همان ۴۸٫۵۱٪ کل و ۵۵٫۷۸٪ معماری باقی می‌مانند، چون معیار ماژول verified تازه‌ای تکمیل نشده است.
+
+
 ## ۱۶ دسامبر ۲۰۲۶ — M01/M04/M06/M19: تغییرات گروهی Repository
 
 **کد:** پنج فایل قدیمی `src/repositories/{administration,integrations,provider-specialties,managed-bookings,tariffs}.php` حذف و با Repositoryهای Namespaceدار متعلق به ماژول جایگزین شدند: `AdministrationRepository` و `IntegrationsRepository` برای M01؛ `ProviderSpecialtiesRepository` برای M04؛ `ManagedBookingsRepository` برای M06؛ `TariffsRepository` برای M19. کنترلر مدیریت، کنترلر رزروهای مدیریتی، سرویس ایجاد/تغییر مجموعه و اتصال سرویس، محاسبه زمان‌بندی و bootstrap به PSR-4 منتقل شدند.

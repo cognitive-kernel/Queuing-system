@@ -96,7 +96,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    throw new Error('آدرس به‌روزرسانی معتبر نیست.');
   const response=await fetch(url.toString(),{
    method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-   credentials:'same-origin',cache:'no-store'
+   credentials:'same-origin',cache:'no-store',redirect:'error'
   });
   return readJson(response);
  };
@@ -122,12 +122,12 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
     response=await fetch(requestUrl.toString(),{
      method:'GET',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-     credentials:'same-origin',cache:'no-store'
+     credentials:'same-origin',cache:'no-store',redirect:'error'
     });
    }else{
     response=await fetch(target.toString(),{
      method:'POST',headers:{[partialHeader]:'manager-workspace','Accept':'application/json'},
-     body:data,credentials:'same-origin',cache:'no-store'
+     body:data,credentials:'same-origin',cache:'no-store',redirect:'error'
     });
    }
    const result=await readJson(response);

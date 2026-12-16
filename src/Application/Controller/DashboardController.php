@@ -29,8 +29,7 @@ final class DashboardController implements Controller
         $rows = \customerBookings((int) $u['id']);
         $queuePositions = \customerQueuePositions((int) $u['id']);
 
-        require_once dirname(__DIR__, 2) . '/repositories/customer-topups.php';
-        \attachCustomerTopUpBalances($rows);
+        \Queue\Service\CustomerTopUpPresentationService::attach($rows);
 
         require_once dirname(__DIR__, 2) . '/repositories/payment-history.php';
         $paymentHistory = \customerPaymentHistory((int) $u['id']);

@@ -532,8 +532,20 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/IntegrationPolicyRepository.php",
+      "owner": "M01",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/ManagerRecoveryRepository.php",
       "owner": "M06",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/OrganizationBreaksRepository.php",
+      "owner": "M03",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -610,6 +622,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/SmsReportsRepository.php",
+      "owner": "M14",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/SmsTemplatesRepository.php",
       "owner": "M07",
       "layer": "psr4-repository",
@@ -660,6 +678,12 @@
     {
       "path": "src/Application/Service/BookingService.php",
       "owner": "M05",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/CustomerTopUpPresentationService.php",
+      "owner": "M08",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -862,20 +886,8 @@
       "state": "migration-review"
     },
     {
-      "path": "src/repositories/customer-topups.php",
-      "owner": "M08",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
       "path": "src/repositories/identity.php",
       "owner": "M02",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/integration-policy.php",
-      "owner": "M01",
       "layer": "legacy-repository",
       "state": "migration-review"
     },
@@ -894,12 +906,6 @@
     {
       "path": "src/repositories/manual-receipt-reports.php",
       "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/organization-breaks.php",
-      "owner": "M03",
       "layer": "legacy-repository",
       "state": "migration-review"
     },
@@ -966,12 +972,6 @@
     {
       "path": "src/repositories/service-types.php",
       "owner": "M04",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/sms-reports.php",
-      "owner": "M14",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

@@ -61,7 +61,7 @@ final class ManageController implements Controller
            redirect(route('manage',['org'=>$org]));
           }
         $integrations=integrationSettings($org);
-        $integrationPolicy=integrationPolicyContext($org);
+        $integrationPolicy=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);
         foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
         $reminderMinutes=\Queue\Service\ReminderSettingsService::fromCurrentConnection()->minutes($org);
         $smsTemplates=\Queue\Service\SmsTemplatesService::fromCurrentConnection()->forOrganization($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
@@ -98,8 +98,8 @@ final class ManageController implements Controller
         $displays=organizationDisplays($org);
         $displayAssignments=displayProviderAssignments($org);
         $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
-        $breaks=managedBreaks($org);
-        $breakConflicts=breakConflicts($org);
+        $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->managed($org);
+        $breakConflicts=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->conflicts($org);
         $weeklyRules=weeklyRules($org);
         $dateOverrides=dateOverrides($org);
         $recentBookings=recentBookings($org);

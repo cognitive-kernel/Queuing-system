@@ -1,10 +1,9 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/repositories/integration-policy.php';
 function saveChildIntegrationPolicy(int $org,array $input): void
 {
     requireManage($org);
-    $context=integrationPolicyContext($org);
+    $context=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);
     if($context['parent_id']!==null)abort(403,'فقط شرکت مادر مجاز است.');
     $sms=$input['sms_child_policy']??null;$payment=$input['payment_child_policy']??null;
     if(!in_array($sms,['central','independent','mixed'],true)||!in_array($payment,['central','independent','mixed'],true))abort(422,'سیاست نامعتبر');

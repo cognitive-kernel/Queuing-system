@@ -1,3 +1,9 @@
+## ۱۶ دسامبر ۲۰۲۶ — محافظ اسکرول مدیریت نوبت M06
+
+- اصلاح `public/assets/modules/manage-bookings/js/manage-bookings.js`: قبل از تعویض اتمیک regionهای تقویم/پذیرش/مالی، موقعیت viewport ذخیره می‌شود و بعد از جایگزینی بازمی‌گردد؛ کلیک و فیلتر محلی سند را reload نمی‌کنند. پاسخ با ریشه تکراری، منطقه ناقص یا tenant متفاوت همچنان رد می‌شود، POST مبهم تکرار خودکار ندارد.
+- آزمون `tests/browser/manage-partial.spec.cjs` با کوچک‌شدن پنل، ثابت‌ماندن document، عنصر نامرتبط و Y-scroll را بررسی می‌کند. `tests/ajax-manager.cjs` محافظ ساختاری را در CI اعمال می‌کند. هیچ migration یا دست‌کاری داده انجام نشده است.
+- مالک JS/CSS همان ماژول در `public/assets/modules/manage-bookings/{js,css}` و ابزار مشترک فقط `public/assets/shared/{js,css}` است. این کار پذیرش سراسری همه کلیک‌ها (#33)، مرورگر واقعی و تکمیل M15 (#68) را نمی‌بندد؛ برآورد مهندسی ۴۸٫۹۰٪ و پذیرش نهایی ۰/۲۱ بدون شواهد جدید ثابت می‌ماند.
+
 ## ۱۶ دسامبر ۲۰۲۶ — حفظ موقعیت اسکرول در تغییر جزئی AJAX
 
 - رفتار اجرایی: shared `public/assets/shared/js/partial-actions.js` موقعیت افقی/عمودی viewport را پیش از تعویض اتمیک `data-ajax-region` ثبت و بعد از جایگزینی بازمی‌گرداند. هیچ `location.reload()` یا ناوبری سند برای عملیات محلی انجام نمی‌شود؛ لینک/فرم با `data-full-navigation="true"` و دانلود/چاپ/PSP استثنا هستند.

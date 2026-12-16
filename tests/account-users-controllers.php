@@ -42,6 +42,7 @@ function abort(int $status, string $message): never {
 function redirect(string $url): never {
     throw new RuntimeException('redirect:' . $url, 302);
 }
+require __DIR__.'/support-account-pdo.php';
 function query(string $sql, array $params = []): object {
     $GLOBALS['sql_calls'][] = [$sql, $params];
     return new class($sql, $params) {

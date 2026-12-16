@@ -9,7 +9,6 @@ final class AuthController implements Controller
 {
     public function render(Request $request, string &$title): void
     {
-        $accountRepository = (new \Queue\Repository\CustomerAccountRepository(new \Queue\Infrastructure\Database(\db())));
 
         if (\currentUser()) {
             \redirect(\route('dashboard'));
@@ -22,6 +21,7 @@ final class AuthController implements Controller
         if ($request->method === 'POST') {
             \rateLimit($request->route, $register ? 5 : 10, $register ? 3600 : 900);
             \checkChallenge();
+            $accountRepository = \Queue\Repository\CustomerAccountRepository::fromCurrentConnection();
             if ($register) {
                 $first = trim((string) ($_POST['first'] ?? ''));
                 $last = trim((string) ($_POST['last'] ?? ''));

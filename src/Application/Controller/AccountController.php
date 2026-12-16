@@ -9,13 +9,13 @@ final class AccountController implements Controller
 {
     public function render(Request $request, string &$title): void
     {
-        $accountRepository = (new \Queue\Repository\CustomerAccountRepository(new \Queue\Infrastructure\Database(\db())));
         $u = \requireUser();
         $title = 'امنیت حساب';
 
         if ($request->method === 'POST') {
             \checkCsrf();
             \rateLimit('password-change', 5, 900, (string) $u['id']);
+            $accountRepository = \Queue\Repository\CustomerAccountRepository::fromCurrentConnection();
             $old = (string) ($_POST['old'] ?? '');
             $new = (string) ($_POST['new'] ?? '');
             $hash = $accountRepository->passwordHash((int) $u['id']);

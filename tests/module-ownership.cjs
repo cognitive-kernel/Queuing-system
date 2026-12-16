@@ -128,7 +128,8 @@ assert.match(managerController,/\$request->method==='POST'/,'Manager mutations m
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy manager controller must remain removed');
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(bootstrap.includes('/services/manage-booking.php'),'M06 manager service must initialize before dispatch');
-assert.ok(bootstrap.includes('/repositories/managed-bookings.php'),'M06 repository must initialize before dispatch');
+assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
+assert.match(managerController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 controller');
 
 // M01 superadmin and scoped organization management are direct PSR-4 controllers.
 for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
@@ -511,6 +512,29 @@ for(const [file,expected] of [
  ['src/services/organization-management.php','OrganizationDirectoryRepository']
 ]){
  assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(expected),'Controller/service must use owned repository: '+file);
+}
+
+
+// 2026-12-16: M01/M04/M06/M19 owned PSR-4 repository migration.
+for(const legacy of ["src/repositories/managed-bookings.php","src/repositories/provider-specialties.php","src/repositories/tariffs.php","src/repositories/integrations.php","src/repositories/administration.php"]){
+ assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy repository restored: '+legacy);
+ assert.ok(!byPath.has(legacy),'Removed legacy repository remained in ownership manifest: '+legacy);
+}
+for(const [file,owner,layer] of [["src/Application/Repository/ManagedBookingsRepository.php","M06","psr4-repository"],["src/Application/Repository/ProviderSpecialtiesRepository.php","M04","psr4-repository"],["src/Application/Repository/TariffsRepository.php","M19","psr4-repository"],["src/Application/Repository/IntegrationsRepository.php","M01","psr4-repository"],["src/Application/Repository/AdministrationRepository.php","M01","psr4-repository"]]){
+ assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership for '+file);
+ assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer for '+file);
+}
+for(const [file,token] of [
+ ['src/Application/Controller/ManageController.php','ProviderSpecialtiesRepository'],
+ ['src/Application/Controller/ManageController.php','TariffsRepository'],
+ ['src/Application/Controller/ManageController.php','IntegrationsRepository'],
+ ['src/Application/Controller/ManageBookingsController.php','ManagedBookingsRepository'],
+ ['src/services/organization-management.php','TariffsRepository'],
+ ['src/services/integrations.php','IntegrationsRepository'],
+ ['src/services/administration.php','AdministrationRepository'],
+ ['src/core/schedule.php','TariffsRepository']
+]){
+ assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(token),'Missing namespaced repository in '+file);
 }
 
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;

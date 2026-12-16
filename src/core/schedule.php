@@ -16,7 +16,6 @@ function timeOf(int $seconds): string {
 function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
-require_once dirname(__DIR__).'/repositories/tariffs.php';
 function availableSlots(int $orgId, string $date): array {
     if (!validDate($date)) return [];
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
@@ -36,7 +35,7 @@ function availableSlots(int $orgId, string $date): array {
         $rules=$repository->rules($orgId,weekday($date));
     }
     $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->effective($orgId,$date);
-    $tariffs=tariffRules($orgId,$date);
+    $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->applicable($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];
     foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;

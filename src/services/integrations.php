@@ -1,6 +1,5 @@
 <?php
 declare(strict_types=1);
-require_once dirname(__DIR__).'/repositories/integrations.php';
 function saveIntegrationSettings(int $org,array $input): void {
     requireManage($org);
     $sms=$input['sms_provider']??null;$pay=$input['payment_provider']??null;$mode=$input['booking_mode']??null;
@@ -14,9 +13,9 @@ function saveIntegrationSettings(int $org,array $input): void {
         if($context['parent_sms_policy']==='independent' && $sms==='inherit')abort(422,'سرویس پیامکی مستقل انتخاب کنید.');
         if($context['parent_payment_policy']==='independent' && $pay==='inherit')abort(422,'درگاه مستقل انتخاب کنید.');
     }
-    $old=integrationSettings($org);
+    $old=\Queue\Repository\IntegrationsRepository::fromCurrentConnection()->settings($org);
     if($key!==''&&!preg_match('/^[A-Za-z0-9]{20,200}$/D',$key))abort(422,'کلید پیامکی نامعتبر');
     if($merchant!==''&&!preg_match('/^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$/D',$merchant))abort(422,'شناسه پذیرنده نامعتبر');
     if(($sms==='kavenegar'&&$key===''&&!$old['sms_saved'])||($pay==='zarinpal'&&$merchant===''&&!$old['payment_saved']))abort(422,'اطلاعات سرویس را وارد کنید.');
-    persistIntegrationSettings($org,[$sms,$sender,$pay,$mode,$percent,$key===''?null:\Queue\Security\IntegrationSecret::encrypt($key,$org,'sms'),$merchant===''?null:\Queue\Security\IntegrationSecret::encrypt($merchant,$org,'payment')]);
+    \Queue\Repository\IntegrationsRepository::fromCurrentConnection()->persist($org,[$sms,$sender,$pay,$mode,$percent,$key===''?null:\Queue\Security\IntegrationSecret::encrypt($key,$org,'sms'),$merchant===''?null:\Queue\Security\IntegrationSecret::encrypt($merchant,$org,'payment')]);
 }

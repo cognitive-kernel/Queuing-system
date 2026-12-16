@@ -1,5 +1,17 @@
 <?php
 declare(strict_types=1);
+/** Validate reporting tenant scope before any report query. */
+function reportScope(int $org): array
+{
+    if ($org === 0) {
+        superadmin();
+        return ['', []];
+    }
+    requireManage($org);
+    findOrg($org);
+    return [' AND (s.organization_id=? OR o.parent_id=?)', [$org, $org]];
+}
+
 function reportData(int $org,string $from,string $to): array {
  [$scope,$args]=reportScope($org);
  $period = new \Queue\Domain\ReportPeriod($from, $to);

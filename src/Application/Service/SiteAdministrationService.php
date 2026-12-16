@@ -15,11 +15,13 @@ final class SiteAdministrationService
 public function createOrganization(string $name, string $slug, int $parent): void
 {
     \superadmin();
-    if ($parent && !$this->repository->isRootOrganization($parent)) {
-        \abort(422, 'والد باید شرکت اصلی باشد.');
-    }
-    $id = $this->repository->insertOrganization($name, $slug, $parent);
-    \audit('org.created', $id);
+    $this->transact(function() use ($name,$slug,$parent): void {
+        if ($parent && !$this->repository->isRootOrganization($parent)) {
+            \abort(422, 'والد باید شرکت اصلی باشد.');
+        }
+        $id = $this->repository->insertOrganization($name, $slug, $parent);
+        \audit('org.created', $id);
+    });
 }
 
 public function createManager(string $name, string $first, string $last, string $pass, int $org): void
@@ -44,8 +46,21 @@ public function toggleOrganization(int $org): void
 {
     \superadmin();
     \findOrg($org);
-    $this->repository->flipOrganizationStatus($org);
-    \audit('org.toggled', $org);
+    $this->transact(function() use ($org): void {
+        $this->repository->flipOrganizationStatus($org);
+        \audit('org.toggled', $org);
+    });
 }
 
+    private function transact(callable $mutation): void {
+        $pdo=$this->database->connection();
+        $pdo->beginTransaction();
+        try {
+            $mutation();
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction())$pdo->rollBack();
+            throw $e;
+        }
+    }
 }

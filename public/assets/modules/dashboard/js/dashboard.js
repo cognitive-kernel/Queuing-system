@@ -39,7 +39,9 @@ function boot(){
  }
  function applyRegions(changes){
   // The entire response is verified and imported before any live node changes.
+  const scrollX=window.scrollX,scrollY=window.scrollY;
   for(const [old,fresh] of changes)old.replaceWith(fresh);
+  window.scrollTo(scrollX,scrollY);
   window.queueEnhance?.(root);
  }
  root.addEventListener('click',async event=>{

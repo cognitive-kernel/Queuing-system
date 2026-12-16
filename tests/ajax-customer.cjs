@@ -22,6 +22,8 @@ const client=read('public/assets/modules/dashboard/js/dashboard.js');
 for(const phrase of ["['cancel']","['dashboard']","'customer-bookings','customer-payments'","credentials:'same-origin'","'X-Queue-Partial':'dashboard-workspace'",'new FormData(form)','event.preventDefault()'])
  assert.ok(client.includes(phrase),'missing '+phrase);
 assert.doesNotMatch(client,/location\.reload\s*\(/);
+assert.match(client,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'dashboard must capture viewport before scoped region replacement');
+assert.match(client,/window\.scrollTo\(scrollX,scrollY\)/,'dashboard must restore viewport after scoped region replacement');
 assert.match(client,/if\(busy\)return/,'prevent duplicate submits');
 const directBooking=read('src/Application/Controller/BookController.php');
 assert.ok(directBooking.includes('OrganizationDirectoryRepository::fromCurrentConnection()->acceptsBookings('),'direct book must retain tenant availability');

@@ -109,7 +109,9 @@
      // Invalid, missing or duplicate panels must not mutate the live document.
      if(oldSlots.length!==1||newSlots.length!==1)return;
      const replacement=document.importNode(newSlots[0],true);
+     const scrollX=window.scrollX,scrollY=window.scrollY;
      oldSlots[0].replaceWith(replacement);
+     window.scrollTo(scrollX,scrollY);
      window.queueEnhance?.(root);
      enhanceBooking(root);
      root.querySelector('[data-ajax-region="booking-slots"]')?.focus?.({preventScroll:true});

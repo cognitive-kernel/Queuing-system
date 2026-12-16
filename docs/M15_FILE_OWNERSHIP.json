@@ -844,7 +844,19 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ProviderAbsenceContactService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ProviderAssignmentService.php",
+      "owner": "M04",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ProviderServiceAssignmentService.php",
       "owner": "M04",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1044,18 +1056,6 @@
     {
       "path": "src/services/otp.php",
       "owner": "M02",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/provider-absence-cases.php",
-      "owner": "M04",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/provider-services.php",
-      "owner": "M04",
       "layer": "legacy-service",
       "state": "migration-review"
     },

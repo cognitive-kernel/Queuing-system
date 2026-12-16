@@ -1,3 +1,9 @@
+## M04 owned provider contact/pricing services and AJAX-only local interactions (2026-12-16)
+
+Use `Queue\Service\ProviderAbsenceContactService` and `Queue\Service\ProviderServiceAssignmentService` from the management controller. Do not restore `src/services/provider-{absence-cases,services}.php`. Always require manager, validate inputs before SQL, lock organization and tenant-scoped related records, bind values, audit inside transaction, roll back on error. Test with `php tests/provider-owned-services-contracts.php` in CI.
+
+All local buttons/forms/filters must update only validated tenant-scoped AJAX regions; no whole-document reload. Exceptions: explicit navigation, logout, PSP, printing, downloads. Module CSS/JS goes in `public/assets/modules/<module>/{css,js}`; truly shared goes in `public/assets/shared/{css,js}`. All-click browser acceptance #33, architecture cleanup #68 (23 remaining legacy), 0/21 modules accepted.
+
 ## M01 child integration policy root-only lock and full-page reload ban (2026-12-16)
 
 The only writer for child SMS/payment inheritance is `Queue\Service\ChildIntegrationPolicyService`, invoked from `src/services/organization-management.php`. Never restore `src/services/integration-policy.php`. Authorize the manager and root organization, validate allowed policy enums, and re-check root ownership with `SELECT parent_id ... FOR UPDATE` inside the same transaction before bound upsert, audit and rollback. Run `php tests/child-integration-policy-contracts.php` and all CI gates.

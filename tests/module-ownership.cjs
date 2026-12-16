@@ -575,5 +575,18 @@ const mgmtOwned=fs.readFileSync(path.join(root,'src/services/organization-manage
 assert.match(mgmtOwned,/ChildIntegrationPolicyService::fromCurrentConnection\(\)->save/,'Management must call owned child policy service');
 const manageController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.doesNotMatch(manageController,/\/services\/integration-policy\.php/,'Manager may not load removed helper');
+for(const [oldPath,newPath] of [
+ ['src/services/provider-absence-cases.php','src/Application/Service/ProviderAbsenceContactService.php'],
+ ['src/services/provider-services.php','src/Application/Service/ProviderServiceAssignmentService.php']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'M04 legacy service restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'M04 legacy service still inventoried: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,'M04','M04 must own '+newPath);
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service','M04 service must be namespaced: '+newPath);
+}
+const managerProvider=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.match(managerProvider,/ProviderAbsenceContactService/,'Absence contact uses owned service');
+assert.match(managerProvider,/ProviderServiceAssignmentService/,'Provider rate uses owned service');
+assert.doesNotMatch(managerProvider,/\/services\/provider-(?:services|absence-cases)\.php/,'No M04 legacy requires');
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

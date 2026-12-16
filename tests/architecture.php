@@ -335,4 +335,17 @@ if(!str_contains($childPolicyService,'requireManage($org)')
  || !str_contains($orgManagement,'ChildIntegrationPolicyService::fromCurrentConnection()->save($org,$input)')) {
  throw new RuntimeException('M01 child integration policy owner and root lock regressed');
 }
+$contactService=file_get_contents($root.'/src/Application/Service/ProviderAbsenceContactService.php');
+$providerRateService=file_get_contents($root.'/src/Application/Service/ProviderServiceAssignmentService.php');
+$managerM04=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+if(!str_contains($contactService,'requireManage($org)')
+ || !str_contains($contactService,'provider_absence_cases WHERE id=? AND organization_id=? FOR UPDATE')
+ || !str_contains($contactService,'rollBack')
+ || !str_contains($providerRateService,'service_providers WHERE id=? AND organization_id=? FOR UPDATE')
+ || !str_contains($providerRateService,'service_types WHERE id=? AND organization_id=? FOR UPDATE')
+ || !str_contains($providerRateService,'rollBack')
+ || !str_contains($managerM04,'ProviderAbsenceContactService')
+ || !str_contains($managerM04,'ProviderServiceAssignmentService')) {
+ throw new RuntimeException('M04 owned provider policy contracts regressed');
+}
 echo "Architecture checks passed\n";

@@ -51,7 +51,7 @@ final class ReportCsvExportService
     public function appointments(array $report): never
     {
         $headers=['مجموعه','تاریخ میلادی','ساعت','نام','نام خانوادگی','موبایل','کد رهگیری','وضعیت','مبلغ اسمی ریال'];
-        $rows=\reportRows($report);
+        $rows=\Queue\Repository\AppointmentReportsRepository::fromCurrentConnection()->rows($report);
         self::stream('appointments.csv',$headers,$rows);
     }
 

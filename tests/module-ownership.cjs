@@ -667,5 +667,17 @@ for(const name of ['AdminController','DashboardController','SubscriptionControll
  assert.match(src,/SubscriptionRecordsRepository/,'M20 reads require owned repository: '+name);
 }
 assert.match(adminDirect,/SubscriptionAdministrationService/,'M20 admin actions require owned service');
+for(const [oldPath,newPath] of [
+ ['src/repositories/reports.php','src/Application/Repository/AppointmentReportsRepository.php'],
+ ['src/repositories/manual-receipt-reports.php','src/Application/Repository/ManualReceiptReportsRepository.php']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M14 report repo restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M14 report repo remains in inventory');
+ assert.equal(byPath.get(newPath)?.owner,'M14');
+ assert.equal(byPath.get(newPath)?.layer,'psr4-repository');
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+}
+for(const p of ['src/bootstrap.php','src/Application/Controller/ReportsController.php','src/Application/Service/ReportCsvExportService.php'])
+ assert.doesNotMatch(fs.readFileSync(path.join(root,p),'utf8'),/\/repositories\/(?:reports|manual-receipt-reports)\.php|\\reportScope\(/,'M14 no legacy report functions: '+p);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

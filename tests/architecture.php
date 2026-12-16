@@ -442,4 +442,17 @@ if(!str_contains($m20Repo,'superadmin()')
  || str_contains($m20Controller,'repositories/subscriptions.php')) {
  throw new RuntimeException('M20 owned subscription administration, tenant receipt or rollback contracts regressed');
 }
+$m14Reports=file_get_contents($root.'/src/Application/Repository/AppointmentReportsRepository.php');
+$m14Receipts=file_get_contents($root.'/src/Application/Repository/ManualReceiptReportsRepository.php');
+$m14Controller=file_get_contents($root.'/src/Application/Controller/ReportsController.php');
+if(!str_contains($m14Reports,'requireManage($org)')
+ || !str_contains($m14Reports,'superadmin()')
+ || !str_contains($m14Reports,'o.parent_id=?')
+ || !str_contains($m14Receipts,'appointmentReports->scope($org)')
+ || !str_contains($m14Receipts,'corrected_irr')
+ || !str_contains($m14Controller,'AppointmentReportsRepository')
+ || !str_contains($m14Controller,'ManualReceiptReportsRepository')
+ || str_contains(file_get_contents($root.'/src/bootstrap.php'),'/repositories/reports.php')) {
+ throw new RuntimeException('M14 tenant-scoped owned reporting contract regressed');
+}
 echo "Architecture checks passed\n";

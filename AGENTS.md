@@ -1,3 +1,9 @@
+## M15/M01 owned social links, tenant guards and AJAX panels (2026-12-16)
+
+Both public booking and tenant management MUST use `Queue\Service\SocialLinksService` + `Queue\Repository\SocialLinksRepository`, never recreate legacy `src/services/social-links.php` or `src/repositories/social-links.php`. Preserve the 12 approved social platforms, server-side HTTPS/domain validation, administrator role guard, tenant-scoped parameterized reads, row-locked transactional replace, audit and rollback. `tests/social-links-contracts.php` must run in PHP CI.
+
+`social_links` management submit uses only same-origin AJAX and `data-ajax-region="social-form"` panel replacement, no full document refresh. This is a hard rule for every local click/form/filter; external PSP, actual navigation and downloads are documented exceptions. CSS/JS files must reside under `public/assets/modules/<module>/{css,js}`, shared only in `public/assets/shared/{css,js}`. M15 still has 65 legacy files, final acceptance 0/21 modules; never claim completion from planning percentages.
+
 ## M15/M06 manager recovery repository and CLI credential safety (2026-12-16)
 
 `bin/reset-manager-password.php` must call the owned `Queue\Repository\ManagerRecoveryRepository`, never recreate the legacy `src/repositories/manager-recovery.php`. Repository may only update active manager/superadmin accounts; preserve bound hash/username values, forced password update, 30-minute recovery TTL. CLI owns password hashing, transaction, audit and rollback and must not log secrets. Verify via isolated PDO contract tests in CI. Keep all local page clicks scoped to `data-ajax-region` only and module CSS/JS under `public/assets/modules/<module>/{css,js}`. No web UI behavior is changed by this CLI-only slice. Dynamic progress: 67 migration-review remain, 23/90 resolved; 0/21 modules finally accepted.

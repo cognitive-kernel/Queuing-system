@@ -23,7 +23,11 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
     saveOrganizationProfile($org,$values);return 'مشخصات عمومی ذخیره شد.';
    }elseif($action==='social_links'){
     $values=$input['social']??null;if(!is_array($values))abort(422,'اطلاعات نامعتبر');
-    saveOrganizationSocialLinks($org,$values);return 'شبکه‌های اجتماعی ذخیره شدند.';
+    (new \Queue\Service\SocialLinksService(
+        new \Queue\Repository\SocialLinksRepository(
+            new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())
+        )
+    ))->save($org,$values);return 'شبکه‌های اجتماعی ذخیره شدند.';
    }elseif($action==='profile'){
     $name=trim((string)($input['name']??''));$desc=trim((string)($input['description']??''));
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');

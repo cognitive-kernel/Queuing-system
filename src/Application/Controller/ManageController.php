@@ -10,9 +10,7 @@ final class ManageController implements Controller
     public function render(Request $request, string &$title): void
     {
         $module = 'manage';
-        require_once dirname(__DIR__, 2).'/services/organization-management.php';
           
-          require_once dirname(__DIR__, 2).'/services/integrations.php';
           
           
           
@@ -39,7 +37,7 @@ final class ManageController implements Controller
            if($action==='display_revoke'){
             checkCsrf();\Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->revoke($org,(int)($_POST['display_id']??0));redirect(route('manage',['org'=>$org]));
            }
-           $message=manageOrganizationAction($org,$action,$_POST,$_FILES);
+           $message=\Queue\Service\OrganizationManagementService::fromCurrentConnection()->execute($org,$action,$_POST,$_FILES);
            flash('ok',$message);
            redirect(route('manage',['org'=>$org]));
           }

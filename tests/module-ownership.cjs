@@ -190,7 +190,7 @@ for(const file of ['src/Application/Controller/BookController.php','src/Applicat
  assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
  assert.doesNotMatch(source,/services\/organization-profile\.php/);
 }
-assert.match(fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8'),/OrganizationProfileService::fromCurrentConnection\(\)->save/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8'),/OrganizationProfileService::fromCurrentConnection\(\)->save/);
 
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
 for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {
@@ -219,7 +219,7 @@ for(const file of ['src/Application/Controller/ManageController.php','src/Applic
  assert.match(source,/ReferralPoliciesRepository::fromCurrentConnection/);
  assert.doesNotMatch(source,/repositories\/referral-policies\.php/);
 }
-assert.match(fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8'),/ScheduleRulesRepository/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8'),/ScheduleRulesRepository/);
 
 // M01 public/manager social links use owned namespaced service and repository.
 for(const name of ['src/repositories/social-links.php','src/services/social-links.php']) {
@@ -405,7 +405,7 @@ for(const [target,layer] of [
  assert.equal(byPath.get(target)?.layer,layer,'Notification settings layer incorrect: '+target);
 }
 const manageNotifications=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-const manageActions=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
+const manageActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
 for(const name of ['SmsTemplatesService','ReminderSettingsService']){
  assert.ok(manageNotifications.includes(name),'Manager GET must use owned M07 service '+name);
  assert.ok(manageActions.includes(name),'Manager action must use owned M07 service '+name);
@@ -440,7 +440,7 @@ for(const p of ['src/Application/Controller/BookController.php','src/Application
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/BookingPricePolicyRepository/,'Booking pricing must use M19 repository: '+p);
 for(const p of ['src/Application/Controller/AdminController.php','src/Application/Repository/SubscriptionRecordsRepository.php','src/Application/Service/SubscriptionAdministrationService.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SubscriptionPeriod::/,'Subscription reports must use M20 domain: '+p);
-for(const p of ['src/core/schedule.php','src/Application/Controller/ManageController.php','src/services/organization-management.php'])
+for(const p of ['src/core/schedule.php','src/Application/Controller/ManageController.php','src/Application/Service/OrganizationManagementService.php'])
  assert.match(fs.readFileSync(path.join(root,p),'utf8'),/SchedulingPolicyRepository/,'Scheduling must use M03 repository: '+p);
 
 
@@ -514,7 +514,7 @@ for(const [file,expected] of [
  ['src/Application/Controller/ReportsController.php','PaymentReportsRepository'],
  ['src/Application/Controller/ReportsController.php','PaymentHistoryRepository'],
  ['src/Application/Controller/DashboardController.php','PaymentHistoryRepository'],
- ['src/services/organization-management.php','OrganizationDirectoryRepository']
+ ['src/Application/Service/OrganizationManagementService.php','OrganizationDirectoryRepository']
 ]){
  assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(expected),'Controller/service must use owned repository: '+file);
 }
@@ -534,9 +534,9 @@ for(const [file,token] of [
  ['src/Application/Controller/ManageController.php','TariffsRepository'],
  ['src/Application/Controller/ManageController.php','IntegrationsRepository'],
  ['src/Application/Controller/ManageBookingsController.php','ManagedBookingsRepository'],
- ['src/services/organization-management.php','TariffsRepository'],
- ['src/services/integrations.php','IntegrationsRepository'],
- ['src/services/administration.php','AdministrationRepository'],
+ ['src/Application/Service/OrganizationManagementService.php','TariffsRepository'],
+ ['src/Application/Service/IntegrationSettingsService.php','IntegrationsRepository'],
+ ['src/Application/Service/SiteAdministrationService.php','AdministrationRepository'],
  ['src/core/schedule.php','TariffsRepository']
 ]){
  assert.match(fs.readFileSync(path.join(root,file),'utf8'),new RegExp(token),'Missing namespaced repository in '+file);
@@ -571,7 +571,7 @@ assert.equal(byPath.get(childIntegration)?.owner,'M01','Integration policy servi
 assert.equal(byPath.get(childIntegration)?.layer,'psr4-service','Integration policy service must be PSR-4');
 assert.ok(!fs.existsSync(path.join(root,'src/services/integration-policy.php')),'Legacy child policy must stay removed');
 assert.ok(!byPath.has('src/services/integration-policy.php'),'Deleted integration policy remains inventoried');
-const mgmtOwned=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
+const mgmtOwned=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
 assert.match(mgmtOwned,/ChildIntegrationPolicyService::fromCurrentConnection\(\)->save/,'Management must call owned child policy service');
 const manageController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.doesNotMatch(manageController,/\/services\/integration-policy\.php/,'Manager may not load removed helper');
@@ -613,7 +613,7 @@ for(const [oldPath,newPath,owner] of [
 const operatorActions=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 assert.match(operatorActions,/ReceptionOperatorRoleService::fromCurrentConnection/);
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
-const orgLogoActions=fs.readFileSync(path.join(root,'src/services/organization-management.php'),'utf8');
+const orgLogoActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
 assert.match(orgLogoActions,/OrganizationLogoService::fromCurrentConnection/);
 for(const [oldPath,newPath,owner] of [
  ['src/services/reception-accounts.php','src/Application/Service/ReceptionAccountManagementService.php','M10'],
@@ -693,5 +693,21 @@ const m02Bridge=fs.readFileSync(path.join(root,'src/core/identity.php'),'utf8');
 assert.doesNotMatch(m02Bridge,/\/repositories\/identity\.php/);
 assert.match(m02Bridge,/IdentityRepository::fromCurrentConnection\(\)/);
 assert.match(m02Bridge,/OtpService/);
+for(const [oldPath,newPath] of [
+ ['src/services/administration.php','src/Application/Service/SiteAdministrationService.php'],
+ ['src/services/integrations.php','src/Application/Service/IntegrationSettingsService.php'],
+ ['src/services/organization-management.php','src/Application/Service/OrganizationManagementService.php']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M01 legacy service restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M01 service remains in inventory: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,'M01');
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service');
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+}
+for(const [controller,klass] of [['AdminController','SiteAdministrationService'],['ManageController','OrganizationManagementService']]){
+ const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
+ assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
+ assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
+}
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

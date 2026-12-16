@@ -820,6 +820,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/IntegrationSettingsService.php",
+      "owner": "M01",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/IssuedReceiptService.php",
       "owner": "M11",
       "layer": "psr4-service",
@@ -851,6 +857,12 @@
     },
     {
       "path": "src/Application/Service/OrganizationLogoService.php",
+      "owner": "M01",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/OrganizationManagementService.php",
       "owner": "M01",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -976,6 +988,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/SiteAdministrationService.php",
+      "owner": "M01",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/SmsTemplatesService.php",
       "owner": "M07",
       "layer": "psr4-service",
@@ -1082,24 +1100,6 @@
       "owner": "M16",
       "layer": "security-helper",
       "state": "supported"
-    },
-    {
-      "path": "src/services/administration.php",
-      "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/integrations.php",
-      "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/organization-management.php",
-      "owner": "M01",
-      "layer": "legacy-service",
-      "state": "migration-review"
     },
     {
       "path": "src/services/sms.php",

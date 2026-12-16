@@ -11,7 +11,7 @@ final class AdministrationRepository {
  public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
  public function isRootOrganization(int $id): bool {
   \superadmin();
-  return (bool)$this->database->query('SELECT 1 FROM organizations WHERE id=? AND parent_id IS NULL',[$id])->fetchColumn();
+  return (bool)$this->database->query('SELECT 1 FROM organizations WHERE id=? AND parent_id IS NULL FOR UPDATE',[$id])->fetchColumn();
  }
  public function insertOrganization(string $name,string $slug,int $parent): int {
   \superadmin();

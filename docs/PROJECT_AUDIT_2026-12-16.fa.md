@@ -1,5 +1,11 @@
 # ممیزی به‌روز پروژه و گیت‌های پذیرش — ۱۶ دسامبر ۲۰۲۶
 
+## بسته فعلی M01 — سرویس‌های مالک‌دار شرکت، سازمان و یکپارچه‌سازی
+**کدنویسی در PR #119 مشروط به CI سبز و merge:** انتقال سه فایل Legacy سازمان/administration/integrations به سرویس مستقل PSR-4، اتصال Admin و Manage controllers، قفل parent root، اتمیک‌سازی create/toggle و audit همراه rollback، حفظ شرط زیرمجموعه مرکزی/مستقل برای SMS و پرداخت. تست PDO جدید برای مجوز، tenant scope، rollback و خطا؛ نیازی به Migration schema ندارد.
+**آمار کد:** ۲۵۰ فایل با مالک مشخص؛ ۱۳۵ namespaced، ۳۶ modular، ۷۵ supported، **۴ migration-review**، **۸۶/۹۰** مورد معماری؛ M15=۶۳٫۱۱٪، کل=۴۸٫۸۶٪، باقی=۵۱٫۱۴٪، پذیرش نهایی **۰/۲۱**.
+**باز:** استقلال ۴ فایل Legacy پیامک (#68)، آزمون همه کلیک‌های واقعی AJAX بدون reload در دسکتاپ/موبایل (#33)، پیامک و پرداخت واقعی، تست امنیت مستقل، مهاجرت/استقرار و پذیرش همه ماژول‌ها. UI asset در پوشه ماژول خود باقی می‌ماند.
+
+
 ## بسته فعلی M02 — مالکیت session identity و OTP
 **کدنویسی در PR #118 مشروط به CI سبز و merge:** انتقال دو فایل Legacy هویت و OTP به `IdentityRepository` و `OtpService` با autoload PSR-4، حذف require از bootstrap/core، نگهداری API سازگار بدون SQL، آزمون scope نقش‌ها و HMAC/محدودسازی/انقضا/مصرف مجدد OTP. دیتابیس به Migration جدید نیاز ندارد.
 **آمار کد:** ۲۵۰ فایل با مالک مشخص؛ ۱۳۲ namespaced، ۳۶ modular، ۷۵ supported، **۷ migration-review**، **۸۳/۹۰** مورد معماری؛ M15=۶۲٫۴۴٪، کل=۴۸٫۸۳٪، باقی=۵۱٫۱۷٪، پذیرش نهایی **۰/۲۱**.

@@ -68,7 +68,7 @@ assert.match(read('AGENTS.md'),/Mandatory AJAX\/partial-update/);
 assert.match(read('docs/UI_ASYNC_CONTRACT.fa.md'),/manage/);
 console.log('Management panel AJAX contract, tenant, legacy rebind and CSRF-preserving routes verified');
 
-assert.match(read('src/Application/Controller/ManageController.php'),/updateQueueDisplay\(\$org,\$_POST\)/);
+assert.match(read('src/Application/Controller/ManageController.php'),/QueueDisplayManagementService::fromCurrentConnection\(\)->update\(\$org,\$_POST\)/);
 assert.match(read('src/Application/Controller/ManageController.php'),/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/);
 assert.match(read('src/views/partials/queue-displays.php'),/name="announcement_seconds"/);
 assert.match(read('src/views/partials/queue-displays.php'),/value="display_edit"/);

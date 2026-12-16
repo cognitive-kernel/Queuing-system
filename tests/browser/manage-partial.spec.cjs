@@ -328,3 +328,54 @@ test('manager bookings reject HTTP redirects on partial GET without following or
   document.getElementById('unrelated')===window.savedUnrelated &&
   document.querySelector('[data-ajax-region="reception"]')===window.savedRegion)).toBe(true);
 });
+
+
+test('manager rejects unknown local POST without network request or document navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+
+ '<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+ '<form method="post"><input name="action" value="unregistered_mutation" type="hidden">'+
+ '<button type="submit">عملیات ناشناخته</button></form></section></div></body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedUnrelated=document.getElementById('unrelated')});
+ let requests=0;
+ await page.route('**/*',async route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests++;
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:''})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'عملیات ناشناخته'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('عملیات برای به‌روزرسانی جزئی مجاز نیست');
+ expect(requests).toBe(0);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.getElementById('unrelated')===window.savedUnrelated)).toBe(true);
+});
+
+test('manager rejects a newly introduced server region before changing live DOM',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const panel='<div id="manager-workspace" data-org="2"><section data-ajax-region="reception">'+
+ '<form method="post"><input type="hidden" name="action" value="reception_arrive">'+
+ '<button type="submit">ثبت حضور</button></form><p id="reception-state">اولیه</p></section></div>';
+ await page.setContent('<html lang="fa"><body><aside id="unrelated">ثابت</aside>'+panel+'</body></html>');
+ await page.evaluate(()=>{window.savedDocument=document;window.savedReception=document.querySelector('[data-ajax-region="reception"]')});
+ let requests=0;
+ await page.route('**/*',async route=>{
+  if(new URL(route.request().url()).searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests++;
+  const data=route.request().method()==='POST'
+    ?{redirect:'/?route=manage-bookings&org=2'}
+    :{html:panel.replace('</div>','<section data-ajax-region="notifications">جدید</section></div>')};
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.evaluate(()=>document.dispatchEvent(new Event('DOMContentLoaded')));
+ await page.getByRole('button',{name:'ثبت حضور'}).click();
+ await expect(page.locator('#manager-ajax-status')).toContainText('بخش جدید بدون محل مشخص');
+ expect(requests).toBe(2);
+ expect(await page.evaluate(()=>document===window.savedDocument &&
+  document.querySelector('[data-ajax-region="reception"]')===window.savedReception &&
+  !document.querySelector('[data-ajax-region="notifications"]'))).toBe(true);
+});

@@ -20,6 +20,8 @@ assert.match(js,/readJson\(response\)/,'JSON response validation');
 assert.match(js,/data\.set\(submitter\.name,submitter\.value\)/,'multi-action submit buttons retain pressed action');
 assert.match(js,/document\.importNode\(nextList\[0\],true\)/,'validated localized DOM replacement');
 assert.match(js,/if\(!nextList\.length\)/,'incomplete server response is rejected before replacement');
+assert.match(js,/if\(!oldList\.length\)throw new Error/,'new unexpected server region is rejected before replacement');
+assert.match(js,/unregistered_mutation|به‌روزرسانی جزئی مجاز نیست/,'unknown manager mutations fail closed');
 assert.match(js,/roots\.length!==1/,'duplicate manager workspaces are rejected');
 assert.match(js,/nextRoot\.dataset\.org!==workspace\.dataset\.org/,'cross-tenant manager responses are rejected');
 assert.match(js,/old\.replaceWith/,'only the affected region is replaced');
@@ -54,6 +56,7 @@ assert.match(managerController,/\$request->method==='POST'/,'manager requires va
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'obsolete manager wrapper must not reappear');
 const view=read('src/views/manage-bookings.php');
 assert.match(view,/id="manager-workspace"/);
+assert.match(view,/data-partial-root data-org=/,'the real manager root must expose its tenant for AJAX interception');
 assert.match(view,/data-ajax-region="bookings"/);
 assert.match(read('public/index.php'),/partialRoute\(\)/,'only validated per-route opt-in requests receive JSON fragments');
 assert.match(read('src/core/http.php'),/HTTP_X_QUEUE_PARTIAL/,'opt-in is validated by the HTTP helper');

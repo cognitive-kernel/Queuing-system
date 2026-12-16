@@ -2,8 +2,6 @@
 declare(strict_types=1);
 
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/repositories/reports.php';
-require dirname(__DIR__).'/src/repositories/manual-receipt-reports.php';
 
 function manualReportAssert(bool $ok,string $label): void
 {
@@ -63,7 +61,7 @@ try {
     query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason) VALUES(?,'rejected',?,'Unmatched')",
         [$receipts['rejected'],$users['manager']]);
 
-    $summary=manualReceiptReportSummary($orgs['parent'],$day,$day);
+    $summary=\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->summary($orgs['parent'],$day,$day);
     manualReportAssert(count($summary)===2,'child cash and POS groups only');
     $byMethod=[];
     foreach($summary as $row)$byMethod[$row['method']]=$row;
@@ -76,7 +74,7 @@ try {
         && (int)$byMethod['pos']['rejected_irr']===15000,
         'correction, accepted, pending and rejected amounts are disjoint');
 
-    $rows=manualReceiptReportRows($orgs['parent'],$day,$day)->fetchAll();
+    $rows=\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->rows($orgs['parent'],$day,$day)->fetchAll();
     manualReportAssert(count($rows)===4,'full export returns all child receipts and no foreign receipts');
     $status=[];
     foreach($rows as $row)$status[$row['receipt_id']]=$row;
@@ -89,8 +87,8 @@ try {
 
     foreach([['2025-02-29','2025-03-01'],['2025-03-01','2025-02-28'],['2024-01-01','2025-01-03']] as [$from,$to]){
         foreach([
-            static fn()=>manualReceiptReportSummary($orgs['parent'],$from,$to),
-            static fn()=>manualReceiptReportRows($orgs['parent'],$from,$to),
+            static fn()=>\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->summary($orgs['parent'],$from,$to),
+            static fn()=>\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->rows($orgs['parent'],$from,$to),
         ] as $call){
             $invalid=false;
             try{$call();}catch(RuntimeException $e){$invalid=$e->getCode()===422;}
@@ -98,7 +96,7 @@ try {
         }
     }
     $unauthorized=false;
-    try{manualReceiptReportRows($orgs['other'],$day,$day);}
+    try{\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->rows($orgs['other'],$day,$day);}
     catch(RuntimeException $e){$unauthorized=$e->getCode()===403;}
     manualReportAssert($unauthorized,'foreign unit cannot request report');
 

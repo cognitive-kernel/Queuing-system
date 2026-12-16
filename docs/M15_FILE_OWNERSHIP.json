@@ -502,6 +502,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/AppointmentReportsRepository.php",
+      "owner": "M14",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/BookableResourcesRepository.php",
       "owner": "M04",
       "layer": "psr4-repository",
@@ -570,6 +576,12 @@
     {
       "path": "src/Application/Repository/ManagerRecoveryRepository.php",
       "owner": "M06",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Repository/ManualReceiptReportsRepository.php",
+      "owner": "M14",
       "layer": "psr4-repository",
       "state": "namespaced"
     },
@@ -1056,18 +1068,6 @@
     {
       "path": "src/repositories/identity.php",
       "owner": "M02",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/manual-receipt-reports.php",
-      "owner": "M14",
-      "layer": "legacy-repository",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/repositories/reports.php",
-      "owner": "M14",
       "layer": "legacy-repository",
       "state": "migration-review"
     },

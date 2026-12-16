@@ -1,16 +1,31 @@
 <?php
 declare(strict_types=1);
 
+namespace Queue\Repository;
+
+use Queue\Infrastructure\Database;
+
+/** M14: tenant-authorized reporting; streams preserve complete result sets. */
+final class ManualReceiptReportsRepository
+{
+    public function __construct(private readonly Database $database, private readonly AppointmentReportsRepository $appointmentReports) {}
+
+    public static function fromCurrentConnection(): self
+    {
+        $database=new Database(\db());
+        return new self($database,new AppointmentReportsRepository($database));
+    }
+
 /**
  * Manual collections reporting, scoped by the BOOKING'S CURRENT UNIT.
  * An accepted internal review is never represented as bank confirmation.
  * The export streams all matching rows rather than a UI-limited sample.
  */
-function manualReceiptReportRows(int $org,string $from,string $to): PDOStatement
+public function rows(int $org,string $from,string $to): \PDOStatement
 {
-    [$scope,$params]=reportScope($org);
+    [$scope,$params]=$this->appointmentReports->scope($org);
     $period=new \Queue\Domain\ReportPeriod($from,$to);
-    return query(
+    return $this->database->query(
         "SELECT r.id AS receipt_id,o.name AS unit_name,s.slot_date,b.reference_code,
                 r.method,COALESCE(a.label,'') AS account_label,
                 r.amount_irr AS gross_irr,COALESCE(c.corrected_irr,0) AS corrected_irr,
@@ -45,13 +60,13 @@ function manualReceiptReportRows(int $org,string $from,string $to): PDOStatement
     );
 }
 
-function manualReceiptReportSummary(int $org,string $from,string $to): array
+public function summary(int $org,string $from,string $to): array
 {
     // One aggregation over the complete authorized range, without loading every
     // transaction into PHP or applying a misleading LIMIT.
-    [$scope,$params]=reportScope($org);
+    [$scope,$params]=$this->appointmentReports->scope($org);
     $period=new \Queue\Domain\ReportPeriod($from,$to);
-    return query(
+    return $this->database->query(
         "SELECT o.id,o.name,r.method,
                 COUNT(*) AS receipt_count,
                 COALESCE(SUM(r.amount_irr),0) AS gross_irr,
@@ -75,4 +90,6 @@ function manualReceiptReportSummary(int $org,string $from,string $to): array
          GROUP BY o.id,o.name,r.method ORDER BY o.name,r.method",
         array_merge([$period->from,$period->to],$params)
     )->fetchAll();
+}
+
 }

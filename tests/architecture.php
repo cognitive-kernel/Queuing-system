@@ -261,7 +261,7 @@ $topupPresentation=file_get_contents($root.'/src/Application/Service/CustomerTop
 if(!str_contains($breakRepo,'requireManage($org)')
  ||!str_contains($breakRepo,'b.organization_id=o.parent_id')
  ||!str_contains($breakRepo,'LIMIT 100')
- ||!str_contains($smsReportRepo,'reportScope($org)')
+ ||!str_contains($smsReportRepo,'AppointmentReportsRepository($this->database))->scope($org)')
  ||!str_contains($smsReportRepo,'s.slot_date BETWEEN ? AND ?')
  ||!str_contains($integrationRepo,"['sms','payment']")
  ||!str_contains($integrationRepo,'IntegrationPolicy::owner')
@@ -277,9 +277,9 @@ $history=file_get_contents($root.'/src/Application/Repository/PaymentHistoryRepo
 $displays=file_get_contents($root.'/src/Application/Repository/QueueDisplaysRepository.php');
 if(!str_contains($directory,'requireManage($org)') || !str_contains($directory,'superadmin()')
  || !str_contains($directory,'WHERE organization_id=?')
- || !str_contains($finance,'reportScope($org)') || !str_contains($finance,'s.slot_date BETWEEN ? AND ?')
+ || !str_contains($finance,'AppointmentReportsRepository($this->database))->scope($org)') || !str_contains($finance,'s.slot_date BETWEEN ? AND ?')
  || !str_contains($finance,'PDOStatement') || !str_contains($history,'p.customer_id=?')
- || !str_contains($history,'reportScope($org)')
+ || !str_contains($history,'AppointmentReportsRepository($this->database))->scope($org)')
  || !str_contains($displays,'requireManage($org)')
  || !str_contains($displays,'d.organization_id=?')
  || !str_contains($displays,'dp.sort_order,dp.provider_id')) {
@@ -441,5 +441,18 @@ if(!str_contains($m20Repo,'superadmin()')
  || str_contains($m20Controller,'services/subscription-admin.php')
  || str_contains($m20Controller,'repositories/subscriptions.php')) {
  throw new RuntimeException('M20 owned subscription administration, tenant receipt or rollback contracts regressed');
+}
+$m14Reports=file_get_contents($root.'/src/Application/Repository/AppointmentReportsRepository.php');
+$m14Receipts=file_get_contents($root.'/src/Application/Repository/ManualReceiptReportsRepository.php');
+$m14Controller=file_get_contents($root.'/src/Application/Controller/ReportsController.php');
+if(!str_contains($m14Reports,'requireManage($org)')
+ || !str_contains($m14Reports,'superadmin()')
+ || !str_contains($m14Reports,'o.parent_id=?')
+ || !str_contains($m14Receipts,'appointmentReports->scope($org)')
+ || !str_contains($m14Receipts,'corrected_irr')
+ || !str_contains($m14Controller,'AppointmentReportsRepository')
+ || !str_contains($m14Controller,'ManualReceiptReportsRepository')
+ || str_contains(file_get_contents($root.'/src/bootstrap.php'),'/repositories/reports.php')) {
+ throw new RuntimeException('M14 tenant-scoped owned reporting contract regressed');
 }
 echo "Architecture checks passed\n";

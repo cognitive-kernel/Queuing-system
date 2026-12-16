@@ -18,7 +18,7 @@ final class SmsReportsRepository
 
     public function forPeriod(int $org,string $from,string $to): array
     {
-        [$scope,$args]=\reportScope($org);
+        [$scope,$args]=(new AppointmentReportsRepository($this->database))->scope($org);
         $period=new ReportPeriod($from,$to);
         $join=' FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id JOIN organizations o ON o.id=s.organization_id WHERE s.slot_date BETWEEN ? AND ?'.$scope;
         $params=array_merge([$period->from,$period->to],$args);

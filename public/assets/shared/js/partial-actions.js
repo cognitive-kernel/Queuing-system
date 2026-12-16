@@ -72,7 +72,11 @@ function initialize(config){
    replacements.push([old,document.importNode(fresh,true)]);
   }
   if(!replacements.length)throw new Error('هیچ بخش قابل به‌روزرسانی یافت نشد.');
+  // Region replacement must not move the reader's viewport. Reapply the
+  // captured offset before focus recovery (which uses preventScroll).
+  const scrollX=window.scrollX,scrollY=window.scrollY;
   for(const [old,fresh] of replacements)old.replaceWith(fresh);
+  window.scrollTo(scrollX,scrollY);
   if(window.queueEnhance)window.queueEnhance(root);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(root);
   if(window.queueManageEnhance)window.queueManageEnhance(root);

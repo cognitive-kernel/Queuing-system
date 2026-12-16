@@ -19,6 +19,8 @@ assert.match(booking,/uncertain=true;throw new Error/,'Unknown booking POST outc
 const shared=read('public/assets/shared/js/partial-actions.js');
 new vm.Script(shared);
 assert.match(shared,/document\.importNode\(fresh,true\)/,'Only scoped server regions are installed');
+assert.match(shared,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'Record viewport before region replacement');
+assert.match(shared,/window\.scrollTo\(scrollX,scrollY\)/,'Restore viewport after scoped updates');
 assert.match(shared,/roots\.length!==1/,'Malformed HTML or duplicate roots must be rejected');
 assert.match(shared,/new Set\(regions\)/,'Duplicate target regions must not update DOM');
 assert.match(shared,/next\.dataset\.org!==root\.dataset\.org/,'Never update wrong tenant');

@@ -284,7 +284,7 @@ test('explicit same-route link uses native navigation instead of partial JSON',a
  await page.route('**/*',route=>{
   if(new URL(route.request().url()).searchParams.get('pane')!=='native')return route.continue();
   if(route.request().headers()['x-queue-partial'])partial++;else native++;
-  return route.fulfill({status:200,contentType:'text/html',body:'<html><body><h1>ناوبری عمدی</h1></body></html>'});
+  return route.fulfill({status:200,contentType:'text/html',body:'<html><head><meta charset="utf-8"></head><body><h1>ناوبری عمدی</h1></body></html>'});
  });
  await page.getByRole('link',{name:'باز کردن صفحه مستقل'}).click();
  await expect(page.getByRole('heading',{name:'ناوبری عمدی'})).toBeVisible();
@@ -306,7 +306,7 @@ test('explicit same-route GET form uses native navigation instead of partial JSO
  await page.route('**/*',route=>{
   if(new URL(route.request().url()).searchParams.get('pane')!=='native-form')return route.continue();
   if(route.request().headers()['x-queue-partial'])partial++;else native++;
-  return route.fulfill({status:200,contentType:'text/html',body:'<html><body><h1>فرم مستقل</h1></body></html>'});
+  return route.fulfill({status:200,contentType:'text/html',body:'<html><head><meta charset="utf-8"></head><body><h1>فرم مستقل</h1></body></html>'});
  });
  await page.getByRole('button',{name:'باز کردن فرم مستقل'}).click();
  await expect(page.getByRole('heading',{name:'فرم مستقل'})).toBeVisible();

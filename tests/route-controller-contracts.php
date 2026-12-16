@@ -70,10 +70,10 @@ checkRoute(count($calls)===1 && $calls[0][0]==='query'
 // Report action and date-validation are tested independently; this route test
 // guards entrypoint ownership and the early authorization sequence.
 $reportSource = file_get_contents(dirname(__DIR__).'/src/Application/Controller/ReportsController.php');
-checkRoute(str_contains($reportSource, '\\reportScope($org)') &&
-    str_contains($reportSource, '\\reportData($org, $from, $to)'),
+checkRoute(str_contains($reportSource, 'reportScope($org)') &&
+    str_contains($reportSource, 'reportData($org, $from, $to)'),
     'ReportsController owns report dispatch and authorizes before querying');
-checkRoute(!str_contains($reportSource, '\\reportPage('),
+checkRoute(!str_contains($reportSource, 'reportPage('),
     'ReportsController does not invoke removed legacy reportPage');
 
 [$error,$html,$title,$calls] = runRoute('manage-bookings','manage-bookings','GET',11);

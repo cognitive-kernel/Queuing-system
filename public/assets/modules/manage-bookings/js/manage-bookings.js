@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    if(oldList.length>1||nextList.length>1)
     throw new Error('بخش تکراری در پاسخ سرور یافت شد: '+key);
    if(!oldList.length&&!nextList.length)continue;
-   if(!oldList.length)continue;
+   if(!oldList.length)throw new Error('بخش جدید بدون محل مشخص در صفحه دریافت شد: '+key);
    if(!nextList.length)
     throw new Error('بخش مورد انتظار در پاسخ سرور موجود نیست: '+key);
    changes.push([oldList[0],document.importNode(nextList[0],true)]);
@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const data=new FormData(form);
    if(submitter&&submitter.name)data.set(submitter.name,submitter.value);
    const regions=regionsFor(form,data);
+   if(!regions.length)throw new Error('برای این عملیات بخش قابل به‌روزرسانی تعریف نشده است.');
    let requestUrl=target,response;
    if(method==='GET'){
     requestUrl=new URL(target);
@@ -173,6 +174,31 @@ document.addEventListener('DOMContentLoaded',()=>{
   if(event.defaultPrevented)return;
   if(!urlForForm(form))return;
   event.preventDefault();
+  // Refuse unknown local mutations before any network request. They must
+  // never fall back to a full-page submission or an unrelated parent panel.
+  const method=(form.getAttribute('method')||'get').toUpperCase();
+  const data=new FormData(form);
+  if(submitter?.name)data.set(submitter.name,submitter.value);
+  const action=String(data.get('action')||'');
+  if(method!=='GET'&&method!=='POST'){
+   notify('روش درخواست مجاز نیست.',true);
+   return;
+  }
+  if(method==='POST'&&!(
+   ['move','cancel','assign_provider','refer_group','statement_import',
+    'statement_dispute','manual_receipt_review','receipt_correction',
+    'operator_role','issue_receipt','discount_policy','discount_decision',
+    'retry_sms'].includes(action) ||
+   /^account_[a-z0-9_]+$/.test(action) ||
+   /^reception_[a-z0-9_]+$/.test(action)
+  )){
+   notify('عملیات برای به‌روزرسانی جزئی مجاز نیست.',true);
+   return;
+  }
+  if(!regionsFor(form,data).length){
+   notify('بخش مرتبط با عملیات تعیین نشده است.',true);
+   return;
+  }
   submitPartial(form,submitter);
  });
  function initializeCalendar(){

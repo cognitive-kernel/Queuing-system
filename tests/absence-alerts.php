@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core/init.php';
-require dirname(__DIR__).'/src/services/providers.php';
 
 function alertAssert(bool $ok,string $label): void {
     if(!$ok)throw new RuntimeException($label);
@@ -26,18 +25,18 @@ $repository=new Queue\Repository\BookingRepository(new Queue\Infrastructure\Data
 try{
     $repository->scheduleReminder($booking);
     alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'initial reminder exists');
-    manageProvider($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:10','end'=>'09:20','reason'=>'Emergency']);
+    \Queue\Service\ProviderManagementService::fromCurrentConnection()->execute($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:10','end'=>'09:20','reason'=>'Emergency']);
     alertAssert(!query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder removed on absence');
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'persistent absence case created');
     $alert=query("SELECT id,message,status FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$booking])->fetch();
     alertAssert((bool)$alert && $alert['status']==='pending' && str_contains($alert['message'],'لغو نشده'),'absence warning queued without false cancellation');
     $duplicateRejected=false;
-    try{manageProvider($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:15','end'=>'09:25','reason'=>'Duplicate']);}
+    try{\Queue\Service\ProviderManagementService::fromCurrentConnection()->execute($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:15','end'=>'09:25','reason'=>'Duplicate']);}
     catch(RuntimeException $e){$duplicateRejected=$e->getCode()===409;}
     alertAssert($duplicateRejected,'overlapping absence rejected');
     alertAssert((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$booking])->fetchColumn()===1,'duplicate alert not enqueued');
     $absenceId=(int)query('SELECT id FROM provider_absences WHERE provider_id=?',[$provider])->fetchColumn();
-    manageProvider($org,'provider_delete_absence',['provider_id'=>(string)$provider,'row_id'=>(string)$absenceId]);
+    \Queue\Service\ProviderManagementService::fromCurrentConnection()->execute($org,'provider_delete_absence',['provider_id'=>(string)$provider,'row_id'=>(string)$absenceId]);
     alertAssert((bool)query("SELECT superseded_at FROM booking_sms_outbox WHERE id=?",[$alert['id']])->fetchColumn(),'unsent alert superseded after absence deletion');
     alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder restored after absence deletion');
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'original absence case preserved after deletion');

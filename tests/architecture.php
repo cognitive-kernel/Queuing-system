@@ -405,4 +405,22 @@ if(!str_contains($csvSource,'while($row=$rows->fetch(PDO::FETCH_NUM))')
  || str_contains($csvBootstrap,'services/report-export.php')) {
  throw new RuntimeException('M14 CSV export safety or owned wiring regressed');
 }
+$m04Controller=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+foreach([
+ 'ProviderSpecialtyManagementService'=>'src/Application/Service/ProviderSpecialtyManagementService.php',
+ 'BookableResourceManagementService'=>'src/Application/Service/BookableResourceManagementService.php',
+ 'ProviderManagementService'=>'src/Application/Service/ProviderManagementService.php'
+] as $class=>$ownedPath){
+ $source=file_get_contents($root.'/'.$ownedPath);
+ if(!str_contains($source,'requireManage($org)')
+   || !str_contains($source,"organization_id=?")
+   || !str_contains($source,'FOR UPDATE')
+   || !str_contains($source,'rollBack')
+   || !str_contains($m04Controller,$class.'::fromCurrentConnection()'))
+  throw new RuntimeException('M04 owned provider/resource catalog safety regression: '.$class);
+}
+if(str_contains($m04Controller,"services/providers.php")
+ || str_contains($m04Controller,"services/provider-specialties.php")
+ || str_contains($m04Controller,"services/bookable-resources.php"))
+ throw new RuntimeException('M04 controller still loads legacy services');
 echo "Architecture checks passed\n";

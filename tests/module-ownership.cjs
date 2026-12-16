@@ -635,5 +635,21 @@ assert.ok(!byPath.has('src/services/report-export.php'),'Legacy CSV remains in m
 assert.equal(byPath.get('src/Application/Service/ReportCsvExportService.php')?.owner,'M14');
 assert.equal(byPath.get('src/Application/Service/ReportCsvExportService.php')?.layer,'psr4-service');
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/ReportCsvExportService/);
+for(const [oldPath,newPath] of [
+ ['src/services/providers.php','src/Application/Service/ProviderManagementService.php'],
+ ['src/services/provider-specialties.php','src/Application/Service/ProviderSpecialtyManagementService.php'],
+ ['src/services/bookable-resources.php','src/Application/Service/BookableResourceManagementService.php']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Deleted M04 service restored: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Deleted M04 service remains in inventory: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,'M04');
+ assert.equal(byPath.get(newPath)?.state,'namespaced');
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service');
+}
+const m04Controller=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+for(const cls of ['ProviderManagementService','ProviderSpecialtyManagementService','BookableResourceManagementService'])
+ assert.match(m04Controller,new RegExp(cls+'::fromCurrentConnection'),'M04 controller must call owned service');
+for(const old of ['providers','provider-specialties','bookable-resources'])
+ assert.ok(!m04Controller.includes('/services/'+old+'.php'),'Legacy M04 import forbidden');
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

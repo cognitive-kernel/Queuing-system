@@ -814,6 +814,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/OrganizationBreakManagementService.php",
+      "owner": "M03",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/OrganizationProfileService.php",
       "owner": "M01",
       "layer": "psr4-service",
@@ -882,6 +888,12 @@
     {
       "path": "src/Application/Service/ReminderSettingsService.php",
       "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ServiceTypeManagementService.php",
+      "owner": "M04",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -1036,12 +1048,6 @@
       "state": "migration-review"
     },
     {
-      "path": "src/services/organization-breaks.php",
-      "owner": "M03",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
       "path": "src/services/organization-logo.php",
       "owner": "M01",
       "layer": "legacy-service",
@@ -1086,12 +1092,6 @@
     {
       "path": "src/services/report-export.php",
       "owner": "M14",
-      "layer": "legacy-service",
-      "state": "migration-review"
-    },
-    {
-      "path": "src/services/service-types.php",
-      "owner": "M04",
       "layer": "legacy-service",
       "state": "migration-review"
     },

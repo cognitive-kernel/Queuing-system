@@ -588,5 +588,18 @@ const managerProvider=fs.readFileSync(path.join(root,'src/Application/Controller
 assert.match(managerProvider,/ProviderAbsenceContactService/,'Absence contact uses owned service');
 assert.match(managerProvider,/ProviderServiceAssignmentService/,'Provider rate uses owned service');
 assert.doesNotMatch(managerProvider,/\/services\/provider-(?:services|absence-cases)\.php/,'No M04 legacy requires');
+for(const [oldPath,newPath,owner] of [
+ ['src/services/service-types.php','src/Application/Service/ServiceTypeManagementService.php','M04'],
+ ['src/services/organization-breaks.php','src/Application/Service/OrganizationBreakManagementService.php','M03']
+]) {
+ assert.ok(!fs.existsSync(path.join(root,oldPath)),'Legacy manager must stay removed: '+oldPath);
+ assert.ok(!byPath.has(oldPath),'Legacy manager still inventoried: '+oldPath);
+ assert.equal(byPath.get(newPath)?.owner,owner,'Owned service requires original module '+owner);
+ assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
+}
+const scopedManagement=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.match(scopedManagement,/ServiceTypeManagementService::fromCurrentConnection/);
+assert.match(scopedManagement,/OrganizationBreakManagementService::fromCurrentConnection/);
+assert.doesNotMatch(scopedManagement,/\/services\/(?:service-types|organization-breaks)\.php/);
 const counts={};for(const e of inventory.entries)counts[e.state]=(counts[e.state]||0)+1;
 console.log('M15 ownership inventory validated: '+actual.length+' files; '+JSON.stringify(counts)+'. No unowned PHP source or CSS/JS assets.');

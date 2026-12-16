@@ -21,17 +21,17 @@ final class ReportsController implements Controller
 
         if (($_GET['format'] ?? '') === 'payments-csv') {
             \rateLimit('report-export', 20, 600);
-            \exportPayments(\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($org, $from, $to));
+            (new \Queue\Service\ReportCsvExportService())->payments(\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($org, $from, $to));
         }
         if (($_GET['format'] ?? '') === 'manual-receipts-csv') {
             \rateLimit('report-export', 20, 600);
-            \exportManualReceipts(\manualReceiptReportRows($org, $from, $to));
+            (new \Queue\Service\ReportCsvExportService())->manualReceipts(\manualReceiptReportRows($org, $from, $to));
         }
 
         $r = \reportData($org, $from, $to);
         if (($_GET['format'] ?? '') === 'csv') {
             \rateLimit('report-export', 20, 600);
-            \exportReport($r);
+            (new \Queue\Service\ReportCsvExportService())->appointments($r);
         }
 
         $smsReport = \Queue\Repository\SmsReportsRepository::fromCurrentConnection()->forPeriod($org, $from, $to);

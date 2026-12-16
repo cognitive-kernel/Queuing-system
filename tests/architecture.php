@@ -395,4 +395,14 @@ if(!str_contains($ownedAccount,'requireManage($org)')
  || str_contains($ownedManageDisplay,'services/queue-displays.php')) {
  throw new RuntimeException('M10/M13 scoped mutation contracts regressed');
 }
+$csvSource=file_get_contents($root.'/src/Application/Service/ReportCsvExportService.php');
+$csvController=file_get_contents($root.'/src/Application/Controller/ReportsController.php');
+$csvBootstrap=file_get_contents($root.'/src/bootstrap.php');
+if(!str_contains($csvSource,'while($row=$rows->fetch(PDO::FETCH_NUM))')
+ || !str_contains($csvSource,'Cache-Control: no-store')
+ || !str_contains($csvSource,'safeCell')
+ || !str_contains($csvController,'ReportCsvExportService')
+ || str_contains($csvBootstrap,'services/report-export.php')) {
+ throw new RuntimeException('M14 CSV export safety or owned wiring regressed');
+}
 echo "Architecture checks passed\n";

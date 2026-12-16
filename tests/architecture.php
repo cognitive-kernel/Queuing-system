@@ -270,4 +270,19 @@ if(!str_contains($breakRepo,'requireManage($org)')
  ||!str_contains($topupPresentation,'confirmed')) {
  throw new RuntimeException('M01/M03/M08/M14 scoped integrations, breaks, SMS reports and payment presentation contracts regressed');
 }
+
+$directory=file_get_contents($root.'/src/Application/Repository/OrganizationDirectoryRepository.php');
+$finance=file_get_contents($root.'/src/Application/Repository/PaymentReportsRepository.php');
+$history=file_get_contents($root.'/src/Application/Repository/PaymentHistoryRepository.php');
+$displays=file_get_contents($root.'/src/Application/Repository/QueueDisplaysRepository.php');
+if(!str_contains($directory,'requireManage($org)') || !str_contains($directory,'superadmin()')
+ || !str_contains($directory,'WHERE organization_id=?')
+ || !str_contains($finance,'reportScope($org)') || !str_contains($finance,'s.slot_date BETWEEN ? AND ?')
+ || !str_contains($finance,'PDOStatement') || !str_contains($history,'p.customer_id=?')
+ || !str_contains($history,'reportScope($org)')
+ || !str_contains($displays,'requireManage($org)')
+ || !str_contains($displays,'d.organization_id=?')
+ || !str_contains($displays,'dp.sort_order,dp.provider_id')) {
+ throw new RuntimeException('M01/M10/M13/M14 scoped owned directory, finance and display data regressions');
+}
 echo "Architecture checks passed\n";

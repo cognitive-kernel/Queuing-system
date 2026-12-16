@@ -2,7 +2,6 @@
 declare(strict_types=1);
 require dirname(__DIR__).'/src/core/init.php';
 require dirname(__DIR__).'/src/services/queue-displays.php';
-require dirname(__DIR__).'/src/repositories/queue-displays.php';
 
 function displayCheck(bool $valid,string $label): void
 {
@@ -49,8 +48,8 @@ try{
         &&(int)$updated['refresh_seconds']===7&&(int)$updated['slide_seconds']===16
         &&(int)$updated['announcement_seconds']===12,'display timing and mode persisted');
     displayCheck($updated['token_hash']===$hashBefore,'edit keeps the original display token');
-    displayCheck(displayProviderAssignments($orgs['mine'])[$id]===$edit['providers'] ||
-        array_map('intval',displayProviderAssignments($orgs['mine'])[$id])===[$providers['mine']],
+    displayCheck(\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($orgs['mine'])[$id]===$edit['providers'] ||
+        array_map('intval',\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($orgs['mine'])[$id])===[$providers['mine']],
         'edited provider still assigned');
 
     $snapshot=new Queue\Repository\DisplayRepository(new Queue\Infrastructure\Database($pdo));

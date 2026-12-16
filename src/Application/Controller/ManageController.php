@@ -17,9 +17,7 @@ final class ManageController implements Controller
           
           require_once dirname(__DIR__, 2).'/services/organization-logo.php';
           
-          require_once dirname(__DIR__, 2).'/repositories/organization.php';
           require_once dirname(__DIR__, 2).'/services/queue-displays.php';
-          require_once dirname(__DIR__, 2).'/repositories/queue-displays.php';
           require_once dirname(__DIR__, 2).'/repositories/providers.php';
           require_once dirname(__DIR__, 2).'/services/providers.php';
           require_once dirname(__DIR__, 2).'/services/provider-specialties.php';
@@ -94,15 +92,15 @@ final class ManageController implements Controller
         $providerAbsences=managedProviderAbsences($org);
         $providerAbsenceConflicts=providerAbsenceConflicts($org);
         $providerAbsenceCases=providerAbsenceCases($org);
-        $displayProviders=displayProviders($org);
-        $displays=organizationDisplays($org);
-        $displayAssignments=displayProviderAssignments($org);
+        $displayProviders=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providers($org);
+        $displays=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->displays($org);
+        $displayAssignments=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($org);
         $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
         $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->managed($org);
         $breakConflicts=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->conflicts($org);
-        $weeklyRules=weeklyRules($org);
-        $dateOverrides=dateOverrides($org);
-        $recentBookings=recentBookings($org);
+        $weeklyRules=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->weeklyRules($org);
+        $dateOverrides=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->dateOverrides($org);
+        $recentBookings=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->recentBookings($org);
         require dirname(__DIR__, 2).'/views/manage.php';
     }
 }

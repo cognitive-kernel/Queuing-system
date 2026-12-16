@@ -11,7 +11,6 @@ final class AdminController implements Controller
     {
         $module = 'admin';
         require_once dirname(__DIR__, 2).'/services/administration.php';
-          require_once dirname(__DIR__, 2).'/repositories/organization.php';
           require_once dirname(__DIR__, 2).'/repositories/subscriptions.php';
           require_once dirname(__DIR__, 2).'/services/subscription-admin.php';
           superadmin();$title='مدیریت سایت';
@@ -67,7 +66,7 @@ final class AdminController implements Controller
            }else abort(400,'عملیات نامعتبر');
            flash('ok','تغییرات ثبت شد.');redirect(route('admin'));
           }
-          $orgs=adminOrganizations();
+          $orgs=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->adminOrganizations();
           $subscriptionPlans=subscriptionPlans();
           $subscriptionRevenue=subscriptionRevenue($subscriptionPeriod);
           $subscriptionAdminHistory=subscriptionAdminHistory($subscriptionPeriod);

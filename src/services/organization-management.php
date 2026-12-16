@@ -31,7 +31,7 @@ function manageOrganizationAction(int $org, string $action, array $input, array 
    }elseif($action==='profile'){
     $name=trim((string)($input['name']??''));$desc=trim((string)($input['description']??''));
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)abort(422,'اطلاعات نامعتبر');
-    updateOrganizationIdentity($org,$name,$desc);
+    \Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->updateIdentity($org,$name,$desc);
    }elseif($action==='logo'){
     saveOrganizationLogo($org,$uploads['logo']??null);
    }elseif($action==='weekly'||$action==='override'){

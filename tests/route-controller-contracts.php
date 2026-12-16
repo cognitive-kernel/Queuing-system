@@ -76,7 +76,7 @@ checkRoute(str_contains($reportSource, 'reportScope($org)') &&
 checkRoute(!str_contains($reportSource, 'reportPage('),
     'ReportsController does not invoke removed legacy reportPage');
 $guard=$GLOBALS['route_calls'];
-\reportScope(17);
+reportScope(17);
 checkRoute($GLOBALS['route_calls'] === array_merge($guard,[['scope',17]]),
     'Report tenant scope remains callable without HTTP report adapter');
 

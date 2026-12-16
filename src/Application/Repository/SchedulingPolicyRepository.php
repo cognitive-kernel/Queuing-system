@@ -35,8 +35,8 @@ final class SchedulingPolicyRepository
         $limits=['hour'=>8760,'day'=>365,'week'=>52,'month'=>12];
         if(!is_string($unit)||!isset($limits[$unit]))\abort(422,'واحد زمانی نامعتبر');
         $v=filter_var($input['horizon_value']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1,'max_range'=>$limits[$unit]]]);
-        $notice=filter_var($input['minimum_notice_minutes']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>525600]]]);
-        $gap=filter_var($input['gap_minutes']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>240]]]);
+        $notice=filter_var($input['minimum_notice_minutes']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>525600]]);
+        $gap=filter_var($input['gap_minutes']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>240]]);
         if($v===false||$notice===false||$gap===false)\abort(422,'مقادیر زمان‌بندی نامعتبر');
         $pdo=$this->database->connection();$pdo->beginTransaction();
         try{

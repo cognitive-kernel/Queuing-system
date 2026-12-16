@@ -56,12 +56,10 @@ const bootstrap=fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8');
 const walkin=fs.readFileSync(path.join(root,'tests/reception-walkin.php'),'utf8');
 assert.match(bootstrap,/require __DIR__\.'\/core\/form-helpers\.php'/,'Bootstrap must load the scoped core helper');
 assert.match(walkin,/src\/core\/form-helpers\.php/,'Walk-in integration test must load the relocated helper');
-for(const [oldPath,newPath] of [] ){
- assert.ok(!fs.existsSync(path.join(root,oldPath)),'Obsolete root entrypoint must not be reintroduced: '+oldPath);
- assert.ok(fs.existsSync(path.join(root,newPath)),'Migrated controller missing: '+newPath);
- assert.ok(bootstrap.includes('/'+newPath.slice('src/'.length)),'Bootstrap must load '+newPath);
- assert.ok(byPath.has(newPath),'New controller must have an explicit owner: '+newPath);
-}
+// M06 legacy manager entrypoint was removed after direct PSR-4 migration.
+assert.ok(!fs.existsSync(path.join(root,'src/manage-bookings.php')),'Root manager entrypoint must remain removed');
+assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy controller must remain removed');
+
 
 // M02 now resolves OTP and recovery directly from PSR-4 controllers.
 for(const legacy of [

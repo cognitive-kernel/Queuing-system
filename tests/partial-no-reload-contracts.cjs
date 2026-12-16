@@ -29,6 +29,9 @@ assert.match(shared,/getRegionsForGet\(link\)/,'Manager links must use nearest v
 assert.match(shared,/getRegionsForGet\(form\)/,'Manager GET forms must use nearest validated region');
 assert.match(shared,/root\.querySelectorAll\('\[data-ajax-region="'\+region\+'"\]'\)\.length!==1/,'Manager GET target must be unique');
 assert.match(shared,/link\.dataset\.fullNavigation==='true'/,'Deliberate full navigation must require an explicit opt-in');
+assert.match(shared,/const rawAction=form\.getAttribute/,'Same-route mismatched tenant GET action cannot reload');
+assert.match(shared,/const sameTenant=target\.origin===location\.origin/,'Tampered GET/download tenant must be rejected');
+assert.match(shared,/if\(isDownload\)\{/,'Explicit downloads retain native GET behavior');
 assert.doesNotMatch(shared,/\b(?:window\.)?location\.reload\s*\(/);
 const policy=read('docs/UI_ASYNC_CONTRACT.fa.md');
 assert.ok(policy.includes('AJAX')&&policy.includes('manage'),'No-full-reload rule must stay documented');

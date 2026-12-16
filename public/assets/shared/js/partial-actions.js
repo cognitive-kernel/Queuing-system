@@ -174,8 +174,19 @@ function initialize(config){
   if(!(form instanceof HTMLFormElement)||form.target||event.defaultPrevented)return;
   const method=(form.getAttribute('method')||'GET').toUpperCase();
   if(config.onlyGet && method!=='GET')return;
-  const url=routeUrl(form.getAttribute('action')||location.href);
-  if(!url)return;
+  const rawAction=form.getAttribute('action')||location.href;
+  const url=routeUrl(rawAction);
+  if(!url){
+   // Local same-route forms cannot fall back to full page navigation on a
+   // malformed or cross-tenant action. Only explicit navigation may do so.
+   const attempted=new URL(rawAction,location.href);
+   if(attempted.origin===location.origin && attempted.searchParams.get('route')===config.route &&
+      form.dataset.fullNavigation!=='true'){
+    event.preventDefault();
+    announce('این فرم برای مجموعه فعلی مجاز نیست.',true);
+   }
+   return;
+  }
   if(config.route==='manage'&&!form.closest('[data-ajax-region]')){
    event.preventDefault();
    announce('بخش مربوط به فرم مدیریت مشخص نیست.',true);
@@ -189,7 +200,16 @@ function initialize(config){
    for(const [key,value] of data.entries())if(typeof value==='string')target.searchParams.set(key,value);
    // File exports and receipt downloads deliberately retain normal navigation.
    // Their response is not a JSON fragment and must never be fetched as one.
-   if((config.blockedQueryKeys||[]).some(key=>target.searchParams.has(key)))return;
+   const isDownload=(config.blockedQueryKeys||[]).some(key=>target.searchParams.has(key));
+   const sameTenant=target.origin===location.origin && target.searchParams.get('route')===config.route &&
+     (!root.hasAttribute('data-org') || (target.searchParams.get('org')||'0')===root.dataset.org);
+   if(isDownload){
+    if(sameTenant)return;
+    event.preventDefault();
+    submitter=null;
+    announce('دانلود برای مجموعه یا مسیر دیگری مجاز نیست.',true);
+    return;
+   }
    event.preventDefault();
    submitter=null;
    if(!routeUrl(target)){announce('فیلتر به مجموعه یا مسیر دیگری مجاز نیست.',true);return;}

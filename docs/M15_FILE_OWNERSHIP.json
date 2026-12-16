@@ -670,12 +670,6 @@
       "state": "supported"
     },
     {
-      "path": "src/controllers/manage-bookings.php",
-      "owner": "M06",
-      "layer": "legacy-controller",
-      "state": "migration-review"
-    },
-    {
       "path": "src/core/audit.php",
       "owner": "M16",
       "layer": "core-helper",

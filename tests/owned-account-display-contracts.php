@@ -121,7 +121,7 @@ checkOwnedAccountDisplay($pdo->calls[1]->parameters===[13,7] &&
     str_contains($pdo->calls[1]->sql,'FOR UPDATE'),'active provider locked and tenant scoped');
 checkOwnedAccountDisplay($pdo->calls[2]->parameters[0]===7 &&
     $pdo->calls[2]->parameters[2]===hash('sha256',$token),'only display token hash is stored');
-checkOwnedAccountDisplay($pdo->calls[3]->parameters===[37,'13',0],'display provider association');
+checkOwnedAccountDisplay($pdo->calls[3]->parameters===[37,13,0],'display provider association');
 checkOwnedAccountDisplay($pdo->events===['begin','commit'],'display create commit');
 $pdo->calls=[];$pdo->events=[];
 $displays->update(7,array_merge($displayInput,['display_id'=>'21']));

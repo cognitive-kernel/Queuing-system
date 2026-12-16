@@ -23,11 +23,16 @@ assert.ok(view.includes('data-org="'), 'must bind manager tenant to the root');
 for(const panel of panels)assert.ok(view.includes('data-ajax-region="'+panel+'"'),panel);
 const code=read('public/assets/modules/manage/js/manage.js');
 for(const action of ['profile','logo','public_profile','weekly','override','delete_weekly',
- 'break_create','sms_templates','integrations','tariff_create','service_create',
+ 'social_links','scheduling_policy','break_create','sms_templates','integrations','tariff_create','service_create',
  'specialty_assign','provider_enable','provider_absence','resource_create',
  'referral_policy_save','display_create','display_edit','display_revoke']){
  assert.ok(code.includes(action+':'), 'missing panel mapping for '+action);
 }
+assert.match(code,/social_links:\['social-form'\]/,'Social links must update their own panel only');
+assert.match(code,/scheduling_policy:\['scheduling-policy'\]/,'Scheduling policy must update its panel only');
+assert.match(code,/referral_policy_save:\['referral-policy'\]/,'Referral policy must update its panel only');
+assert.match(code,/weekly:\['schedule-tables'\]/,'Weekly schedule change must update schedule table only');
+
 assert.match(code,/window\.queueManageEnhance=enhance/);
 assert.match(code,/actionRegions,focusRegion:true/);
 assert.match(read('public/assets/shared/js/location-map.js'),/window\.queueLocationMapEnhance=enhance/);

@@ -122,7 +122,10 @@ for(const [route,owner] of [
 }
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/HomeController.php'),'utf8'),/publicOrganizations\(\)/);
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/LogoutController.php'),'utf8'),/session_regenerate_id\(true\)/);
-assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/reportPage\(/);
+assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ReportsController.php'),'utf8'),/reportData\(/);
+assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy reports controller must remain removed');
+assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
+assert.ok(bootstrap.includes('/repositories/reports.php'),'Reporting repo must be initialized');
 assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8'),/manageBooking\(/);
 
 // Account and user management are now direct PSR-4 controllers (M02/M01).

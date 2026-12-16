@@ -1,5 +1,8 @@
 # تاریخچه توسعه
 
+**شاهد تکمیلی تست M09:** `tests/reception-controller-contracts.php` با stub بدون دیتابیس، رد نقش واحد دیگر، روش GET/POST، تاریخ نامعتبر، CSRF و rate-limit، action ناشناخته، دسترسی مالی رسید، و شناسه نوبت نامعتبر را پیش از هر اجرای SQL/تغییر وضعیت کنترل می‌کند. این مورد در CI ثبت شده؛ پذیرش تمام عملیات پذیرش در نشست واقعی همچنان باز است.
+
+
 ## ۱۶ دسامبر ۲۰۲۶ — M15/M09: پذیرش مستقیم و تفکیک Repository
 
 **انجام‌شده:** `src/pages/reception.php` حذف شد؛ `ReceptionController` با استفاده از `Request::method` مستقیم فرایندهای GET و POST پذیرش را هدایت می‌کند. کنترل نقش `requireReception`، اعتبارسنجی واحد/تاریخ، rate limit، CSRF، تفکیک اختیار مالی، درخواست نوبت حضوری، تغییر وضعیت صف، درخواست تخفیف و پیام‌های UI حفظ شدند. SQL فهرست نوبت‌ها با شرط واحد و تاریخ از کنترلر به `src/Application/Repository/ReceptionBookingListRepository.php` منتقل شده است. هیچ Migration جدیدی لازم نبود.

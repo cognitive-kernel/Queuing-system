@@ -12,7 +12,7 @@ final class IntegrationSettingsService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self {return new self(new Database(\\db()));}
+    public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
 
 public function save(int $org,array $input): void {
     \requireManage($org);
@@ -27,7 +27,8 @@ public function save(int $org,array $input): void {
         if($context['parent_sms_policy']==='independent' && $sms==='inherit')\abort(422,'سرویس پیامکی مستقل انتخاب کنید.');
         if($context['parent_payment_policy']==='independent' && $pay==='inherit')\abort(422,'درگاه مستقل انتخاب کنید.');
     }
-    $integrations=new IntegrationsRepository($this->database);\n    $old=$integrations->settings($org);
+    $integrations=new IntegrationsRepository($this->database);
+    $old=$integrations->settings($org);
     if($key!==''&&!preg_match('/^[A-Za-z0-9]{20,200}$/D',$key))\abort(422,'کلید پیامکی نامعتبر');
     if($merchant!==''&&!preg_match('/^[a-fA-F0-9]{8}-(?:[a-fA-F0-9]{4}-){3}[a-fA-F0-9]{12}$/D',$merchant))\abort(422,'شناسه پذیرنده نامعتبر');
     if(($sms==='kavenegar'&&$key===''&&!$old['sms_saved'])||($pay==='zarinpal'&&$merchant===''&&!$old['payment_saved']))\abort(422,'اطلاعات سرویس را وارد کنید.');

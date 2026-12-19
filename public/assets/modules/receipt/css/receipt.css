@@ -1,14 +1,24 @@
-/* M11: Readable receipt on screen; printing hides only non-receipt chrome. */
+/* M11: Screen receipt and explicit thermal/A4/A5 print profiles. */
 .page-receipt article.panel{max-width:48rem;margin-inline:auto}
 .page-receipt table{width:100%}
-.page-receipt .receipt-print-control{margin-block:1rem}
+.page-receipt .receipt-print-control{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;margin-block:1rem}
+.page-receipt .receipt-print-control select{min-width:12rem}
+
+@page receipt-58 { size:58mm 200mm; margin:3mm; }
+@page receipt-80 { size:80mm 250mm; margin:4mm; }
+@page receipt-a4 { size:A4 portrait; margin:10mm; }
+@page receipt-a5 { size:A5 portrait; margin:8mm; }
 
 @media print{
   .page-receipt header,
   .page-receipt footer,
   .page-receipt .receipt-print-control{display:none!important}
   .page-receipt main{max-width:none;padding:0}
-  .page-receipt article.panel{max-width:none;margin:0;border:0;box-shadow:none;padding:0;break-inside:avoid}
+  .page-receipt article.panel{page:receipt-a4;max-width:none;margin:0;border:0;box-shadow:none;padding:0;break-inside:avoid}
+  .page-receipt[data-receipt-paper="58"] article.panel{page:receipt-58;width:52mm;max-width:52mm}
+  .page-receipt[data-receipt-paper="80"] article.panel{page:receipt-80;width:72mm;max-width:72mm}
+  .page-receipt[data-receipt-paper="a4"] article.panel{page:receipt-a4;width:auto;max-width:none}
+  .page-receipt[data-receipt-paper="a5"] article.panel{page:receipt-a5;width:auto;max-width:none}
   .page-receipt .table-wrap{overflow:visible}
   .page-receipt table{border-collapse:collapse;table-layout:auto}
   .page-receipt tr{break-inside:avoid}

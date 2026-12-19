@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "description": "وزن کارهای باقیمانده هر ماژول؛ پیشرفت هر کار فقط با ثبت evidence به‌روز می‌شود. وزن‌ها بر حسب واحد درصد از کل همان ماژول هستند.",
+  "update_policy": "برای هر PR یا commit دارای پیشرفت، progress و evidence.reference را ثبت کنید؛ پس از merge و CI سبز، progress=100 و evidence شامل SHA و CI run شود. workflow گزارش را خودکار بازسازی می‌کند.",
+  "modules": [
+    {
+      "id": "M01",
+      "tasks": [
+        {
+          "id": "M01-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده شرکت، واحد و مدیریت",
+          "weight": 24,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M01-T02",
+          "title": "تست خودکار، امنیت و صحت داده شرکت، واحد و مدیریت",
+          "weight": 14.4,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M01-T03",
+          "title": "پذیرش مرورگر و عملیاتی شرکت، واحد و مدیریت",
+          "weight": 9.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "tasks": [
+        {
+          "id": "M02-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده هویت، OTP و حساب",
+          "weight": 23.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M02-T02",
+          "title": "تست خودکار، امنیت و صحت داده هویت، OTP و حساب",
+          "weight": 14.1,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M02-T03",
+          "title": "پذیرش مرورگر و عملیاتی هویت، OTP و حساب",
+          "weight": 9.4,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "tasks": [
+        {
+          "id": "M03-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده تقویم و زمان‌بندی",
+          "weight": 26.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M03-T02",
+          "title": "تست خودکار، امنیت و صحت داده تقویم و زمان‌بندی",
+          "weight": 15.9,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M03-T03",
+          "title": "پذیرش مرورگر و عملیاتی تقویم و زمان‌بندی",
+          "weight": 10.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "tasks": [
+        {
+          "id": "M04-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده ارائه‌دهنده و منابع",
+          "weight": 26.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M04-T02",
+          "title": "تست خودکار، امنیت و صحت داده ارائه‌دهنده و منابع",
+          "weight": 15.9,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M04-T03",
+          "title": "پذیرش مرورگر و عملیاتی ارائه‌دهنده و منابع",
+          "weight": 10.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "tasks": [
+        {
+          "id": "M05-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده رزرو و لغو",
+          "weight": 23,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M05-T02",
+          "title": "تست خودکار، امنیت و صحت داده رزرو و لغو",
+          "weight": 13.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M05-T03",
+          "title": "پذیرش مرورگر و عملیاتی رزرو و لغو",
+          "weight": 9.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "tasks": [
+        {
+          "id": "M06-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده مدیریت نوبت",
+          "weight": 25.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M06-T02",
+          "title": "تست خودکار، امنیت و صحت داده مدیریت نوبت",
+          "weight": 15.3,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M06-T03",
+          "title": "پذیرش مرورگر و عملیاتی مدیریت نوبت",
+          "weight": 10.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "tasks": [
+        {
+          "id": "M07-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده پیامک و اعلان",
+          "weight": 26,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M07-T02",
+          "title": "تست خودکار، امنیت و صحت داده پیامک و اعلان",
+          "weight": 15.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M07-T03",
+          "title": "پذیرش مرورگر و عملیاتی پیامک و اعلان",
+          "weight": 10.4,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "tasks": [
+        {
+          "id": "M08-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده درگاه و استرداد",
+          "weight": 24.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M08-T02",
+          "title": "تست خودکار، امنیت و صحت داده درگاه و استرداد",
+          "weight": 14.7,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M08-T03",
+          "title": "پذیرش مرورگر و عملیاتی درگاه و استرداد",
+          "weight": 9.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "tasks": [
+        {
+          "id": "M09-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده پذیرش",
+          "weight": 24.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M09-T02",
+          "title": "تست خودکار، امنیت و صحت داده پذیرش",
+          "weight": 14.7,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M09-T03",
+          "title": "پذیرش مرورگر و عملیاتی پذیرش",
+          "weight": 9.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "tasks": [
+        {
+          "id": "M10-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده مالی و تسویه",
+          "weight": 25,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M10-T02",
+          "title": "تست خودکار، امنیت و صحت داده مالی و تسویه",
+          "weight": 15,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M10-T03",
+          "title": "پذیرش مرورگر و عملیاتی مالی و تسویه",
+          "weight": 10,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "tasks": [
+        {
+          "id": "M11-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده رسید و چاپ",
+          "weight": 28,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M11-T02",
+          "title": "تست خودکار، امنیت و صحت داده رسید و چاپ",
+          "weight": 16.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M11-T03",
+          "title": "پذیرش مرورگر و عملیاتی رسید و چاپ",
+          "weight": 11.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "tasks": [
+        {
+          "id": "M12-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده صف و حضوری",
+          "weight": 26,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M12-T02",
+          "title": "تست خودکار، امنیت و صحت داده صف و حضوری",
+          "weight": 15.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M12-T03",
+          "title": "پذیرش مرورگر و عملیاتی صف و حضوری",
+          "weight": 10.4,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M13",
+      "tasks": [
+        {
+          "id": "M13-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده نمایشگر صف",
+          "weight": 25.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M13-T02",
+          "title": "تست خودکار، امنیت و صحت داده نمایشگر صف",
+          "weight": 15.3,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M13-T03",
+          "title": "پذیرش مرورگر و عملیاتی نمایشگر صف",
+          "weight": 10.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M14",
+      "tasks": [
+        {
+          "id": "M14-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده گزارش و داشبورد",
+          "weight": 28,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M14-T02",
+          "title": "تست خودکار، امنیت و صحت داده گزارش و داشبورد",
+          "weight": 16.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M14-T03",
+          "title": "پذیرش مرورگر و عملیاتی گزارش و داشبورد",
+          "weight": 11.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M15",
+      "tasks": [
+        {
+          "id": "M15-T01",
+          "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
+          "weight": 18,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M15-T02",
+          "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
+          "weight": 10.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M15-T03",
+          "title": "پذیرش نهایی معماری و مرورگر",
+          "weight": 7.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M16",
+      "tasks": [
+        {
+          "id": "M16-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده امنیت و حسابرسی",
+          "weight": 27,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M16-T02",
+          "title": "تست خودکار، امنیت و صحت داده امنیت و حسابرسی",
+          "weight": 16.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M16-T03",
+          "title": "پذیرش مرورگر و عملیاتی امنیت و حسابرسی",
+          "weight": 10.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M17",
+      "tasks": [
+        {
+          "id": "M17-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده استقرار و Migration",
+          "weight": 27.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M17-T02",
+          "title": "تست خودکار، امنیت و صحت داده استقرار و Migration",
+          "weight": 16.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M17-T03",
+          "title": "پذیرش مرورگر و عملیاتی استقرار و Migration",
+          "weight": 11,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M18",
+      "tasks": [
+        {
+          "id": "M18-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده تست و انتشار",
+          "weight": 26.5,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M18-T02",
+          "title": "تست خودکار، امنیت و صحت داده تست و انتشار",
+          "weight": 15.9,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M18-T03",
+          "title": "پذیرش مرورگر و عملیاتی تست و انتشار",
+          "weight": 10.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M19",
+      "tasks": [
+        {
+          "id": "M19-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده تعرفه",
+          "weight": 27,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M19-T02",
+          "title": "تست خودکار، امنیت و صحت داده تعرفه",
+          "weight": 16.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M19-T03",
+          "title": "پذیرش مرورگر و عملیاتی تعرفه",
+          "weight": 10.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M20",
+      "tasks": [
+        {
+          "id": "M20-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده اشتراک",
+          "weight": 26,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M20-T02",
+          "title": "تست خودکار، امنیت و صحت داده اشتراک",
+          "weight": 15.6,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M20-T03",
+          "title": "پذیرش مرورگر و عملیاتی اشتراک",
+          "weight": 10.4,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "id": "M21",
+      "tasks": [
+        {
+          "id": "M21-T01",
+          "title": "تکمیل قابلیت‌های باقیمانده ارجاع",
+          "weight": 28,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M21-T02",
+          "title": "تست خودکار، امنیت و صحت داده ارجاع",
+          "weight": 16.8,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        },
+        {
+          "id": "M21-T03",
+          "title": "پذیرش مرورگر و عملیاتی ارجاع",
+          "weight": 11.2,
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
+        }
+      ]
+    }
+  ]
+}

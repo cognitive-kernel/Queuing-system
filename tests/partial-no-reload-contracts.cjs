@@ -6,12 +6,17 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-const modules=['admin','manage','reports','reception','users','account','auth','dashboard','book','manage-bookings','identity','queue-display'];
-for(const name of modules){
- const asset='public/assets/modules/'+name+'/js/'+name+'.js';
- const contents=read(asset);
- new vm.Script(contents,{filename:asset});
- assert.doesNotMatch(contents,/\b(?:window\.)?location\.reload\s*\(/,'Full document reload prohibited: '+name);
+const ownership=JSON.parse(read('docs/M15_FILE_OWNERSHIP.json'));
+const moduleScripts=ownership.entries.filter(entry=>entry.layer==='module-js-asset');
+assert.ok(moduleScripts.length>0,'Module JavaScript assets must be registered in the ownership manifest');
+assert.equal(new Set(moduleScripts.map(entry=>entry.path)).size,moduleScripts.length,'Module JavaScript ownership paths must be unique');
+for(const entry of moduleScripts){
+ const match=entry.path.match(/^public\/assets\/modules\/([a-z0-9-]+)\/js\/([a-z0-9-]+)\.js$/);
+ assert.ok(match,'Module JavaScript must stay in its module js directory: '+entry.path);
+ assert.equal(match[1],match[2],'Module JavaScript filename must identify its owning module: '+entry.path);
+ const contents=read(entry.path);
+ new vm.Script(contents,{filename:entry.path});
+ assert.doesNotMatch(contents,/\b(?:window\.)?location\.reload\s*\(/,'Full document reload prohibited: '+entry.path);
 }
 const booking=read('public/assets/modules/book/js/book.js');
 assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
@@ -51,4 +56,4 @@ assert.match(shared,/root\.hasAttribute\('data-org'\)/,'Tenant-scoped links must
 assert.doesNotMatch(shared,/\b(?:window\.)?location\.reload\s*\(/);
 const policy=read('docs/UI_ASYNC_CONTRACT.fa.md');
 assert.ok(policy.includes('AJAX')&&policy.includes('manage'),'No-full-reload rule must stay documented');
-console.log('12 module interaction scripts, shared AJAX atomic/history/tenant contract and no-reload guard passed');
+console.log(`${moduleScripts.length} manifest-owned module interaction scripts, shared AJAX atomic/history/tenant contract and no-reload guard passed`);

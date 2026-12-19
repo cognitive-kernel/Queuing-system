@@ -32,7 +32,7 @@ final class BookController implements Controller
         }
 
         $title = $o['name'];
-        $slots = \availableSlots($orgId, $date);
+        $slots = \availableSlots($orgId, $date, $this->database);
 
         $profileService = new OrganizationProfileService(
             new OrganizationProfileRepository($this->database)

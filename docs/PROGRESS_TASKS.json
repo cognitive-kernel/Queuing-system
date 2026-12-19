@@ -416,10 +416,11 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 2,
+          "progress": 3,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #154"
+            "reference": "PR #156",
+            "note": "سومین تفکیک مرز کنترلر؛ منتظر CI پس از merge برای تأیید کامل."
           }
         },
         {

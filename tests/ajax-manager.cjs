@@ -59,7 +59,7 @@ assert.match(managerController,/ManageBookingsPostController/,'manager route del
 assert.match(managerPostController,/BookingMutationService\(/,'manager booking mutations stay inside the dedicated module controller');
 assert.match(managerReadController,/BookingNotificationsRepository/,'SMS retry and read use owned repository without changing partial navigation');
 assert.match(js,/['\"]notifications['\"]/,'notifications remain an independently refreshed region');
-assert.match(managerController,/\$request->method==='POST'/,'manager requires validated request method');
+assert.match(managerController,/\$request->method === 'POST'/,'manager requires validated request method');
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'obsolete manager wrapper must not reappear');
 const view=read('src/views/manage-bookings.php');
 assert.match(view,/id="manager-workspace"/);

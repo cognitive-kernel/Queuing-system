@@ -359,7 +359,7 @@ if(!str_contains($childPolicyService,'requireManage($org)')
  || !str_contains($childPolicyService,'FOR UPDATE')
  || !str_contains($childPolicyService,'beginTransaction')
  || !str_contains($childPolicyService,'rollBack')
- || !str_contains($orgManagement,'ChildIntegrationPolicyService::fromCurrentConnection()->save($org,$input)')) {
+ || !str_contains($orgManagement,'ChildIntegrationPolicyService($this->database))->save($org,$input)')) {
  throw new RuntimeException('M01 child integration policy owner and root lock regressed');
 }
 $contactService=file_get_contents($root.'/src/Application/Service/ProviderAbsenceContactService.php');
@@ -400,7 +400,7 @@ if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($ownedLogo,'move_uploaded_file')
  || !str_contains($ownedLogo,'@unlink($destination)')
  || !str_contains($operatorController,'ReceptionOperatorRoleService($this->database)')
- || !str_contains($orgManagementLogo,'OrganizationLogoService::fromCurrentConnection()')) {
+ || !str_contains($orgManagementLogo,'OrganizationLogoService($this->database)')) {
  throw new RuntimeException('M01/M09 owned operator and logo security contracts regressed');
 }
 $ownedAccount=file_get_contents($root.'/src/Application/Service/ReceptionAccountManagementService.php');

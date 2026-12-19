@@ -30,7 +30,8 @@ final class AccountTestStatement extends \PDOStatement
 }
 final class AccountTestPdo extends \PDO
 {
-    public function __construct() {}
+    public static int $instances = 0;
+    public function __construct() { self::$instances++; }
     public function prepare(string $sql,array $options=[]): \PDOStatement|false
     {
         return new AccountTestStatement($sql);

@@ -19,7 +19,7 @@ if(!str_contains($entry,'private readonly Database $database') || !str_contains(
 if(!str_contains($read,'private readonly Database $database') || str_contains($read,'new \\Queue\\Infrastructure\\Database') || str_contains($read,'\\db()')) {
  throw new RuntimeException('M06 read controller must use its injected database connection');
 }
-foreach(['validDate($date)','validDate($receptionDate)',"new \\DateTimeZone('Asia/Tehran')",'availableSlots($org,$date)','ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org)','BookingNotificationsRepository','ReceptionBookingListRepository','->forDate($org,$receptionDate)','->allForOrganization($org)','ReceptionAccountRepository','DiscountApprovalService','BankStatementImportService','BankStatementDisputeService','IssuedReceiptService','ReceptionService',"/views/manage-bookings.php"] as $contract){
+foreach(['validDate($date)','validDate($receptionDate)',"new \\DateTimeZone('Asia/Tehran')",'availableSlots($org,$date)','ManagedBookingsRepository($this->database))->forOrganization($org)','BookingNotificationsRepository','ReceptionBookingListRepository','->forDate($org,$receptionDate)','->allForOrganization($org)','ReceptionAccountRepository','DiscountApprovalService','BankStatementImportService','BankStatementDisputeService','IssuedReceiptService','ReceptionService',"/views/manage-bookings.php"] as $contract){
  if(!str_contains($read,$contract)) throw new RuntimeException('M06 read/render contract missing: '.$contract);
 }
 if(preg_match('/\bquery\s*\(/',$read)) throw new RuntimeException('M06 read controller must delegate SQL to owned repositories');

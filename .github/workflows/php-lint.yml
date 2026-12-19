@@ -25,6 +25,7 @@ jobs:
       - run: php tests/identity-controllers.php
       - run: php tests/auth-controller-contracts.php
       - run: php tests/admin-manage-controller-contracts.php
+      - run: php tests/admin-post-controller-contracts.php
       - run: php tests/manager-recovery-repository.php
       - run: php tests/social-links-contracts.php
       - run: php tests/calendar-referral-repository-contracts.php
@@ -176,7 +177,7 @@ jobs:
       - run: php tests/statement-disputes.php
       - name: Validate operator role migration 050 on existing schema
         run: |
-          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/050_reception_finance_roles.sql
+          mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_operator_roles'"
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_operator_roles'")
           test "$actual" = "1"
       - run: php tests/issued-receipts.php

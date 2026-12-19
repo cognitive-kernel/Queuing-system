@@ -524,9 +524,12 @@
           "id": "M18-T03",
           "title": "پذیرش مرورگر و عملیاتی تست و انتشار",
           "weight": 10.6,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 1,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #178",
+            "note": "یک برش پذیرش Playwright برای فیلتر تاریخ مدیریت نوبت؛ مسیر موفق و پاسخ 422، حفظ document و پنل‌های نامرتبط را بررسی می‌کند. CI شاخه 50492724470 و PR 50492735744 هر دو موفق شدند؛ پذیرش سراسری Issue #33 همچنان باز است."
+          }
         },
         {
           "id": "M18-T04",

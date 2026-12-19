@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Controller;
+namespace Queue\Controller;
 
 /**
  * Own manager-booking mutations separately from the read/render controller.

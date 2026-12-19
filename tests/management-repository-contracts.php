@@ -99,9 +99,10 @@ mustManagement(count($pdo->calls)===12,'all M04 management queries');
 
 $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository($db))->forDate(12,'2026-12-19');
 $call=end($pdo->calls);
-mustManagement($call['params']===[12,'2026-12-19']&&str_contains($call['sql'],'s.organization_id=?')
-    &&str_contains($call['sql'],'s.slot_date=?')&&str_contains($call['sql'],"b.status='confirmed'"),
-    'reception booking list remains confirmed and tenant/date scoped');
+mustManagement($call['params']===[12,'2026-12-19'],'reception booking parameters: '.var_export($call,true));
+mustManagement(str_contains($call['sql'],'s.organization_id=?'),'reception booking organization scope: '.var_export($call,true));
+mustManagement(str_contains($call['sql'],'s.slot_date=?'),'reception booking date scope: '.var_export($call,true));
+mustManagement(str_contains($call['sql'],"b.status='confirmed'"),'reception booking status scope: '.var_export($call,true));
 $accountRepo=new \Queue\Repository\ReceptionAccountRepository($db);
 $allAccounts=$accountRepo->allForOrganization(12);
 $call=end($pdo->calls);

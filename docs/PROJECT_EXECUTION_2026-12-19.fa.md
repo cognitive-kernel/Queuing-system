@@ -198,10 +198,10 @@
 - M15-T01 از ۱۰٪ به ۱۱٪ رسید؛ بدون migration/schema یا تغییر CSS/JS. ترتیب superadmin، CSRF، rate-limit، audit، flash و redirect حفظ شد.
 
 
-## ۱۹ دسامبر ۲۰۲۶ — M05/M08/M14/M15/M20: اتصال مشترک دیتابیس داشبورد (PR #175 — در انتظار CI)
+## ۱۹ دسامبر ۲۰۲۶ — M05/M08/M14/M15/M20: اتصال مشترک دیتابیس داشبورد (PR #175 — ادغام‌شده و CI سبز)
 
 - `ControllerFactory` یک نمونه `Database` برای مسیر داشبورد ایجاد و به `DashboardController` تزریق می‌کند.
 - خواندن شرکت‌های اشتراک، شاخص‌های مدیرکل، رزروهای مشتری، موقعیت صف و سوابق پرداخت از همان اتصال انجام می‌شود؛ سرویس نمایش مانده پرداخت نیز `ReceptionService` را با همان Database می‌سازد.
 - فراخوانی‌های `fromCurrentConnection()` از DashboardController حذف شدند؛ تست‌های معماری و مالکیت این مرز را enforce می‌کنند. تست PDO ایزوله تعداد اتصال‌ها را برای مسیر مشتری، مدیرکل و درخواست بدون احراز می‌سنجد.
-- PR #175: `refactor/m15-dashboard-shared-database`؛ head فعلی `5246fc86bf48cb68f136794859cd9040be4cf327`. CI push و pull_request هنوز در صف/در حال اجراست؛ merge انجام نشده است.
+- PR #175: `refactor/m15-dashboard-shared-database`؛ merge commit در main برابر `2123106529ccf8edbdd41ada00a441b61dc15e3d`. CI پس از merge، run `50487541003`، هر چهار job موفق؛ بازسازی scorecard، run `50487540977`، موفق.
 - M15-T01 از ۱۱٪ به ۱۲٪ در registry پیشرفت ثبت شد. بدون migration/schema یا CSS/JS؛ view، نقش‌ها، tenant scope و regionهای AJAX حفظ شدند. این PR به‌تنهایی پذیرش نهایی M15 یا Issue #33 را نمی‌بندد.

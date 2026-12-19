@@ -220,7 +220,8 @@ assert.match(profileRepository,/FOR UPDATE/,'Public-profile write must lock tena
 assert.match(profileService,/requireManage\(\$org\)/,'Public-profile write requires tenant manager');
 assert.match(profileService,/mb_check_encoding/,'Public-profile UTF-8 validation');
 const bookProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/BookController.php'),'utf8');
-assert.match(bookProfileSource,/OrganizationProfileService::fromCurrentConnection/);
+assert.ok(bookProfileSource.includes('new OrganizationProfileService(')&&bookProfileSource.includes('new OrganizationProfileRepository($this->database)'),'Book profile reads must use the injected database');
+assert.ok(!bookProfileSource.includes('fromCurrentConnection()')&&!bookProfileSource.includes('SocialLinksService::connection()')&&!bookProfileSource.includes('\\db()'),'Book controller must not open hidden database connections');
 const manageProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($this->database))'),'Manage profile reads must use the injected database');
 for(const source of [bookProfileSource,manageProfileSource]) assert.doesNotMatch(source,/services\/organization-profile\.php/);
@@ -377,10 +378,18 @@ assert.equal(byPath.get(bookController)?.owner,'M05','BookController must belong
 const bookSource=fs.readFileSync(path.join(root,bookController),'utf8');
 assert.match(bookSource,/implements Controller/);
 assert.doesNotMatch(bookSource,/\/pages\/book\.php/,'BookController must not delegate to old route adapter');
-assert.match(bookSource,/OrganizationDirectoryRepository::fromCurrentConnection\(\)->acceptsBookings\(/,'Booking must enforce tenant availability');
+assert.ok(bookSource.includes('new OrganizationDirectoryRepository($this->database)'),'Booking must enforce tenant availability through the injected database');
+assert.ok(!bookSource.includes('fromCurrentConnection()')&&!bookSource.includes('SocialLinksService::connection()')&&!bookSource.includes('\\db()'),'BookController must not open hidden database connections');
 assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
 assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
 assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');
+const identityCore=fs.readFileSync(path.join(root,'src/core/identity.php'),'utf8');
+assert.ok(identityCore.includes('function findOrg(int $id, ?\\Queue\\Infrastructure\\Database $database = null)'),'Organization lookup must support an injected database');
+assert.ok(identityCore.includes('new \\Queue\\Repository\\IdentityRepository($database)'),'Organization lookup must reuse its injected database');
+const scheduleCore=fs.readFileSync(path.join(root,'src/core/schedule.php'),'utf8');
+assert.ok(scheduleCore.includes('function availableSlots(int $orgId, string $date, ?\\Queue\\Infrastructure\\Database $database = null)'),'Slot availability must support an injected database');
+for(const repository of ['SchedulingPolicyRepository','ScheduleRepository','OrganizationBreaksRepository','TariffsRepository'])
+ assert.ok(scheduleCore.includes('new \\Queue\\Repository\\'+repository+'($database)'),'Schedule reads must share one injected database: '+repository);
 
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();

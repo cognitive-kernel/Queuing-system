@@ -26,7 +26,8 @@ assert.match(client,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'das
 assert.match(client,/window\.scrollTo\(scrollX,scrollY\)/,'dashboard must restore viewport after scoped region replacement');
 assert.match(client,/if\(busy\)return/,'prevent duplicate submits');
 const directBooking=read('src/Application/Controller/BookController.php');
-assert.ok(directBooking.includes('OrganizationDirectoryRepository::fromCurrentConnection()->acceptsBookings('),'direct book must retain tenant availability');
+assert.ok(directBooking.includes('new OrganizationDirectoryRepository($this->database)'),'direct book must use the injected tenant repository');
+assert.ok(!directBooking.includes('fromCurrentConnection()')&&!directBooking.includes('new \\Queue\\Infrastructure\\Database(\\db())'),'direct book must not create hidden database connections');
 assert.ok(directBooking.includes('BookingPrice::calculate('),'direct book must retain price calculation');
 assert.ok(!directBooking.includes('/pages/book.php'),'book cannot include legacy route adapter');
 const booking=read('src/views/book.php');

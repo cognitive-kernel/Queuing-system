@@ -24,7 +24,7 @@ final class ControllerFactory
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),
             'dashboard' => new DashboardController(new \Queue\Infrastructure\Database(\db())),
-            'book' => new BookController(),
+            'book' => new BookController(new \Queue\Infrastructure\Database(\db())),
             'reserve' => new ReserveController(),
             'topup' => new TopUpController(),
             'payment-return' => new PaymentReturnController(),

@@ -4,14 +4,25 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\BookingPricePolicyRepository;
+use Queue\Repository\BookingRepository;
+use Queue\Repository\OrganizationDirectoryRepository;
+use Queue\Repository\OrganizationProfileRepository;
+use Queue\Repository\PublicServiceOfferingsRepository;
+use Queue\Repository\SocialLinksRepository;
+use Queue\Service\OrganizationProfileService;
+use Queue\Service\SocialLinksService;
 
 final class BookController implements Controller
 {
+    public function __construct(private readonly Database $database) {}
+
     public function render(Request $request, string &$title): void
     {
         $orgId = (int) ($_GET['org'] ?? 0);
-        $o = \findOrg($orgId);
-        if (!\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->acceptsBookings($orgId)) {
+        $o = \findOrg($orgId, $this->database);
+        if (!(new OrganizationDirectoryRepository($this->database))->acceptsBookings($orgId)) {
             \abort(404, 'رزرو جدید این مجموعه در دسترس نیست.');
         }
 
@@ -21,23 +32,21 @@ final class BookController implements Controller
         }
 
         $title = $o['name'];
-        $slots = \availableSlots($orgId, $date);
+        $slots = \availableSlots($orgId, $date, $this->database);
 
-        
-        
-        $profileService = \Queue\Service\OrganizationProfileService::fromCurrentConnection();
+        $profileService = new OrganizationProfileService(
+            new OrganizationProfileRepository($this->database)
+        );
         $publicProfile = $profileService->forOrganization($orgId);
         $profileFields = $profileService->fields();
         $mapLinks = $profileService->mapLinks($publicProfile);
-        $socialService = new \Queue\Service\SocialLinksService(
-            new \Queue\Repository\SocialLinksRepository(
-                new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())
-            )
+        $socialService = new SocialLinksService(
+            new SocialLinksRepository($this->database)
         );
         $socialLinks = $socialService->forOrganization($orgId);
         $socialPlatforms = $socialService->platforms();
 
-        $policy = (new \Queue\Repository\BookingPricePolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($orgId);
+        $policy = (new BookingPricePolicyRepository($this->database))->forOrganization($orgId);
         foreach ($slots as &$slot) {
             try {
                 $slot['booking_price'] = \Queue\Domain\BookingPrice::calculate(
@@ -54,11 +63,11 @@ final class BookController implements Controller
         }
         unset($slot);
 
-        $serviceSelectionRequired = (new \Queue\Repository\BookingRepository(
-            new \Queue\Infrastructure\Database(\db())
-        ))->requiresServiceSelection($orgId);
+        $serviceSelectionRequired = (new BookingRepository($this->database))
+            ->requiresServiceSelection($orgId);
         $serviceOptions = $serviceSelectionRequired
-            ? \Queue\Repository\PublicServiceOfferingsRepository::fromCurrentConnection()->publicBookingOfferings($orgId, $date, $slots, $policy)
+            ? (new PublicServiceOfferingsRepository($this->database))
+                ->publicBookingOfferings($orgId, $date, $slots, $policy)
             : [];
         $customer = \currentUser();
         require dirname(__DIR__, 2) . '/views/book.php';

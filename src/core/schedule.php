@@ -16,15 +16,16 @@ function timeOf(int $seconds): string {
 function weekday(string $isoDate): int {
     return (((int)(new DateTimeImmutable($isoDate))->format('w'))+1)%7;
 }
-function availableSlots(int $orgId, string $date): array {
+function availableSlots(int $orgId, string $date, ?\Queue\Infrastructure\Database $database = null): array {
     if (!validDate($date)) return [];
+    $database ??= new \Queue\Infrastructure\Database(db());
     $now = new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
-    $policy=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($orgId);
+    $policy=(new \Queue\Repository\SchedulingPolicyRepository($database))->forOrganization($orgId);
     [$earliest,$latest]=\Queue\Repository\SchedulingPolicyRepository::bounds($policy,$now);
     if($date<$earliest->format('Y-m-d') || $date>$latest->format('Y-m-d')) return [];
     $gap=(int)$policy['gap_minutes']*60;
-    $repository = new \Queue\Repository\ScheduleRepository(new \Queue\Infrastructure\Database(db()));
-    $org=findOrg($orgId);
+    $repository = new \Queue\Repository\ScheduleRepository($database);
+    $org=findOrg($orgId,$database);
     if (!(int)$org['is_active'] || ($org['parent_id'] && !$repository->active((int)$org['parent_id']))) return [];
     $ov=$repository->override($orgId,$date);
     if ($ov && (int)$ov['is_closed']) return [];
@@ -34,8 +35,8 @@ function availableSlots(int $orgId, string $date): array {
     } else {
         $rules=$repository->rules($orgId,weekday($date));
     }
-    $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->effective($orgId,$date);
-    $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->applicable($orgId,$date);
+    $breaks=(new \Queue\Repository\OrganizationBreaksRepository($database))->effective($orgId,$date);
+    $tariffs=(new \Queue\Repository\TariffsRepository($database))->applicable($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];
     foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;

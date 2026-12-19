@@ -154,5 +154,5 @@
 - چهار وابستگی `ManagedBookingsRepository`، `ProvidersRepository`، `ReferralPoliciesRepository` و `ReceptionOperatorRoleService` اکنون همان `Database` تزریق‌شده را دریافت می‌کنند؛ `ManageBookingsReadController` دیگر هیچ `fromCurrentConnection()` ندارد.
 - تست‌های PHP و module ownership این مرز را enforce می‌کنند؛ MySQL، Browser E2E و همه jobهای CI پس از merge موفق شدند.
 - main merge SHA: `a7327dd4075b32f3babdf68ca4694568bb76c556`؛ post-merge CI: `50476211057`؛ scorecard refresh: `50476211089`.
-- M15-T01 از ۶٪ به ۷٪ رسید؛ M15 برابر ۶۵٫۲۶٪ و پیشرفت کل ۴۹٫۲۲۳٪ شد. M15 همچنان پذیرفته نشده است.
+- M15-T01 از ۶٪ به ۷٪ رسید؛ M15 برابر ۶۵٫۲۶٪ و پیشرفت کل ۴۹٫۲۲۲٪ شد. M15 همچنان پذیرفته نشده است.
 - بدون migration/schema یا CSS/JS؛ قرارداد partial AJAX و عدم full-page reload حفظ شد.

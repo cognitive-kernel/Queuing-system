@@ -237,11 +237,11 @@ assert.match(calendarRepo,/organization_id=\?/);
 assert.match(referralRepo,/requireManage\(\$org\)/);
 assert.match(referralRepo,/FOR UPDATE/);
 assert.match(referralSvc,/requireManage\(\$org\)/);
-for(const file of ['src/Application/Controller/ManageController.php','src/Application/Controller/ManageBookingsReadController.php']){
- const source=fs.readFileSync(path.join(root,file),'utf8');
- assert.match(source,/ReferralPoliciesRepository::fromCurrentConnection/);
- assert.doesNotMatch(source,/repositories\/referral-policies\.php/);
-}
+const manageReferralSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.match(manageReferralSource,/ReferralPoliciesRepository::fromCurrentConnection/);
+assert.doesNotMatch(manageReferralSource,/repositories\/referral-policies\.php/);
+assert.match(managerReadController,/ReferralPoliciesRepository\(\$this->database\)/);
+assert.doesNotMatch(managerReadController,/ReferralPoliciesRepository::fromCurrentConnection/);
 assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8'),/ScheduleRulesRepository/);
 
 // M01 public/manager social links use owned namespaced service and repository.

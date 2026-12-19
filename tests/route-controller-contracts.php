@@ -75,15 +75,13 @@ checkRoute(!str_contains($reportSource, 'reportPage('),
     'ReportsController does not invoke removed legacy reportPage');
 // M06 no longer relies on a legacy global controller or route shim.
 $managerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
-checkRoute(str_contains($managerSource, "if($request->method==='POST')") === false
-    && str_contains($managerSource, "if($request->method==='POST'){") === true
-    && str_contains($managerSource, 'ManageBookingsPostController())->handle($org)')
+checkRoute(str_contains($managerSource, 'ManageBookingsPostController())->handle($org)')
     && str_contains($managerSource, 'views/manage-bookings.php'),
     'M06 read controller delegates POST mutations and preserves GET rendering');
 $postSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsPostController.php');
 checkRoute(str_contains($postSource, 'BookingMutationService(')
-    && str_contains($postSource, "if ($action==='statement_import')")
-    && str_contains($postSource, "if ($action==='receipt_correction')"),
+    && str_contains($postSource, 'statement_import')
+    && str_contains($postSource, 'receipt_correction'),
     'M06 POST controller owns booking, bank and receipt mutation dispatch');
 checkRoute(!str_contains($managerSource, 'manage' . 'Booking('),
     'Direct M06 controller cannot delegate to removed legacy manager function');

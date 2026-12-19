@@ -1,7 +1,30 @@
-# Providers and receipts
+# ارائه‌دهندگان و رسیدها
 
-Migration 018 adds organization-scoped service providers, append-only assignment history with company/unit/person snapshots, and issued receipt snapshots with unique receipt numbers.
+## تخصیص ارائه‌دهنده
 
-ProviderAssignmentService is a preliminary manager-only assignment operation for future confirmed bookings before reception. It does not yet enforce provider-specific schedules or capacity and must not be exposed to operators until those checks are implemented. Customer selection, automatic assignment, provider administration, change notifications, receipt issuance, authorization, printing templates and verification remain to be implemented.
+Migration 018 داده‌های ارائه‌دهنده، تاریخچه append-only تخصیص و snapshot نام شرکت/واحد/ارائه‌دهنده را اضافه می‌کند. تخصیص‌های جدید در مسیرهای مدیریتی و گردش‌کار رزرو استفاده می‌شوند. ظرفیت باید بر اساس آخرین تخصیص معتبر محاسبه شود؛ فقط در نبود تاریخچه، `bookings.provider_id` نقش fallback تاریخی دارد. تغییر یا غیرفعال‌سازی خدمت دارای نوبت تأییدشده آینده یا hold پرداختی باید زیر قفل سازمان و تراکنش بررسی شود.
 
-Issued receipts are intended to preserve the data at issuance, not dynamically regenerate historical amounts or names. Receipt access must be scoped to the customer or authorized organization. No public personal information should be exposed by verification codes.
+## رسیدهای صادرشده
+
+- `IssuedReceiptService` رسیدهای `booking`، `payment` و `settlement` را به‌صورت snapshot تغییرناپذیر صادر می‌کند.
+- شماره رسید تصادفی ۳۲ نویسه hex است؛ خواندن رسید برای مدیر با شناسه سازمان محدود می‌شود.
+- صدور رسید و رویداد audit با هم در یک تراکنش انجام می‌شوند؛ شکست audit باید درج رسید را rollback کند.
+- snapshot شامل مرجع و وضعیت نوبت، نام شرکت/واحد/مشتری/ارائه‌دهنده، زمان نوبت و مقادیر مالی در لحظه صدور است. تغییرات بعدی نباید رسید قبلی را بازنویسی کند.
+- کنترل صدور دریافت و تسویه بر مبنای ledger و مبالغ تأییدشده است؛ دریافت دستی یا تطبیق CSV به‌تنهایی اثبات تسویه بانکی نیست.
+- صفحه رسید امکان چاپ با پروفایل‌های ۵۸ و ۸۰ میلی‌متر و A4/A5 را دارد. انتخاب پروفایل فقط attribute سند را تغییر می‌دهد و بدون reload یا درخواست شبکه است. CSS/JS در `public/assets/modules/receipt/{css,js}` قرار دارند.
+
+## محدودیت‌ها و کارهای باز
+
+- تولید PDF دانلودی با فونت فارسی هنوز پیاده‌سازی/پذیرش نشده است.
+- QR امن و صفحه/سرویس اعتبارسنجی عمومی با حداقل افشای اطلاعات شخصی هنوز باز است.
+- قالب‌های چاپ باید روی چاپگرهای واقعی و با داده‌های طولانی/فارسی آزمون شوند.
+- قالب اختصاصی مجموعه و پذیرش کامل رسیدهای رزرو/دریافت/تسویه/استرداد در همه مسیرها نیازمند UAT است.
+- دسترسی مشتری به رسید و سیاست افشای اطلاعات باید جداگانه بررسی شود؛ این سند ادعای وجود endpoint عمومی verification نمی‌کند.
+
+## تست‌های مرجع
+
+- `php tests/issued-receipts.php`
+- `node tests/asset-layout.cjs`
+- `npx playwright test tests/browser/receipt-print-profiles.spec.cjs`
+
+Migrationهای مرتبط: 018 برای provider/receipt snapshot، و migrationهای 052/053 برای اصلاح و بررسی دریافت دستی. هر schema change جدید باید migration مستقل و تست upgrade داشته باشد.

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 // M01 direct superadmin/tenant-management contracts: guard order without live database.
 require dirname(__DIR__).'/src/autoload.php';
+require __DIR__.'/support-account-pdo.php';
 
 $GLOBALS['m01_events']=[];
 $GLOBALS['m01_superadmin']=false;

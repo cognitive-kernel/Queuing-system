@@ -6,7 +6,7 @@ $entry=file_get_contents($root.'/src/Application/Controller/ManageBookingsContro
 $read=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadController.php');
 $factory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
 if(!is_string($entry)||!is_string($read)||!is_string($factory)) throw new RuntimeException('M06 manager-bookings controller boundary is incomplete');
-$authorization=strpos($entry,"\\requireManage($org)");
+$authorization=strpos($entry,'\\requireManage($org)');
 $mutation=strpos($entry,'ManageBookingsPostController())->handle($org)');
 $render=strpos($entry,'ManageBookingsReadController($this->database))->render($org)');
 if($authorization===false||$mutation===false||$render===false||!($authorization<$mutation&&$mutation<$render)) {

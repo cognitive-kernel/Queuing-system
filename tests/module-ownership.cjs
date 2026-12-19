@@ -640,7 +640,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
 const operatorActions=managerPostController;
-assert.match(operatorActions,/ReceptionOperatorRoleService::fromCurrentConnection/);
+assert.ok(operatorActions.includes('ReceptionOperatorRoleService($this->database)'),'M06 operator role action must reuse the injected database');
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
 const orgLogoActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
 assert.match(orgLogoActions,/OrganizationLogoService::fromCurrentConnection/);
@@ -655,7 +655,7 @@ for(const [oldPath,newPath,owner] of [
 }
 const scopedReceipts=managerPostController;
 const scopedDisplays=managePostController;
-assert.match(scopedReceipts,/ReceptionAccountManagementService::fromCurrentConnection/);
+assert.ok(scopedReceipts.includes('ReceptionAccountManagementService($this->database)'),'M06 reception account action must reuse the injected database');
 assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
 assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
 assert.doesNotMatch(fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8'),/\/services\/reception-accounts\.php/);

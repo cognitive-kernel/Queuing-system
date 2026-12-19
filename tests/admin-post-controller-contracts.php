@@ -17,7 +17,7 @@ if($csrf===false || $rate===false || $dispatch===false || !($csrf<$rate && $rate
     throw new RuntimeException('Admin POST must apply CSRF and rate limit before action dispatch');
 }
 foreach(['org','manager','subscription_refund','subscription_attach_authority','subscription_retry','subscription_plan','validity','toggle'] as $action) {
-    if(!str_contains($handler,"$action==='") && !str_contains($handler,"action==='$action'")) {
+    if(!str_contains($handler,"action==='$action'")) {
         throw new RuntimeException('Missing admin POST action: '.$action);
     }
 }

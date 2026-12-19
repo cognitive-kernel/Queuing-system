@@ -181,3 +181,9 @@
 - repositoryهای تکراری برای تخصص‌ها، نمایشگرهای صف، زمان‌های استراحت و اطلاعات سازمان در همان request reuse شدند؛ نام متغیرهای view، scope سازمان و خروجی view حفظ شد.
 - قراردادهای `module-ownership.cjs`، `ajax-manage.cjs` و `architecture.php` به‌روز شدند. push CI `50480365966`، PR CI `50480403294` و post-merge main CI `50480579013` هر چهار job را گذراندند. Merge SHA: `ab08a1a9ac16129b78d2aa4fd348800583091f9e`.
 - M15-T01 از ۸٪ به ۱۰٪ رسید؛ بدون migration/schema و بدون تغییر CSS/JS. رفتار AJAX موجود حفظ شده و پذیرش واقعی همه تعاملات Issue #33 همچنان باز است.
+
+## ۱۹ دسامبر ۲۰۲۶ — پاک‌سازی PR تکراری #170
+
+- PR #170 همان تغییر read-side M01 را تکرار می‌کرد که در PR #171 ادغام شده بود؛ تغییر کد آن جداگانه لازم نبود.
+- دو assertion تکمیلی آن (عدم ساخت Database ثانویه و استفاده از SchedulingPolicyRepository و ReminderSettingsService تزریق‌شده) به `tests/architecture.php` در شاخه مستندات منتقل شد.
+- PR #170 بدون merge بسته شد تا فقط یک مسیر تغییر معتبر در main باقی بماند.

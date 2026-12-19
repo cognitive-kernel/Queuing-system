@@ -14,7 +14,7 @@ final class BookControllerTestStatement extends PDOStatement
     private object $result;
     public function __construct(private readonly string $sql) {}
     public function execute(?array $params=null): bool {
-        $this->result=\\query($this->sql,$params??[]);
+        $this->result=\query($this->sql,$params??[]);
         return true;
     }
     public function fetchColumn(int $column=0): mixed { return $this->result->fetchColumn(); }
@@ -52,9 +52,9 @@ function runBook(string $method, int $org): array {
     $error=null;
     ob_start();
     try{
-        (new \\Queue\\Controller\\ControllerFactory())
+        (new \Queue\Controller\ControllerFactory())
             ->create('book')
-            ->render(new \\Queue\\Http\\Request($method,'book'),$title);
+            ->render(new \Queue\Http\Request($method,'book'),$title);
     }catch(RuntimeException $exception){$error=$exception;}
     finally{$html=ob_get_clean();}
     return [$error,$html,$title,$GLOBALS['book_events']];
@@ -69,32 +69,32 @@ checkBook($error?->getCode()===404 && $html==='' && $title==='شروع'
     && count($events)===2 && $events[0]===['findOrg',7]
     && $events[1][0]==='query'
     && str_contains($events[1][1],'FROM organizations o')
-    && $events[1][2]===[7,$events[1][2][1],$events[1][2][2],$events[1][2][3],$events[1][2][4]],
+    && count($events[1][2])===5 && $events[1][2][0]===7,
     'Inactive organization denied through the injected, tenant-scoped repository');
 
 $source=file_get_contents(dirname(__DIR__).'/src/Application/Controller/BookController.php');
 checkBook(str_contains($source,'BookingPrice::calculate(')
     && str_contains($source,'requiresServiceSelection($orgId)')
     && str_contains($source,'publicBookingOfferings($orgId, $date, $slots, $policy)')
-    && str_contains($source,'customer = \\currentUser()'),
+    && str_contains($source,'customer = \currentUser()'),
     'Direct controller retains per-slot pricing, service selections and optional login');
 checkBook(str_contains($source,"'/views/book.php'")
     && !str_contains($source,"'/pages/book.php'"),
     'Direct controller renders the existing partial-capable view, not a legacy page');
 checkBook(str_contains($source,'__construct(private readonly Database $database)')
     && !str_contains($source,'fromCurrentConnection()')
-    && !str_contains($source,'new \\Queue\\Infrastructure\\Database(\\db())')
+    && !str_contains($source,'new \Queue\Infrastructure\Database(\db())')
     && !str_contains($source,'SocialLinksService::connection()'),
     'Book controller uses only injected database/repository dependencies');
 
-$router=new \\Queue\\Http\\Router(require dirname(__DIR__).'/src/core/routes.php');
-checkBook($router->resolve(new \\Queue\\Http\\Request('GET','book'))==='book',
+$router=new \Queue\Http\Router(require dirname(__DIR__).'/src/core/routes.php');
+checkBook($router->resolve(new \Queue\Http\Request('GET','book'))==='book',
     'Public booking GET remains routable');
 try{
-    $router->resolve(new \\Queue\\Http\\Request('POST','book'));
+    $router->resolve(new \Queue\Http\Request('POST','book'));
     throw new RuntimeException('POST booking accepted unexpectedly');
 }catch(RuntimeException $exception){
     checkBook($exception->getCode()===405,
         'Only reservation endpoint may accept a booking POST');
 }
-echo "M15 direct book controller injection, inactive-tenant guard, pricing and partial view contracts passed\\n";
+echo "M15 direct book controller injection, inactive-tenant guard, pricing and partial view contracts passed\n";

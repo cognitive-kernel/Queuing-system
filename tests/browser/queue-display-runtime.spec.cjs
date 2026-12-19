@@ -98,3 +98,38 @@ test('snapshot redirect never sends the display token to another origin',async({
   document.getElementById('outside')===window.other &&
   document.getElementById('queue')===window.queueRoot)).toBe(true);
 });
+
+
+test('audio and fullscreen controls stay local and preserve the display document',async({page})=>{
+ await mount(page,'/?route=queue-snapshot');
+ let snapshotRequests=0,fullscreenRequests=0;
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),u=new URL(request.url());
+  if(u.searchParams.get('route')!=='queue-snapshot')return route.continue();
+  snapshotRequests++;
+  requests.push({navigation:request.isNavigationRequest(),method:request.method()});
+  return route.fulfill({status:200,contentType:'application/json',
+   body:JSON.stringify(snapshot('A010','controls-'+snapshotRequests))});
+ });
+ await page.evaluate(()=>{
+  document.documentElement.requestFullscreen=()=>{
+   window.fullscreenRequests=(window.fullscreenRequests||0)+1;
+   return Promise.resolve();
+  };
+ });
+ await page.addScriptTag({url:server+'/assets/modules/queue-display/js/queue-display.js'});
+ await expect(page.locator('#queue .ticket b')).toHaveText('A010');
+
+ await page.getByRole('button',{name:'فعال‌سازی صدا'}).click();
+ await expect(page.locator('#enable-audio')).toHaveText('صدا فعال (در صورت پشتیبانی فارسی)');
+ await page.getByRole('button',{name:'تمام صفحه'}).click();
+ await expect.poll(()=>page.evaluate(()=>window.fullscreenRequests||0)).toBe(1);
+
+ expect(snapshotRequests).toBeGreaterThanOrEqual(1);
+ expect(requests.every(request=>request.method==='GET'&&!request.navigation)).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.getElementById('outside')===window.other &&
+  document.getElementById('queue')===window.queueRoot &&
+  document.getElementById('display-title').textContent==='صف پذیرش')).toBe(true);
+});

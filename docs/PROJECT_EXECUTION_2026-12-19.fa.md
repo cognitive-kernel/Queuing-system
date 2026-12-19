@@ -131,3 +131,12 @@
 - read controller دیگر SQL مستقیم ندارد. تست repository با PDO ساختگی، scope سازمان/تاریخ و خروجی حساب‌ها را بررسی می‌کند؛ architecture و module ownership نیز مرز جدید را enforce می‌کنند.
 - CI روی head نهایی PR (push: `50470967332`، pull_request: `50470972323`) و پس از merge روی main (`50471152512`) هر چهار job را با موفقیت گذراندند. scorecard refresh: `50471152476`.
 - بدون migration/schema و بدون تغییر CSS/JS یا view؛ قرارداد AJAX و عدم رفرش کامل صفحه حفظ شد.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق وابستگی Database به read model مدیریت نوبت (PR #162)
+
+- در `ControllerFactory` یک نمونه `Queue\Infrastructure\Database` برای مسیر `manage-bookings` ساخته می‌شود و به `ManageBookingsController` تزریق می‌شود؛ همان نمونه به `ManageBookingsReadController` منتقل می‌شود.
+- Repositoryها و Serviceهای read-side از اتصال تزریق‌شده استفاده می‌کنند؛ ساخت مکرر wrapperهای `Database(\db())` در این کنترلر حذف شد. ترتیب authorization، dispatch عملیات POST، scope سازمان، تاریخ تهران، view و رفتار موجود بدون تغییر باقی ماند.
+- تست‌های `manage-bookings-read-controller-contracts.php`، `route-controller-contracts.php`، `architecture.php` و `module-ownership.cjs` مرز جدید را enforce می‌کنند.
+- PR #162 با CI کامل روی head و CI پس از merge موفق ادغام شد؛ main SHA: `e9de6688cd5b1e8a5bcbf94dca05b2263a330287`؛ post-merge run: `50474099003` (چهار job موفق).
+- بدون migration/schema و بدون تغییر CSS/JS؛ قرارداد AJAX و عدم رفرش کامل صفحه حفظ شد.

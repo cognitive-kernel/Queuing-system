@@ -399,7 +399,7 @@ if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($ownedLogo,'is_uploaded_file')
  || !str_contains($ownedLogo,'move_uploaded_file')
  || !str_contains($ownedLogo,'@unlink($destination)')
- || !str_contains($operatorController,'ReceptionOperatorRoleService::fromCurrentConnection()')
+ || !str_contains($operatorController,'ReceptionOperatorRoleService($this->database)')
  || !str_contains($orgManagementLogo,'OrganizationLogoService::fromCurrentConnection()')) {
  throw new RuntimeException('M01/M09 owned operator and logo security contracts regressed');
 }
@@ -416,7 +416,7 @@ if(!str_contains($ownedAccount,'requireManage($org)')
  || !str_contains($ownedQueueDisplay,'organization_id=? AND active=1 FOR UPDATE')
  || !str_contains($ownedQueueDisplay,'token_hash')
  || !str_contains($ownedQueueDisplay,'rollBack')
- || !str_contains($ownedManageBooking,'ReceptionAccountManagementService::fromCurrentConnection()')
+ || !str_contains($ownedManageBooking,'ReceptionAccountManagementService($this->database)')
  || !str_contains($ownedManageDisplay,'QueueDisplayManagementService::fromCurrentConnection()')
  || str_contains($bootstrapCore,'services/reception-accounts.php')
  || str_contains($ownedManageDisplay,'services/queue-displays.php')) {

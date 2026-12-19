@@ -980,3 +980,10 @@
 - فرم‌های GET که دکمه submit آن‌ها درخواست export می‌دهد، پیش از `preventDefault` از AJAX عبور نمی‌کنند؛ CSV/رسید با دانلود استاندارد مرورگر دریافت می‌شوند.
 - افزودن تست‌های مرورگر Playwright برای نبود درخواست و نبود جایگزینی DOM در POST نامعلوم و تست دانلود CSV با نبود هدر `X-Queue-Partial`؛ به‌روزرسانی تست‌های Node برای action allowlist و preflight خروجی فایل.
 - بدون Migration دیتابیس، تغییر مالی، ساختار فایل PHP یا جابه‌جایی CSS/JS. شرط همیشگی عدم reload صفحه و دارایی ماژولی همچنان لازم‌الاجرا و پذیرش سراسری باز است.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — PR #158: جداسازی read/render مدیریت نوبت
+
+- کنترلر ورودی M06 پس از authorization، عملیات POST را به handler موجود و خواندن/رندر GET را به `ManageBookingsReadController` واگذار می‌کند.
+- تمام queryها و متغیرهای view، tenant scope، تاریخ تهران و سرویس‌های مالی حفظ شدند؛ تست مستقل و تست‌های architecture/module/route/AJAX به‌روزرسانی شدند.
+- CI چهارگانه PR روی push و pull_request و CI پس از merge روی main سبز شدند. بدون migration، schema یا تغییر CSS/JS.

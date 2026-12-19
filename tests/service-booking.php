@@ -219,8 +219,8 @@ try {
     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,?,?,?)',
         [$slot,$user,0,strtoupper(bin2hex(random_bytes(8))),$provider]);
     $referredBooking=(int)$pdo->lastInsertId();
-    query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?)',
-        [$referredBooking,$foreignProvider,'Foreign provider','Test unit','Test company',$user]);
+    query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',
+        [$referredBooking,$foreignProvider,'Foreign provider','','','Test unit','Test company',$user]);
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),
         'most recent assignment releases original provider capacity');
     query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$referredBooking]);

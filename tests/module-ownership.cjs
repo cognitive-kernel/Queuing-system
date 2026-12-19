@@ -626,9 +626,13 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.owner,owner,'Owned service requires original module '+owner);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
+const manageEntry=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.ok(manageEntry.includes('private readonly Database $database') && manageEntry.includes('ManagePostController($this->database)'),'M01 manage route must inject its shared database into POST handler');
+assert.ok(managePostController.includes('private readonly Database $database'),'M01 POST handler must accept the shared database');
+assert.doesNotMatch(managePostController,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 POST handler must not open hidden database connections');
 const scopedManagement=managePostController;
-assert.match(scopedManagement,/ServiceTypeManagementService::fromCurrentConnection/);
-assert.match(scopedManagement,/OrganizationBreakManagementService::fromCurrentConnection/);
+assert.ok(scopedManagement.includes('ServiceTypeManagementService($this->database)'),'M01 service type mutation must use the injected database');
+assert.ok(scopedManagement.includes('OrganizationBreakManagementService($this->database)'),'M01 organization break mutation must use the injected database');
 assert.doesNotMatch(scopedManagement,/\/services\/(?:service-types|organization-breaks)\.php/);
 for(const [oldPath,newPath,owner] of [
  ['src/services/operator-roles.php','src/Application/Service/ReceptionOperatorRoleService.php','M09'],
@@ -656,7 +660,7 @@ for(const [oldPath,newPath,owner] of [
 const scopedReceipts=managerPostController;
 const scopedDisplays=managePostController;
 assert.ok(scopedReceipts.includes('ReceptionAccountManagementService($this->database)'),'M06 reception account action must reuse the injected database');
-assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
+assert.ok(scopedDisplays.includes('QueueDisplayManagementService($this->database)'),'M01 queue display mutation must use the injected database');
 assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
 assert.doesNotMatch(fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8'),/\/services\/reception-accounts\.php/);
 assert.ok(!fs.existsSync(path.join(root,'src/services/report-export.php')),'Legacy CSV export restored');

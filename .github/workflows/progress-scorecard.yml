@@ -1,0 +1,47 @@
+name: Refresh generated progress scorecard
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - docs/PROJECT_PROGRESS_SCORECARD.fa.md
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  refresh-scorecard:
+    name: Recalculate progress from tracked evidence
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate progress calculation
+        run: node tests/progress-dynamic.test.cjs
+      - name: Regenerate scorecard
+        run: |
+          node tests/progress-dynamic.cjs --write-docs
+          node tests/progress-dynamic.cjs --check-docs
+          node tests/progress-dynamic.cjs --json
+      - name: Publish changed scorecard
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/PROJECT_PROGRESS_SCORECARD.fa.md
+          if git diff --cached --quiet; then
+            echo "Progress scorecard is already current."
+            exit 0
+          fi
+          git commit -m "docs: refresh generated project progress scorecard"
+          git push origin HEAD:main

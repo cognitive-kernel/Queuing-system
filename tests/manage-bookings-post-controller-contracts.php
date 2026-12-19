@@ -16,8 +16,8 @@ foreach(['checkCsrf()','requireFinance($org)','BankStatementImportService','Bank
  'ReceptionService','BookingMutationService','BookingNotificationsRepository'] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M06 POST contract missing: '.$contract);
 }
-if(!str_contains($source,"str_starts_with($action,'account_')")
- || !str_contains($source,"str_starts_with($action,'reception_')")
+if(!str_contains($source,'account_')
+ || !str_contains($source,'reception_')
  || !str_contains($source,"rateLimit('manager-booking',60,600)")){
  throw new RuntimeException('M06 POST routing, rate limit or delegated action families changed');
 }

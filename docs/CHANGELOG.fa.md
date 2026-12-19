@@ -1,3 +1,10 @@
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق Database مشترک به تمام عملیات POST مدیریت نوبت (PR #167)
+
+- `ManageBookingsPostController` همان نمونه `Database` مسیر را دریافت می‌کند؛ تمام Service/Repositoryهای عملیات POST از اتصال مشترک استفاده می‌کنند.
+- حذف ساخت اتصال پنهان `new Database(db())` و فراخوانی `fromCurrentConnection()` از POST handler؛ actionها و مرزهای امنیتی قبلی حفظ شدند.
+- تست‌های PHP، route، architecture، module ownership، MySQL و Browser E2E سبز؛ push CI `50477328251`، PR CI `50477331985` و post-merge main CI `50477470322`؛ scorecard refresh `50477470309`.
+- M15-T01: ۷٪ ← ۸٪؛ پیشرفت کل ۴۹٫۲۳۱٪ و M15 برابر ۶۵٫۴۴٪؛ بدون Migration/schema یا تغییر assetهای CSS/JS.
+
 ## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق اتصال مشترک به تمام وابستگی‌های read-side (PR #165)
 
 - `ManageBookingsReadController` دیگر هیچ `fromCurrentConnection()` ندارد؛ چهار Repository/Service باقیمانده همان `Database` تزریق‌شده را دریافت می‌کنند.

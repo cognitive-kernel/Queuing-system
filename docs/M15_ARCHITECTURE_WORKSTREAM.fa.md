@@ -1,14 +1,14 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
-## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، main پس از PR #173؛ PR #175 در انتظار CI
+## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، main پس از PR #177 (CI و scorecard موفق)
 
-- آخرین commit کد در main: `a7368a99a2393358b233c87e000540aace81fe95`؛ PR #173 و CI پس از merge main (`50482196213`) هر چهار job را با موفقیت گذراندند. PR #175 هنوز ادغام نشده است.
+- آخرین commit کد در main: `fee6fa7de78a68c7ff2cab11904b27b016992efe`؛ PR #177 ادغام شده و CI پس از merge (`50492580766`) هر چهار job و scorecard (`50492580748`) موفق شدند. PR #178 فقط تست مرورگری M06 را اضافه کرده و روی درصد/معماری M15 اثر ندارد.
 - مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند؛ اعداد قدیمی در بخش‌های تاریخ‌دار وضعیت امروز نیستند.
 - M15 برابر **۶۶٫۱۶٪** است: M15-T01 برابر ۱۲٪ و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
-- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد؛ PR #165 چهار Repository/Service باقیمانده را نیز به همان اتصال تزریق کرد و هر `fromCurrentConnection()` پنهان را از read controller حذف کرد؛ PR #167 همان اتصال را به POST handler و تمام عملیات mutation تزریق کرد و `new Database(db())` و `fromCurrentConnection()` پنهان را از آن حذف کرد؛ PR #173 مسیرهای GET/POST مدیریت سایت و اشتراک را نیز به اتصال مشترک متصل کرد. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
+- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد؛ PR #165 چهار Repository/Service باقیمانده را نیز به همان اتصال تزریق کرد؛ PR #167 همان اتصال را به POST handler و تمام عملیات mutation تزریق کرد؛ PR #173 مسیرهای GET/POST مدیریت سایت و اشتراک را نیز به اتصال مشترک متصل کرد؛ PR #175 اتصال مشترک را به DashboardController افزود؛ PR #177 factoryهای اتصال پنهان سه Service یعنی ReminderSettingsService، SmsTemplatesService و OrganizationManagementService را حذف کرد و تست معماری برای جلوگیری از بازگشت آن‌ها افزود. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
 - تست‌های repository، architecture، module ownership، route و AJAX به‌روز شده‌اند؛ CI چهارگانه روی head PR و پس از merge موفق است.
 - بدون migration/schema و بدون تغییر CSS/JS. عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` همچنان معیار اجباری است.
-- PR #175 در حال بررسی است: تزریق یک Database مشترک به DashboardController و سرویس top-up؛ CI هنوز باید روی آخرین SHA تأیید شود. این PR در main ادغام نشده است.
+- PR #175 در main ادغام شده است؛ CI پس از merge (`50487541003`) هر چهار job موفق شد. PR #177 نیز factoryهای پنهان بلااستفاده را از سه Service حذف کرد و CI پس از merge آن سبز است.
 - پذیرش نهایی ۲۱ ماژول همچنان ۰/۲۱؛ Issue #33 و Issue #68 باز می‌مانند.
 
 > بخش‌های بعدی تاریخچه توسعه‌اند و درصد/تعداد ثبت‌شده در آن‌ها به تاریخ همان یادداشت مربوط است، نه وضعیت جاری.

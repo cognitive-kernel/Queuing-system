@@ -17,5 +17,14 @@ $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_
 <?php foreach($labels as $key=>$label):?><tr><th><?=esc($label)?></th><td><?=number_format((int)$amounts[$key])?> ریال</td></tr><?php endforeach;?>
 </tbody></table></div>
 <p>این رسید تصویر ثبت‌شده در زمان صدور است؛ تغییرات بعدی تراکنش‌ها آن را اصلاح نمی‌کند. دریافت دستی، تأیید مستقل بانک نیست.</p>
-<p class="receipt-print-control"><button class="btn" type="button" onclick="window.print()">چاپ</button></p>
+<div class="receipt-print-control">
+<label for="receipt-paper">اندازه چاپ</label>
+<select id="receipt-paper" data-receipt-paper>
+<option value="58">حرارتی ۵۸ میلی‌متر</option>
+<option value="80">حرارتی ۸۰ میلی‌متر</option>
+<option value="a4" selected>A4</option>
+<option value="a5">A5</option>
+</select>
+<button class="btn" type="button" data-receipt-print>چاپ</button>
+</div>
 </article>

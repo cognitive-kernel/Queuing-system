@@ -22,7 +22,8 @@ if(!str_contains($source,'account_')
  || !str_contains($source,"rateLimit('manager-booking',60,600)")){
  throw new RuntimeException('M06 POST routing, rate limit or delegated action families changed');
 }
-if(!str_contains($source,'private readonly Database $database')
+if(!str_contains($source,'use Queue\\Infrastructure\\Database;')
+ || !str_contains($source,'private readonly Database $database')
  || !str_contains($entry,'ManageBookingsPostController($this->database)')
  || str_contains($source,'new \\Queue\\Infrastructure\\Database')
  || str_contains($source,'fromCurrentConnection()')

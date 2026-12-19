@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Controller;
+namespace Queue\Controller;
 
 /**
  * Own organization-management POST actions separately from the GET renderer.

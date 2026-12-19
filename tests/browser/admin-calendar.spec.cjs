@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const server='http://127.0.0.1:8080';
 
 test('admin subscription period renders two blank Persian pickers, accepts past dates and clears them', async ({page})=>{
  const errors=[];
@@ -58,7 +59,6 @@ test('one empty picker must not disable later initialized pickers',async({page})
 
 
 test('admin subscription date filter updates only its region without full document navigation',async({page})=>{
- const server='http://127.0.0.1:8080';
  await page.goto(server+'/?route=home');
  await page.evaluate(()=>history.replaceState(null,'','/?route=admin'));
  const revenue=(from='',to='',label='داده قبلی')=>`<section data-ajax-region="subscription-revenue" tabindex="-1">
@@ -122,5 +122,5 @@ test('admin subscription date filter updates only its region without full docume
   document.querySelector('[data-ajax-region="subscription-revenue"]')!==window.oldRevenue)).toBe(true);
  expect(page.url()).toContain('sub_from=2025-01-01');
  expect(page.url()).toContain('sub_to=2025-01-09');
- await expect(page.locator('[data-ajax-region="subscription-revenue"]')).toBeFocused();
+ await expect(page.locator('[data-focus-key="subscriptions-filter"]')).toBeFocused();
 });

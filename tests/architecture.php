@@ -359,7 +359,7 @@ if(!str_contains($childPolicyService,'requireManage($org)')
  || !str_contains($childPolicyService,'FOR UPDATE')
  || !str_contains($childPolicyService,'beginTransaction')
  || !str_contains($childPolicyService,'rollBack')
- || !str_contains($orgManagement,'ChildIntegrationPolicyService($this->database))->save($org,$input)')) {
+ || !str_contains($orgManagement,'ChildIntegrationPolicyService($this->database,new IntegrationPolicyRepository($this->database)))->save($org,$input)')) {
  throw new RuntimeException('M01 child integration policy owner and root lock regressed');
 }
 $contactService=file_get_contents($root.'/src/Application/Service/ProviderAbsenceContactService.php');

@@ -416,11 +416,11 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 4,
+          "progress": 5,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #158",
-            "note": "جداسازی کنترلر ورودی، handler تغییرات و handler خواندن/رندر مدیریت نوبت؛ CI چهارگانه PR و CI پس از merge روی main موفق. پذیرش نهایی M15 همچنان باز است."
+            "reference": "PR #160",
+            "note": "انتقال queryهای فهرست پذیرش و حساب‌های دریافت از کنترلر خواندن به Repositoryهای مالک؛ CI چهارگانه PR و CI پس از merge روی main موفق. پذیرش نهایی M15 همچنان باز است."
           }
         },
         {

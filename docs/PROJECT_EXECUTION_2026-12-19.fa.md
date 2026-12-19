@@ -122,3 +122,12 @@
 - CI روی head نهایی PR (push: `50469453399`، pull_request: `50469458753`) و CI پس از merge روی main (`50469622955`) هر چهار job را با موفقیت گذراندند. scorecard refresh: `50469623008`.
 - بدون migration/schema و بدون تغییر CSS/JS؛ قرارداد partial AJAX و عدم رفرش کامل صفحه حفظ شد.
 - **اصلاح یادداشت قبلی:** rate-limit عملیات POST داخل `ManageBookingsPostController` باقی است؛ کنترلر ورودی جدید فقط authorization و dispatch را انجام می‌دهد. پذیرش کامل M06 و M15 هنوز باز است.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M15/M06: انتقال queryهای پذیرش به Repositoryهای مالک (PR #160)
+
+- query فهرست نوبت‌های پذیرش از `ManageBookingsReadController` به `ReceptionBookingListRepository::forDate` منتقل شد؛ شرط سازمان، تاریخ و `confirmed` بدون تغییر حفظ شده است.
+- query حساب‌های دریافت از کنترلر خارج و در `ReceptionAccountRepository::allForOrganization` قرار گرفت؛ فیلدها و scope قبلی ثابت ماند.
+- read controller دیگر SQL مستقیم ندارد. تست repository با PDO ساختگی، scope سازمان/تاریخ و خروجی حساب‌ها را بررسی می‌کند؛ architecture و module ownership نیز مرز جدید را enforce می‌کنند.
+- CI روی head نهایی PR (push: `50470967332`، pull_request: `50470972323`) و پس از merge روی main (`50471152512`) هر چهار job را با موفقیت گذراندند. scorecard refresh: `50471152476`.
+- بدون migration/schema و بدون تغییر CSS/JS یا view؛ قرارداد AJAX و عدم رفرش کامل صفحه حفظ شد.

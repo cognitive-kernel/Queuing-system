@@ -2,10 +2,10 @@
 
 ## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، پس از PR #162
 
-- آخرین commit اصلی: `e9de6688cd5b1e8a5bcbf94dca05b2263a330287`؛ CI چهارگانه PR و main سبز است (main run: `50474099003`).
+- آخرین commit اصلی: `556317f92b1c677c1ed6d5570306fadee7006896`؛ CI چهارگانه PR #162 و CI پس از merge کد و مستندات سبز است (main runs: `50474099003`, `50474710135`).
 - مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند؛ اعداد قدیمی در بخش‌های تاریخ‌دار وضعیت امروز نیستند.
 - M15 برابر **۶۵٫۰۸٪** است: M15-T01 برابر ۶٪ و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
-- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
+- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد؛ PR #163 وضعیت و شواهد را مستند کرد. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
 - تست‌های repository، architecture، module ownership، route و AJAX به‌روز شده‌اند؛ CI چهارگانه روی head PR و پس از merge موفق است.
 - بدون migration/schema و بدون تغییر CSS/JS. عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` همچنان معیار اجباری است.
 - پذیرش نهایی ۲۱ ماژول همچنان ۰/۲۱؛ Issue #33 و Issue #68 باز می‌مانند.

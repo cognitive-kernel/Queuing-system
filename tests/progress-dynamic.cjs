@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),round=n=>Number(n.toFixed(2));
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),round=n=>Number(n.toFixed(2)),round3=n=>Number(n.toFixed(3));
 const START='<!-- DYNAMIC_PROGRESS_START -->',END='<!-- DYNAMIC_PROGRESS_END -->';
 function parseAcceptance(source){
  const rows=source.split(/\r?\n/).filter(s=>/^\| AC-\d{3} \|/.test(s)),byModule=new Map();
@@ -41,12 +41,12 @@ function calculate(baseline,ownership,acceptanceText,taskData){
   const a=acceptance.get(m.id);assert.ok(a,'Missing acceptance '+m.id);const structural=m.id==='M15'?credit:0,ts=taskMap.get(m.id),earned=ts.reduce((s,t)=>s+t.weight*t.progress/100,0),percent=round(Math.min(100,m.baseline_percent+structural+earned));
   return {id:m.id,name:m.name,baseline_percent:m.baseline_percent,percent,remaining_percent:round(100-percent),acceptance:a.status,measured_migration_credit:round(structural),task_progress_points:round(earned),task_weight_points:round(ts.reduce((s,t)=>s+t.weight,0)),tasks:ts};
  });
- const baselineAverage=round(baseline.modules.reduce((n,m)=>n+m.baseline_percent,0)/21),overall=round(modules.reduce((n,m)=>n+m.percent,0)/21);
+ const baselineAverage=round(baseline.modules.reduce((n,m)=>n+m.baseline_percent,0)/21),overall=round3(modules.reduce((n,m)=>n+m.percent,0)/21);
  const total=modules.reduce((n,m)=>n+m.tasks.length,0),verified=modules.reduce((n,m)=>n+m.tasks.filter(t=>t.status==='verified').length,0),inProgress=modules.reduce((n,m)=>n+m.tasks.filter(t=>t.status==='in_progress').length,0);
- return {schema_version:2,metric:'dynamic_weighted_task_progress_not_release_readiness',baseline_percent:baselineAverage,overall_percent:overall,remaining_percent:round(100-overall),delta_from_baseline:round(overall-baselineAverage),accepted_modules:modules.filter(m=>m.acceptance==='verified').length,total_modules:21,tasks:{total,verified,in_progress:inProgress,pending:total-verified-inProgress},architecture:{audited_initial_review:config.initial_migration_review,current_review:current,resolved,resolved_percent:round(100*resolved/config.initial_migration_review),max_score_credit:config.cleanup_weight_points,current_score_credit:round(credit)},modules};
+ return {schema_version:2,metric:'dynamic_weighted_task_progress_not_release_readiness',baseline_percent:baselineAverage,overall_percent:overall,remaining_percent:round3(100-overall),delta_from_baseline:round3(overall-baselineAverage),accepted_modules:modules.filter(m=>m.acceptance==='verified').length,total_modules:21,tasks:{total,verified,in_progress:inProgress,pending:total-verified-inProgress},architecture:{audited_initial_review:config.initial_migration_review,current_review:current,resolved,resolved_percent:round(100*resolved/config.initial_migration_review),max_score_credit:config.cleanup_weight_points,current_score_credit:round(credit)},modules};
 }
 function markdown(r){const a=r.architecture;return [START,'## درصد پیشرفت پویا — مبتنی بر کارهای وزن‌دار و شواهد','',
- '**پیشرفت مهندسی تخمینی: '+r.overall_percent.toFixed(2)+'٪** | باقی‌مانده: **'+r.remaining_percent.toFixed(2)+'٪** | خط پایه: '+r.baseline_percent.toFixed(2)+'٪ | افزایش: **+'+r.delta_from_baseline.toFixed(2)+' واحد درصد**.','',
+ '**پیشرفت مهندسی تخمینی: '+r.overall_percent.toFixed(3)+'٪** | باقی‌مانده: **'+r.remaining_percent.toFixed(3)+'٪** | خط پایه: '+r.baseline_percent.toFixed(2)+'٪ | افزایش: **+'+r.delta_from_baseline.toFixed(3)+' واحد درصد**.','',
  '**وضعیت کارها:** '+r.tasks.verified+' از '+r.tasks.total+' کار تکمیل و تأییدشده؛ '+r.tasks.in_progress+' در حال انجام؛ '+r.tasks.pending+' شروع‌نشده/مسدود. پیشرفت نیمه‌تمام نیز متناسب با درصد ثبت‌شده و مرجع PR/commit محاسبه می‌شود.','',
  'این شاخص تخمین مهندسی است، نه آمادگی انتشار. پیشرفت هر کار فقط با ثبت درصد و مرجع قابل‌ردیابی در docs/PROGRESS_TASKS.json تغییر می‌کند؛ کار تأییدشده علاوه بر آن به SHA چهل‌رقمی و شناسه اجرای CI موفق نیاز دارد. شمار commit یا خطوط کد به‌تنهایی امتیاز نمی‌سازد.','',
  '**معماری M15:** '+a.resolved+' مورد حل‌شده از '+a.audited_initial_review+' مورد اولیه ('+a.resolved_percent.toFixed(2)+'٪)، '+a.current_review+' مورد باز؛ اعتبار معماری '+a.current_score_credit.toFixed(2)+' از '+a.max_score_credit+' واحد. **پذیرش نهایی:** '+r.accepted_modules+'/21 ماژول.','',

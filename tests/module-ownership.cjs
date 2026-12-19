@@ -681,7 +681,7 @@ for(const [oldPath,newPath] of [
 }
 const m04Controller=managePostController;
 for(const cls of ['ProviderManagementService','ProviderSpecialtyManagementService','BookableResourceManagementService'])
- assert.match(m04Controller,new RegExp(cls+'::fromCurrentConnection'),'M04 controller must call owned service');
+ assert.ok(m04Controller.includes(cls+'($this->database)'),'M04 controller must inject shared database into owned service: '+cls);
 for(const old of ['providers','provider-specialties','bookable-resources'])
  assert.ok(!m04Controller.includes('/services/'+old+'.php'),'Legacy M04 import forbidden');
 for(const [oldPath,newPath,layer] of [
@@ -737,11 +737,12 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
  assert.equal(byPath.get(newPath)?.state,'namespaced');
 }
-for(const [controller,klass] of [['AdminPostController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
- const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
- assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
- assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
-}
+const adminPostSource=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
+const managePostSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
+assert.match(adminPostSource,/SiteAdministrationService::fromCurrentConnection/,'M01 admin actions must use the owned site service');
+assert.ok(managePostSource.includes('OrganizationManagementService($this->database)'),'M01 manage actions must inject the shared database into the owned service');
+for(const source of [adminPostSource,managePostSource])
+ assert.doesNotMatch(source,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
 for(const [oldPath,newPath] of [
  ['src/services/sms.php','src/Application/Service/SmsCodeDispatchService.php'],
  ['src/services/sms/kavenegar.php','src/Application/Service/SmsKavenegarTransportService.php'],

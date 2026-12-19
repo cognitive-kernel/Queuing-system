@@ -140,3 +140,10 @@
 - تست‌های `manage-bookings-read-controller-contracts.php`، `route-controller-contracts.php`، `architecture.php` و `module-ownership.cjs` مرز جدید را enforce می‌کنند.
 - PR #162 با CI کامل روی head و CI پس از merge موفق ادغام شد؛ main SHA: `e9de6688cd5b1e8a5bcbf94dca05b2263a330287`؛ post-merge run: `50474099003` (چهار job موفق).
 - بدون migration/schema و بدون تغییر CSS/JS؛ قرارداد AJAX و عدم رفرش کامل صفحه حفظ شد.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — همگام‌سازی مستندات و scorecard پس از PR #162 (PR #163)
+
+- `docs/PROGRESS_TASKS.json`، `PROJECT_STATUS_CURRENT.fa.md`، `REMAINING_WORK.fa.md` و `M15_ARCHITECTURE_WORKSTREAM.fa.md` با merge SHA و CI واقعی PR #162 همگام شدند.
+- M15-T01 از ۵٪ به ۶٪ رسید؛ scorecard پویا با محاسبه مجدد به ۴۹٫۲۱۴٪ کل و ۶۵٫۰۸٪ برای M15 رسید. M15-T01 همچنان in-progress است و پذیرش نهایی ۰/۲۱ باقی مانده است.
+- PR #163 با push/PR CI سبز و پس از merge main CI `50474710135` ادغام شد؛ workflow بازسازی scorecard `50474710078` نیز موفق بود.

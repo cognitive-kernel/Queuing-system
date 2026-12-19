@@ -23,7 +23,7 @@ final class ControllerFactory
             'reception' => new ReceptionController(),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),
-            'dashboard' => new DashboardController(),
+            'dashboard' => new DashboardController(new \Queue\Infrastructure\Database(\db())),
             'book' => new BookController(),
             'reserve' => new ReserveController(),
             'topup' => new TopUpController(),

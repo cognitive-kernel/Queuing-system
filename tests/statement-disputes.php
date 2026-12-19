@@ -18,12 +18,12 @@ try {
             ['Dispute '.$name,'dispute-'.$name.'-'.$suffix]);
         $orgs[$name]=(int)$pdo->lastInsertId();
     }
-    foreach(['manager','reviewer','customer'] as $name){
+    foreach(['manager','reviewer','arbiter','customer'] as $name){
         query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',
             ['dispute-'.$name.'-'.$suffix,'Dispute',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
         $users[$name]=(int)$pdo->lastInsertId();
     }
-    foreach(['manager','reviewer'] as $name){
+    foreach(['manager','reviewer','arbiter'] as $name){
         query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",
             [$users[$name],$orgs['mine']]);
     }
@@ -61,7 +61,15 @@ try {
            VALUES(?,'rejected',?,'Evidence invalid','reject-proof')",
         [$receipts['rejected'],$users['reviewer']]);
     $makeReceipt('wrong','mine',31000,$users['manager']);
-    $makeReceipt('self','mine',30000,$users['reviewer']);
+    $makeReceipt('self','mine',30000,$users['arbiter']);
+    $makeReceipt('wrong-method','mine',30000,$users['manager']);
+    // Legacy-imported receipt claims transfer while the account is POS.
+    query("UPDATE reception_receipts SET method='transfer' WHERE id=?",[$receipts['wrong-method']]);
+    foreach(['self','wrong-method'] as $key){
+        query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
+               VALUES(?,'accepted',?,'Independent receipt review','proof-accepted')",
+            [$receipts[$key],$users['reviewer']]);
+    }
     $makeReceipt('foreign','other',30000,$users['manager']);
     $import=new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database($pdo));
     $csv="external_id,amount_irr,posted_at,description\n".
@@ -73,6 +81,7 @@ try {
     $rows=query('SELECT id FROM reception_statement_lines WHERE import_id=? ORDER BY line_number',[$res['import_id']])->fetchAll();
     $service=new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database($pdo));
     disputeCheck(count($service->queue($orgs['mine']))===2,'only own discrepancies shown');
+    $login($users['arbiter']);
     $badAmount=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['wrong'],'Mismatch','file-1');}
     catch(RuntimeException $e){$badAmount=$e->getCode()===409;}
@@ -88,6 +97,19 @@ try {
     query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
            VALUES(?,'accepted',?,'Independent source reviewed','accepted-proof')",
         [$receipts['manual'],$users['reviewer']]);
+    // Re-login as the uploader: a manager cannot authorize their own upload.
+    $login($users['reviewer']);
+    $selfImport=false;
+    try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],
+        'Same person as importer','self-import-proof');}
+    catch(RuntimeException $e){$selfImport=$e->getCode()===403;}
+    disputeCheck($selfImport,'bank statement uploader cannot manually approve its own file');
+    $login($users['arbiter']);
+    $wrongMethod=false;
+    try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['wrong-method'],
+        'Wrong receipt method','account-method-proof');}
+    catch(RuntimeException $e){$wrongMethod=$e->getCode()===409;}
+    disputeCheck($wrongMethod,'POS account cannot be linked to a transfer receipt');
     $self=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['self'],'Self match','file-2');}
     catch(RuntimeException $e){$self=$e->getCode()===409;}
@@ -120,7 +142,7 @@ try {
     catch(RuntimeException $e){$role=$e->getCode()===403;}
     disputeCheck($role,'non-manager cannot view dispute records');
 
-    echo "Statement dispute decisions: tenant, immutable decision, amount, reviewer and duplicate checks passed\n";
+    echo "Statement dispute: separate importer/approver, account method, tenant, immutable decision, amount and duplicates passed\n";
 }finally{
     $_SESSION=$previousSession;
     foreach($imports as $id){
@@ -138,7 +160,7 @@ try {
     }
     foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
     foreach($accounts as $id)query('DELETE FROM reception_payment_accounts WHERE id=?',[$id]);
-    foreach(['manager','reviewer'] as $role)query('DELETE FROM organization_users WHERE user_id=? AND organization_id=?',[$users[$role],$orgs['mine']]);
+    foreach(['manager','reviewer','arbiter'] as $role)query('DELETE FROM organization_users WHERE user_id=? AND organization_id=?',[$users[$role],$orgs['mine']]);
     foreach($orgs as $id)query('DELETE FROM organizations WHERE id=?',[$id]);
     foreach($users as $id)query('DELETE FROM users WHERE id=?',[$id]);
 }

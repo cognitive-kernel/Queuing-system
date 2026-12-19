@@ -378,7 +378,8 @@ assert.equal(byPath.get(bookController)?.owner,'M05','BookController must belong
 const bookSource=fs.readFileSync(path.join(root,bookController),'utf8');
 assert.match(bookSource,/implements Controller/);
 assert.doesNotMatch(bookSource,/\/pages\/book\.php/,'BookController must not delegate to old route adapter');
-assert.match(bookSource,/OrganizationDirectoryRepository::fromCurrentConnection\(\)->acceptsBookings\(/,'Booking must enforce tenant availability');
+assert.ok(bookSource.includes('new OrganizationDirectoryRepository($this->database)'),'Booking must enforce tenant availability through the injected database');
+assert.ok(!bookSource.includes('fromCurrentConnection()')&&!bookSource.includes('SocialLinksService::connection()')&&!bookSource.includes('\\db()'),'BookController must not open hidden database connections');
 assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
 assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
 assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');

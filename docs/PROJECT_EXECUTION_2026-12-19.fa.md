@@ -1,3 +1,11 @@
+## ۱۹ دسامبر ۲۰۲۶ — M05/M15: تزریق Database مشترک به رزرو عمومی (PR #180 — ادغام‌شده)
+
+- `BookController` از `ControllerFactory` یک نمونه `Database` دریافت می‌کند؛ OrganizationDirectoryRepository، OrganizationProfileRepository، SocialLinksRepository، BookingPricePolicyRepository، BookingRepository و PublicServiceOfferingsRepository همگی از همان اتصال استفاده می‌کنند.
+- `findOrg()` و `availableSlots()` پارامتر اختیاری Database دریافت می‌کنند تا مسیر رزرو عمومی بدون ساخت اتصال مستقل، query سازمان، سیاست زمان‌بندی، برنامه کاری، تعطیلات و تعرفه را با همان اتصال اجرا کند. فراخوان‌های قبلی بدون پارامتر Database همچنان سازگارند.
+- تست‌های `book-controller-contracts.php`، `ajax-customer.cjs` و `module-ownership.cjs` برای tenant guard، تزریق اتصال و جلوگیری از بازگشت factory پنهان تقویت شدند.
+- PR #180 با merge SHA `e487b2935188779a5cc8f4e7cc13421f8ac35243` ادغام شد؛ push CI `50494973958`، PR CI `50494979155` و post-merge main CI `50495138551` هر چهار job را گذراندند.
+- M15-T01: ۱۲٪ ← ۱۳٪؛ پیشرفت مهندسی پویا **49.279٪**، باقی‌مانده **50.721٪** و M15 برابر **66.34٪**. بدون migration/schema و بدون تغییر CSS/JS؛ پذیرش نهایی M15 و Issue #33 همچنان باز است.
+
 ## ۱۹ دسامبر ۲۰۲۶ — M06/M18: پذیرش مرورگری فیلتر تاریخ مدیریت نوبت (PR #178)
 
 - تست `tests/browser/manage-bookings-partial.spec.cjs` فیلتر GET تاریخ را با مسیر موفق و خطای 422 پوشش می‌دهد.

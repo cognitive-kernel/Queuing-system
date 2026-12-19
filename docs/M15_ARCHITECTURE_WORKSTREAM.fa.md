@@ -1,6 +1,15 @@
+## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، main پس از PR #180
+
+- آخرین commit کد: `e487b2935188779a5cc8f4e7cc13421f8ac35243`؛ PR #180 ادغام شده است. CI روی push `50494973958`، PR `50494979155` و post-merge main `50495138551` هر چهار job را گذراند.
+- مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند.
+- M15 برابر **66.34٪** است؛ M15-T01 برابر **۱۳٪** و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
+- PR #180 اتصال مشترک را به مسیر GET رزرو عمومی گسترش داد: `BookController`، `findOrg()` و `availableSlots()` یک Database مشترک می‌گیرند؛ Repositoryهای Identity، SchedulingPolicy، Schedule، OrganizationBreaks، Tariffs، OrganizationDirectory، Profile، SocialLinks، BookingPricePolicy، Booking و PublicServiceOfferings از همان اتصال استفاده می‌کنند. امضای قدیمی helperها با پارامتر اختیاری سازگار مانده است.
+- تست‌های PHP، module ownership، architecture، MySQL و Browser E2E روی head نهایی و پس از merge موفق شدند. بدون migration/schema و بدون تغییر CSS/JS.
+- قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. پذیرش نهایی ۲۱ ماژول ۰/۲۱؛ Issue #33 و Issue #68 باز می‌مانند.
+
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
-## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، main پس از PR #177 (CI و scorecard موفق)
+## سابقه مرجع — main پس از PR #177
 
 - آخرین commit کد در main: `fee6fa7de78a68c7ff2cab11904b27b016992efe`؛ PR #177 ادغام شده و CI پس از merge (`50492580766`) هر چهار job و scorecard (`50492580748`) موفق شدند. PR #178 فقط تست مرورگری M06 را اضافه کرده و روی درصد/معماری M15 اثر ندارد.
 - مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند؛ اعداد قدیمی در بخش‌های تاریخ‌دار وضعیت امروز نیستند.

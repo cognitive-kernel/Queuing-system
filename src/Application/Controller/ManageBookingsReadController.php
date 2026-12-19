@@ -24,8 +24,8 @@ final class ManageBookingsReadController
          $notifications=(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
-         $receptionRows=(new \\Queue\\Repository\\ReceptionBookingListRepository(new \\Queue\\Infrastructure\\Database(\\db())))->forDate($org,$receptionDate);
-         $accountRepository=new \\Queue\\Repository\\ReceptionAccountRepository(new \\Queue\\Infrastructure\\Database(\\db()));
+         $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository(new \Queue\Infrastructure\Database(\db())))->forDate($org,$receptionDate);
+         $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(\db()));
          $allReceptionAccounts=$accountRepository->allForOrganization($org);
          $receptionAccounts=$accountRepository->activeAccounts($org);
          $approvalService=new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(\db()));

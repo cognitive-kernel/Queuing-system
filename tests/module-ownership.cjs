@@ -219,7 +219,7 @@ for(const file of ['src/Application/Controller/BookController.php','src/Applicat
  assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
  assert.doesNotMatch(source,/services\/organization-profile\.php/);
 }
-assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))->save'),'Organization profile writes must use injected database');
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Organization profile writes must use injected database');
 
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
 for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {

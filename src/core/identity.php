@@ -45,8 +45,9 @@ function requireManage(int $orgId): array {
     if (!canManage($orgId)) abort(403,'اجازه مدیریت این مجموعه را ندارید.');
     return $user;
 }
-function findOrg(int $id): array {
-    $o=\Queue\Repository\IdentityRepository::fromCurrentConnection()->organizationById($id);
+function findOrg(int $id, ?\Queue\Infrastructure\Database $database = null): array {
+    $database ??= new \Queue\Infrastructure\Database(db());
+    $o=(new \Queue\Repository\IdentityRepository($database))->organizationById($id);
     if (!$o) abort(404,'مجموعه پیدا نشد.');
     return $o;
 }

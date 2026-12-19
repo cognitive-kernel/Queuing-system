@@ -1,9 +1,14 @@
-## ۱۹ دسامبر ۲۰۲۶ — M05/M08/M14/M15/M20: تزریق اتصال مشترک به داشبورد (PR #175 — در انتظار CI)
+
+## ۱۹ دسامبر ۲۰۲۶ — M15: حذف factoryهای اتصال پنهان بلااستفاده
+
+- factoryهای `fromCurrentConnection()` از `ReminderSettingsService`، `SmsTemplatesService` و `OrganizationManagementService` حذف شدند؛ ساخت اتصال باید در Composition Root انجام شود و Serviceها وابستگی تزریق‌شده دریافت کنند.
+- تست معماری این قرارداد را enforce می‌کند؛ بدون تغییر schema، migration یا CSS/JS.
+## ۱۹ دسامبر ۲۰۲۶ — M05/M08/M14/M15/M20: تزریق اتصال مشترک به داشبورد (PR #175 — ادغام‌شده)
 
 - DashboardController اکنون یک Database تزریق‌شده را برای خواندن اطلاعات اشتراک، داشبورد مدیرکل، رزرو/صف مشتری و سوابق پرداخت reuse می‌کند.
 - CustomerTopUpPresentationService دیگر اتصال جداگانه نمی‌سازد و از Database مسیر داشبورد استفاده می‌کند.
 - تست‌های معماری، مالکیت و PDO ایزوله برای یک اتصال در هر درخواست اضافه شدند؛ ساختار CSS/JS و قرارداد AJAX تغییر نکرده است.
-- PR #175 هنوز ادغام نشده؛ CI روی آخرین SHA باید موفق شود. بدون migration/schema.
+- PR #175 در main ادغام شد؛ CI پس از merge (`50487541003`) هر چهار Job را گذراند و scorecard workflow (`50487540977`) موفق شد. بدون migration/schema.
  
 ## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق Database مشترک به تمام عملیات POST مدیریت نوبت (PR #167)
 

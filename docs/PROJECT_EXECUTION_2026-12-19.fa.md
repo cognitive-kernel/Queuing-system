@@ -205,3 +205,10 @@
 - فراخوانی‌های `fromCurrentConnection()` از DashboardController حذف شدند؛ تست‌های معماری و مالکیت این مرز را enforce می‌کنند. تست PDO ایزوله تعداد اتصال‌ها را برای مسیر مشتری، مدیرکل و درخواست بدون احراز می‌سنجد.
 - PR #175: `refactor/m15-dashboard-shared-database`؛ merge commit در main برابر `2123106529ccf8edbdd41ada00a441b61dc15e3d`. CI پس از merge، run `50487541003`، هر چهار job موفق؛ بازسازی scorecard، run `50487540977`، موفق.
 - M15-T01 از ۱۱٪ به ۱۲٪ در registry پیشرفت ثبت شد. بدون migration/schema یا CSS/JS؛ view، نقش‌ها، tenant scope و regionهای AJAX حفظ شدند. این PR به‌تنهایی پذیرش نهایی M15 یا Issue #33 را نمی‌بندد.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M15: حذف factoryهای اتصال دیتابیس بلااستفاده
+
+- `ReminderSettingsService`، `SmsTemplatesService` و `OrganizationManagementService` اکنون فقط وابستگی‌های تزریق‌شده را می‌پذیرند؛ factoryهای `fromCurrentConnection()` که اتصال PDO پنهان می‌ساختند حذف شدند.
+- `tests/architecture.php` قرارداد منع factory اتصال پنهان را برای این سه Service enforce می‌کند. هیچ schema، migration، CSS یا JS تغییر نکرده است.
+- این برش تا عبور CI خودش و CI پس از merge، پیشرفت verified یا افزایش درصد محسوب نمی‌شود.

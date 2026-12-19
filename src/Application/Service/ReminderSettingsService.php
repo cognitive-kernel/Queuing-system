@@ -3,17 +3,11 @@ declare(strict_types=1);
 
 namespace Queue\Service;
 
-use Queue\Infrastructure\Database;
 use Queue\Repository\ReminderSettingsRepository;
 
 final class ReminderSettingsService
 {
     public function __construct(private readonly ReminderSettingsRepository $repository) {}
-
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new ReminderSettingsRepository(new Database(\db())));
-    }
 
     public function minutes(int $organizationId): int
     {

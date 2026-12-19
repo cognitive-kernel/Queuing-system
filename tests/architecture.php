@@ -552,4 +552,16 @@ if(!str_contains($m07Worker,'BookingSmsNotificationService')
  || !str_contains($m07Webhook,'max_redirects')) {
  throw new RuntimeException('M07 SMS transport owner, no-redirect and booking idempotency contracts regressed');
 }
+// M15: connection creation belongs to the composition root; these services
+// must receive repositories/database dependencies and must not open hidden PDOs.
+foreach ([
+    'ReminderSettingsService.php',
+    'SmsTemplatesService.php',
+    'OrganizationManagementService.php',
+] as $serviceFile) {
+    $serviceSource = file_get_contents($root.'/src/Application/Service/'.$serviceFile);
+    if (str_contains($serviceSource, 'fromCurrentConnection()') || str_contains($serviceSource, '\\db()')) {
+        throw new RuntimeException('Hidden database connection factory in '.$serviceFile);
+    }
+}
 echo "Architecture checks passed\n";

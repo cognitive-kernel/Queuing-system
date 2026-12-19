@@ -35,8 +35,8 @@ function availableSlots(int $orgId, string $date, ?\Queue\Infrastructure\Databas
     } else {
         $rules=$repository->rules($orgId,weekday($date));
     }
-    $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->effective($orgId,$date);
-    $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->applicable($orgId,$date);
+    $breaks=(new \Queue\Repository\OrganizationBreaksRepository($database))->effective($orgId,$date);
+    $tariffs=(new \Queue\Repository\TariffsRepository($database))->applicable($orgId,$date);
     $existing=$repository->slots($orgId,$date);
     $used=[];
     foreach($existing as $s) $used[substr($s['start_time'],0,5)]=$s;

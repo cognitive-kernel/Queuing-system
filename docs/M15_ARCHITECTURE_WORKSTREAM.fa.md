@@ -1,5 +1,19 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
+## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، پس از PR #158
+
+- آخرین commit اصلی: `d6509f9c60caf346eada1154095ac0c5c11ffc0e`؛ PR #158 ادغام شده و CI چهارگانه PR و main سبز است.
+- مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند؛ اعداد قدیمی در بخش‌های تاریخ‌دار این فایل وضعیت امروز نیستند.
+- M15 بر اساس registry وزن‌دار **۶۴٫۷۲٪** است: M15-T01 برابر ۴٪ و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
+- PR #158 کنترلر مدیریت نوبت را به ورودی route، POST handler و read/render controller تفکیک کرد. authorization قبل از dispatch است؛ queryها، tenant scope، تاریخ تهران، view و رفتار موجود حفظ شده‌اند.
+- تست مستقل read-controller به PHP CI افزوده شد؛ تست‌های architecture، module ownership، route و AJAX نیز به‌روزرسانی شدند. هر چهار job روی head نهایی PR و پس از merge موفق‌اند.
+- هیچ migration یا تغییر schema/CSS/JS در PR #158 انجام نشد. عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` همچنان معیار اجباری است.
+- پذیرش ۲۱ ماژول همچنان ۰/۲۱؛ Issue #33 برای پذیرش واقعی مرورگر/موبایل و Issue #68 برای تکمیل معماری/پذیرش باز می‌مانند.
+
+> بخش‌های بعدی تاریخچه توسعه‌اند و درصد/تعداد ثبت‌شده در آن‌ها به تاریخ همان یادداشت مربوط است، نه وضعیت جاری.
+
+# مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
+
 ## ۱۶ دسامبر ۲۰۲۶ — M15/M01/M06: انتقال یک‌باره دو بخش Legacy به مالک ماژول
 
 دو فایل `src/repositories/organization-validity.php` و `src/services/manage-booking.php` حذف و منطق آن‌ها در `OrganizationDirectoryRepository` و `ManageBookingsController` با `BookingMutationService` قرار گرفت. بررسی تاریخ اعتبار مجموعه بر مبنای تهران، superadmin، parent tenant، قفل سطر، audit، SQL پارامتری، transaction و rollback محفوظ است. ورود CLI نیز مستقیم به Repository ماژول متصل شد. کد UI و CSS دست‌نخورده، مسیر AJAX بدون reload حفظ شد؛ تست کامل تعاملات Issue #33 هنوز باز است. دارایی ماژول باید در `public/assets/modules/<module>/{css,js}` بماند و هر فایل مالک مشخص داشته باشد. بدون migration دیتابیس.

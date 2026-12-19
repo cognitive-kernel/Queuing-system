@@ -112,3 +112,13 @@
 ## ۱۹ دسامبر ۲۰۲۶ — M15/M01: تفکیک POST مدیریت کل سایت
 
 `AdminController` پس از اجرای `superadmin()` عملیات POST را به `AdminPostController` واگذار می‌کند. کنترل CSRF، rate-limit، allowlist و تمام actionهای سازمان، مدیر، طرح اشتراک، استرداد، authority، retry و اعتبار سازمان حفظ شده‌اند. رسیدها، export و تمام GETها در کنترلر اصلی باقی مانده‌اند. تست مستقل handler به PHP CI اضافه شده و تست‌های AJAX/مالکیت/معماری به‌روز شده‌اند. هیچ تغییر دیتابیس یا asset فرانت‌اند لازم نبود؛ رفتار بدون رفرش موجود حفظ شده است. پذیرش کامل همه دکمه‌ها و نقش‌ها همچنان باز است.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M15/M06: جداسازی کنترلر خواندن مدیریت نوبت (PR #158)
+
+- `ManageBookingsController` اکنون فقط ورودی route را مدیریت می‌کند: ابتدا `requireManage` و `findOrg` اجرا می‌شوند، سپس POST به `ManageBookingsPostController` و رندر GET به `ManageBookingsReadController` واگذار می‌شود.
+- تمام آماده‌سازی داده‌های view، queryهای قبلی، فیلتر سازمان، تاریخ تهران، محاسبه مانده و رسیدها بدون تغییر رفتاری به read controller منتقل شدند؛ فایل view و نام متغیرهای مورد استفاده آن تغییر نکردند.
+- مالکیت PSR-4 فایل جدید در `M15_FILE_OWNERSHIP.json` ثبت شد. تست مستقل `manage-bookings-read-controller-contracts.php`، تست‌های architecture/module ownership، route و AJAX به‌روز شدند و تست PHP جدید وارد CI شد.
+- CI روی head نهایی PR (push: `50469453399`، pull_request: `50469458753`) و CI پس از merge روی main (`50469622955`) هر چهار job را با موفقیت گذراندند. scorecard refresh: `50469623008`.
+- بدون migration/schema و بدون تغییر CSS/JS؛ قرارداد partial AJAX و عدم رفرش کامل صفحه حفظ شد.
+- **اصلاح یادداشت قبلی:** rate-limit عملیات POST داخل `ManageBookingsPostController` باقی است؛ کنترلر ورودی جدید فقط authorization و dispatch را انجام می‌دهد. پذیرش کامل M06 و M15 هنوز باز است.

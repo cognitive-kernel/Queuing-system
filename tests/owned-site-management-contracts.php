@@ -66,8 +66,8 @@ $pdo=$GLOBALS['m01Pdo'];
 $database=new \Queue\Infrastructure\Database($pdo);
 $repo=new \Queue\Repository\AdministrationRepository($database);
 $site=new \Queue\Service\SiteAdministrationService($database,$repo);
-$integration=new \Queue\Service\IntegrationSettingsService();
-$manager=new \Queue\Service\OrganizationManagementService();
+$integration=new \Queue\Service\IntegrationSettingsService($database);
+$manager=new \Queue\Service\OrganizationManagementService($database);
 $GLOBALS['allowSiteAdmin']=false;$pdo->calls=[];
 foreach([
  fn()=>$site->createOrganization('Test company','new-company',0),

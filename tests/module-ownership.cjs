@@ -154,8 +154,11 @@ assert.match(adminDirect,/->receipt\(/,'Admin payment receipt remains reachable'
 assert.match(adminDirect,/->exportPayments\(/,'Admin protected CSV exports remain reachable');
 assert.match(adminDirect,/->recordRefund\(/,'Admin refund flow remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
+assert.match(manageDirect,/ManagePostController\(\)->handle\(\$org,\$u\)/,'M01 POST actions delegate to owned handler');
 assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
+assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
 assert.ok(!fs.existsSync(path.join(root,'src/repositories/manager-recovery.php')),'Legacy password recovery query must stay removed');
@@ -587,7 +590,7 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.owner,'M04','M04 must own '+newPath);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','M04 service must be namespaced: '+newPath);
 }
-const managerProvider=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const managerProvider=managePostController;
 assert.match(managerProvider,/ProviderAbsenceContactService/,'Absence contact uses owned service');
 assert.match(managerProvider,/ProviderServiceAssignmentService/,'Provider rate uses owned service');
 assert.doesNotMatch(managerProvider,/\/services\/provider-(?:services|absence-cases)\.php/,'No M04 legacy requires');
@@ -600,7 +603,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.owner,owner,'Owned service requires original module '+owner);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
-const scopedManagement=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const scopedManagement=managePostController;
 assert.match(scopedManagement,/ServiceTypeManagementService::fromCurrentConnection/);
 assert.match(scopedManagement,/OrganizationBreakManagementService::fromCurrentConnection/);
 assert.doesNotMatch(scopedManagement,/\/services\/(?:service-types|organization-breaks)\.php/);
@@ -628,7 +631,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
 const scopedReceipts=managerPostController;
-const scopedDisplays=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const scopedDisplays=managePostController;
 assert.match(scopedReceipts,/ReceptionAccountManagementService::fromCurrentConnection/);
 assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
 assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
@@ -649,7 +652,7 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.state,'namespaced');
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
 }
-const m04Controller=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+const m04Controller=managePostController;
 for(const cls of ['ProviderManagementService','ProviderSpecialtyManagementService','BookableResourceManagementService'])
  assert.match(m04Controller,new RegExp(cls+'::fromCurrentConnection'),'M04 controller must call owned service');
 for(const old of ['providers','provider-specialties','bookable-resources'])
@@ -707,7 +710,7 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
  assert.equal(byPath.get(newPath)?.state,'namespaced');
 }
-for(const [controller,klass] of [['AdminController','SiteAdministrationService'],['ManageController','OrganizationManagementService']]){
+for(const [controller,klass] of [['AdminController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
  const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
  assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
  assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');

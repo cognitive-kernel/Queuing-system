@@ -77,7 +77,7 @@ checkRoute(!str_contains($reportSource, 'reportPage('),
 $managerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
 $managerReadSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsReadController.php');
 checkRoute(str_contains($managerSource, 'ManageBookingsPostController())->handle($org)')
-    && str_contains($managerSource, 'ManageBookingsReadController())->render($org)')
+    && str_contains($managerSource, 'ManageBookingsReadController($this->database))->render($org)') && str_contains($managerSource, 'private readonly Database $database')
     && str_contains($managerReadSource, 'views/manage-bookings.php'),
     'M06 entry controller delegates POST and GET to dedicated mutation/read handlers');
 $postSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsPostController.php');

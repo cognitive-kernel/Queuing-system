@@ -19,7 +19,7 @@ final class ControllerFactory
             'logout' => new LogoutController(),
             'account' => new AccountController(),
             'users' => new UsersController(),
-            'manage-bookings' => new ManageBookingsController(),
+            'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
             'reception' => new ReceptionController(),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),

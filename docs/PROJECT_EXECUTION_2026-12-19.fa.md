@@ -147,3 +147,12 @@
 - `docs/PROGRESS_TASKS.json`، `PROJECT_STATUS_CURRENT.fa.md`، `REMAINING_WORK.fa.md` و `M15_ARCHITECTURE_WORKSTREAM.fa.md` با merge SHA و CI واقعی PR #162 همگام شدند.
 - M15-T01 از ۵٪ به ۶٪ رسید؛ scorecard پویا با محاسبه مجدد به ۴۹٫۲۱۴٪ کل و ۶۵٫۰۸٪ برای M15 رسید. M15-T01 همچنان in-progress است و پذیرش نهایی ۰/۲۱ باقی مانده است.
 - PR #163 با push/PR CI سبز و پس از merge main CI `50474710135` ادغام شد؛ workflow بازسازی scorecard `50474710078` نیز موفق بود.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: حذف اتصال‌های پنهان از read model مدیریت نوبت (PR #165)
+
+- چهار وابستگی `ManagedBookingsRepository`، `ProvidersRepository`، `ReferralPoliciesRepository` و `ReceptionOperatorRoleService` اکنون همان `Database` تزریق‌شده را دریافت می‌کنند؛ `ManageBookingsReadController` دیگر هیچ `fromCurrentConnection()` ندارد.
+- تست‌های PHP و module ownership این مرز را enforce می‌کنند؛ MySQL، Browser E2E و همه jobهای CI پس از merge موفق شدند.
+- main merge SHA: `a7327dd4075b32f3babdf68ca4694568bb76c556`؛ post-merge CI: `50476211057`؛ scorecard refresh: `50476211089`.
+- M15-T01 از ۶٪ به ۷٪ رسید؛ M15 برابر ۶۵٫۲۶٪ و پیشرفت کل ۴۹٫۲۲۲٪ شد. M15 همچنان پذیرفته نشده است.
+- بدون migration/schema یا CSS/JS؛ قرارداد partial AJAX و عدم full-page reload حفظ شد.

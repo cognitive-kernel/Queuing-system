@@ -57,5 +57,5 @@ test('tariff version creation updates only tariff and dependent service regions 
  expect(await page.evaluate(()=>document===window.initialDocument
   && document.querySelector('#outside')===window.outside
   && document.querySelector('[data-ajax-region="schedule-tables"]')===window.schedule)).toBe(true);
- await expect(page.locator('[data-ajax-region="provider-services"]')).toBeFocused();
+ await expect(page.locator('[data-ajax-region="tariffs"]')).toBeFocused();
 });

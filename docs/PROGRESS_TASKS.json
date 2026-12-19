@@ -510,7 +510,7 @@
         {
           "id": "M18-T02",
           "title": "تست خودکار، امنیت و صحت داده تست و انتشار",
-          "weight": 15.9,
+          "weight": 10.6,
           "progress": 0,
           "status": "pending",
           "evidence": null
@@ -522,6 +522,19 @@
           "progress": 0,
           "status": "pending",
           "evidence": null
+        },
+        {
+          "id": "M18-T04",
+          "title": "سامانه وزن‌دار ردیابی و انتشار خودکار پیشرفت پروژه",
+          "weight": 5.3,
+          "progress": 100,
+          "status": "verified",
+          "evidence": {
+            "reference": "PR #148",
+            "sha": "ce8fd606ac6cfd05afc698c7734201335916cf52",
+            "ci_run": 50457432989,
+            "note": "PR #148 merged; post-merge main CI successful."
+          }
         }
       ]
     },

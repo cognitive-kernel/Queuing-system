@@ -443,7 +443,7 @@ foreach([
    || !str_contains($source,"organization_id=?")
    || !str_contains($source,'FOR UPDATE')
    || !str_contains($source,'rollBack')
-   || !str_contains($m04Controller,$class.'::fromCurrentConnection()'))
+   || !str_contains($m04Controller,$class.'($this->database)'))
   throw new RuntimeException('M04 owned provider/resource catalog safety regression: '.$class);
 }
 if(str_contains($m04Controller,"services/providers.php")

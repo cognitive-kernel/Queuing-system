@@ -21,7 +21,7 @@ public function execute(int $org, string $action, array $input, array $uploads):
 {
     \requireManage($org);
    if($action==='tariff_create'){
-    new \Queue\Repository\TariffsRepository($this->database)->create($org,$input);return 'نسخه تعرفه ثبت شد.';
+    (new \Queue\Repository\TariffsRepository($this->database))->create($org,$input);return 'نسخه تعرفه ثبت شد.';
    }elseif($action==='scheduling_policy'){
     (new \Queue\Repository\SchedulingPolicyRepository($this->database))->save($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
    }elseif($action==='integration_policy'){
@@ -45,9 +45,9 @@ public function execute(int $org, string $action, array $input, array $uploads):
    }elseif($action==='profile'){
     $name=trim((string)($input['name']??''));$desc=trim((string)($input['description']??''));
     if(mb_strlen($name)<2||mb_strlen($name)>150||mb_strlen($desc)>2000)\abort(422,'اطلاعات نامعتبر');
-    new \Queue\Repository\OrganizationDirectoryRepository($this->database)->updateIdentity($org,$name,$desc);
+    (new \Queue\Repository\OrganizationDirectoryRepository($this->database))->updateIdentity($org,$name,$desc);
    }elseif($action==='logo'){
-    new \Queue\Service\OrganizationLogoService($this->database)->save($org,$uploads['logo']??null);
+    (new \Queue\Service\OrganizationLogoService($this->database))->save($org,$uploads['logo']??null);
    }elseif($action==='weekly'||$action==='override'){
     $rules=new \Queue\Repository\ScheduleRulesRepository($this->database);
     $start=(string)($input['start']??'');$end=(string)($input['end']??'');$mins=(int)($input['minutes']??0);$cap=(int)($input['capacity']??0);$price=(string)($input['price']??'');

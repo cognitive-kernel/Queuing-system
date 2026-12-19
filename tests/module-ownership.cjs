@@ -347,8 +347,12 @@ assert.match(dashboardSource,/implements Controller/);
 assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
-assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->queuePositions\(/,'Customer queue state must remain available from owned repository');
-assert.match(dashboardSource,/PaymentHistoryRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer payment history must remain available through owned repository');
+assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer booking and queue reads must share the route database');
+assert.match(dashboardSource,/new PaymentHistoryRepository\(\$this->database\)/,'Customer payment history must share the route database');
+assert.match(dashboardSource,/new SubscriptionRecordsRepository\(\$this->database\)/,'Subscription reads must share the route database');
+assert.match(dashboardSource,/new SystemDashboardRepository\(\$this->database\)/,'System metrics must share the route database');
+assert.match(dashboardSource,/new CustomerTopUpPresentationService\(\$this->database\)/,'Top-up presentation must share the route database');
+assert.doesNotMatch(dashboardSource,/fromCurrentConnection|new Database\(/,'Dashboard must not create hidden database connections');
 
 // M05 checkout now runs exclusively through direct ReserveController.
 const oldReservation='src/pages/reserve.php';
@@ -586,7 +590,7 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
  assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership: '+file);
  assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
 }
-assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer bookings require owned repository');
+assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer bookings require the injected owned repository');
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8').includes('ServiceTypesRepository($this->database)'),'Service types are delegated to managed catalog repository with injected database');
 
 for(const legacy of ['src/services/manage-booking.php','src/repositories/organization-validity.php']){

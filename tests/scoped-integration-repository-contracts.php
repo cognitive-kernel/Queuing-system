@@ -85,6 +85,6 @@ ensureScoped($effective===['provider'=>'disabled','owner'=>8],'missing inherited
 $lookups=array_slice($pdo->calls,-2);
 ensureScoped($lookups[0]['params']===[12]&&$lookups[1]['params']===[8]&&str_contains($lookups[1]['sql'],'sms_secret'),'central owner resolves tenant credential without exposing value');
 $rows=[['id'=>5,'status'=>'confirmed','fee_irr'=>100,'slot_date'=>'2026-12-31','start_time'=>'10:00']];
-\Queue\Service\CustomerTopUpPresentationService::attach($rows);
+(new \Queue\Service\CustomerTopUpPresentationService($db))->attach($rows);
 ensureScoped(!isset($rows[0]['topup_due']),'disabled payments avoid balance queries and mutations');
 echo "M01/M03/M08/M14 scoped repositories, tenant/role, dates and top-up-disabled tests passed\n";

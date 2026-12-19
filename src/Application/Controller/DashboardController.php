@@ -4,9 +4,19 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\CustomerBookingsRepository;
+use Queue\Repository\PaymentHistoryRepository;
+use Queue\Repository\SubscriptionRecordsRepository;
+use Queue\Repository\SystemDashboardRepository;
+use Queue\Service\CustomerTopUpPresentationService;
 
 final class DashboardController implements Controller
 {
+    public function __construct(private readonly Database $database)
+    {
+    }
+
     public function render(Request $request, string &$title): void
     {
         $u = \requireUser();
@@ -15,21 +25,24 @@ final class DashboardController implements Controller
         $organizations = \managingOrgs((int) $u['id']);
         $operatorOrganizations = \operatorOrganizations((int) $u['id']);
 
-        $subscriptionCompanies = \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection()->companies((int) $u['id']);
+        $subscriptionCompanies = (new SubscriptionRecordsRepository($this->database))
+            ->companies((int) $u['id']);
 
-        $rows = [];
         if ((int) $u['is_superadmin']) {
-            $metrics = \Queue\Repository\SystemDashboardRepository::fromCurrentConnection()->systemDashboardMetrics();
+            $metrics = (new SystemDashboardRepository($this->database))
+                ->systemDashboardMetrics();
             require dirname(__DIR__, 2) . '/views/system-dashboard.php';
             return;
         }
 
-        $rows = \Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->forCustomer((int) $u['id']);
-        $queuePositions = \Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions((int) $u['id']);
+        $bookings = new CustomerBookingsRepository($this->database);
+        $rows = $bookings->forCustomer((int) $u['id']);
+        $queuePositions = $bookings->queuePositions((int) $u['id']);
 
-        \Queue\Service\CustomerTopUpPresentationService::attach($rows);
+        (new CustomerTopUpPresentationService($this->database))->attach($rows);
 
-        $paymentHistory = \Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forCustomer((int) $u['id']);
+        $paymentHistory = (new PaymentHistoryRepository($this->database))
+            ->forCustomer((int) $u['id']);
         $managerPaymentView = false;
         require dirname(__DIR__, 2) . '/views/dashboard.php';
     }

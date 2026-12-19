@@ -24,51 +24,49 @@ final class ManageController implements Controller
           if($request->method==='POST'){
            (new ManagePostController($this->database))->handle($org,$u);
           }
-        $integrations=\Queue\Repository\IntegrationsRepository::fromCurrentConnection()->settings($org);
-        $integrationPolicy=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);
+        $integrations=(new \Queue\Repository\IntegrationsRepository($this->database))->settings($org);
+        $integrationPolicy=(new \Queue\Repository\IntegrationPolicyRepository($this->database))->context($org);
         foreach(['sms','payment'] as $kind)if($integrationPolicy['parent_id']!==null && $integrationPolicy['parent_'.$kind.'_policy']==='central')$integrations[$kind.'_provider']='inherit';
-        $reminderMinutes=\Queue\Service\ReminderSettingsService::fromCurrentConnection()->minutes($org);
-        $smsTemplates=\Queue\Service\SmsTemplatesService::fromCurrentConnection()->forOrganization($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
-        $profileService=\Queue\Service\OrganizationProfileService::fromCurrentConnection();
+        $reminderMinutes=(new \Queue\Service\ReminderSettingsService(new \Queue\Repository\ReminderSettingsRepository($this->database)))->minutes($org);
+        $smsTemplates=(new \Queue\Service\SmsTemplatesService(new \Queue\Repository\SmsTemplatesRepository($this->database)))->forOrganization($org)+\Queue\Domain\NotificationTemplate::DEFAULTS;
+        $profileService=new \Queue\Service\OrganizationProfileService(new \Queue\Repository\OrganizationProfileRepository($this->database));
         $publicProfile=$profileService->forOrganization($org);
         $profileFields=$profileService->fields();
         $mapLinks=$profileService->mapLinks($publicProfile);
         $socialService=new \Queue\Service\SocialLinksService(
-            new \Queue\Repository\SocialLinksRepository(
-                new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())
-            )
+            new \Queue\Repository\SocialLinksRepository($this->database)
         );
         $socialLinks=$socialService->forOrganization($org);
         $socialPlatforms=$socialService->platforms();
-        $scheduling=(new \Queue\Repository\SchedulingPolicyRepository(new \Queue\Infrastructure\Database(\Queue\Service\SocialLinksService::connection())))->forOrganization($org);
-        $tariffs=\Queue\Repository\TariffsRepository::fromCurrentConnection()->forManagement($org);
-        $serviceTypes=\Queue\Repository\ServiceTypesRepository::fromCurrentConnection()->managed($org);
-        $providersRepository=\Queue\Repository\ProvidersRepository::fromCurrentConnection();
+        $scheduling=(new \Queue\Repository\SchedulingPolicyRepository($this->database))->forOrganization($org);
+        $tariffs=new \Queue\Repository\TariffsRepository($this->database)->forManagement($org);
+        $serviceTypes=new \Queue\Repository\ServiceTypesRepository($this->database)->managed($org);
+        $providersRepository=new \Queue\Repository\ProvidersRepository($this->database);
         $providers=$providersRepository->managedProviders($org);
-        $specialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->managed($org);
-        $providerSpecialties=\Queue\Repository\ProviderSpecialtiesRepository::fromCurrentConnection()->assignments($org);
-        $bookableRepository=\Queue\Repository\BookableResourcesRepository::fromCurrentConnection();
+        $specialties=new \Queue\Repository\ProviderSpecialtiesRepository($this->database)->managed($org);
+        $providerSpecialties=new \Queue\Repository\ProviderSpecialtiesRepository($this->database)->assignments($org);
+        $bookableRepository=new \Queue\Repository\BookableResourcesRepository($this->database);
         $bookableResources=$bookableRepository->managedBookableResources($org);
         $resourceServices=$bookableRepository->managedResourceServices($org);
         $resourceHours=$bookableRepository->managedResourceHours($org);
         $resourceAbsences=$bookableRepository->managedResourceAbsences($org);
         $resourceDateOpenings=$bookableRepository->managedResourceDateOpenings($org);
-        $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
-        $providerServices=\Queue\Repository\ProviderServicesRepository::fromCurrentConnection()->managedProviderServices($org);
+        $referralPolicy=new \Queue\Repository\ReferralPoliciesRepository($this->database)->policy($org);
+        $providerServices=new \Queue\Repository\ProviderServicesRepository($this->database)->managedProviderServices($org);
         $providerSchedules=$providersRepository->managedProviderSchedules($org);
         $providerDateOpenings=$providersRepository->managedProviderDateOpenings($org);
         $providerAbsences=$providersRepository->managedProviderAbsences($org);
         $providerAbsenceConflicts=$providersRepository->providerAbsenceConflicts($org);
         $providerAbsenceCases=$providersRepository->providerAbsenceCases($org);
-        $displayProviders=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providers($org);
-        $displays=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->displays($org);
-        $displayAssignments=\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($org);
+        $displayProviders=new \Queue\Repository\QueueDisplaysRepository($this->database)->providers($org);
+        $displays=new \Queue\Repository\QueueDisplaysRepository($this->database)->displays($org);
+        $displayAssignments=new \Queue\Repository\QueueDisplaysRepository($this->database)->providerAssignments($org);
         $newDisplayToken=$_SESSION['new_display_token']??null;unset($_SESSION['new_display_token']);
-        $breaks=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->managed($org);
-        $breakConflicts=\Queue\Repository\OrganizationBreaksRepository::fromCurrentConnection()->conflicts($org);
-        $weeklyRules=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->weeklyRules($org);
-        $dateOverrides=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->dateOverrides($org);
-        $recentBookings=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->recentBookings($org);
+        $breaks=new \Queue\Repository\OrganizationBreaksRepository($this->database)->managed($org);
+        $breakConflicts=new \Queue\Repository\OrganizationBreaksRepository($this->database)->conflicts($org);
+        $weeklyRules=new \Queue\Repository\OrganizationDirectoryRepository($this->database)->weeklyRules($org);
+        $dateOverrides=new \Queue\Repository\OrganizationDirectoryRepository($this->database)->dateOverrides($org);
+        $recentBookings=new \Queue\Repository\OrganizationDirectoryRepository($this->database)->recentBookings($org);
         require dirname(__DIR__, 2).'/views/manage.php';
     }
 }

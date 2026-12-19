@@ -156,3 +156,12 @@
 - main merge SHA: `a7327dd4075b32f3babdf68ca4694568bb76c556`؛ post-merge CI: `50476211057`؛ scorecard refresh: `50476211089`.
 - M15-T01 از ۶٪ به ۷٪ رسید؛ M15 برابر ۶۵٫۲۶٪ و پیشرفت کل ۴۹٫۲۲۲٪ شد. M15 همچنان پذیرفته نشده است.
 - بدون migration/schema یا CSS/JS؛ قرارداد partial AJAX و عدم full-page reload حفظ شد.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق Database به عملیات POST مدیریت نوبت (PR #167)
+
+- `ManageBookingsController` اکنون همان نمونه `Database` ساخته‌شده در `ControllerFactory` را به `ManageBookingsPostController` و `ManageBookingsReadController` تزریق می‌کند.
+- تمام سرویس‌ها و Repositoryهای مسیر POST (ارجاع، رسید، اپراتور، صورت‌حساب و مغایرت، بررسی/اصلاح دریافت، تخفیف، حساب مقصد، پذیرش، اعلان و تغییر نوبت) از اتصال تزریق‌شده استفاده می‌کنند؛ `new Database(db())` و `fromCurrentConnection()` از این handler حذف شدند.
+- قراردادهای `manage-bookings-post-controller-contracts.php`، `manage-bookings-read-controller-contracts.php`، `route-controller-contracts.php`، `architecture.php` و `module-ownership.cjs` این مرز را enforce می‌کنند. یک انتظار قدیمی در تست معماری شناسایی و اصلاح شد؛ پس از اصلاح، تمام jobهای CI موفق شدند.
+- PR #167: push CI `50477328251` و PR CI `50477331985`؛ پس از merge روی main، CI `50477470322` هر چهار job را با موفقیت گذراند. Merge SHA: `aa61071d738a8334af0ee822ed155412f3db43f5`.
+- M15-T01 از ۷٪ به ۸٪ افزایش یافت؛ درصد پویا از registry محاسبه می‌شود. بدون migration/schema یا تغییر CSS/JS؛ authorization، CSRF، rate-limit، tenant scope، تراکنش‌ها، پیام‌های flash/redirect و رفتار AJAX حفظ شدند. پذیرش نهایی M15 و Issue #33 همچنان باز است.

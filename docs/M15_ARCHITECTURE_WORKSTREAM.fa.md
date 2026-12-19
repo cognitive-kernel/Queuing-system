@@ -369,3 +369,13 @@
 - مالکیت PSR-4 جدید در manifest ثبت شد و تست‌های architecture، module ownership، AJAX و قرارداد مستقل POST به‌روز شدند.
 - هیچ schema، migration، CSS یا JS تغییر نکرده است؛ قرارداد partial AJAX و ناحیه‌های admin بدون full reload حفظ شدند. پذیرش واقعی همه تعاملات همچنان Issue #33 است.
 - این برش سوم M15-A06 است و به معنی پذیرش نهایی M15 یا تکمیل ماژول M01 نیست.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق وابستگی به عملیات POST مدیریت نوبت (PR #167)
+
+- همان `Database` ساخته‌شده در Composition Root اکنون از `ManageBookingsController` به `ManageBookingsPostController` تزریق می‌شود؛ عملیات POST دیگر اتصال مستقلی با `db()` ایجاد نمی‌کند.
+- همه وابستگی‌های عملیات POST شامل `ProviderAssignmentService`، `IssuedReceiptService`، `ReceptionOperatorRoleService`، سرویس‌های صورت‌حساب/مغایرت/بررسی و اصلاح دریافت، تخفیف، مدیریت حساب، `ReceptionService`، `BookingNotificationsRepository` و `BookingMutationService` از همان Database استفاده می‌کنند.
+- تست‌های route، POST contract، architecture و module ownership نبود اتصال پنهان و حفظ تمام actionها را enforce می‌کنند. یک assertion معماری قدیمی که به static factory وابسته بود، به constructor injection تغییر یافت.
+- CI روی head نهایی PR #167: push `50477328251` و pull_request `50477331985`؛ post-merge main CI `50477470322` هر چهار job را گذراند. Merge SHA `aa61071d738a8334af0ee822ed155412f3db43f5`.
+- M15-T01 از ۷٪ به ۸٪ رسید. بدون migration/schema و بدون تغییر CSS/JS؛ CSRF، authorization، rate-limit، tenant scope، تراکنش‌ها و AJAX موجود حفظ شدند.
+- این تغییر بخشی از A05 (تزریق وابستگی) و A06 (تفکیک مسئولیت) است؛ M15 هنوز پذیرفته نشده و Issue #33 برای پذیرش واقعی تمام کلیک‌ها باز می‌ماند.

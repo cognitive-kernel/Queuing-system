@@ -145,8 +145,10 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
  assert.doesNotMatch(source,new RegExp('/pages/'+name+'\\.php'),'Direct controller cannot delegate to old route');
  assert.match(source,/\$request->method==='POST'/,'Admin/management POST uses Request method');
  assert.ok(source.includes(role+'('),'Admin/management must enforce the original role guard');
- const mutationSource=name==='manage'?fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8'):source;
- assert.match(mutationSource,/checkCsrf\(\)/,'Management mutation CSRF guard must remain');
+ const mutationPath=name==='manage'?'ManagePostController.php':'AdminPostController.php';
+ const mutationSource=name==='manage'||name==='admin'
+  ?fs.readFileSync(path.join(root,'src/Application/Controller/'+mutationPath),'utf8'):source;
+ assert.match(mutationSource,/checkCsrf\(\)/,'Administration mutation CSRF guard must remain');
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
 const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');

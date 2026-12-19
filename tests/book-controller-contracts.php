@@ -33,8 +33,8 @@ function query(string $sql,array $params=[]): object {
         public function fetchColumn(): bool { return false; }
     };
 }
-function findOrg(int $org): array {
-    $GLOBALS['book_events'][]=['findOrg',$org];
+function findOrg(int $org, ?\\Queue\\Infrastructure\\Database $database=null): array {
+    $GLOBALS['book_events'][]=['findOrg',$org,$database instanceof \\Queue\\Infrastructure\\Database];
     if ($org===0) throw new RuntimeException('organization not found',404);
     return ['id'=>$org,'name'=>'مجموعه آزمایشی'];
 }
@@ -60,13 +60,13 @@ function runBook(string $method, int $org): array {
     return [$error,$html,$title,$GLOBALS['book_events']];
 }
 [$error,$html,$title,$events]=runBook('GET',0);
-checkBook($error?->getCode()===404 && $events===[['findOrg',0]]
+checkBook($error?->getCode()===404 && $events===[['findOrg',0,true]]
     && $html==='' && $title==='شروع',
     'Missing organization denied before repository access');
 
 [$error,$html,$title,$events]=runBook('GET',7);
 checkBook($error?->getCode()===404 && $html==='' && $title==='شروع'
-    && count($events)===2 && $events[0]===['findOrg',7]
+    && count($events)===2 && $events[0]===['findOrg',7,true]
     && $events[1][0]==='query'
     && str_contains($events[1][1],'FROM organizations o')
     && count($events[1][2])===5 && $events[1][2][0]===7,

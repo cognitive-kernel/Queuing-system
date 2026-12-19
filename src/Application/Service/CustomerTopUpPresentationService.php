@@ -10,10 +10,14 @@ use Queue\Infrastructure\Database;
 /** M08: customer dashboard presentation; payment writes remain elsewhere. */
 final class CustomerTopUpPresentationService
 {
-    public static function attach(array &$rows): void
+    public function __construct(private readonly Database $database)
     {
-        if(\config('PAYMENT_ENABLED','0')!=='1')return;
-        $financial=new ReceptionService(new Database(\db()));
+    }
+
+    public function attach(array &$rows): void
+    {
+        if (\config('PAYMENT_ENABLED','0')!=='1')return;
+        $financial=new ReceptionService($this->database);
         $now=new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran'));
         foreach($rows as &$bookingRow){
             $bookingRow['topup_due']=0;

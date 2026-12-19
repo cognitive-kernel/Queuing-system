@@ -590,7 +590,7 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
  assert.equal(byPath.get(file)?.owner,owner,'Wrong ownership: '+file);
  assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
 }
-assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer bookings require owned repository');
+assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer bookings require the injected owned repository');
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8').includes('ServiceTypesRepository($this->database)'),'Service types are delegated to managed catalog repository with injected database');
 
 for(const legacy of ['src/services/manage-booking.php','src/repositories/organization-validity.php']){

@@ -25,18 +25,18 @@ public function execute(int $org, string $action, array $input, array $uploads):
    }elseif($action==='scheduling_policy'){
     (new \Queue\Repository\SchedulingPolicyRepository($this->database))->save($org,$input);return 'قواعد زمان‌بندی ذخیره شد.';
    }elseif($action==='integration_policy'){
-    new \Queue\Service\ChildIntegrationPolicyService($this->database,new IntegrationPolicyRepository($this->database))->save($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
+    (new \Queue\Service\ChildIntegrationPolicyService($this->database,new IntegrationPolicyRepository($this->database)))->save($org,$input);return 'سیاست زیرمجموعه‌ها ذخیره شد.';
    }elseif($action==='integrations'){
     (new IntegrationSettingsService($this->database))->save($org,$input);return 'تنظیمات سرویس‌ها ذخیره شد.';
    }elseif($action==='reminder_settings'){
-    new \Queue\Service\ReminderSettingsService(new ReminderSettingsRepository($this->database))->save($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
+    (new \Queue\Service\ReminderSettingsService(new ReminderSettingsRepository($this->database)))->save($org,$input['minutes_before']??null);return 'زمان یادآوری ذخیره شد.';
    }elseif($action==='sms_templates'){
     $values=$input['sms_templates']??null;
     if(!is_array($values))\abort(422,'اطلاعات نامعتبر');
-    new \Queue\Service\SmsTemplatesService(new SmsTemplatesRepository($this->database))->save($org,$values);return 'قالب پیامک ذخیره شد.';
+    (new \Queue\Service\SmsTemplatesService(new SmsTemplatesRepository($this->database)))->save($org,$values);return 'قالب پیامک ذخیره شد.';
    }elseif($action==='public_profile'){
     $values=$input['public_profile']??null;if(!is_array($values))\abort(422,'اطلاعات نامعتبر');
-    new \Queue\Service\OrganizationProfileService(new OrganizationProfileRepository($this->database))->save($org,$values);return 'مشخصات عمومی ذخیره شد.';
+    (new \Queue\Service\OrganizationProfileService(new OrganizationProfileRepository($this->database)))->save($org,$values);return 'مشخصات عمومی ذخیره شد.';
    }elseif($action==='social_links'){
     $values=$input['social']??null;if(!is_array($values))\abort(422,'اطلاعات نامعتبر');
     (new \Queue\Service\SocialLinksService(

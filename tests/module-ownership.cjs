@@ -347,8 +347,12 @@ assert.match(dashboardSource,/implements Controller/);
 assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
 assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
-assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->queuePositions\(/,'Customer queue state must remain available from owned repository');
-assert.match(dashboardSource,/PaymentHistoryRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer payment history must remain available through owned repository');
+assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer booking and queue reads must share the route database');
+assert.match(dashboardSource,/new PaymentHistoryRepository\(\$this->database\)/,'Customer payment history must share the route database');
+assert.match(dashboardSource,/new SubscriptionRecordsRepository\(\$this->database\)/,'Subscription reads must share the route database');
+assert.match(dashboardSource,/new SystemDashboardRepository\(\$this->database\)/,'System metrics must share the route database');
+assert.match(dashboardSource,/new CustomerTopUpPresentationService\(\$this->database\)/,'Top-up presentation must share the route database');
+assert.doesNotMatch(dashboardSource,/fromCurrentConnection|new Database\(/,'Dashboard must not create hidden database connections');
 
 // M05 checkout now runs exclusively through direct ReserveController.
 const oldReservation='src/pages/reserve.php';

@@ -8,7 +8,7 @@ function initialize(config){
  if(!root||root.dataset.partialBound==='1')return;
  root.dataset.partialBound='1';
  const header={'X-Queue-Partial':config.root,'Accept':'application/json'};
- let active=false,submitter=null;
+ let active=false,submitter=null,inFlight=null,pendingHistoryUrl=null;
  const status=document.createElement('p');
  status.setAttribute('role','status');
  status.setAttribute('aria-live','polite');
@@ -29,11 +29,11 @@ function initialize(config){
     (u.searchParams.get('org')||'0')!==root.dataset.org)return null;
   return u;
  }
- async function request(url,method='GET',body){
+ async function request(url,method='GET',body,signal){
   const response=await fetch(url.toString(),{
    // Do not follow an implicit HTTP 30x into another route/tenant.
    // Explicit JSON PRG targets are separately validated by routeUrl().
-   method,headers:header,credentials:'same-origin',cache:'no-store',redirect:'error',
+   method,headers:header,credentials:'same-origin',cache:'no-store',redirect:'error',signal,
    ...(body?{body}:{})
   });
   if(!(response.headers.get('content-type')||'').includes('application/json'))
@@ -94,12 +94,17 @@ function initialize(config){
  async function navigate(u,method,body,regions,focusKey,updateHistory=true){
   if(active)return;
   active=true;
+  const controller=new AbortController();
+  inFlight={method,controller};
   const buttons=Array.from(root.querySelectorAll('button[type="submit"],input[type="submit"],button:not([type])'));
   const disabled=buttons.map(b=>b.disabled);
   for(const b of buttons)b.disabled=true;
   announce('در حال ثبت و به‌روزرسانی قسمت مرتبط…');
   try{
-   const result=await request(u,method,body);
+   const result=await request(u,method,body,controller.signal);
+   // The user may have pressed Back while the mutation or query was pending.
+   // Do not install a fragment or rewrite history for an obsolete address.
+   if(pendingHistoryUrl)return;
    let target=u,view=result;
    if(result.redirect){
     target=routeUrl(result.redirect);
@@ -119,8 +124,9 @@ function initialize(config){
       if(!target.searchParams.has(key)&&current.searchParams.has(key))
        target.searchParams.set(key,current.searchParams.get(key));
     }
-    view=await request(target);
+    view=await request(target,'GET',null,controller.signal);
    }
+   if(pendingHistoryUrl)return;
    update(view.html,regions,focusKey);
    if(updateHistory && (method==='GET'||result.redirect)){
     const address=target.pathname+target.search;
@@ -131,11 +137,18 @@ function initialize(config){
    announce(view.notice||result.notice||'اطلاعات به‌روز شد.',
     (view.notice_type||result.notice_type)==='error');
   }catch(e){
-   // Avoid resending a potentially committed financial/queue mutation.
-   announce(e.message||'خطای شبکه؛ وضعیت عملیات را بررسی کنید.',true);
+   // Aborted GETs on browser Back are expected. Never replay a POST.
+   if(e.name!=='AbortError')
+    announce(e.message||'خطای شبکه؛ وضعیت عملیات را بررسی کنید.',true);
   }finally{
    active=false;
+   inFlight=null;
    buttons.forEach((v,i)=>{if(v.isConnected)v.disabled=disabled[i]});
+   // Only the latest Back/Forward target wins. A POST may already have
+   // committed, so fetch the requested view without repeating the mutation.
+   const queued=pendingHistoryUrl;
+   pendingHistoryUrl=null;
+   if(queued)navigate(queued,'GET',null,config.regions,null,false);
   }
  }
  // Local manager GET controls may refresh only the panel containing the
@@ -160,7 +173,18 @@ function initialize(config){
    if(pendingUrl){event.preventDefault();return;}
   }
   if(!link||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey
-     ||event.button!==0||link.target||link.hasAttribute('download'))return;
+     ||event.button!==0||link.target)return;
+  const attempted=new URL(link.getAttribute('href'),location.href);
+  // An invalid tenant-scoped link must not fall through to a native full-page
+  // navigation, even when it is marked for CSV/file download.
+  if(attempted.origin===location.origin && attempted.searchParams.get('route')===config.route &&
+     root.hasAttribute('data-org') &&
+     (attempted.searchParams.get('org')||'0')!==root.dataset.org){
+   event.preventDefault();
+   announce('پیوند مربوط به مجموعه دیگری است؛ صفحه تغییر نکرد.',true);
+   return;
+  }
+  if(link.hasAttribute('download'))return;
   const url=routeUrl(link.getAttribute('href'));
   if(!url)return;
   // Do not swallow intentional navigation to a different fragment: only
@@ -280,7 +304,11 @@ function initialize(config){
  if(config.historyPush){
   window.addEventListener('popstate',()=>{
    const address=routeUrl(location.href);
-   if(address)navigate(address,'GET',null,config.regions,null,false);
+   if(!address)return;
+   if(active){
+    pendingHistoryUrl=address;
+    if(inFlight?.method==='GET')inFlight.controller.abort();
+   }else navigate(address,'GET',null,config.regions,null,false);
   });
  }
 }

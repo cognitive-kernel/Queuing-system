@@ -6,7 +6,7 @@ const vm=require('node:vm');
 const root=path.resolve(__dirname,'..');
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 
-const modules=['admin','manage','reports','reception','users','account','auth','dashboard','book','manage-bookings'];
+const modules=['admin','manage','reports','reception','users','account','auth','dashboard','book','manage-bookings','identity','queue-display'];
 for(const name of modules){
  const asset='public/assets/modules/'+name+'/js/'+name+'.js';
  const contents=read(asset);
@@ -44,7 +44,11 @@ assert.match(shared,/const rawAction=form\.getAttribute/,'Same-route mismatched 
 assert.match(shared,/const sameTenant=target\.origin===location\.origin/,'Tampered GET/download tenant must be rejected');
 assert.match(shared,/if\(isDownload\)\{/,'Explicit downloads retain native GET behavior');
 assert.match(shared,/if\(active\)\{event\.preventDefault\(\);return;\}/,'In-flight second submission must never trigger a native document reload');
+assert.match(shared,/pendingHistoryUrl=address/,'Back/Forward during a partial request must be queued');
+assert.match(shared,/inFlight\.controller\.abort\(\)/,'Obsolete GET request must be cancelled');
+assert.match(shared,/if\(pendingHistoryUrl\)return/,'Outdated partial response must not mutate live DOM');
+assert.match(shared,/root\.hasAttribute\('data-org'\)/,'Tenant-scoped links must not fall through to native reload');
 assert.doesNotMatch(shared,/\b(?:window\.)?location\.reload\s*\(/);
 const policy=read('docs/UI_ASYNC_CONTRACT.fa.md');
 assert.ok(policy.includes('AJAX')&&policy.includes('manage'),'No-full-reload rule must stay documented');
-console.log('10 module interaction scripts, shared AJAX atomic region/tenant contract and no-reload guard passed');
+console.log('12 module interaction scripts, shared AJAX atomic/history/tenant contract and no-reload guard passed');

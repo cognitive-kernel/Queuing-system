@@ -90,5 +90,10 @@ assert.match(receiptCss,/@media print\s*\{/,'receipt chrome is hidden only for p
 assert.match(receiptCss,/\.page-receipt \.receipt-print-control\s*\{display:none!important\}/,'receipt print action is hidden only when printing');
 assert.doesNotMatch(receiptCss.slice(0,receiptCss.indexOf('@media print')),/display\s*:\s*none\s*!important/i,'receipt button must not be hidden on screen');
 assert.match(receiptView,/class="receipt-print-control"/,'receipt print action is a named module control');
-assert.match(receiptView,/type="button" onclick="window\.print\(\)"/,'print action does not submit form or navigate');
+assert.match(receiptView,/data-receipt-paper/,'receipt exposes a local print profile selector');
+assert.match(receiptView,/data-receipt-print/,'receipt print action is a non-submitting button');
+const receiptJs=read('public/assets/modules/receipt/js/receipt.js');
+assert.match(receiptJs,/document\.body\.dataset\.receiptPaper/,'print profile changes locally without navigation');
+assert.match(receiptJs,/window\.print\(\)/,'receipt printing uses the explicit print action');
+for(const profile of ['58','80','a4','a5'])assert.match(receiptCss,new RegExp('@page receipt-'+profile+'\\s*\\{'),'receipt print profile '+profile+' is defined');
 console.log('Modular assets, receipt print-only visibility, missing paths and no-full-reload contracts passed ('+found.size+' module files; '+jsFiles.length+' scripts)');

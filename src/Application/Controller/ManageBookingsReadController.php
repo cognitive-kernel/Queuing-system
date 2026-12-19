@@ -23,10 +23,10 @@ final class ManageBookingsReadController
           $day=$base->modify('+'.$i.' days')->format('Y-m-d');
           $calendarDays[$day]=\availableSlots($org,$day);
          }
-         $rows=\Queue\Repository\ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org);
-         $providers=\Queue\Repository\ProvidersRepository::fromCurrentConnection()->managedProviders($org);
+         $rows=(new \Queue\Repository\ManagedBookingsRepository($this->database))->forOrganization($org);
+         $providers=(new \Queue\Repository\ProvidersRepository($this->database))->managedProviders($org);
 
-         $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
+         $referralPolicy=(new \Queue\Repository\ReferralPoliciesRepository($this->database))->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository($this->database))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
@@ -40,7 +40,7 @@ final class ManageBookingsReadController
          $discountDirectLimit=$discountPolicy['direct_percent'];
          $pendingDiscountRequests=$approvalService->requests($org);
 
-         $assignedOperators=\Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection()->assigned($org);
+         $assignedOperators=(new \Queue\Service\ReceptionOperatorRoleService($this->database))->assigned($org);
          $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService($this->database);
          $manualReceipts=$receiptCorrections->history($org);
          $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService($this->database))->pending($org);

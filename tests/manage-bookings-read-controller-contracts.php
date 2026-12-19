@@ -19,9 +19,10 @@ if(!str_contains($entry,'private readonly Database $database') || !str_contains(
 if(!str_contains($read,'private readonly Database $database') || str_contains($read,'new \\Queue\\Infrastructure\\Database') || str_contains($read,'\\db()')) {
  throw new RuntimeException('M06 read controller must use its injected database connection');
 }
-foreach(['validDate($date)','validDate($receptionDate)',"new \\DateTimeZone('Asia/Tehran')",'availableSlots($org,$date)','ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org)','BookingNotificationsRepository','ReceptionBookingListRepository','->forDate($org,$receptionDate)','->allForOrganization($org)','ReceptionAccountRepository','DiscountApprovalService','BankStatementImportService','BankStatementDisputeService','IssuedReceiptService','ReceptionService',"/views/manage-bookings.php"] as $contract){
+foreach(['validDate($date)','validDate($receptionDate)',"new \\DateTimeZone('Asia/Tehran')",'availableSlots($org,$date)','ManagedBookingsRepository($this->database))->forOrganization($org)','ProvidersRepository($this->database)','ReferralPoliciesRepository($this->database)','ReceptionOperatorRoleService($this->database)','BookingNotificationsRepository','ReceptionBookingListRepository','->forDate($org,$receptionDate)','->allForOrganization($org)','ReceptionAccountRepository','DiscountApprovalService','BankStatementImportService','BankStatementDisputeService','IssuedReceiptService','ReceptionService',"/views/manage-bookings.php"] as $contract){
  if(!str_contains($read,$contract)) throw new RuntimeException('M06 read/render contract missing: '.$contract);
 }
+if(str_contains($read,'fromCurrentConnection()')) throw new RuntimeException('M06 read controller must not create hidden database connections');
 if(preg_match('/\bquery\s*\(/',$read)) throw new RuntimeException('M06 read controller must delegate SQL to owned repositories');
 if(!str_contains($read,"$"."entry['balance']")||!str_contains($read,"$"."entry['issued_receipts']")) throw new RuntimeException('M06 reception row enrichment must remain in the read handler');
 echo "M06 manager-bookings authorization, injected database boundary and tenant-scoped read model verified\n";

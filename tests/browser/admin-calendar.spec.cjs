@@ -113,7 +113,6 @@ test('admin subscription date filter updates only its region without full docume
  expect(requests[0].method).toBe('GET');
  expect(requests[0].navigation).toBe(false);
  expect(requests[0].headers['x-queue-partial']).toBe('admin-workspace');
- expect(new URL(requests[0].url).searchParams).toMatchObject;
  const requestedUrl=new URL(requests[0].url);
  expect(requestedUrl.searchParams.get('sub_from')).toBe('2025-01-01');
  expect(requestedUrl.searchParams.get('sub_to')).toBe('2025-01-09');

@@ -99,6 +99,7 @@ try {
     foreach($numbers as $number)query('DELETE FROM issued_receipts WHERE receipt_number=?',[$number]);
     foreach($bookings as $id)query('DELETE FROM bookings WHERE id=?',[$id]);
     foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
+    foreach($orgs as $id)query('DELETE FROM audit_logs WHERE organization_id=?',[$id]);
     if(isset($users['manager']))query('DELETE FROM organization_users WHERE user_id=?',[$users['manager']]);
     foreach($orgs as $id)query('DELETE FROM organizations WHERE id=?',[$id]);
     foreach($users as $id)query('DELETE FROM users WHERE id=?',[$id]);

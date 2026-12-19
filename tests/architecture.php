@@ -321,7 +321,7 @@ if(!str_contains($customerQueueRepo,'b.customer_id=?')
  throw new RuntimeException('M04/M05 owned service catalog and customer queue tenant scoping regressed');
 }
 $discountPolicy=file_get_contents($root.'/src/Application/Service/ReceptionDiscountPolicyService.php');
-$managerDiscount=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$managerDiscount=file_get_contents($root.'/src/Application/Controller/ManageBookingsPostController.php');
 if(!str_contains($discountPolicy,'requireManage($org)')
  || !str_contains($discountPolicy,'beginTransaction')
  || !str_contains($discountPolicy,'ReceptionAccountRepository')
@@ -368,7 +368,7 @@ if(!str_contains($ownedServiceTypes,'requireManage($org)')
 }
 $ownedOperator=file_get_contents($root.'/src/Application/Service/ReceptionOperatorRoleService.php');
 $ownedLogo=file_get_contents($root.'/src/Application/Service/OrganizationLogoService.php');
-$operatorController=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$operatorController=file_get_contents($root.'/src/Application/Controller/ManageBookingsPostController.php');
 $orgManagementLogo=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
 if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($ownedOperator,'organization_id=? AND user_id=? AND role=?')
@@ -383,7 +383,7 @@ if(!str_contains($ownedOperator,'requireManage($org)')
 }
 $ownedAccount=file_get_contents($root.'/src/Application/Service/ReceptionAccountManagementService.php');
 $ownedQueueDisplay=file_get_contents($root.'/src/Application/Service/QueueDisplayManagementService.php');
-$ownedManageBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$ownedManageBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsPostController.php');
 $ownedManageDisplay=file_get_contents($root.'/src/Application/Controller/ManageController.php');
 $bootstrapCore=file_get_contents($root.'/src/bootstrap.php');
 if(!str_contains($ownedAccount,'requireManage($org)')

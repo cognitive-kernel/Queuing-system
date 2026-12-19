@@ -124,6 +124,12 @@
       "state": "modular"
     },
     {
+      "path": "public/assets/modules/receipt/js/receipt.js",
+      "owner": "M11",
+      "layer": "module-js-asset",
+      "state": "modular"
+    },
+    {
       "path": "public/assets/modules/reception/css/reception.css",
       "owner": "M09",
       "layer": "module-css-asset",

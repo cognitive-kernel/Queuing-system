@@ -49,8 +49,8 @@ test('admin subscription period renders two blank Persian pickers, accepts past 
 test('one empty picker must not disable later initialized pickers',async({page})=>{
  await page.setContent(`<div class="calendar-field"><input class="iso-date" value=""><button data-calendar>انتخاب تاریخ</button></div>
  <div class="calendar-field"><input class="iso-date" value="2026-09-23"><button data-calendar>انتخاب تاریخ</button></div>`);
- await page.addScriptTag({path:'public/assets/shared/js/jalali.js'});
- await page.addScriptTag({path:'public/assets/shared/js/datepicker.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/jalali.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/datepicker.js'});
  await expect(page.locator('[data-calendar]').nth(1)).toContainText('۱۴۰۵/۰۷/۰۱');
  await page.locator('[data-calendar]').nth(1).click();
  await expect(page.locator('.calendar-popup')).toBeVisible();
@@ -96,8 +96,8 @@ test('admin subscription date filter updates only its region without full docume
   })});
  });
  await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
- await page.addScriptTag({path:'public/assets/shared/js/jalali.js'});
- await page.addScriptTag({path:'public/assets/shared/js/datepicker.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/jalali.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/datepicker.js'});
  await page.addScriptTag({url:server+'/assets/modules/admin/js/admin.js'});
  const from=page.locator('.calendar-field').first(),to=page.locator('.calendar-field').nth(1);
  for(const [field,day,expected] of [[from,'۱۲','2025-01-01'],[to,'۲۰','2025-01-09']]){

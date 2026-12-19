@@ -4,9 +4,14 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
 
 final class AdminController implements Controller
 {
+    public function __construct(private readonly Database $database)
+    {
+    }
+
     public function render(Request $request, string &$title): void
     {
         $module = 'admin';
@@ -18,7 +23,7 @@ final class AdminController implements Controller
         if($request->method==='GET' && isset($_GET['refund_receipt'])){
             $id=filter_var($_GET['refund_receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if(!$id)abort(404,'رسید یافت نشد.');
-            $refund=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->refundReceipt($id,0);
+            $refund=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->refundReceipt($id,0);
             $receiptBack=route('admin',['receipt'=>$refund['payment_id']]);
             $title='رسید استرداد اشتراک';
             require dirname(__DIR__, 2).'/views/partials/subscription-refund-receipt.php';
@@ -27,8 +32,8 @@ final class AdminController implements Controller
         if($request->method==='GET' && isset($_GET['receipt'])){
             $id=filter_var($_GET['receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if(!$id)abort(404,'رسید یافت نشد.');
-            $receipt=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->receipt($id,0);
-            $refundReceipts=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->refundReceipts($id,0);
+            $receipt=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->receipt($id,0);
+            $refundReceipts=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->refundReceipts($id,0);
             $refundRoute='admin';$refundRouteParams=[];
             $receiptBack=route('admin');
             $title='رسید اشتراک';
@@ -38,16 +43,16 @@ final class AdminController implements Controller
         $subscriptionPeriod=\Queue\Domain\SubscriptionPeriod::fromInput($_GET);
         if($request->method==='GET' && in_array($_GET['export']??'',['subscriptions','subscription-refunds'],true)){
             rateLimit('subscription-export',10,600);
-            ($subscriptionAdmin ??= \Queue\Service\SubscriptionAdministrationService::fromCurrentConnection())->exportPayments($_GET['export']==='subscription-refunds',$subscriptionPeriod);
+            ($subscriptionAdmin ??= new \Queue\Service\SubscriptionAdministrationService($this->database))->exportPayments($_GET['export']==='subscription-refunds',$subscriptionPeriod);
         }
         if($request->method==='POST'){
-            (new AdminPostController())->handle();
+            (new AdminPostController($this->database))->handle();
             return;
         }
-        $orgs=\Queue\Repository\OrganizationDirectoryRepository::fromCurrentConnection()->adminOrganizations();
-        $subscriptionPlans=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->plans();
-        $subscriptionRevenue=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->revenue($subscriptionPeriod);
-        $subscriptionAdminHistory=($subscriptionRecords ??= \Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection())->adminHistory($subscriptionPeriod);
+        $orgs=(new \Queue\Repository\OrganizationDirectoryRepository($this->database))->adminOrganizations();
+        $subscriptionPlans=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->plans();
+        $subscriptionRevenue=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->revenue($subscriptionPeriod);
+        $subscriptionAdminHistory=($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database))->adminHistory($subscriptionPeriod);
         require dirname(__DIR__, 2).'/views/admin.php';
     }
 }

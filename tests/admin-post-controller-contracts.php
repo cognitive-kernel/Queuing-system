@@ -4,7 +4,15 @@ declare(strict_types=1);
 $root=dirname(__DIR__);
 $controller=file_get_contents($root.'/src/Application/Controller/AdminController.php');
 $handler=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
-if(!str_contains($controller,'superadmin();') || !str_contains($controller,'new AdminPostController())->handle()')) {
+if(!str_contains($controller,'private readonly Database $database')
+ || !str_contains($handler,'private readonly Database $database')
+ || str_contains($controller,'fromCurrentConnection()')
+ || str_contains($handler,'fromCurrentConnection()')
+ || str_contains($handler,'\\db()')
+ || str_contains($handler,'new \\Queue\\Infrastructure\\Database')){
+ throw new RuntimeException('M01 admin GET/POST controllers must reuse the route-injected database');
+}
+if(!str_contains($controller,'superadmin();') || !str_contains($controller,'new AdminPostController($this->database))->handle()')) {
     throw new RuntimeException('Admin controller must authorize superadmin before delegating POST');
 }
 if(str_contains($controller,'checkCsrf()') || str_contains($controller,"rateLimit('admin'")) {

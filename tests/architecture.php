@@ -38,7 +38,7 @@ foreach (['admin','manage'] as $name) {
 $adminPostController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $adminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
 if(!str_contains($adminController,'superadmin();')
- || !str_contains($adminController,'new AdminPostController())->handle()')
+ || !str_contains($adminController,'new AdminPostController($this->database))->handle()')
  || !str_contains($adminPostController,'checkCsrf();')
  || !str_contains($adminPostController,"rateLimit('admin',60,3600)")) {
  throw new RuntimeException('Superadmin POST must delegate after role guard and preserve CSRF/rate-limit controls');
@@ -518,7 +518,16 @@ if(!str_contains($m01ManageEntry,'private readonly Database $database')
  || !str_contains($m01Integration,'IntegrationSecret::encrypt')
  || !str_contains($m01Org,'requireManage($org)')
  || !str_contains($m01Org,'IntegrationSettingsService')
- || !str_contains($m01AdminController,'SiteAdministrationService::fromCurrentConnection()')
+ || !str_contains($m01AdminController,'SiteAdministrationService($this->database,new AdministrationRepository($this->database))')
+ || !str_contains($adminController,'private readonly Database $database')
+ || !str_contains($m01AdminController,'private readonly Database $database')
+ || str_contains($adminController,'fromCurrentConnection()')
+ || str_contains($m01AdminController,'fromCurrentConnection()')
+ || str_contains($adminController,'\\db()')
+ || str_contains($m01AdminController,'\\db()')
+ || !str_contains($adminController,'SubscriptionRecordsRepository($this->database)')
+ || !str_contains($adminController,'SubscriptionAdministrationService($this->database)')
+ || !str_contains($m01AdminController,'SubscriptionAdministrationService($this->database)')
  || !str_contains($m01ManageController,'OrganizationManagementService($this->database)')
  || str_contains($m01AdminController,'services/administration.php')
  || str_contains($m01ManageController,'services/organization-management.php')) {

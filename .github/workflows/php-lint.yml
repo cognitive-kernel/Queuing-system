@@ -12,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
       - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/core.php
       - run: php tests/otp.php

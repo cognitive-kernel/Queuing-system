@@ -33,8 +33,8 @@ function query(string $sql,array $params=[]): object {
         public function fetchColumn(): bool { return false; }
     };
 }
-function findOrg(int $org, ?\\Queue\\Infrastructure\\Database $database=null): array {
-    $GLOBALS['book_events'][]=['findOrg',$org,$database instanceof \\Queue\\Infrastructure\\Database];
+function findOrg(int $org, ?\Queue\Infrastructure\Database $database=null): array {
+    $GLOBALS['book_events'][]=['findOrg',$org,$database instanceof \Queue\Infrastructure\Database];
     if ($org===0) throw new RuntimeException('organization not found',404);
     return ['id'=>$org,'name'=>'مجموعه آزمایشی'];
 }

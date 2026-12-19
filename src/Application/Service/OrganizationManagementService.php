@@ -15,7 +15,7 @@ final class OrganizationManagementService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self {return new self(new Database(\\db()));}
+    public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
 
 public function execute(int $org, string $action, array $input, array $uploads): string
 {

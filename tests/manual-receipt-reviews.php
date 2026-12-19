@@ -148,12 +148,37 @@ try {
     reviewAssert((int)$snapshot['snapshot']['amounts']['received_irr']===100000
         && (int)$snapshot['snapshot']['pending_manual_irr']===0,
         'settlement snapshot contains accepted cash and zero pending review');
-    echo "Manual review, role separation, tenant isolation, reserved balance, replay and settlement tests passed\n";
+    // Do not change amounts already used for accepted/rejected reviews.
+    $corrector=new \Queue\Service\ManualReceiptCorrectionService($db);
+    foreach(['pos','transfer'] as $reviewedKey){
+        $frozen=false;
+        try{$corrector->correct($orgs['mine'],$receipts[$reviewedKey],[
+            'amount'=>'1000','reason'=>'Attempt to edit reviewed evidence',
+            'request_token'=>bin2hex(random_bytes(32))
+        ]);}catch(RuntimeException $e){$frozen=$e->getCode()===409;}
+        reviewAssert($frozen,'reviewed '.$reviewedKey.' cannot be corrected');
+    }
+    $makeReceipt('precorrected','mine','pos',5000,$users['finance'],$accounts['mine-pos']);
+    $corrector->correct($orgs['mine'],$receipts['precorrected'],[
+        'amount'=>'1000','reason'=>'Mistaken POS input','request_token'=>bin2hex(random_bytes(32))
+    ]);
+    $invalidAcceptance=false;
+    try{$review->decide($orgs['mine'],$receipts['precorrected'],'accepted',[
+        'reason'=>'Stale receipt amount','evidence_reference'=>'stale'
+    ]);}catch(RuntimeException $e){$invalidAcceptance=$e->getCode()===409;}
+    reviewAssert($invalidAcceptance,'corrected receipt cannot be approved at original amount');
+    $review->decide($orgs['mine'],$receipts['precorrected'],'rejected',[
+        'reason'=>'Original amount invalid','evidence_reference'=>''
+    ]);
+    reviewAssert((string)query('SELECT decision FROM reception_receipt_reviews WHERE receipt_id=?',
+        [$receipts['precorrected']])->fetchColumn()==='rejected','corrected receipt may be rejected');
+    echo "Manual review, role separation, immutable evidence and settlement tests passed\n";
 }finally{
     $_SESSION=$previousSession;
     foreach($issued as $number)query('DELETE FROM issued_receipts WHERE receipt_number=?',[$number]);
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
+        query('DELETE FROM reception_receipt_corrections WHERE receipt_id=?',[$id]);
         query('DELETE FROM reception_receipts WHERE id=?',[$id]);
     }
     foreach($bookings as $id){

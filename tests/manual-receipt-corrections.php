@@ -12,6 +12,7 @@ $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
 $orgs=[];$users=[];$slots=[];$bookings=[];$receipts=[];
+$linkedAccounts=[];$linkedImports=[];
 try {
     foreach(['mine','other'] as $name){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',
@@ -85,6 +86,52 @@ try {
     correctionAssert(count($service->history($orgs['mine']))===1,
         'history excludes foreign organization');
 
+    // Fixture for previously reconciled bank lines, including a historical
+    // manual dispute link. Neither link may be invalidated by a new correction.
+    query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier)
+           VALUES(?,'pos',?,?)",[$orgs['mine'],'Evidence POS','evidence-'.$suffix]);
+    $bankAccount=(int)$pdo->lastInsertId();
+    $linkedAccounts[]=$bankAccount;
+    foreach(['bank-linked','dispute-linked'] as $key){
+        query("INSERT INTO reception_receipts(booking_id,method,account_id,amount_irr,
+               transaction_reference,paid_at,actor_id,request_token)
+               VALUES(?,'pos',?,10000,?,UTC_TIMESTAMP(),?,?)",
+            [$bookings['mine'],$bankAccount,'evidence-'.$key.'-'.$suffix,
+             $users['manager'],bin2hex(random_bytes(32))]);
+        $receipts[$key]=(int)$pdo->lastInsertId();
+    }
+    query('INSERT INTO reception_statement_imports(organization_id,account_id,
+           source_label,file_sha256,line_count,imported_by) VALUES(?,?,?,?,?,?)',
+        [$orgs['mine'],$bankAccount,'Evidence',hash('sha256','evidence-'.$suffix),2,$users['manager']]);
+    $importId=(int)$pdo->lastInsertId();
+    $linkedImports[]=$importId;
+    query("INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,
+           amount_irr,posted_at,description,receipt_id,match_status,matched_by,matched_at)
+           VALUES(?,?,2,?,10000,UTC_TIMESTAMP(),?,?,'matched',?,UTC_TIMESTAMP())",
+        [$importId,$bankAccount,'match-'.$suffix,'Matched receipt',$receipts['bank-linked'],$users['manager']]);
+    query("INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,
+           amount_irr,posted_at,description,match_status)
+           VALUES(?,?,3,?,10000,UTC_TIMESTAMP(),?,'unmatched')",
+        [$importId,$bankAccount,'dispute-'.$suffix,'Dispute review']);
+    $disputeLine=(int)$pdo->lastInsertId();
+    query("INSERT INTO reception_statement_dispute_decisions
+           (statement_line_id,decision,receipt_id,reason,evidence_reference,decided_by)
+           VALUES(?,'manual_link',?,?,?,?)",
+        [$disputeLine,$receipts['dispute-linked'],'Imported historical evidence',
+         'evidence-'.$suffix,$users['manager']]);
+    foreach(['bank-linked','dispute-linked'] as $key){
+        $frozen=false;
+        try{$service->correct($orgs['mine'],$receipts[$key],[
+            'amount'=>'1000','reason'=>'Invalid bank evidence correction',
+            'request_token'=>bin2hex(random_bytes(32))
+        ]);}catch(RuntimeException $e){$frozen=$e->getCode()===409;}
+        correctionAssert($frozen,'matched or manually linked bank evidence must be frozen: '.$key);
+    }
+    correctionAssert((int)query(
+        'SELECT COUNT(*) FROM reception_receipt_corrections WHERE receipt_id IN (?,?)',
+        [$receipts['bank-linked'],$receipts['dispute-linked']])->fetchColumn()===0,
+        'no correction committed to reconciled receipts');
+
     query("UPDATE booking_receptions SET attendance='completed' WHERE booking_id=?",[$bookings['mine']]);
     $closed=false;
     try{$service->correct($orgs['mine'],$receipts['mine'],
@@ -101,6 +148,11 @@ try {
     echo "Manual correction history, tenant isolation, balance, replay and overcorrection checks passed\n";
 } finally {
     $_SESSION=$previousSession;
+    foreach($linkedImports as $id){
+        query('DELETE FROM reception_statement_dispute_decisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
+        query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
+        query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
+    }
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_corrections WHERE receipt_id=?',[$id]);
         query('DELETE FROM reception_receipts WHERE id=?',[$id]);
@@ -109,6 +161,7 @@ try {
         query('DELETE FROM booking_receptions WHERE booking_id=?',[$id]);
         query('DELETE FROM bookings WHERE id=?',[$id]);
     }
+    foreach($linkedAccounts as $id)query('DELETE FROM reception_payment_accounts WHERE id=?',[$id]);
     foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
     foreach($orgs as $id){
         query('DELETE FROM organization_users WHERE organization_id=?',[$id]);

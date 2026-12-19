@@ -35,7 +35,7 @@ final class BankStatementDisputeService
                 \abort(404,'واحد وجود ندارد.');
             $line=$this->db->query(
                 "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,
-                        i.imported_by
+                        i.imported_by,a.method AS account_method
                  FROM reception_statement_lines x
                  JOIN reception_statement_imports i ON i.id=x.import_id
                  JOIN reception_payment_accounts a ON a.id=x.account_id
@@ -49,6 +49,12 @@ final class BankStatementDisputeService
                 [$lineId])->fetchColumn()!==false) \abort(409,'برای این تراکنش قبلاً تصمیم ثبت شده است.');
 
             if($decision==='manual_link'){
+                // Uploaded CSV is untrusted evidence: its uploader must not
+                // independently approve its own manual reconciliation. This
+                // also prevents a single manager from preparing both sides
+                // of a fabricated bank-statement link.
+                if((int)$line['imported_by']===(int)$manager['id'])
+                    \abort(403,'واردکننده صورت‌حساب نمی‌تواند پیوند دستی همان فایل را تأیید کند.');
                 // A human manual link is not bank API verification. However,
                 // the referenced receipt must already have an independent
                 // accepted internal review, not merely an unresolved/pending
@@ -66,6 +72,7 @@ final class BankStatementDisputeService
                 )->fetch();
                 if(!$receipt || (int)$receipt['account_id']!==(int)$line['account_id']
                    || !in_array($receipt['method'],['pos','transfer'],true)
+                   || $receipt['method']!==$line['account_method']
                    || (int)$receipt['amount_irr']!==(int)$line['amount_irr']
                    || $receipt['review_decision']!=='accepted'
                    || (int)$receipt['actor_id']===(int)$manager['id']) {

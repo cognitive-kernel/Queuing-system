@@ -19,3 +19,12 @@ Migration 053 adds one immutable review decision per POS/transfer receipt, with 
 
 ## Manual bank/POS statement file import (M10)
 Migration 054 adds immutable audit entries for manager-uploaded CSV statements. Accepted headers are `external_id,amount_irr,posted_at,description` with positive integer IRR and UTC `YYYY-MM-DD HH:MM:SS`. File limit 2 MiB / 5,000 rows. File hash and external IDs are unique per unit/account; repeats fail atomically. Under unit and account locks, a bank line may link to one non-corrected, non-rejected receipt only when account, method, reference, and original amount match exactly. Pending, ambiguous or unmatched outcomes do not mutate receipt rows or finance decisions. A matching entry is **not proof** of an authenticated bank settlement, only equality to user-supplied CSV. Authenticity checking, debit/refund rows and dispute resolution remain unfinished.
+
+## ۱۹ دسامبر ۲۰۲۶ — M10/M16: تفکیک بارگذار صورت‌حساب و تأییدکننده پیوند دستی
+
+**انجام شد:** در `BankStatementDisputeService` تصمیم `manual_link` توسط همان کاربری که فایل CSV صورت‌حساب را بارگذاری کرده با خطای 403 رد می‌شود. اعتبارسنجی پیش از اتصال دستی علاوه‌بر تطابق سازمان، حساب، مبلغ، تأیید مستقل رسید، نبود اصلاح و عدم ثبت تکراری، اکنون `receipt.method === reception_payment_accounts.method` را نیز الزامی می‌کند. مسیرهای `investigate` و `unmatched_final` همچنان ثبت تصمیم مستند هستند؛ هیچ مسیر انسانی به‌عنوان تأیید واقعی API بانک معرفی نمی‌شود.
+
+**تست یکپارچه MySQL:** در `tests/statement-disputes.php` سه نقش جداگانه (ثبت‌کننده رسید، واردکننده فایل/تأییدکننده رسید، تصمیم‌گیر مستقل) پوشش داده شدند؛ آزمون ثبت تصمیم توسط واردکننده فایل و عدم تطابق POS/transfer اضافه شد و کنترل‌های سابق مبلغ، مستأجر، pending/rejected، تکرار و عدم تغییر اصل سند حفظ شدند. migration لازم نیست.
+
+**همچنان الزامی:** همه اقدامات درون صفحه فقط منطقه `data-ajax-region` مرتبط را بدون reload کامل تغییر دهند؛ ناوبری صریح، PSP، پرینت، دانلود و خروج استثنا هستند. CSS/JS باید تحت `public/assets/modules/<module>/{css,js}` یا `public/assets/shared/{css,js}` قرار بگیرند. درصد رسمی ۴۸٫۹۰٪/۵۱٫۱۰٪ و پذیرش نهایی ۰/۲۱ تا شواهد بیشتر ثابت است.
+

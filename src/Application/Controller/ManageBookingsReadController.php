@@ -1,47 +1,53 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\Controller;
+namespace Queue\\Controller;
+
+use Queue\\Infrastructure\\Database;
 
 /** Own the manager-bookings read model and view rendering separately from mutations. */
 final class ManageBookingsReadController
 {
+    public function __construct(private readonly Database $database)
+    {
+    }
+
     public function render(int $org): void
     {
-         $tehranToday=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d');
-         $date=(string)($_GET['date']??$tehranToday);if(!\validDate($date))\abort(422,'تاریخ نامعتبر');
-         $slots=\availableSlots($org,$date);
+         $tehranToday=(new \\DateTimeImmutable('now',new \\DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+         $date=(string)(\$_GET['date']??$tehranToday);if(!\\validDate($date))\\abort(422,'تاریخ نامعتبر');
+         $slots=\\availableSlots($org,$date);
          $calendarDays=[];
-         $base=new \DateTimeImmutable($date,new \DateTimeZone('Asia/Tehran'));
+         $base=new \\DateTimeImmutable($date,new \\DateTimeZone('Asia/Tehran'));
          for($i=0;$i<7;$i++){
           $day=$base->modify('+'.$i.' days')->format('Y-m-d');
-          $calendarDays[$day]=\availableSlots($org,$day);
+          $calendarDays[$day]=\\availableSlots($org,$day);
          }
-         $rows=\Queue\Repository\ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org);
-         $providers=\Queue\Repository\ProvidersRepository::fromCurrentConnection()->managedProviders($org);
-         
-         $referralPolicy=\Queue\Repository\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
-         $notifications=(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
-         $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
-         if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
-         $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository(new \Queue\Infrastructure\Database(\db())))->forDate($org,$receptionDate);
-         $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(\db()));
+         $rows=\\Queue\\Repository\\ManagedBookingsRepository::fromCurrentConnection()->forOrganization($org);
+         $providers=\\Queue\\Repository\\ProvidersRepository::fromCurrentConnection()->managedProviders($org);
+
+         $referralPolicy=\\Queue\\Repository\\ReferralPoliciesRepository::fromCurrentConnection()->policy($org);
+         $notifications=(new \\Queue\\Repository\\BookingNotificationsRepository($this->database))->forOrganization($org);
+         $receptionDate=(string)(\$_GET['reception_date']??(new \\DateTimeImmutable('now',new \\DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
+         if(!\\validDate($receptionDate))\\abort(422,'تاریخ پذیرش نامعتبر');
+         $receptionRows=(new \\Queue\\Repository\\ReceptionBookingListRepository($this->database))->forDate($org,$receptionDate);
+         $accountRepository=new \\Queue\\Repository\\ReceptionAccountRepository($this->database);
          $allReceptionAccounts=$accountRepository->allForOrganization($org);
          $receptionAccounts=$accountRepository->activeAccounts($org);
-         $approvalService=new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(\db()));
+         $approvalService=new \\Queue\\Service\\DiscountApprovalService($this->database);
          $discountPolicy=$approvalService->policy($org);
          $discountLimit=$discountPolicy['max_percent'];
          $discountDirectLimit=$discountPolicy['direct_percent'];
          $pendingDiscountRequests=$approvalService->requests($org);
-         
-         $assignedOperators=\Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection()->assigned($org);
-         $receiptCorrections=new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(\db()));
+
+         $assignedOperators=\\Queue\\Service\\ReceptionOperatorRoleService::fromCurrentConnection()->assigned($org);
+         $receiptCorrections=new \\Queue\\Service\\ManualReceiptCorrectionService($this->database);
          $manualReceipts=$receiptCorrections->history($org);
-         $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(\db())))->pending($org);
-         $statementLines=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(\db())))->lines($org);
-         $statementDisputes=(new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database(\db())))->queue($org);
-         $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(\db()));
-         $receptionService=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(\db()));
+         $pendingManualReviews=(new \\Queue\\Service\\ManualReceiptReviewService($this->database))->pending($org);
+         $statementLines=(new \\Queue\\Service\\BankStatementImportService($this->database))->lines($org);
+         $statementDisputes=(new \\Queue\\Service\\BankStatementDisputeService($this->database))->queue($org);
+         $receiptService=new \\Queue\\Service\\IssuedReceiptService($this->database);
+         $receptionService=new \\Queue\\Service\\ReceptionService($this->database);
          foreach($receptionRows as &$entry){
           $entry['balance']=$receptionService->balance((int)$entry['id'],(int)($entry['service_fee_irr']??$entry['fee_irr']));
           $entry['issued_receipts']=$receiptService->listForManager($org,(int)$entry['id']);

@@ -416,10 +416,10 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 1,
+          "progress": 2,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #153"
+            "reference": "PR #154"
           }
         },
         {

@@ -342,7 +342,7 @@ if(!str_contains($childPolicyService,'requireManage($org)')
 }
 $contactService=file_get_contents($root.'/src/Application/Service/ProviderAbsenceContactService.php');
 $providerRateService=file_get_contents($root.'/src/Application/Service/ProviderServiceAssignmentService.php');
-$managerM04=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$managerM04=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 if(!str_contains($contactService,'requireManage($org)')
  || !str_contains($contactService,'provider_absence_cases WHERE id=? AND organization_id=? FOR UPDATE')
  || !str_contains($contactService,'rollBack')
@@ -355,7 +355,7 @@ if(!str_contains($contactService,'requireManage($org)')
 }
 $ownedServiceTypes=file_get_contents($root.'/src/Application/Service/ServiceTypeManagementService.php');
 $ownedBreaks=file_get_contents($root.'/src/Application/Service/OrganizationBreakManagementService.php');
-$managedServiceController=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$managedServiceController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 if(!str_contains($ownedServiceTypes,'requireManage($org)')
  || !str_contains($ownedServiceTypes,'service_types WHERE id=? AND organization_id=? FOR UPDATE')
  || !str_contains($ownedServiceTypes,'rollBack')
@@ -384,7 +384,7 @@ if(!str_contains($ownedOperator,'requireManage($org)')
 $ownedAccount=file_get_contents($root.'/src/Application/Service/ReceptionAccountManagementService.php');
 $ownedQueueDisplay=file_get_contents($root.'/src/Application/Service/QueueDisplayManagementService.php');
 $ownedManageBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsPostController.php');
-$ownedManageDisplay=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$ownedManageDisplay=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 $bootstrapCore=file_get_contents($root.'/src/bootstrap.php');
 if(!str_contains($ownedAccount,'requireManage($org)')
  || !str_contains($ownedAccount,'ReceptionAccountRepository')
@@ -410,7 +410,7 @@ if(!str_contains($csvSource,'while($row=$rows->fetch(PDO::FETCH_NUM))')
  || str_contains($csvBootstrap,'services/report-export.php')) {
  throw new RuntimeException('M14 CSV export safety or owned wiring regressed');
 }
-$m04Controller=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$m04Controller=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 foreach([
  'ProviderSpecialtyManagementService'=>'src/Application/Service/ProviderSpecialtyManagementService.php',
  'BookableResourceManagementService'=>'src/Application/Service/BookableResourceManagementService.php',
@@ -478,7 +478,7 @@ $m01Site=file_get_contents($root.'/src/Application/Service/SiteAdministrationSer
 $m01Integration=file_get_contents($root.'/src/Application/Service/IntegrationSettingsService.php');
 $m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
 $m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
-$m01ManageController=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 if(!str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')
  || !str_contains($m01Site,'rollBack')

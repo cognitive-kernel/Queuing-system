@@ -187,3 +187,12 @@
 - PR #170 همان تغییر read-side M01 را تکرار می‌کرد که در PR #171 ادغام شده بود؛ تغییر کد آن جداگانه لازم نبود.
 - دو assertion تکمیلی آن (عدم ساخت Database ثانویه و استفاده از SchedulingPolicyRepository و ReminderSettingsService تزریق‌شده) به `tests/architecture.php` در شاخه مستندات منتقل شد.
 - PR #170 بدون merge بسته شد تا فقط یک مسیر تغییر معتبر در main باقی بماند.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database به مدیریت سایت و اشتراک (PR #173)
+
+- `ControllerFactory` یک نمونه `Database` برای مسیر admin می‌سازد و آن را به `AdminController` و `AdminPostController` تزریق می‌کند.
+- خواندن سازمان‌ها، رسیدها، سوابق/درآمد اشتراک و خروجی CSV؛ ثبت پلن، استرداد، authority، retry، اعتبار سازمان و عملیات `SiteAdministrationService` از همان اتصال استفاده می‌کنند. `AdministrationRepository` نیز در سرویس مدیریت سایت با همان Database ساخته می‌شود.
+- `fromCurrentConnection()` از هر دو کنترلر حذف شد. قراردادهای admin POST، architecture، module ownership و AJAX به‌روز شدند؛ fixture PDO ایزوله مسیر factory را پوشش می‌دهد.
+- PR #173: push CI `50481943237`، PR CI `50482030411` و post-merge main CI `50482196213`؛ هر چهار job موفق. Merge SHA: `a7368a99a2393358b233c87e000540aace81fe95`.
+- M15-T01 از ۱۰٪ به ۱۱٪ رسید؛ بدون migration/schema یا تغییر CSS/JS. ترتیب superadmin، CSRF، rate-limit، audit، flash و redirect حفظ شد.

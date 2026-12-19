@@ -180,7 +180,7 @@ const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/Ma
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
 assert.ok(manageDirect.includes('ManagePostController($this->database))->handle($org,$u)'),'M01 POST actions delegate to owned handler');
-assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
+assert.ok(manageDirect.includes('QueueDisplaysRepository($this->database)'),'Queue display assignments must use the injected database');
 assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
@@ -214,11 +214,11 @@ assert.match(profileRepository,/WHERE organization_id=\?/,'Public-profile SELECT
 assert.match(profileRepository,/FOR UPDATE/,'Public-profile write must lock tenant');
 assert.match(profileService,/requireManage\(\$org\)/,'Public-profile write requires tenant manager');
 assert.match(profileService,/mb_check_encoding/,'Public-profile UTF-8 validation');
-for(const file of ['src/Application/Controller/BookController.php','src/Application/Controller/ManageController.php']){
- const source=fs.readFileSync(path.join(root,file),'utf8');
- assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
- assert.doesNotMatch(source,/services\/organization-profile\.php/);
-}
+const bookProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/BookController.php'),'utf8');
+assert.match(bookProfileSource,/OrganizationProfileService::fromCurrentConnection/);
+const manageProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($this->database))'),'Manage profile reads must use the injected database');
+for(const source of [bookProfileSource,manageProfileSource]) assert.doesNotMatch(source,/services\/organization-profile\.php/);
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Organization profile writes must use injected database');
 
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
@@ -244,7 +244,7 @@ assert.match(referralRepo,/requireManage\(\$org\)/);
 assert.match(referralRepo,/FOR UPDATE/);
 assert.match(referralSvc,/requireManage\(\$org\)/);
 const manageReferralSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.match(manageReferralSource,/ReferralPoliciesRepository::fromCurrentConnection/);
+assert.ok(manageReferralSource.includes('ReferralPoliciesRepository($this->database)'),'Manage referral policy reads must use the injected database');
 assert.doesNotMatch(manageReferralSource,/repositories\/referral-policies\.php/);
 assert.match(managerReadController,/ReferralPoliciesRepository\(\$this->database\)/);
 assert.doesNotMatch(managerReadController,/ReferralPoliciesRepository::fromCurrentConnection/);
@@ -582,7 +582,7 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
  assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
 }
 assert.match(dashboardSource,/CustomerBookingsRepository::fromCurrentConnection\(\)->forCustomer\(/,'Customer bookings require owned repository');
-assert.match(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8'),/ServiceTypesRepository::fromCurrentConnection\(\)->managed\(\$org\)/,'Service types are delegated to managed catalog repository');
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8').includes('ServiceTypesRepository($this->database)'),'Service types are delegated to managed catalog repository with injected database');
 
 for(const legacy of ['src/services/manage-booking.php','src/repositories/organization-validity.php']){
  assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy restored: '+legacy);

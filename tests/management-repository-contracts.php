@@ -96,3 +96,16 @@ foreach ([
     }
 }
 mustManagement(count($pdo->calls)===12,'all M04 management queries');
+
+$receptionRows=(new \\Queue\\Repository\\ReceptionBookingListRepository($db))->forDate(12,'2026-12-19');
+$call=end($pdo->calls);
+mustManagement($call['params']===[12,'2026-12-19']&&str_contains($call['sql'],'s.organization_id=?')
+    &&str_contains($call['sql'],'s.slot_date=?')&&str_contains($call['sql'],"b.status='confirmed'"),
+    'reception booking list remains confirmed and tenant/date scoped');
+$accountRepo=new \\Queue\\Repository\\ReceptionAccountRepository($db);
+$allAccounts=$accountRepo->allForOrganization(12);
+$call=end($pdo->calls);
+mustManagement($call['params']===[12]&&str_contains($call['sql'],'WHERE organization_id=?')
+    &&str_contains($call['sql'],'destination_identifier')&&str_contains($call['sql'],'ORDER BY label'),
+    'manager reception accounts preserve existing organization-only list');
+echo "M06 reception list and account queries use owned repositories\\n";

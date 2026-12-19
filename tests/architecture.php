@@ -159,6 +159,12 @@ if(str_contains($managerBooking,"??date(") ||
    !str_contains($managerBooking,"new \\DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Manager booking dates must follow Tehran');
 }
+$managerBookingReadSource=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadController.php');
+if(preg_match('/\\bquery\\s*\\(/',$managerBookingReadSource)
+ || !str_contains($managerBookingReadSource,'ReceptionBookingListRepository')
+ || !str_contains($managerBookingReadSource,'allForOrganization($org)')) {
+ throw new RuntimeException('M06 read controller must delegate reception queries to owned repositories');
+}
 $managerBookingEntry=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
 if(preg_match('/\\b(?:query|db)\\s*\\(/',$managerBookingEntry)
  || !str_contains($managerBookingEntry,'requireManage($org)')

@@ -125,7 +125,7 @@ assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes(
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 const managerReadController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
 assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
-assert.ok(managerController.includes('ManageBookingsReadController())->render($org)'),'Manager controller must delegate GET rendering to its read handler');
+assert.ok(managerController.includes('ManageBookingsReadController($this->database))->render($org)') && managerController.includes('private readonly Database $database'),'Manager controller must delegate GET rendering to its read handler');
 assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
 assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 read handler must use its owned repository');
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');

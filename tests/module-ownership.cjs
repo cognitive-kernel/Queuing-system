@@ -168,7 +168,10 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
 const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
 assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
-assert.ok(adminDirect.includes('new AdminPostController())->handle()'),'Admin POST delegates to dedicated handler');
+assert.ok(adminDirect.includes('new AdminPostController($this->database))->handle()'),'Admin POST delegates to dedicated handler');
+assert.ok(adminDirect.includes('private readonly Database $database') && !adminDirect.includes('fromCurrentConnection()') && !adminDirect.includes('\\db()'),'Admin GET must use the injected database without hidden factories');
+assert.ok(adminPost.includes('private readonly Database $database') && !adminPost.includes('fromCurrentConnection()') && !adminPost.includes('\\db()'),'Admin POST must use the injected database without hidden factories');
+
 assert.equal(byPath.get('src/Application/Controller/AdminPostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 assert.match(adminDirect,/->refundReceipt\(/,'Admin refund receipt remains reachable');
 assert.match(adminDirect,/->receipt\(/,'Admin payment receipt remains reachable');
@@ -741,7 +744,7 @@ for(const [oldPath,newPath] of [
 }
 const adminPostSource=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
 const managePostSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
-assert.match(adminPostSource,/SiteAdministrationService::fromCurrentConnection/,'M01 admin actions must use the owned site service');
+assert.ok(adminPostSource.includes('SiteAdministrationService($this->database,new AdministrationRepository($this->database))'),'M01 admin actions must use the owned site service with injected database');
 assert.ok(managePostSource.includes('OrganizationManagementService($this->database)'),'M01 manage actions must inject the shared database into the owned service');
 for(const source of [adminPostSource,managePostSource])
  assert.doesNotMatch(source,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');

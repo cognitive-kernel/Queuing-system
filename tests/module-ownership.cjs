@@ -179,7 +179,7 @@ assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded')
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
-assert.ok(manageDirect.includes('ManagePostController())->handle($org,$u)'),'M01 POST actions delegate to owned handler');
+assert.ok(manageDirect.includes('ManagePostController($this->database))->handle($org,$u)'),'M01 POST actions delegate to owned handler');
 assert.match(manageDirect,/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/,'Queue display assignments remain visible through owned repository');
 assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 
@@ -219,7 +219,7 @@ for(const file of ['src/Application/Controller/BookController.php','src/Applicat
  assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
  assert.doesNotMatch(source,/services\/organization-profile\.php/);
 }
-assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8'),/OrganizationProfileService::fromCurrentConnection\(\)->save/);
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Organization profile writes must use injected database');
 
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
 for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {
@@ -601,7 +601,7 @@ assert.equal(byPath.get(childIntegration)?.layer,'psr4-service','Integration pol
 assert.ok(!fs.existsSync(path.join(root,'src/services/integration-policy.php')),'Legacy child policy must stay removed');
 assert.ok(!byPath.has('src/services/integration-policy.php'),'Deleted integration policy remains inventoried');
 const mgmtOwned=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
-assert.match(mgmtOwned,/ChildIntegrationPolicyService::fromCurrentConnection\(\)->save/,'Management must call owned child policy service');
+assert.ok(mgmtOwned.includes('ChildIntegrationPolicyService($this->database'),'Management must call owned child policy service with shared database');
 const manageController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.doesNotMatch(manageController,/\/services\/integration-policy\.php/,'Manager may not load removed helper');
 for(const [oldPath,newPath] of [
@@ -626,9 +626,13 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.owner,owner,'Owned service requires original module '+owner);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
+const manageEntry=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
+assert.ok(manageEntry.includes('private readonly Database $database') && manageEntry.includes('ManagePostController($this->database)'),'M01 manage route must inject its shared database into POST handler');
+assert.ok(managePostController.includes('private readonly Database $database'),'M01 POST handler must accept the shared database');
+assert.doesNotMatch(managePostController,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 POST handler must not open hidden database connections');
 const scopedManagement=managePostController;
-assert.match(scopedManagement,/ServiceTypeManagementService::fromCurrentConnection/);
-assert.match(scopedManagement,/OrganizationBreakManagementService::fromCurrentConnection/);
+assert.ok(scopedManagement.includes('ServiceTypeManagementService($this->database)'),'M01 service type mutation must use the injected database');
+assert.ok(scopedManagement.includes('OrganizationBreakManagementService($this->database)'),'M01 organization break mutation must use the injected database');
 assert.doesNotMatch(scopedManagement,/\/services\/(?:service-types|organization-breaks)\.php/);
 for(const [oldPath,newPath,owner] of [
  ['src/services/operator-roles.php','src/Application/Service/ReceptionOperatorRoleService.php','M09'],
@@ -643,7 +647,7 @@ const operatorActions=managerPostController;
 assert.ok(operatorActions.includes('ReceptionOperatorRoleService($this->database)'),'M06 operator role action must reuse the injected database');
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
 const orgLogoActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
-assert.match(orgLogoActions,/OrganizationLogoService::fromCurrentConnection/);
+assert.ok(orgLogoActions.includes('OrganizationLogoService($this->database)'),'Organization logo write must use injected database');
 for(const [oldPath,newPath,owner] of [
  ['src/services/reception-accounts.php','src/Application/Service/ReceptionAccountManagementService.php','M10'],
  ['src/services/queue-displays.php','src/Application/Service/QueueDisplayManagementService.php','M13']
@@ -656,7 +660,7 @@ for(const [oldPath,newPath,owner] of [
 const scopedReceipts=managerPostController;
 const scopedDisplays=managePostController;
 assert.ok(scopedReceipts.includes('ReceptionAccountManagementService($this->database)'),'M06 reception account action must reuse the injected database');
-assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);
+assert.ok(scopedDisplays.includes('QueueDisplayManagementService($this->database)'),'M01 queue display mutation must use the injected database');
 assert.doesNotMatch(scopedDisplays,/\/services\/queue-displays\.php/);
 assert.doesNotMatch(fs.readFileSync(path.join(root,'src/bootstrap.php'),'utf8'),/\/services\/reception-accounts\.php/);
 assert.ok(!fs.existsSync(path.join(root,'src/services/report-export.php')),'Legacy CSV export restored');
@@ -677,7 +681,7 @@ for(const [oldPath,newPath] of [
 }
 const m04Controller=managePostController;
 for(const cls of ['ProviderManagementService','ProviderSpecialtyManagementService','BookableResourceManagementService'])
- assert.match(m04Controller,new RegExp(cls+'::fromCurrentConnection'),'M04 controller must call owned service');
+ assert.ok(m04Controller.includes(cls+'($this->database)'),'M04 controller must inject shared database into owned service: '+cls);
 for(const old of ['providers','provider-specialties','bookable-resources'])
  assert.ok(!m04Controller.includes('/services/'+old+'.php'),'Legacy M04 import forbidden');
 for(const [oldPath,newPath,layer] of [
@@ -733,11 +737,12 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
  assert.equal(byPath.get(newPath)?.state,'namespaced');
 }
-for(const [controller,klass] of [['AdminPostController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
- const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
- assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
- assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
-}
+const adminPostSource=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
+const managePostSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
+assert.match(adminPostSource,/SiteAdministrationService::fromCurrentConnection/,'M01 admin actions must use the owned site service');
+assert.ok(managePostSource.includes('OrganizationManagementService($this->database)'),'M01 manage actions must inject the shared database into the owned service');
+for(const source of [adminPostSource,managePostSource])
+ assert.doesNotMatch(source,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');
 for(const [oldPath,newPath] of [
  ['src/services/sms.php','src/Application/Service/SmsCodeDispatchService.php'],
  ['src/services/sms/kavenegar.php','src/Application/Service/SmsKavenegarTransportService.php'],

@@ -18,4 +18,22 @@ foreach([
 ] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M01 mutation guard/delegation missing: '.$contract);
 }
-echo "M01 manager POST dispatch and owned mutation contracts passed\n";
+
+$entry=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageController.php');
+if(!str_contains($source,'private readonly Database $database')
+ || !str_contains($entry,'private readonly Database $database')
+ || !str_contains($entry,'ManagePostController($this->database)')
+ || str_contains($source,'fromCurrentConnection()')
+ || str_contains($source,'\\db()')
+ || str_contains($source,'new \\Queue\\Infrastructure\\Database')){
+ throw new RuntimeException('M01 POST controller must use the route-injected database');
+}
+foreach(['ReferralPoliciesRepository($this->database)','ProviderAbsenceContactService($this->database)',
+ 'ProviderSpecialtyManagementService($this->database)','BookableResourceManagementService($this->database)',
+ 'ProviderServiceAssignmentService($this->database)','ServiceTypeManagementService($this->database)',
+ 'OrganizationBreakManagementService($this->database)','ProviderManagementService($this->database)',
+ 'QueueDisplayManagementService($this->database)','OrganizationManagementService($this->database)'] as $dependency){
+ if(!str_contains($source,$dependency)) throw new RuntimeException('M01 POST dependency must reuse shared database: '.$dependency);
+}
+
+echo "M01 manager POST dispatch, injected database and owned mutation contracts passed\n";

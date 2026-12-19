@@ -359,7 +359,7 @@ if(!str_contains($childPolicyService,'requireManage($org)')
  || !str_contains($childPolicyService,'FOR UPDATE')
  || !str_contains($childPolicyService,'beginTransaction')
  || !str_contains($childPolicyService,'rollBack')
- || !str_contains($orgManagement,'ChildIntegrationPolicyService::fromCurrentConnection()->save($org,$input)')) {
+ || !str_contains($orgManagement,'ChildIntegrationPolicyService($this->database,new IntegrationPolicyRepository($this->database)))->save($org,$input)')) {
  throw new RuntimeException('M01 child integration policy owner and root lock regressed');
 }
 $contactService=file_get_contents($root.'/src/Application/Service/ProviderAbsenceContactService.php');
@@ -384,8 +384,8 @@ if(!str_contains($ownedServiceTypes,'requireManage($org)')
  || !str_contains($ownedBreaks,'requireManage($org)')
  || !str_contains($ownedBreaks,'organization_breaks WHERE id=? AND organization_id=? FOR UPDATE')
  || !str_contains($ownedBreaks,'rollBack')
- || !str_contains($managedServiceController,'ServiceTypeManagementService::fromCurrentConnection()')
- || !str_contains($managedServiceController,'OrganizationBreakManagementService::fromCurrentConnection()')) {
+ || !str_contains($managedServiceController,'ServiceTypeManagementService($this->database)')
+ || !str_contains($managedServiceController,'OrganizationBreakManagementService($this->database)')) {
  throw new RuntimeException('M03/M04 owned break and catalog guards regressed');
 }
 $ownedOperator=file_get_contents($root.'/src/Application/Service/ReceptionOperatorRoleService.php');
@@ -400,7 +400,7 @@ if(!str_contains($ownedOperator,'requireManage($org)')
  || !str_contains($ownedLogo,'move_uploaded_file')
  || !str_contains($ownedLogo,'@unlink($destination)')
  || !str_contains($operatorController,'ReceptionOperatorRoleService($this->database)')
- || !str_contains($orgManagementLogo,'OrganizationLogoService::fromCurrentConnection()')) {
+ || !str_contains($orgManagementLogo,'OrganizationLogoService($this->database)')) {
  throw new RuntimeException('M01/M09 owned operator and logo security contracts regressed');
 }
 $ownedAccount=file_get_contents($root.'/src/Application/Service/ReceptionAccountManagementService.php');
@@ -417,7 +417,7 @@ if(!str_contains($ownedAccount,'requireManage($org)')
  || !str_contains($ownedQueueDisplay,'token_hash')
  || !str_contains($ownedQueueDisplay,'rollBack')
  || !str_contains($ownedManageBooking,'ReceptionAccountManagementService($this->database)')
- || !str_contains($ownedManageDisplay,'QueueDisplayManagementService::fromCurrentConnection()')
+ || !str_contains($ownedManageDisplay,'QueueDisplayManagementService($this->database)')
  || str_contains($bootstrapCore,'services/reception-accounts.php')
  || str_contains($ownedManageDisplay,'services/queue-displays.php')) {
  throw new RuntimeException('M10/M13 scoped mutation contracts regressed');
@@ -443,7 +443,7 @@ foreach([
    || !str_contains($source,"organization_id=?")
    || !str_contains($source,'FOR UPDATE')
    || !str_contains($source,'rollBack')
-   || !str_contains($m04Controller,$class.'::fromCurrentConnection()'))
+   || !str_contains($m04Controller,$class.'($this->database)'))
   throw new RuntimeException('M04 owned provider/resource catalog safety regression: '.$class);
 }
 if(str_contains($m04Controller,"services/providers.php")
@@ -501,7 +501,10 @@ $m01Integration=file_get_contents($root.'/src/Application/Service/IntegrationSet
 $m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
 $m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
-if(!str_contains($m01Site,'superadmin()')
+$m01ManageEntry=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+if(!str_contains($m01ManageEntry,'private readonly Database $database')
+ || !str_contains($m01ManageEntry,'ManagePostController($this->database)')
+ || !str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')
  || !str_contains($m01Site,'rollBack')
  || !str_contains($m01Integration,'requireManage($org)')
@@ -510,7 +513,7 @@ if(!str_contains($m01Site,'superadmin()')
  || !str_contains($m01Org,'requireManage($org)')
  || !str_contains($m01Org,'IntegrationSettingsService')
  || !str_contains($m01AdminController,'SiteAdministrationService::fromCurrentConnection()')
- || !str_contains($m01ManageController,'OrganizationManagementService::fromCurrentConnection()')
+ || !str_contains($m01ManageController,'OrganizationManagementService($this->database)')
  || str_contains($m01AdminController,'services/administration.php')
  || str_contains($m01ManageController,'services/organization-management.php')) {
  throw new RuntimeException('M01 scoped owned site/integration/organization management contract regressed');

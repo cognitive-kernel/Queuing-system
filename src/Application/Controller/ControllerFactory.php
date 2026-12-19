@@ -30,7 +30,7 @@ final class ControllerFactory
             'payment-return' => new PaymentReturnController(),
             'cancel' => new CancelController(),
             'admin' => new AdminController(),
-            'manage' => new ManageController(),
+            'manage' => new ManageController(new \Queue\Infrastructure\Database(\db())),
             default => throw new \LogicException('Unknown controller'),
         };
     }

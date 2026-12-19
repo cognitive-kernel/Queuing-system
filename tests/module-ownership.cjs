@@ -123,7 +123,7 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy 
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
 assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
-assert.match(managerController,/ManageBookingsPostController\(\)->handle\(\$org\)/,'Manager controller must delegate POST mutations to its owned handler');
+assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
 assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
 assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');

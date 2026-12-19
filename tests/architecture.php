@@ -485,7 +485,7 @@ if(!str_contains($m02Identity,'organization_users')
 $m01Site=file_get_contents($root.'/src/Application/Service/SiteAdministrationService.php');
 $m01Integration=file_get_contents($root.'/src/Application/Service/IntegrationSettingsService.php');
 $m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
-$m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
+$m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 if(!str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')

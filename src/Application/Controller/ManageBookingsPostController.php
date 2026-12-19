@@ -64,7 +64,7 @@ final class ManageBookingsPostController
                   if ($action==='operator_role') {
                    \checkCsrf();
                    
-                   new \Queue\Service\ReceptionOperatorRoleService($this->database)->change($org,$_POST);
+                   (new \Queue\Service\ReceptionOperatorRoleService($this->database))->change($org,$_POST);
                    \flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
@@ -132,7 +132,7 @@ final class ManageBookingsPostController
                   }
                   if (str_starts_with($action,'account_')) {
                    \checkCsrf();
-                   new \Queue\Service\ReceptionAccountManagementService($this->database)->execute($org,$action,$_POST);
+                   (new \Queue\Service\ReceptionAccountManagementService($this->database))->execute($org,$action,$_POST);
                    \flash('ok','تنظیمات مقصد دریافت ذخیره شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }

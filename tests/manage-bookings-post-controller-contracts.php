@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 $source=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsPostController.php');
+$entry=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
 if(!is_string($source)) throw new RuntimeException('M06 POST controller is missing');
 $actions=[
  'refer_group','assign_provider','issue_receipt','operator_role',
@@ -20,5 +21,22 @@ if(!str_contains($source,'account_')
  || !str_contains($source,'reception_')
  || !str_contains($source,"rateLimit('manager-booking',60,600)")){
  throw new RuntimeException('M06 POST routing, rate limit or delegated action families changed');
+}
+if(!str_contains($source,'use Queue\\Infrastructure\\Database;')
+ || !str_contains($source,'private readonly Database $database')
+ || !str_contains($entry,'ManageBookingsPostController($this->database)')
+ || str_contains($source,'new \\Queue\\Infrastructure\\Database')
+ || str_contains($source,'fromCurrentConnection()')
+ || str_contains($source,'\\db()')){
+ throw new RuntimeException('M06 POST handler must reuse the route controller injected database');
+}
+foreach(['ProviderAssignmentService($this->database)','IssuedReceiptService($this->database)',
+ 'ReceptionOperatorRoleService($this->database)','BankStatementDisputeService($this->database)',
+ 'BankStatementImportService($this->database)','ManualReceiptReviewService($this->database)',
+ 'ManualReceiptCorrectionService($this->database)','DiscountApprovalService($this->database)',
+ 'ReceptionDiscountPolicyService($this->database)','ReceptionAccountManagementService($this->database)',
+ 'ReceptionService($this->database)','BookingNotificationsRepository($this->database)',
+ 'BookingMutationService('] as $dependency){
+ if(!str_contains($source,$dependency)) throw new RuntimeException('M06 POST dependency must use shared database: '.$dependency);
 }
 echo "M06 manager POST dispatch and mutation contracts passed\n";

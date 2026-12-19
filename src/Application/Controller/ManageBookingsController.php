@@ -20,7 +20,7 @@ final class ManageBookingsController implements Controller
         \findOrg($org);
 
         if ($request->method === 'POST') {
-            (new ManageBookingsPostController())->handle($org);
+            (new ManageBookingsPostController($this->database))->handle($org);
         }
 
         (new ManageBookingsReadController($this->database))->render($org);

@@ -124,7 +124,7 @@ assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller 
 assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 const managerReadController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
-assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
+assert.ok(managerController.includes('ManageBookingsPostController($this->database))->handle($org)'),'Manager controller must inject the shared database into its POST handler');
 assert.ok(managerController.includes('ManageBookingsReadController($this->database))->render($org)') && managerController.includes('private readonly Database $database'),'Manager controller must delegate GET rendering to its read handler');
 assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
 assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)\)->forOrganization\(\$org\)/,'M06 read handler must use the injected database with its owned repository');
@@ -135,6 +135,12 @@ for(const dependency of ['ProvidersRepository','ReferralPoliciesRepository','Rec
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
 assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');
 assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');
+assert.match(managerPostController,/private readonly Database \\$database/,'Manager POST handler must accept the shared database');
+assert.doesNotMatch(managerPostController,/new \\Queue\\Infrastructure\\Database|fromCurrentConnection\\(\\)|\\\\db\\(\\)/,'Manager POST handler must not open hidden database connections');
+for(const dependency of ['ProviderAssignmentService','IssuedReceiptService','ReceptionOperatorRoleService','BankStatementDisputeService','BankStatementImportService','ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService','ReceptionDiscountPolicyService','ReceptionAccountManagementService','ReceptionService','BookingNotificationsRepository']){
+ assert.ok(managerPostController.includes(dependency+'($this->database)'), 'M06 POST dependency must reuse the injected database: '+dependency);
+}
+
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy manager controller must remain removed');
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');

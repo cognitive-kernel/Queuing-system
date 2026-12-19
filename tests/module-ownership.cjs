@@ -128,6 +128,10 @@ assert.ok(managerController.includes('ManageBookingsPostController())->handle($o
 assert.ok(managerController.includes('ManageBookingsReadController($this->database))->render($org)') && managerController.includes('private readonly Database $database'),'Manager controller must delegate GET rendering to its read handler');
 assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
 assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)->forOrganization\(\$org\)/,'M06 read handler must use the injected database with its owned repository');
+assert.doesNotMatch(managerReadController,/fromCurrentConnection\(\)/,'M06 read handler must not open hidden database connections');
+for(const dependency of ['ProvidersRepository','ReferralPoliciesRepository','ReceptionOperatorRoleService']){
+ assert.ok(managerReadController.includes(dependency+'($this->database)'), 'M06 read dependency must reuse the injected database: '+dependency);
+}
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
 assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');
 assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');

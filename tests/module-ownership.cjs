@@ -178,6 +178,8 @@ assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remai
 assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
+assert.ok(manageDirect.includes('private readonly Database $database'),'M01 manage read handler must accept the shared database');
+assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 manage read handler must not open hidden database connections');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
 assert.ok(manageDirect.includes('ManagePostController($this->database))->handle($org,$u)'),'M01 POST actions delegate to owned handler');
 assert.ok(manageDirect.includes('QueueDisplaysRepository($this->database)'),'Queue display assignments must use the injected database');

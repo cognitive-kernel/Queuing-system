@@ -29,7 +29,7 @@ final class ControllerFactory
             'topup' => new TopUpController(),
             'payment-return' => new PaymentReturnController(),
             'cancel' => new CancelController(),
-            'admin' => new AdminController(),
+            'admin' => new AdminController(new \Queue\Infrastructure\Database(\db())),
             'manage' => new ManageController(new \Queue\Infrastructure\Database(\db())),
             default => throw new \LogicException('Unknown controller'),
         };

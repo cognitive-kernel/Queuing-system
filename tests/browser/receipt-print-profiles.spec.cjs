@@ -1,10 +1,9 @@
 const {test,expect}=require('@playwright/test');
-const path=require('node:path');
 const server='http://127.0.0.1:8080';
 
 test('receipt print profiles switch locally without full page navigation',async({page})=>{
  await page.goto(server+'/?route=home');
- await page.setContent(`<!doctype html><html lang="fa" dir="rtl"><body class="page-receipt">
+ await page.setContent(`<!doctype html><html lang="fa" dir="rtl"><head><link rel="stylesheet" href="${server}/assets/modules/receipt/css/receipt.css"></head><body class="page-receipt">
  <aside id="outside">بخش ثابت</aside>
  <article class="panel">
   <div class="receipt-print-control">
@@ -17,7 +16,6 @@ test('receipt print profiles switch locally without full page navigation',async(
   </div>
  </article>
  </body></html>`);
- await page.addStyleTag({path:path.resolve(__dirname,'../../public/assets/modules/receipt/css/receipt.css')});
  await page.evaluate(()=>{
   window.receiptDocument=document;
   window.receiptOutside=document.querySelector('#outside');

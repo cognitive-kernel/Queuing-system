@@ -416,11 +416,11 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 6,
+          "progress": 7,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #162",
-            "note": "تزریق یک نمونه Database از ControllerFactory به ManageBookingsController و ManageBookingsReadController؛ حذف ساخت مکرر wrapperهای Database در read model؛ تست‌های PHP/architecture/route/module ownership، MySQL و Browser E2E در CI سبز. merge SHA: e9de6688cd5b1e8a5bcbf94dca05b2263a330287؛ post-merge CI: 50474099003. پذیرش نهایی M15 همچنان باز است."
+            "reference": "PR #165",
+            "note": "تمام Repositoryها وServiceهای read-side مدیریت نوبت شامل ManagedBookingsRepository، ProvidersRepository، ReferralPoliciesRepository و ReceptionOperatorRoleService از همان Database تزریق‌شده استفاده می‌کنند؛ هیچ fromCurrentConnection() پنهانی در ManageBookingsReadController باقی نمانده است. تست‌های PHP، module ownership، MySQL و Browser E2E سبز؛ merge SHA: a7327dd4075b32f3babdf68ca4694568bb76c556؛ post-merge CI: 50476211057. پذیرش نهایی M15 همچنان باز است."
           }
         },
         {

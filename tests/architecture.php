@@ -168,7 +168,7 @@ if(preg_match('/\\bquery\\s*\\(/',$managerBookingReadSource)
 $managerBookingEntry=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
 if(preg_match('/\\b(?:query|db)\\s*\\(/',$managerBookingEntry)
  || !str_contains($managerBookingEntry,'requireManage($org)')
- || !str_contains($managerBookingEntry,'ManageBookingsPostController())->handle($org)')
+ || !str_contains($managerBookingEntry,'ManageBookingsPostController($this->database))->handle($org)')
  || !str_contains($managerBookingEntry,'ManageBookingsReadController($this->database))->render($org)')
  || !str_contains($managerBookingEntry,'private readonly Database $database')) {
  throw new RuntimeException('M06 entry controller must authorize then delegate POST and read rendering');

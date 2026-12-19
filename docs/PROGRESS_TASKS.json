@@ -511,9 +511,11 @@
           "id": "M18-T02",
           "title": "تست خودکار، امنیت و صحت داده تست و انتشار",
           "weight": 10.6,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 1,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #150"
+          }
         },
         {
           "id": "M18-T03",

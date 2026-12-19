@@ -383,6 +383,13 @@ assert.ok(!bookSource.includes('fromCurrentConnection()')&&!bookSource.includes(
 assert.match(bookSource,/BookingPrice::calculate\(/,'Booking must retain server-side pricing');
 assert.match(bookSource,/requiresServiceSelection\(/,'Booking must retain service selection rules');
 assert.match(bookSource,/\/views\/book\.php/,'Booking must retain its partial-capable view');
+const identityCore=read('src/core/identity.php');
+assert.ok(identityCore.includes('function findOrg(int $id, ?\\Queue\\Infrastructure\\Database $database = null)'),'Organization lookup must support an injected database');
+assert.ok(identityCore.includes('new \\Queue\\Repository\\IdentityRepository($database)'),'Organization lookup must reuse its injected database');
+const scheduleCore=read('src/core/schedule.php');
+assert.ok(scheduleCore.includes('function availableSlots(int $orgId, string $date, ?\\Queue\\Infrastructure\\Database $database = null)'),'Slot availability must support an injected database');
+for(const repository of ['SchedulingPolicyRepository','ScheduleRepository','OrganizationBreaksRepository','TariffsRepository'])
+ assert.ok(scheduleCore.includes('new \\Queue\\Repository\\'+repository+'($database)'),'Schedule reads must share one injected database: '+repository);
 
 const foundationEntryPoints=['autoload.php','bootstrap.php'];
 const rootPhp=actual.filter(p=>/^src\/[^/]+\.php$/.test(p)).map(p=>p.slice(4)).sort();

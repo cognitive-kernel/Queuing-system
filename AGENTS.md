@@ -1,354 +1,63 @@
-## ۱۶ دسامبر ۲۰۲۶ — M10/M16: تأیید مستقل اجباری قبل از پیوند دستی رسید با صورت‌حساب
+# دستورالعمل توسعه مخزن Queuing-system
 
-**انجام شد:** در `src/Application/Service/BankStatementDisputeService.php` تصمیم `manual_link` تنها برای رسید POS/انتقال دارای بررسی داخلی `accepted` مجاز است؛ رسیدهای `pending` و `rejected`، رسید اصلاح‌شده، رسید سازمان دیگر، مبلغ یا حساب نامنطبق و ثبت/تأیید توسط شخص واحد مسدود می‌شوند. تطبیق دستی همچنان **مدرک تسویه واقعی بانک نیست** و نیازمند بررسی با سند بیرونی است. این اصلاح فقط روی سرویس سمت سرور اثر دارد و AJAX جزئی و ساختار Assets ماژول‌ها را تغییر نمی‌دهد.
+این فایل قواعد لازم‌الاجرای همه تغییرات آینده را مشخص می‌کند. در صورت تعارض یادداشت‌های تاریخی، این قواعد و سند `docs/PROJECT_STATUS_CURRENT.fa.md` ملاک‌اند.
 
-**آزمون:** `tests/statement-disputes.php` حالت‌های pending، rejected و accepted با دو کاربر مستقل، همراه سایر کنترل‌های مبلغ، مستأجر، ثبت تکراری و تغییرناپذیری را پوشش می‌دهد. تست در CI با MySQL اجرا می‌شود. migration لازم نیست؛ DB آزمایشی است.
+## ۱. گردش کار تغییر
 
-**باقی‌مانده:** تأیید خودکار بانکی/درگاه، تسویه واقعی، UAT مالی، آزمون بار و پذیرش امنیتی M16 و قوانین بدون رفرش #33 و معماری #68 همچنان بازند. درصد رسمی ۴۸٫۹۰٪ مهندسی / ۵۱٫۱۰٪ باقی‌مانده و ۰/۲۱ پذیرش نهایی تا جمع‌آوری شواهد کامل ثابت می‌ماند.
+- پیش از تغییر، کد، تست‌ها، مالکیت ماژول و مستندات مرتبط را بررسی کن؛ از حدس‌زدن رفتار تجاری خودداری کن.
+- تغییرات را کوچک، مستقل و قابل بازبینی نگه دار؛ منطق یک ماژول را در ماژول دیگر کپی نکن.
+- برای هر باگ، تست بازتولیدکننده اضافه کن؛ سپس تست هدفمند و مجموعه کامل CI را اجرا کن.
+- PR را فقط وقتی ادغام کن که head ثابت باشد و تمام بررسی‌های الزامی سبز باشند. پس از ادغام، CI شاخه `main` را نیز بررسی کن.
+- نتیجه ناموفق یا اجرا‌نشده را موفق گزارش نکن. تغییرات ادغام‌نشده را در مستندات «انجام‌شده در main» معرفی نکن.
 
-## ۱۶ دسامبر ۲۰۲۶ — M06/M15/M16: جلوگیری از ارسال POST با فیلد مخفی مجموعه دستکاری‌شده
+## ۲. الزام UI: ممنوعیت رفرش کامل برای عملیات محلی
 
-**اصلاح اجرایی:** دو موتور AJAX در `public/assets/shared/js/partial-actions.js` و `public/assets/modules/manage-bookings/js/manage-bookings.js` پیش از درخواست POST مقدارهای اختیاری `route` و `org` موجود در `FormData` را با route و مجموعه مجاز در صفحه تطبیق می‌دهند. تفاوت مقدار با مسیر/مالک صفحه باعث توقف درخواست، نمایش پیام در همان بخش و عدم حرکت سند می‌شود. در GET محافظهای قبلی همچنان فعال‌اند. اعتبارسنجی سمت سرور و CSRF مستقل و اجباری باقی‌اند؛ این محافظ کلاینتی جایگزین کنترل دسترسی نیست.
+برای هر دکمه، کلیک، فرم، فیلتر، صفحه‌بندی یا تغییر وضعیت که در همان صفحه انجام می‌شود:
 
-**آزمون:** `tests/browser/partial-atomicity.spec.cjs` و `tests/browser/manage-partial.spec.cjs` دو POST دستکاری‌شده را با صفر درخواست شبکه، ثبات سند/پنل نامرتبط و حفظ URL بررسی می‌کنند. `tests/partial-no-reload-contracts.cjs` و `tests/ajax-manager.cjs` وجود محافظ را در CI enforce می‌کنند. CSS/JS مخصوص هر ماژول زیر `public/assets/modules/<module>/{css,js}` و ابزار مشترک زیر `public/assets/shared/{css,js}` نگهداری می‌شود.
+- از Fetch/AJAX و قرارداد جزئی ماژول استفاده کن.
+- فقط `data-ajax-region` مرتبط را پس از اعتبارسنجی پاسخ، اتمیک جایگزین کن.
+- کل document را reload یا navigate نکن و از `location.reload()` استفاده نکن.
+- ناحیه‌های نامرتبط، focus و scroll را حفظ کن.
+- پاسخ ناقص، تکراری، قدیمی، متعلق به tenant دیگر یا redirect ناخواسته نباید DOM را تغییر دهد.
+- POST تراکنشی/مالی را خودکار retry یا دوباره submit نکن. در نتیجه مبهم، وضعیت را با GET امن بازیابی کن.
+- CSRF، احراز هویت، مجوز و جداسازی tenant باید در سرور enforce شوند؛ کنترل مرورگر فقط دفاع تکمیلی است.
 
-**وضعیت:** هیچ migration یا دستکاری DB لازم نیست. پذیرش سراسری همه تعاملات #33، ممیزی کامل دسترسی سازمانی M16 و پایان معماری #68 هنوز باقی است. امتیاز رسمی ۴۸٫۹۰٪ مهندسی / ۵۱٫۱۰٪ باقی‌مانده و ۰/۲۱ پذیرش نهایی تا داشتن شواهد بیشتر ثابت است.
+استثناهای محدود: ناوبری صریح به صفحه دیگر، خروج، انتقال به درگاه پرداخت خارجی، چاپ و دانلود فایل. برای هر استثنا، رفتار native باید روشن و آزمون‌شده باشد.
 
-## ۱۶ دسامبر ۲۰۲۶ — M02: حفظ موقعیت صفحه در بازیابی رمز بدون رفرش
+قبل از merge، تست ساختاری بدون رفرش و تست مرورگر مرتبط را اجرا کن. قرارداد عمومی در `docs/UI_ASYNC_CONTRACT.fa.md` و پیگیری پذیرش سراسری در Issue #33 است؛ سبز بودن تست‌های ساختاری به‌تنهایی Issue #33 را نمی‌بندد.
 
-**کد:** در \u0060public/assets/modules/identity/js/identity.js\u0060 بعد از تأیید کامل و یکتابودن پاسخ فرم بازیابی رمز، وضعیت scroll افقی و عمودی قبل از replaceWith ذخیره و بلافاصله پس از جایگزینی تنها region `identity-form` برگردانده می‌شود؛ سند، بخش‌های نامرتبط، CSRF و سیاست منع ارسال خودکار مجدد پیامک بدون تغییر می‌مانند. ناوبری صریح به صفحه ثبت‌نام یا ورود همچنان مجاز است.
+## ۳. ساختار CSS و JavaScript
 
-**تست:** سناریوی Playwright در `tests/browser/identity-flow-partial.spec.cjs` با کوچک‌شدن فرم، وجود DOM اصلی، عنصر نامرتبط، Y-scroll، دو درخواست POST/GET و عدم navigation را می‌سنجد؛ محافظ‌های `tests/ajax-identity.cjs` و `tests/partial-no-reload-contracts.cjs` اضافه شدند.
+- CSS مختص ماژول: `public/assets/modules/<module>/css/`
+- JavaScript مختص ماژول: `public/assets/modules/<module>/js/`
+- CSS مشترک واقعی: `public/assets/shared/css/`
+- JavaScript مشترک واقعی: `public/assets/shared/js/`
 
-**ساختار:** JS/CSS اختصاصی زیر `public/assets/modules/identity/{js,css}` طبق فایل‌های موجود و مشترک‌ها در `public/assets/shared/{js,css}` می‌مانند. هیچ migration یا دستکاری دیتابیس نیاز نیست. M02 همچنان partial است و پذیرش سراسری همه کلیک‌ها (#33)، معماری (#68)، OTP/SMS واقعی، بررسی امنیت و UAT هنوز باز هستند. درصد رسمی صرفاً با مدل شواهد تغییر می‌کند؛ برآورد ۴۸٫۹۰٪ کل و ۰/۲۱ پذیرش نهایی فعلاً ثابت است.
+فایل مخصوص یک ماژول را در shared یا ریشه asset قرار نده. اگر فایل جدید/حذف/انتقال داده شد، `docs/M15_FILE_OWNERSHIP.json`، `tests/module-ownership.cjs`، `tests/asset-layout.cjs` و مستند ماژول را هم‌زمان اصلاح کن. مسیر asset باید از نام پوشه قابل تشخیص باشد.
 
-## ۱۶ دسامبر ۲۰۲۶ — M05/M12: حفظ اسکرول در بازخوانی پنل مشتری و زمان‌های رزرو
+## ۴. PHP و معماری
 
-- در `public/assets/modules/dashboard/js/dashboard.js` پنل‌های `customer-bookings` و `customer-payments` پس از اعتبارسنجی اتمیک و با حفظ موقعیت `scrollX/scrollY` جایگزین می‌شوند. عملیات لغو همچنان POST با CSRF و بدون تکرار خودکار است؛ تازه‌سازی صف فقط بخش `customer-bookings` را تغییر می‌دهد.
-- در `public/assets/modules/book/js/book.js` به‌روزرسانی موفق رزرو رایگان صرفاً ناحیه `booking-slots` را با حفظ viewport تعویض می‌کند. مسیر پرداخت آنلاین همچنان ناوبری واقعی درگاه است. فیلتر GET از `partial-actions.js` استفاده می‌کند.
-- `tests/browser/customer-partial.spec.cjs` دو سناریوی مرورگر و `tests/ajax-customer.cjs` و `tests/partial-no-reload-contracts.cjs` قرارداد ثابت‌ماندن سند/بخش نامرتبط/اسکرول را پوشش می‌دهند. JS/CSS اختصاصی زیر `public/assets/modules/<module>/{js,css}` و دارایی مشترک زیر `public/assets/shared` قرار می‌گیرند. تغییر schema لازم نیست. پوشش کل Issue #33 و پذیرش نهایی تمام ماژول‌ها هنوز باقی است.
+- منطق تجاری در Controller/Service/Repository/Domain متعلق به ماژول قرار گیرد؛ Controller محل اجرای SQL یا سیاست تجاری نباشد.
+- از PSR-4 و namespaceهای موجود استفاده کن؛ wrapper یا تابع سراسری Legacy جدید اضافه نکن.
+- وابستگی‌ها و مرزهای ماژول را صریح نگه دار؛ helper مشترک فقط برای رفتار واقعاً مشترک مجاز است.
+- SQL پارامتری، بررسی مجوز قبل از write، tenant scoping و تراکنش اتمیک الزامی است.
+- عملیات حساس باید audit و rollback سازگار داشته باشد.
 
-## ۱۶ دسامبر ۲۰۲۶ — محافظ اسکرول مدیریت نوبت M06
+## ۵. دیتابیس و migration
 
-- اصلاح `public/assets/modules/manage-bookings/js/manage-bookings.js`: قبل از تعویض اتمیک regionهای تقویم/پذیرش/مالی، موقعیت viewport ذخیره می‌شود و بعد از جایگزینی بازمی‌گردد؛ کلیک و فیلتر محلی سند را reload نمی‌کنند. پاسخ با ریشه تکراری، منطقه ناقص یا tenant متفاوت همچنان رد می‌شود، POST مبهم تکرار خودکار ندارد.
-- آزمون `tests/browser/manage-partial.spec.cjs` با کوچک‌شدن پنل، ثابت‌ماندن document، عنصر نامرتبط و Y-scroll را بررسی می‌کند. `tests/ajax-manager.cjs` محافظ ساختاری را در CI اعمال می‌کند. هیچ migration یا دست‌کاری داده انجام نشده است.
-- مالک JS/CSS همان ماژول در `public/assets/modules/manage-bookings/{js,css}` و ابزار مشترک فقط `public/assets/shared/{js,css}` است. این کار پذیرش سراسری همه کلیک‌ها (#33)، مرورگر واقعی و تکمیل M15 (#68) را نمی‌بندد؛ برآورد مهندسی ۴۸٫۹۰٪ و پذیرش نهایی ۰/۲۱ بدون شواهد جدید ثابت می‌ماند.
+- تغییر schema فقط با migration شماره‌دار انجام شود؛ فایل schema نصب تازه و مستندات upgrade را همگام نگه دار.
+- تست schema تازه و ارتقا از schema قبلی را اضافه کن؛ داده‌های قدیمی/fixture و rollback یا روش بازیابی را بررسی کن.
+- تست MySQL باید روی دیتابیس ایزوله CI یا fixture انجام شود. دیتابیس واقعی کاربر/محیط عملیاتی بدون دستور صریح تغییر نکند.
+- از حذف یا بازنویسی مخرب داده حتی در محیط توسعه بدون تست و روش بازیابی خودداری کن.
 
-## ۱۶ دسامبر ۲۰۲۶ — حفظ موقعیت اسکرول در تغییر جزئی AJAX
+## ۶. تست و مستندات
 
-- رفتار اجرایی: shared `public/assets/shared/js/partial-actions.js` موقعیت افقی/عمودی viewport را پیش از تعویض اتمیک `data-ajax-region` ثبت و بعد از جایگزینی بازمی‌گرداند. هیچ `location.reload()` یا ناوبری سند برای عملیات محلی انجام نمی‌شود؛ لینک/فرم با `data-full-navigation="true"` و دانلود/چاپ/PSP استثنا هستند.
-- آزمون: `tests/browser/partial-atomicity.spec.cjs` حفظ document و عناصر نامرتبط و Y اسکرول را پس از کوچک‌شدن پنل تأیید می‌کند؛ `tests/partial-no-reload-contracts.cjs` قرارداد را در CI نگه می‌دارد. CSS/JS ویژهٔ بخش باید فقط در `public/assets/modules/<module>/{css,js}` بماند و کد واقعاً مشترک در `public/assets/shared/{css,js}`.
-- وضعیت پروژه: تأیید نهایی هنوز ۰/۲۱؛ پوشش عملی همه کلیک‌ها و موبایل، سرویس‌های واقعی و تست امنیتی جداگانه باقی‌اند. برآورد مهندسی رسمی ۴۸٫۹۰٪ است؛ این تغییر کوچک بدون معیار پذیرش مستقل آن را افزایش نمی‌دهد.
+- PHP lint و تست‌های PHP مرتبط، تست‌های Node قرارداد AJAX/asset/ownership، تست‌های MySQL و تست Playwright مرتبط را اجرا کن.
+- تغییر معماری باید تست مرز ماژول، tenant، مجوز و سازگاری مصرف‌کننده‌ها داشته باشد.
+- تغییر قابلیت باید مستندات وضعیت جاری، کارهای باقی‌مانده، ماتریس پیاده‌سازی و شواهد پذیرش را به‌روز کند.
+- درصد پیشرفت را بدون معیار وزن‌دار و evidence جدید تغییر نده. CI سبز معادل پذیرش محصول، تست نفوذ، UAT یا آمادگی انتشار نیست.
+- credential، کلید، داده شخصی و اطلاعات محرمانه را در کد، تست، log یا commit قرار نده.
 
-## ۱۶ دسامبر ۲۰۲۶ — استثنای ناوبری صریح و حفظ به‌روزرسانی جزئی
+## ۷. معیار گزارش و ادغام
 
-- پیاده‌سازی: در `public/assets/shared/js/partial-actions.js` لینک یا فرم با `data-full-navigation="true"` قبل از رهگیری AJAX کنار گذاشته می‌شود، حتی اگر آدرس آن با route فعلی یکی باشد. دیگر عملیات داخلی باید فقط `data-ajax-region` مرتبط را بدون رفرش کل صفحه تغییر دهند. این صفت جایگزین مجوز سازمان، CSRF یا اعتبارسنجی سرور نیست.
-- تست: دو سناریوی Playwright برای لینک و فرم ناوبری عمدی، بررسی عدم هدر `X-Queue-Partial` و ناوبری واقعی؛ محافظ ساختاری در `tests/partial-no-reload-contracts.cjs`. بدون تغییر دیتابیس. فایل مشترک در `public/assets/shared/js` و فایل‌های مخصوص ماژول در `public/assets/modules/<module>/{css,js}` می‌مانند.
-- باقی‌مانده: آزمون همه کلیک‌ها و موبایل Issue #33 و پذیرش معماری Issue #68؛ برآورد ۴۸٫۹۰٪ کل و ۰/۲۱ پذیرش نهایی تا ارائه شواهد جدید تغییری ندارد.
-
-## ۱۶ دسامبر ۲۰۲۶ — M06: جلوگیری از ارسال GET بین سازمانی و submit دوباره
-
-**اصلاح اجرایی:** در `public/assets/modules/manage-bookings/js/manage-bookings.js` پس از ساخت `FormData` برای GET و افزودن فیلدهای فرم به URL، `route` و `org` دوباره اعتبارسنجی می‌شوند؛ فیلد مخفی دستکاری‌شده دیگر نمی‌تواند کاربر را به سازمان دیگری بفرستد یا history را تغییر دهد. فرم GET/POST با action هم‌مسیر ولی سازمان دیگر پیش از submit بومی متوقف می‌شود. در حال اجرای AJAX، submit تکراری با `preventDefault` گرفته می‌شود تا POST دوباره یا رفرش کامل رخ ندهد. ناوبری صریح با `data-full-navigation="true"` مستثنی می‌ماند؛ کنترل دسترسی/CSRF سمت سرور و عدم retry خودکار POST حفظ شده است.
-
-**تست:** سه سناریوی Playwright جدید در `tests/browser/manage-partial.spec.cjs` برای GET دستکاری‌شده، action متعلق به مجموعه دیگر و submit تکراری در حین pending POST، همراه با بررسی ثابت‌ماندن document و regionهای نامرتبط. `tests/asset-layout.cjs` قواعد جدید را قفل می‌کند. فایل CSS/JS این ماژول فقط در `public/assets/modules/manage-bookings/{css,js}` می‌ماند؛ فایل واقعاً مشترک فقط در `public/assets/shared/{css,js}`. تکمیل آزمون تمام کلیک‌ها و موبایل همچنان #33 و پذیرش معماری #68 است؛ تا CI سبز و Merge نتیجه قطعی محسوب نمی‌شود. درصد رسمی پروژه تغییر نمی‌کند مگر شواهد پذیرش جدید ثبت شود.
-
-## ۱۶ دسامبر ۲۰۲۶ — جلوگیری از ارسال دوباره در زمان AJAX
-
-**انجام‌شده در شاخه کاری:** لایهٔ مشترک `public/assets/shared/js/partial-actions.js` در زمان فعال بودن درخواست جزئی، رویداد ارسال دوباره همان فرم را `preventDefault` می‌کند تا submit تکراری POST/GET و رفرش ناخواسته ایجاد نشود؛ لینک GET محلی فعال نیز تا اتمام درخواست قبلی گرفته می‌شود. هیچ POST مجدداً خودکار اجرا نمی‌شود و کنترل سمت سرور CSRF/tenant/idempotency پابرجا است. ناوبری صریح، خروج، PSP، دانلود و چاپ باید استثنا بمانند.
-
-**آزمون:** یک سناریوی مرورگر در `tests/browser/partial-atomicity.spec.cjs` ارسال دوم را حین Pending AJAX شبیه‌سازی کرده و عدم تغییر document و تعداد درخواست را کنترل می‌کند. قرارداد در `tests/partial-no-reload-contracts.cjs` enforce می‌شود. نگهداری assets همچنان فقط در `public/assets/modules/<module>/{css,js}` یا `public/assets/shared/{css,js}` مجاز است. آزمون سراسری همه ماژول‌ها (#33)، پذیرش معماری (#68)، اتصال بانک/PSP/SMS و انتشار همچنان باز است. درصد تخمینی رسمی تغییر نمی‌کند مگر معیار verified ثبت شود.
-
-## ۱۶ دسامبر ۲۰۲۶ — جلوگیری از رفرش ناخواسته در فرم GET و جلوگیری از تغییر سازمان
-
-**کد:** در `public/assets/shared/js/partial-actions.js` فرم GET داخلی با action همان route اما tenant نامعتبر دیگر به submit بومی و رفرش کل صفحه برنمی‌گردد؛ event پیش از تغییر سند متوقف شده و پیام خطا در همان workspace نمایش داده می‌شود. پارامتر مخفی `org` و `route` پس از ساخت `FormData` مجدداً کنترل می‌شوند. استثنای دانلود/رسید همچنان به مرورگر واگذار می‌شود، اما فقط وقتی route و سازمان با صفحه فعلی یکسان باشد. ناوبری صریح با `data-full-navigation="true"` مستثنی است. POST مالی خودکار تکرار نمی‌شود، CSRF و مجوز tenant سمت سرور حفظ می‌ماند.
-
-**پوشش آزمون:** `tests/browser/manage-get-scoped.spec.cjs` دو سناریوی فرم GET روی سازمان دیگر و فیلد مخفی دستکاری‌شده را در Playwright می‌سنجد؛ `tests/partial-no-reload-contracts.cjs` الزام را در CI قفل می‌کند. آزمون سراسری همه کلیک‌های واقعی (#33) و پذیرش امنیتی/انتشار هنوز باز است. JS/CSS در `public/assets/modules/<module>/{js,css}` و فایل‌های واقعاً مشترک در `public/assets/shared/{js,css}` باقی می‌مانند. این اصلاح Migration ندارد و تا CI سبز و Merge، «تکمیل و ادغام‌شده» محسوب نمی‌شود.
-
-## M07 owned SMS transports (2026-12-16)
-
-Do not restore `src/services/sms.php`, `src/services/sms/webhook.php`, `src/services/sms/kavenegar.php` or `src/services/sms/notification.php`. `Queue\Service\SmsCodeDispatchService`, `SmsWebhookTransportService`, `SmsKavenegarTransportService` and `BookingSmsNotificationService` own transport selection, validation and outbound SMS. Bootstrap and CLI workers must never require legacy code. OTP receives network-independent sender/provider dependencies for unit tests and defaults to the owned SMS transport, while PSR-4 adapters call owned transports. Keep HTTPS, strict credentials, no HTTP redirects, bounded network timeouts, booking notification idempotency, and last-moment supersession/status check before dispatch. Never blindly requeue an ambiguously sent message. Run `php tests/owned-sms-transport-contracts.php` and `php tests/owned-identity-otp-contracts.php` in CI. Actual provider acceptance remains pending.
-
-All 90 originally inventoried architecture migration-review items are classified, but M15 still only 64% estimated and 0/21 modules accepted. Local clicks/forms/filters must update only validated `data-ajax-region` via AJAX without document reload (except explicit navigation, logout, PSP, printing and file downloading). Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click desktop/mobile acceptance remains issue #33.
-
-## M01 owned site administration and integration settings (2026-12-16)
-
-Do not restore `src/services/administration.php`, `src/services/integrations.php` or `src/services/organization-management.php`. `Queue\Service\SiteAdministrationService`, `IntegrationSettingsService` and `OrganizationManagementService` are the sole PSR-4 owners for these changes. Controllers must dispatch through their `fromCurrentConnection()` factories only after superadmin/manager guard, POST CSRF and input validation, never use legacy global function wrappers. Parent organization validation is tenant-root-only and uses a row lock; site create, toggle and manager-creation writes with audit must commit or roll back atomically. Child integration central/independent policy must be checked before processing credentials and secrets must be encrypted, never logged. Run `php tests/owned-site-management-contracts.php` and the existing scoped management and integration tests in CI.
-
-All local forms/buttons/filters/links update only their validated matching `data-ajax-region` by AJAX; no document reload except explicit navigation, logout, PSP, printing or downloading. Keep CSS and JS in `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click browser/mobile acceptance remains issue #33, architecture legacy backlog #68 (4 SMS files), 0/21 modules verified.
-
-## M02 owned identity and one-time codes (2026-12-16)
-
-Do not restore `src/repositories/identity.php` or `src/services/otp.php`. `Queue\Repository\IdentityRepository` owns parametrized session, manager and unit-local reception role reads; `Queue\Service\OtpService` owns OTP delivery and verification. The existing `src/core/identity.php` API bridges these classes and must not embed SQL or duplicate security policy. OTP must be six random decimal digits with keyed HMAC, bound to mobile and purpose, sent only after dual IP/mobile throttle and expiring in 300 seconds with at most five tries; it must be single use and fail closed on provider exceptions. Run `php tests/owned-identity-otp-contracts.php` and `php tests/otp.php` before merge.
-
-Local clicks/forms/filters must update only validated `data-ajax-region` without reloading the document. Explicit navigation, logout, PSP, printing and file downloading are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click desktop/mobile acceptance remains issue #33, architecture legacy backlog #68 (7 files). No module is fully verified yet (0/21).
-
-## M14 owned reporting repositories (2026-12-16)
-
-Do not restore `src/repositories/reports.php` or `src/repositories/manual-receipt-reports.php` or their bootstrap requires. `Queue\Repository\AppointmentReportsRepository` owns `scope`, `data` and `rows`; `ManualReceiptReportsRepository` owns `summary` and `rows` using the same scoped report policy. All downstream SMS/payment/report repositories must consume owned tenant scope, never global `reportScope`. Run the full MySQL `tests/manual-receipt-report.php`, architecture and ownership checks. Keep complete streaming CSV downloads, never paginate the exported data, and never conflate internally accepted receipt with verified bank transaction.
-
-Every local form/button/filter/link modifies only the matching validated `data-ajax-region` using AJAX, without document refresh. Explicit navigation, logout, PSP, print and download are exceptions. Keep CSS and JS in `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. Browser/mobile all-click acceptance #33 is still open; 9 legacy architectural review files remain; 0/21 modules verified.
-
-## M20 owned subscription management (2026-12-16)
-
-Do not restore `src/repositories/subscriptions.php` or `src/services/subscription-admin.php`. The owning PSR-4 components are `Queue\Repository\SubscriptionRecordsRepository` and `Queue\Service\SubscriptionAdministrationService`. Controllers must use their factory `fromCurrentConnection()` instead of old global helpers. Admin financial mutations require superadmin authorization before SQL, scoped/locked payment and organization rows, bound SQL, external reference reconciliation evidence, atomic audit/rollback; the plan update is lock-protected and idempotent. Non-admin subscription receipt and refund reads must constrain both organization and current manager user. Run `php tests/owned-subscription-admin-contracts.php` in CI; external payment confirmation, gateway refund, and bank operations require real end-to-end validation before acceptance.
-
-Local clicks, forms and filters must update only validated `data-ajax-region` via AJAX without reloading the document. Explicit navigation, logout, PSP, printing and file downloading are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click desktop/mobile acceptance remains issue #33, architecture legacy backlog #68 (11 files). No module is fully verified yet (0/21).
-
-## M04 owned provider/resource catalog migration (2026-12-16)
-
-Do not restore `src/services/providers.php`, `src/services/provider-specialties.php` or `src/services/bookable-resources.php`. The owning PSR-4 services are `Queue\Service\ProviderManagementService`, `ProviderSpecialtyManagementService` and `BookableResourceManagementService`. Controllers must use their `fromCurrentConnection()->execute($org,$action,$_POST)` methods, never include the legacy globals. Manager permission precedes queries, tenant and active resource/provider validations are mandatory, SQL must be bound, row locks protect mutations, future bookings/holds cannot be silently invalidated, and audit and rollback are part of the same transaction. CI must run `php tests/owned-provider-resource-catalog-contracts.php` and `php tests/absence-alerts.php`.
-
-Local clicks, forms and filters must update only validated `data-ajax-region` via AJAX without reloading the document. Explicit navigation, logout, PSP, printing and file downloading are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click desktop/mobile acceptance remains issue #33, architecture legacy backlog #68 (13 files). No module is fully verified yet (0/21).
-
-## M14 streaming CSV report service (2026-12-16)
-
-The only owner of export streaming for appointment, payment and manual receipt CSV is `Queue\Service\ReportCsvExportService`. Do not restore global `exportReport`/`exportPayments`/`exportManualReceipts` or `src/services/report-export.php`. Verify authorized tenant scope and dates before streaming; use UTF-8 BOM, secure filename, no-store, standard CSV escaping and cell-level injection protection before writing every value, including whitespace/control prefixes before formula tokens. Never paginate full data exports using currently visible table results. CI must include `php tests/owned-report-csv-contracts.php`. File downloads are an explicit exception to in-place AJAX region updates.
-
-Every other local UI action must update only validated tenant-scoped `data-ajax-region` and dependencies via AJAX without whole-document reload. Exceptions: explicit navigation, logout, PSP, printing and file downloading. Module CSS/JS goes under `public/assets/modules/<module>/{css,js}`; reusable shared CSS/JS under `public/assets/shared/{css,js}`. Outstanding: 16 legacy review items, 0/21 modules fully accepted.
-
-## M10/M13 owned payment destination and queue display operations (2026-12-16)
-
-Do not restore `src/services/reception-accounts.php` or `src/services/queue-displays.php`. Use `Queue\Service\ReceptionAccountManagementService::fromCurrentConnection()->execute()` and `Queue\Service\QueueDisplayManagementService::fromCurrentConnection()->{create,update,revoke}()`. Keep manager auth before database access, tenant/parent policies, row locks, active provider scoped checks, bound SQL, 256-bit random display tokens with hash-only storage, transactional audit and rollback. `php tests/owned-account-display-contracts.php` is mandatory in CI. Do not change database schema without tested migrations.
-
-All internal UI clicks/links/forms/filters must update only validated tenant-scoped `data-ajax-region` via AJAX and must not reload the whole page. Explicit navigation, logout, PSP, print and download are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` and true shared assets under `public/assets/shared/{css,js}`. Browser/mobile all-click UAT remains #33; architecture backlog #68 (17 legacy files). No module is fully verified yet (0/21).
-
-## M01/M09 owned operator roles and secure logo upload (2026-12-16)
-
-Use `Queue\Service\ReceptionOperatorRoleService` for manager-scoped grants, revokes and operator lists. Do not restore `src/services/operator-roles.php` or its functions. Enforce manager auth before SQL, role/user eligibility, lock unit and user, bind every value and audit in transaction with rollback. Use `Queue\Service\OrganizationLogoService` for real HTTP uploads only; verify upload error and `is_uploaded_file`, <=1MiB, PNG/JPEG/WebP valid image and <=4096px dimensions; delete the uploaded file on database failure. Do not restore `src/services/organization-logo.php`.
-
-CI must run `tests/owned-operator-logo-contracts.php` plus integration `tests/reception-roles.php`. Browser HTTP happy-path upload and all-click mobile UI acceptance are not yet verified (#33). Every local action must update only validated tenant-scoped AJAX regions without full reload except explicit navigation/logout/PSP/print/download. CSS/JS module locations: `public/assets/modules/<module>/{css,js}`; shared: `public/assets/shared/{css,js}`. Legacy review files remaining: 19, module final acceptances: 0/21.
-
-## Scoped manager GET navigation contract (2026-12-16)
-
-Shared AJAX script `public/assets/shared/js/partial-actions.js` must select the unique closest `data-ajax-region` for `manage` same-route GET links and GET forms. Never refresh all management panels for an unrelated GET filter or link. Reject missing/duplicate local regions without reload; only `data-full-navigation="true"` may opt in to an explicit same-route browser navigation. Non-manage routes retain their configured GET region sets. On POST, use exact validated `actionRegions`. Assert document identity, unrelated DOM identity and X-Queue-Partial with `tests/browser/manage-get-scoped.spec.cjs`; browser/mobile all-click acceptance remains #33. Preserve atomic response validation and tenant/route checks; module assets must stay under `public/assets/modules/<module>/{css,js}`, shared under `public/assets/shared/{css,js}`.
-
-## M03/M04 service catalog and organization breaks ownership (2026-12-16)
-
-Do not restore `src/services/organization-breaks.php` or `src/services/service-types.php`. Use `Queue\Service\OrganizationBreakManagementService::fromCurrentConnection()->execute` (M03) and `Queue\Service\ServiceTypeManagementService::fromCurrentConnection()->execute` (M04). Require manager, serialize organization/parent row, validate business fields, scope SQL to organization, audit inside transactions, roll back on every error. CI runs `php tests/owned-service-and-break-contracts.php`.
-
-Local clicks, buttons, forms and filters must update only their validated tenant-scoped AJAX region without full-page reload. Explicit navigation, logout, PSP, printing and downloads are exceptions. CSS/JS must stay under `public/assets/modules/<module>/{css,js}`, or truly shared `public/assets/shared/{css,js}`. All-click browser/mobile verification remains issue #33, architecture cleanup #68 (21 legacy files), final module acceptance 0/21.
-
-## M04 owned provider contact/pricing services and AJAX-only local interactions (2026-12-16)
-
-Use `Queue\Service\ProviderAbsenceContactService` and `Queue\Service\ProviderServiceAssignmentService` from the management controller. Do not restore `src/services/provider-{absence-cases,services}.php`. Always require manager, validate inputs before SQL, lock organization and tenant-scoped related records, bind values, audit inside transaction, roll back on error. Test with `php tests/provider-owned-services-contracts.php` in CI.
-
-All local buttons/forms/filters must update only validated tenant-scoped AJAX regions; no whole-document reload. Exceptions: explicit navigation, logout, PSP, printing, downloads. Module CSS/JS goes in `public/assets/modules/<module>/{css,js}`; truly shared goes in `public/assets/shared/{css,js}`. All-click browser acceptance #33, architecture cleanup #68 (23 remaining legacy), 0/21 modules accepted.
-
-## M01 child integration policy root-only lock and full-page reload ban (2026-12-16)
-
-The only writer for child SMS/payment inheritance is `Queue\Service\ChildIntegrationPolicyService`, invoked from `src/services/organization-management.php`. Never restore `src/services/integration-policy.php`. Authorize the manager and root organization, validate allowed policy enums, and re-check root ownership with `SELECT parent_id ... FOR UPDATE` inside the same transaction before bound upsert, audit and rollback. Run `php tests/child-integration-policy-contracts.php` and all CI gates.
-
-Every local action (button, form, filter) must update only its validated tenant-scoped AJAX region without a full reload. True navigation, logout, PSP, print and downloads are exceptions. Keep CSS and JS under `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. All-click E2E/mobile acceptance is still #33, architecture cleanup #68 (25 legacy reviews), 0/21 modules accepted.
-
-## M09 reception discount policy owner and mandatory partial UI contract (2026-12-16)
-
-Use `Queue\Service\ReceptionDiscountPolicyService` for policy writes; never restore `src/services/discount-policy.php` or `saveDiscountPolicy()`. Enforce `requireManage` before SQL, validate percentage caps, lock tenant context, bind parameters, audit inside transaction and roll back on failure. Run PHP/ownership/architecture/discount-approval tests and both CI events before merge.
-
-Local buttons, forms, and filters update only the validated `data-ajax-region`, never the whole document. Explicit navigation, logout, PSP, print, and downloads are exceptions. Keep module assets in `public/assets/modules/<module>/{css,js}`, shared in `public/assets/shared/{css,js}`. Browser/mobile all-click acceptance remains Issue #33; 26 legacy review files and 0/21 final module acceptances remain.
-
-## M15/M01 owned public profiles: UTF-8, coordinates and AJAX panels (2026-12-16)
-
-`src/Application/Repository/OrganizationProfileRepository.php` and `src/Application/Service/OrganizationProfileService.php` own public organization data; do not reintroduce legacy `src/{services,repositories}/organization-profile.php`. Both public booking and tenant management must use the same validated profile service for nine public fields and OpenStreetMap/Google Maps URLs. All writes MUST validate field length/UTF-8, public email and phone, paired coordinates with limits ±90/±180, authorize with `requireManage`, lock/check the tenant row, use bound SQL, audit in transaction and roll back on error. Test with `php tests/organization-profile-contracts.php` in CI.
-
-Management form `public_profile` must only replace the `data-ajax-region="profile-form"` panel, never fully reload the document. Apply this to all local click actions and filters; only navigation, logout, downloads and external PSP are documented exceptions. CSS/JS must remain in `public/assets/modules/<module>/{css,js}` or `public/assets/shared/{css,js}`. Issue #33 remains open pending real-browser and tenant acceptance.
-
-Current engineering estimate 48.27%, M15 50.67%; 60 migration-review files left (32 repositories and 28 services). Zero of 21 modules have final acceptance. Never call this release-ready based only on scorecard percentages.
-
-## M15/M03/M21 calendar and referral policies: owned repositories and AJAX (2026-12-16)
-
-`src/Application/Repository/ScheduleRulesRepository.php` owns organization-scoped weekday rules and dated overrides. `src/Application/Repository/ReferralPoliciesRepository.php` and `src/Application/Service/ReferralPolicyService.php` own referral reads, role validation and writes. Do not restore legacy `src/repositories/{schedule-rules,referral-policies}.php` or `src/services/referral-policies.php`. Preserve organization `FOR UPDATE` locking, overlap rejection, checked tenant existence, bound parameters, auditing, transaction rollback, and closed-date NULL slot fields. Validate referral flags as exactly '0'/'1' after `requireManage`. Run `php tests/calendar-referral-repository-contracts.php` in CI.
-
-Mandatory AJAX: local form submission, scheduling policy edits, calendar rules, referral changes, filters and buttons must replace only the dependent `data-ajax-region` panels via `public/assets/modules/manage/js/manage.js` and shared `public/assets/shared/js/partial-actions.js`. Never perform a full page reload for local interactions; legitimate navigation, logout, downloads and external PSP are exceptions. Keep each module's CSS and JS at `public/assets/modules/<module>/{css,js}` and shared foundation only in `public/assets/shared/{css,js}`. Issue #33 stays open until browser/tenant/financial acceptance passes.
-
-Engineering estimate 48.25%, M15 50.22%, 62 migration-review pending; none of 21 modules have final acceptance. Never describe these planning scores as release readiness.
-
-## M15/M01 owned social links, tenant guards and AJAX panels (2026-12-16)
-
-Both public booking and tenant management MUST use `Queue\Service\SocialLinksService` + `Queue\Repository\SocialLinksRepository`, never recreate legacy `src/services/social-links.php` or `src/repositories/social-links.php`. Preserve the 12 approved social platforms, server-side HTTPS/domain validation, administrator role guard, tenant-scoped parameterized reads, row-locked transactional replace, audit and rollback. `tests/social-links-contracts.php` must run in PHP CI.
-
-`social_links` management submit uses only same-origin AJAX and `data-ajax-region="social-form"` panel replacement, no full document refresh. This is a hard rule for every local click/form/filter; external PSP, actual navigation and downloads are documented exceptions. CSS/JS files must reside under `public/assets/modules/<module>/{css,js}`, shared only in `public/assets/shared/{css,js}`. M15 still has 65 legacy files, final acceptance 0/21 modules; never claim completion from planning percentages.
-
-## M15/M06 manager recovery repository and CLI credential safety (2026-12-16)
-
-`bin/reset-manager-password.php` must call the owned `Queue\Repository\ManagerRecoveryRepository`, never recreate the legacy `src/repositories/manager-recovery.php`. Repository may only update active manager/superadmin accounts; preserve bound hash/username values, forced password update, 30-minute recovery TTL. CLI owns password hashing, transaction, audit and rollback and must not log secrets. Verify via isolated PDO contract tests in CI. Keep all local page clicks scoped to `data-ajax-region` only and module CSS/JS under `public/assets/modules/<module>/{css,js}`. No web UI behavior is changed by this CLI-only slice. Dynamic progress: 67 migration-review remain, 23/90 resolved; 0/21 modules finally accepted.
-
-## M15/M01 direct admin and scoped management controllers, no-reload gate (2026-12-16)
-
-The superadmin and organization management GET/POST controllers are `src/Application/Controller/{Admin,Manage}Controller.php`, **not** legacy `src/pages/{admin,manage}.php` adapters. Preserve original `superadmin`, `requireManage($org)`, CSRF and per-role rate limits before any mutation; preserve separate protected receipts, refund receipts, subscription CSV exports, gateway decisions and organization-display scoped mutations. `\Throwable` must remain globally qualified within namespaced controllers.
-
-Same-origin AJAX form actions and filters MUST update only affected `data-ajax-region` panels via `public/assets/modules/admin/js/admin.js`, `public/assets/modules/manage/js/manage.js` and shared `public/assets/shared/js/partial-actions.js`, without full document reload or automatic ambiguous financial mutation retry. CSV/downloads, receipts and genuine external PSP navigation are exceptions. Keep CSS and JS under their module-specific `public/assets/modules/<module>/{css,js}` folders.
-
-Run isolated M01 controller tests, Node AJAX contracts, architecture, ownership and dynamic progress scorecard checks. Current review backlog 68. Do not merge until current SHA push AND PR CI success.
-
-## M15/M05 direct reserve controller and no-full-reload policy (2026-12-16)
-
-Checkout route `reserve` is handled directly by `src/Application/Controller/ReserveController.php` and must not reintroduce `src/pages/reserve.php`. Keep all authentication, CAPTCHA, CSRF via middleware, rate limits, scoped organization/service/provider/resource selection, server-side policy, payment callback HTTPS validation, transactional booking and strict no-financial-hold on partial POST. Ajax-free confirmed reservation must update only `booking-slots` and dependent regions without document reload; paid PSP navigation is a documented exception and no ambiguous POST may be retried automatically. Module CSS/JS stays in `public/assets/modules/book/{css,js}` and shared code in `public/assets/shared/{css,js}`. Tests, manifest, and docs must change atomically and final SHA push+PR CI must pass before merging; 70 migration-review candidates remain.
-
-## M15/M09 direct reception and scoped read repository (2026-12-16)
-
-Reception GET/POST routing now lives directly in `src/Application/Controller/ReceptionController.php`, not `src/pages/reception.php`. Read-side SQL belongs exclusively in `src/Application/Repository/ReceptionBookingListRepository.php`, scoped by tenant and selected date. Preserve `requireReception`, finance role gating, CSRF, rate-limits, walk-in idempotent booking, queue transitions, Tehran date validation, balance/discount scopes and original authorized redirects. Never reintroduce a legacy page adapter. Keep reception module CSS/JS in `public/assets/modules/reception/{css,js}`, shared partial-actions.js only for true cross-module behavior. All local clicks/forms/date filters must AJAX-update only affected dependent data-ajax-region panels without document reload or automatic ambiguous financial POST retry; verify with Node and Playwright. Ownership manifest and dynamic progress scorecard must regenerate on every inventory change, 71 migration-review remain. Final SHA Push+PR CI success required for main merge.
-
-## M15/M02 direct authentication without page adapter (2026-12-16)
-
-Login and registration must dispatch directly through `src/Application/Controller/AuthController.php`, never recreate `src/pages/auth.php`. Preserve per-route throttle, challenge, OTP/disabled-provider guard, inactive/password-reset account checks, session regeneration and CSRF rotation. `tests/ajax-auth.cjs`, `tests/architecture.php`, `tests/module-ownership.cjs` and isolated controller tests enforce this. Auth JS stays within `public/assets/modules/auth/js/auth.js` and CSS in its module folder. Failed POST must update only auth error area without full reload or automatic retry; success may intentionally navigate to authenticated dashboard/account. All other local UI interactions stay scoped AJAX; unrelated DOM intact. M15 review 72 of 90 base left; CI-based dynamic scorecard, accepted criteria, 5 P0, 12 P1, 4 P2 and issues #33/#68 still open. Full final SHA Push and PR CI required before main merge.
-
-## Mandatory dynamic progress and no-reload gate (2026-12-16)
-
-Progress is NOT the historic hardcoded 48%. Run `node tests/progress-dynamic.cjs --json`, rebuild tracked scorecard using `--write-docs`, and require `--check-docs` and `tests/progress-dynamic.test.cjs` in CI for EVERY PR. Source of truth: fixed audit baseline `docs/PROGRESS_BASELINE.json`, M15 manifest migration-review count and module acceptance `verified` with specific tested SHA / successful CI reference. Do not inflate percentages from commit counts, tests merely existing, or declarations of partial work. Distinguish dynamic estimated engineering progress, actual accepted criteria, and release readiness. Every local button, form or filter uses scoped same-origin AJAX affecting only requested/dependent data-ajax-region panels, never full-page refresh; reject HTTP 30x, cross-tenant fragments and invalid/duplicate panels before mutation. Keep assets in own module css/js subfolders; only true cross-module foundation code in shared. Genuine logout, navigation, external PSP, printing and download remain explicit exceptions. Merge only with final PR-head push and pull_request CI success.
-
-## M15/M05 direct public booking and no-reload contract — 2026-12-15
-
-The M05-owned `src/Application/Controller/BookController.php` now directly renders the public booking view. The obsolete `src/pages/book.php` must not be reintroduced. Preserve strict tenant availability checks before slots and payment policy, date validation, calculated prices, service-selection requirement, and the optional customer login. Book date filters are same-origin GET AJAX only; update just `booking-date` and `booking-slots` atomically, retaining surrounding DOM, current tenant and browser history on failure. Reject malformed or duplicate fragments before any mutation; do not make payment-bearing POST AJAX. Genuine navigation/external PSP/download/printing/logout remain exceptions to the no-full-reload rule. Keep CSS/JS under `public/assets/modules/<module>/{css,js}` (or truly shared under `public/assets/shared/{css,js}`). CI enforces `tests/book-controller-contracts.php`, `tests/ajax-customer.cjs`, and the Playwright book fragment duplicate test. Ownership manifest now has 75 migration-review files; M15 A01–A08, global no-reload Issue #33, 5 P0/12 P1/4 P2 remain open. Project progress ~48%, M15 ~44%, estimates not acceptance.
-
-
-## M15/M05 dashboard direct dispatch and no-reload invariants (2026-12-15)
-
-`src/pages/dashboard.php` is removed; do not recreate it. The M05-owned `src/Application/Controller/DashboardController.php` directly handles both customer and superadmin views. Authentication must precede all repository queries; ordinary customer queries must be customer-ID scoped, and system metrics gated by superadmin. Preserve existing HTML `dashboard-workspace`, `customer-bookings` and `customer-payments` regions and use `tests/dashboard-controller-contracts.php` plus browser `tests/browser/customer-partial.spec.cjs` to prevent regressions. All ordinary local buttons/forms/filters must use same-origin AJAX to replace only validated affected `data-ajax-region` areas, never reload the full document or retry uncertain POST mutations. Genuine navigation, logout, downloads/printing and external gateway redirects are explicit exceptions. Keep every CSS/JS file in module-owned `public/assets/modules/<module>/{css,js}` or truly shared `public/assets/shared/{css,js}`. Manifest must own all PHP/CSS/JS. M15 still has 76 migration-review candidates, A01–A08 and Issue #33 open, with 5 P0, 12 P1 and 4 P2 remaining. Progress remains provisional M15 44% / project ~48%; merge only after push and PR full CI success on exact HEAD SHA.
-
-
-## M15/M05 direct cancellation contract (2026-12-15)
-
-`src/pages/cancel.php` is removed; do not recreate it. The M05-owned `src/Application/Controller/CancelController.php` handles cancellation directly with strict POST-only guard, authentication, CSRF, rate limit, customer-scoped transactional cancellation, flash and redirect to dashboard. `tests/cancel-controller-contracts.php`, `tests/ajax-customer.cjs`, and `tests/module-ownership.cjs` guard these invariants. Dashboard local cancellation must continue to use same-origin partial AJAX and update only validated `customer-bookings` and `customer-payments` regions (no full-page refresh, POST retry or unrelated DOM replacement). Module-owned CSS/JS stays under `public/assets/modules/<module>/{css,js}`; shared foundation-only assets under `public/assets/shared/{css,js}`. Remaining M15 candidates are 77, acceptance A01–A08 and Issue #33 open, 5 P0/12 P1/4 P2 remain; provisional ~48% project/44% M15. Merge only after successful full push and PR CI on exact HEAD SHA.
-
-
-## M15: account and users controllers, late initialization and scoped UI (2026-12-15)
-
-The M01/M02 routes `account` and `users` are now handled **directly** by `src/Application/Controller/{Account,Users}Controller.php`; do not recreate `src/pages/{account,users}.php`. Preserve account POST CSRF, password rotation and session regeneration and admin role/tenant guard + user session-version changes. `public/assets/modules/users/js/users.js` must initialize partial navigation both on DOMContentLoaded and after it (late script injection), always acting only on `user-directory`; POST failures may never retry or reload the document. Required coverage includes `tests/account-users-controllers.php` and `tests/browser/users-partial.spec.cjs`. For all modules, every **local** click, filter or mutation uses same-origin AJAX and only validated affected `data-ajax-region`/dependent counters; never reload the full document. Every module CSS/JS stays under `public/assets/modules/<module>/{css,js}`, foundation-only assets under `public/assets/shared/{css,js}`. M15 has 78 migration-review files left; A01–A08, global no-reload Issue #33, 5 P0, 12 P1, 4 P2 remain open. Estimates still ~48% project/44% M15. Merge to main only after final SHA push and PR full CI are green.
-
-
-## M15 next accepted slice: direct route controllers (2026-12-15)
-
-M15 removed `src/pages/{home,logout,reports,manage-bookings}.php`. Do not reintroduce these wrappers; the direct PSR-4 implementations live in `src/Application/Controller/{Home,Logout,Reports,ManageBookings}Controller.php` with owners M01/M02/M14/M06 respectively. Preserve route/middleware contracts, POST-only logout with session regeneration, tenant-scoped reports/management, and home view. Use `tests/route-controller-contracts.php` plus `tests/module-ownership.cjs` to prevent regressions. All ordinary local UI mutations, filters and clicks must use same-origin AJAX and update only affected validated `data-ajax-region` elements (plus dependent counters), **never a full-page refresh**. Genuine navigation, printing/download and external payment gateway transitions are explicit exceptions. Keep every CSS/JS asset module-owned under `public/assets/modules/<module>/{css,js}` or truly shared under `public/assets/shared/{css,js}`. Remaining M15 candidates are 80, but all A01–A08 acceptance gates and Issue #33 remain open; maintain provisional 44% M15 and ~48% project progress. Require successful full push and PR CI on exact head SHA before merging to main.
-
-
-## Current M15 / M02 identity ownership and no-reload gate (2026-12-15)
-
-M02 OTP and password-reset route logic now lives **directly** in PSR-4 `src/Application/Controller/{OtpController,ResetController}.php`; do not recreate `src/controllers/{identity-bootstrap,otp,reset}.php` or `src/pages/{otp,reset}.php`. The shared OTP service is loaded by `src/bootstrap.php`, while the OTP/reset-only browser behavior is `public/assets/modules/identity/js/identity.js`, not `public/assets/shared/js/identity-forms.js`. Protect this with `tests/identity-controllers.php`, `tests/module-ownership.cjs`, `tests/asset-layout.cjs` and identity Playwright tests. Keep all module-specific assets under `public/assets/modules/<module>/{css,js}` and genuinely shared assets under `public/assets/shared/{css,js}`. Local buttons, forms, updates and filters must **never reload the whole document**; use same-origin partial AJAX and replace only the validated affected region/dependent regions. Do not retry unknown-outcome OTP or money actions automatically. M15 A01–A08 and global no-reload Issue #33 remain open; maintain provisional 44% M15 and ~48% project estimates until independently accepted. Full CI on the exact PR head must pass before any main merge.
-
-
-# Development rules
-
-## وضعیت جاری M15 — حذف دو ورودی Legacy و تثبیت مسیرهای Core (۱۵ دسامبر ۲۰۲۶)
-
-**این بخش نسبت به اعداد قدیمی‌تر همین سند جدیدتر است؛ اعداد بخش‌های تاریخی زیر فقط baseline مراحل قبل‌اند.** در برش جاری، همه ۱۳ فرمان CLI و ۲۶ تست PHP دارای وابستگی به `src/core.php` به `src/core/init.php` منتقل شدند؛ فایل wrapper `src/core.php` حذف شد. Route allowlist بدون تغییر معنایی از `src/routes.php` به `src/core/routes.php` منتقل و `public/index.php`، `tests/ajax-auth.cjs`، `tests/module-ownership.cjs` اصلاح شدند. فقط `src/autoload.php` و `src/bootstrap.php` در ریشه `src` می‌مانند.
-
-**آمار پس از تغییر:** ۲۳۶ فایل PHP در `src` (۷۳ namespaced، ۱۶۳ بیرون از Application)، ۳۶ دارایی CSS/JS در assetهای ماژولی یا مشترک، **۲۷۲ ورودی مالکیت**: ۷۳ namespaced، ۳۶ modular، ۷۴ supported، **۸۹ migration-review**. این ۸۹ مورد الزاماً باگ نیستند و برای انتقال امن باید فراخوانی‌ها و dependencyها بررسی شوند. M15 همچنان **۴۴٪ تخمینی / ۵۶٪ باقی** و کل پروژه حدود **۴۸٪ تخمینی / ۵۲٪ باقی**؛ شواهد پذیرش نهایی A01–A08 هنوز کامل نیست. این تغییر بدون Migration دیتابیس و بدون تغییر UI/JS/CSS است. الزام سراسری همه کلیک‌ها و عملیات محلی: **AJAX فقط روی پنل مرتبط و وابسته، بدون reload کامل**؛ دانلود/ناوبری واقعی استثناست و باید تست شود. محل CSS/JS هر ماژول `public/assets/modules/<module>/{css,js}` است. **۵ P0، ۱۲ P1، ۴ P2 و Issue #33 همچنان بازند.** موفقیت CI، PR و ادغام باید بر پایه شواهد GitHub مستقل تأیید شود.
-
-
-## Latest M15 routing/composition-root rule (2026-12-15)
-All CLI commands and PHP tests must load `src/core/init.php` directly; do not reintroduce deleted `src/core.php` or `src/routes.php`. `public/index.php` loads the allowlist from `src/core/routes.php`. `tests/module-ownership.cjs` fail-closes on reintroduced flat PHP or removed legacy paths. Update `docs/M15_FILE_OWNERSHIP.json` for every changed PHP or CSS/JS asset. Never full-reload a document for a local button/form/filter/calendar mutation; use scoped AJAX regions and explicit download/navigation exceptions. M15 acceptance stays open; see current snapshots in docs.
-
-## Active-module development gate (M15, December 2026)
-Only M15 architecture/file ownership is in active normal development until all gates in `docs/M15_ARCHITECTURE_WORKSTREAM.fa.md` pass. M01 follows next. Emergency security or outage fixes outside M15 require a documented exception, test, and review. For every affected PHP/CSS/JS file update `docs/M15_FILE_OWNERSHIP.json` (owner, layer, lifecycle); CI runs `tests/module-ownership.cjs` and rejects unowned changes. CSS/JS live only in module or shared asset subfolders; local interactive actions never trigger a full document reload. Do not mark a module 100% until every functional, security, migration, test, UX and documentation gate is accepted. Update canonical status/changelog/scorecard, but do not inflate provisional percentages merely for green CI.
-
-Read docs/PROJECT_REQUIREMENTS.fa.md, docs/PROJECT_STATUS.fa.md and docs/CHANGELOG.fa.md before changes.
-Every code change must update status and changelog in the same commit; update requirements when scope changes. Record module IDs, files, migrations, behavior, remaining work, known defects, decisions and actual verification evidence. Never label code as integrated or tested without evidence. Do not delete unresolved requirements. Preserve tenant isolation, transactional capacity, financial history and offline RTL UI. No secrets in docs. Do not modify user Apache configuration. User requests implementation before comprehensive testing; do not manually run repeated tests during incomplete development. Existing automated CI may run. Do not merge main or release until all gates pass.
-
-## Mandatory AJAX/partial-update acceptance gate (14 Dec 2026)
-For EVERY future interactive UI feature across all modules, local actions (buttons, forms, create/edit/delete/approve/cancel, filtering, calendar moves) MUST use same-origin AJAX/fetch to update ONLY the affected component/row/panel and its dependent balances or counters, NOT reload the entire page. Preserve unrelated forms, scroll, focus, session, CSRF, tenant/role checks and non-JS fallback. Explicit navigation, logout, external payment and downloads may navigate. Avoid blind retries on financial POSTs, implement duplicate-submit protection, safe errors and scoped server-rendered fragments. See docs/UI_ASYNC_CONTRACT.fa.md; extend automated browser and CI tests. Previously implemented scopes include manager bookings, reception and users; report filters and admin subscription reporting are also being addressed, while all remaining screens still require compliance. Never mark this global criterion complete without full browser test evidence.
-
-Report-specific gate: pressing «نمایش گزارش» or «اعمال فیلتر» must fetch and replace only its report filter/result regions, preserving all other panels, without document navigation. CSV/Excel exports, PDF/receipt downloads and explicitly opening a different page remain normal browser downloads/navigation. Use `data-ajax-region` and `X-Queue-Partial` only for allowlisted, authorized GET routes. Keep all report CSV links functional, preserve URL/back-forward, rebind Jalali date pickers, and add real browser tests for no reload and CSV bypass. This gate applies even when adding a new report screen.
-
-
-## Mandatory module asset ownership (14 Dec 2026)
-Page CSS/JS MUST live at `public/assets/modules/<module>/css/<module>.css` and `public/assets/modules/<module>/js/<module>.js`, shared assets at `public/assets/shared/{css,js}`. Layout loads only existing assets for its route; TV display owns its own asset entries. Use `docs/ASSET_MODULE_LAYOUT.fa.md` and `tests/asset-layout.cjs`. No local button/form/filter should trigger a full-page reload; update affected and dependent AJAX regions only. Any non-navigation control must be covered by an executable test asserting that the document remains unchanged and unrelated DOM nodes retain identity. Screens for print/download are explicit exceptions, but a print action must remain visible on screen. Screen styling must never accidentally hide actionable controls; use @media print to hide print-only chrome. Update CI and tests with any move. Never weaken tenant/CSRF/payment guarantees to make this work.
-
-- M12 walk-in reception: only authorized reception roles may create a customer-linked booking with transaction-locked capacity and explicit, unpaid fee; a same-day arrival may be queued in the same transaction. The 64-hex request token is idempotent and POSTs must never be auto-retried after network failure. The reception form refreshes only walkin-create, reception-date and reception-operations regions, and CSS/JS live under public/assets/modules/reception/{css,js}. See docs/UI_ASYNC_CONTRACT.fa.md.
-
-
-## M18 canonical project-status matrix (15 Dec 2026)
-Before planning or modifying a module, read `docs/PROJECT_IMPLEMENTATION_MATRIX.fa.md` (all 21 modules: implemented code, current gaps, acceptance evidence, ownership and P0/P1/P2). Update that snapshot after every feature PR alongside PROJECT_STATUS and CHANGELOG; historical notes are not evidence of current completion. Never mark a module accepted on the strength of a green CI run alone. Preserve the mandatory same-origin partial AJAX / no-full-reload rule, the no-automatic-financial-POST-replay rule, and per-module CSS/JS ownership. A response containing duplicate/invalid `data-ajax-region` panels must be rejected before *any* DOM mutation; tests must assert unrelated DOM identity and document preservation.
-
-
-## M05 / M18 — رزرو اتمیک و درصد پیشرفت مستند (۱۵ دسامبر ۲۰۲۶)
-- `public/assets/modules/book/js/book.js` پس از POST تأییدشده رزرو رایگان، فقط با GET همان `org`/`date` و دقیقاً یک ریشه `book-workspace` و پنل `booking-slots` در DOM فعلی و پاسخ جدید، ظرفیت را جایگزین می‌کند؛ fragment تکراری یا ناقص DOM را تغییر نمی‌دهد، کد رهگیری حفظ می‌شود، POST به صورت خودکار تکرار نمی‌شود و کل صفحه reload نمی‌شود. تست browser `tests/browser/free-reservation-partial.spec.cjs` و کنترل ساختاری `tests/asset-layout.cjs` اضافه شد. Migration/تغییر مالی ندارد.
-- سند جدید `docs/PROJECT_PROGRESS_SCORECARD.fa.md` برای تمام ۲۱ دامنه پیشرفت/باقی‌مانده را با روش امتیازدهی روشن و **برآورد غیرقطعی** ارائه می‌کند. میانگین ساده این ارزیابی حدود ۴۸٪ است؛ این عدد درصد قطعی تحقق معیارها یا شاخص آماده‌بودن انتشار نیست. امتیاز تست واقعی و پذیرش انتشار بدون شواهد صفر است. تا تأیید تمام سناریوها، P0/P1/P2 و issue #33 همچنان باز می‌مانند.
-- الزام همیشگی: هر عملیات محلی AJAX بدون full reload، CSS/JS در asset اختصاصی ماژول، shared فقط در مسیر shared، CSRF/tenant/idempotency و ثبت شواهد تست/مسیر خطا. نتیجه CI و Merge این اصلاح باید جداگانه بررسی و ثبت شود.
-
-
-## P2-01 / M16 — محافظ یکتایی و جداسازی واحد در ریشهٔ پاسخ جزئی (۱۵ دسامبر ۲۰۲۶)
-- `public/assets/shared/js/partial-actions.js`: قبل از هر جایگزینی DOM، پاسخ HTML باید دقیقاً یک ریشه با ID مورد انتظار داشته باشد؛ دو ریشه با یک ID حتی اگر یکی معتبر باشد رد می‌شوند. اگر عنصر فعلی `data-org` دارد، ریشه برگشتی نیز باید دقیقاً همان `data-org` را داشته باشد؛ پاسخ واحد دیگر نباید در پنل زنده نمایش داده شود. این کنترل فقط دفاع سمت مرورگر است و به‌جای احراز هویت/مجوز سمت سرور نیست.
-- `tests/browser/partial-atomicity.spec.cjs` دو سناریوی ریشه تکراری و ریشه مربوط به واحد دیگر را با حفظ `document`، فیلتر، نتایج و عنصر نامرتبط بدون full navigation پوشش می‌دهد. `tests/ajax-reports.cjs` قرارداد ساختاری را بررسی می‌کند. مسیر مشترک صرفاً در `public/assets/shared/js` قرار دارد و CSS/JS ویژه هر ماژول همچنان در `public/assets/modules/<module>/{css,js}` است. Migration یا تغییرات مالی/سرور لازم نیست.
-- **باز:** معیار P2-01 و Issue #33 تا آزمون همه صفحات تعاملی با مرورگر واقعی و حفظ هویت عناصر نامرتبط بسته نمی‌شود. سایر ۵ P0، ۱۲ P1 و ۴ P2 ماتریس پذیرش باز می‌مانند. درصدهای سند `PROJECT_PROGRESS_SCORECARD.fa.md` همچنان برآورد مهندسی‌اند، نه اندازه‌گیری قطعی و با این PR بدون شاهد پذیرش جدید تغییر نمی‌کنند. وضعیت CI و Merge باید با SHA مستقل بررسی شود.
-
-
-## M13 / M16 / P2-01 — محدودسازی توکن نمایشگر و دریافت زندهٔ بدون رفرش (۱۵ دسامبر ۲۰۲۶)
-- `public/assets/modules/queue-display/js/queue-display.js` قبل از ارسال هدر حساس `X-Display-Token`، آدرس دریافت را با `URL` تحلیل می‌کند و تنها **همان origin** با `route=queue-snapshot` و بدون نام کاربری/گذرواژه در URL را می‌پذیرد. سرویس با `credentials: 'same-origin'` فراخوانی می‌شود؛ آدرس خارجی/مسیر اشتباه، نمایشگر را با پیام خطای مشخص متوقف می‌کند و توکن فرستاده نمی‌شود. این کنترل لایه تکمیلی مرورگر است و به‌جای احراز هویت توکن و محدودیت داده در سرور نیست.
-- `tests/browser/queue-display-runtime.spec.cjs` سه سناریوی کاربردی را آزمایش می‌کند: polling زندهٔ دو snapshot بدون تغییر `document` یا عنصر نامرتبط، عدم ارسال توکن به مبدأ خارجی و عدم ارسال آن به route دیگر همان مبدأ. `tests/asset-layout.cjs` قرارداد ساختاری مسیر/مبدأ را هم بررسی می‌کند. کنترل‌های دکمه، دریافت دوره‌ای و نمایش صف هیچ reload کامل ندارند؛ CSS/JS داخل `public/assets/modules/queue-display/{css,js}` باقی ماند. هیچ Migration، تغییر PSP یا دستکاری داده لازم نیست.
-- **باز:** معیار M13/P1-04 (چندواحدی، برندینگ، آزمایش واقعی تلویزیون) و P2-01 (issue #33، پذیرش بدون رفرش همه صفحات)، همچنین ممیزی M16/P0-05. درصدهای پیشرفت همهٔ M01–M21 همچنان **برآورد غیرقطعی** سند `PROJECT_PROGRESS_SCORECARD.fa.md` است؛ تا شواهد جدید آزمون پذیرش، افزایش نمی‌یابند. نتیجه CI و Merge این اصلاح باید جداگانه با Commit مربوط ثبت شود.
-
-
-## M13 / M16 — محافظ Redirect در درخواست نمایشگر (۱۵ دسامبر ۲۰۲۶)
-- تکمیل محافظ توکن نمایشگر: در `public/assets/modules/queue-display/js/queue-display.js` دریافت `queue-snapshot` افزون بر محدودیت هم‌مبدأ و route، با `redirect: 'error'` انجام می‌شود تا پاسخ HTTP 3xx نتواند درخواست دارای `X-Display-Token` را به مقصد دیگری هدایت کند. پاسخ Redirect خطای اتصال محلی نشان می‌دهد؛ ارسال مجدد خودکار POST وجود ندارد و نمایشگر بدون رفرش کامل می‌ماند.
-- `tests/browser/queue-display-runtime.spec.cjs` اکنون پاسخ Redirect به مبدأ بیرونی، عدم هرگونه درخواست به آن مبدأ و حفظ `document` و DOM نامرتبط را می‌آزماید؛ `tests/asset-layout.cjs` قرارداد `redirect: 'error'` را کنترل می‌کند. این مورد لایهٔ دفاعی مرورگر است نه جایگزین اعتبارسنجی/مجوز سمت سرور. فایل JS در asset اختصاصی ماژول قرار دارد، CSS و Migration تغییری نکرده‌اند.
-- باز: پذیرش کامل M13/P1-04 (چندواحدی، برندینگ، تلویزیون واقعی)، M16/P0-05 (ممیزی امنیت مستقل) و P2-01 / Issue #33 (بررسی همه تعاملات بدون full reload)؛ درصدهای ۲۱ ماژول در Scorecard همچنان برآوردند و بدون معیار پذیرفته‌شده جدید افزایش نمی‌یابند. ثبت نتیجه CI و Merge با SHA مستقل ضروری است.
-
-
-## M06 / P2-01 — پاسخ اتمیکِ مدیریت نوبت با تطبیق سازمان (۱۵ دسامبر ۲۰۲۶)
-- `public/assets/modules/manage-bookings/js/manage-bookings.js` پیش از جایگزینی هر `data-ajax-region`، وجود **دقیقاً یک** ریشه `manager-workspace` در پاسخ HTML و برابر بودن `data-org` آن با سازمان پنل جاری را الزام می‌کند. پاسخ فاقد ریشه/دارای ریشه تکراری یا مربوط به سازمان دیگر بدون تغییر DOM رد می‌شود. در نتیجه به‌روزرسانی محلی حفظ می‌شود و refresh کامل صفحه یا ارسال دوباره خودکار POST رخ نمی‌دهد. کنترل سمت مرورگر جایگزین مجوز/CSRF/جداسازی tenant سمت سرور نیست.
-- تست‌های Playwright در `tests/browser/manage-partial.spec.cjs` دو حالت duplicate root و cross-tenant HTML پس از POST و GET را با حفظ `document`، پنل پذیرش و عنصر نامرتبط می‌آزمایند. `tests/ajax-manager.cjs` محافظ یکتایی و سازمان را کنترل می‌کند. هیچ Migration، تغییر وضعیت مالی یا جابه‌جایی فایل لازم نبود؛ مالک JS در `public/assets/modules/manage-bookings/js` محفوظ است.
-- **باز:** معیار P2-01 (issue #33) تا تست سراسری همه تعاملات و M06 انتقال مالی نوبت/تقویم و P0 امنیت کامل بسته نمی‌شوند. درصدهای سند `PROJECT_PROGRESS_SCORECARD.fa.md` همچنان برآورد مهندسی‌اند، نه سنجش قطعی، و بدون شواهد جدید پذیرش افزایش داده نمی‌شوند. نتیجه CI و Merge باید با SHA مستقل بررسی شود.
-
-
-## M18 — تفکیک درصد تخمینی محصول از پوشش شواهد پذیرش (۱۵ دسامبر ۲۰۲۶)
-- مشکل ثابت ماندن حدود ۴۸٪: امتیازهای Scorecard اولیه **دستی و تخمینی** هستند و پس از PR/CI به‌صورت خودکار تغییر نمی‌کنند؛ اصلاح باگ یا سبزشدن CI لزوماً بسته‌شدن معیار پذیرش نیست. بنابراین این عدد هرگز نباید «درصد قطعی کارهای انجام‌شده» معرفی شود.
-- `docs/PROJECT_ACCEPTANCE_EVIDENCE.fa.md` معیار بالادستی و مانع باز را برای هر M01–M21 ثبت می‌کند. `tests/progress-evidence.cjs` فایل را بررسی می‌کند (شناسه، وضعیت، ۲۱ ماژول، مسیر شاهد، شماره Commit و CI برای وضعیت `verified`) و به‌صورت ماشینی **درصد پوشش شواهد معیارهای فهرست‌شده** را حساب می‌کند. تست در `.github/workflows/php-lint.yml` ثبت شد. تا زمانی که معیارهای واقعی و تأییدشده وجود ندارند، ممکن است پوشش شواهد صفر بماند، حتی اگر پیاده‌سازی زیادی انجام شده باشد؛ این معیار نباید با ۴۸٪ برنامه‌ریزی اشتباه گرفته شود.
-- **قدم بعدی:** شکستن معیارهای بالادستی به زیرمعیارهای مستقل و با وزن شفاف برای هر ۲۱ ماژول، ثبت تست و نتیجه واقعی، و سپس بازمحاسبه درصد تحقق معیارها؛ آزمون PSP، SMS، تلویزیون، TLS، UAT و بار باید در محیط معتبر ثبت شوند. همه ۵ مانع P0، ۱۲ مورد P1 و ۴ مورد P2 تا حصول پذیرش نهایی بازند.
-- الزام همیشگی: در کلیک/فرم/فیلترهای محلی فقط `data-ajax-region` مرتبط بدون reload کامل تغییر کند؛ CSS/JS مخصوص هر ماژول در `public/assets/modules/<module>/{css,js}` باقی بماند. تست عدم تغییر DOM نامرتبط، حفظ مجوز سازمان/CSRF و عدم تکرار ناخواسته عملیات الزامی است. نتیجه CI/ادغام این PR باید بعد از اجرای تست‌ها جداگانه ثبت شود.
-
-
-## M05 / M16 / P2-01 — جداسازی سازمان و منع Redirect در داشبورد (۱۵ دسامبر ۲۰۲۶)
-- `public/assets/modules/dashboard/js/dashboard.js`: هنگام به‌روزرسانی AJAX، همچنان دقیقاً یک ریشه `dashboard-workspace` و پنل‌های یکتا لازم است؛ اگر ریشه فعلی `data-org` دارد، ریشه برگشتی باید دقیقاً همان `data-org` را داشته باشد. هر سه درخواست `fetch` (صف و POST لغو و GET پس از لغو) از `redirect: 'error'` استفاده می‌کنند و مقصد HTTP Redirect را دنبال نمی‌کنند. پاسخ نامعتبر/منتسب به واحد دیگر، DOM زنده و نواحی نامرتبط را تغییر نمی‌دهد؛ POST لغو هرگز خودکار تکرار نمی‌شود. این محافظ سمت کلاینت جایگزین کنترل دسترسی و CSRF سمت سرور نیست.
-- `tests/browser/customer-partial.spec.cjs` دو رگرسیون cross-tenant و منع redirect بیرونی را همراه با حفظ `document` و پنل‌های مشتری بررسی می‌کند. `tests/ajax-customer.cjs` محافظ‌های ساختاری را در CI کنترل می‌کند. CSS/JS در asset اختصاصی ماژول قرار دارند؛ هیچ Migration یا تغییر دیتابیس لازم نیست.
-- موارد باز: P2-01 / Issue #33 تا آزمون همه تعاملات UI بدون full reload، P0-05 ممیزی امنیت سمت سرور و تمام سایر معیارهای پذیرش؛ امتیاز حدود ۴۸٪ تخمینی است و بدون معیار کامل و شواهد عملیاتی قابل تغییر نیست. بعد از هر PR نتیجه تست SHA، وضعیت ادغام، و مسیر خطا ثبت شود.
-
-
-## M15 — مهاجرت سه Entry Point قدیمی به پوشه Controller (۱۵ دسامبر ۲۰۲۶)
-- `src/otp.php`، `src/reports.php` و `src/manage-bookings.php` از ریشه `src/` به ترتیب به `src/controllers/identity-bootstrap.php`، `src/controllers/reports.php` و `src/controllers/manage-bookings.php` منتقل شدند. محتوای توابع و رفتارها حفظ و مسیر نسبی `require`ها اصلاح شد. Bootstrap و `tests/{architecture.php,report-finance.php,manual-receipt-report.php}` نیز به مسیرهای جدید وصل شدند؛ مبدأ قدیمی حذف شد. تعداد فایل‌های PHP مسطح ریشه از ۸ در ابتدای M15 به **۴** کاهش یافت.
-- `docs/M15_FILE_OWNERSHIP.json` همچنان دقیقاً ۲۷۲ فایل PHP و CSS/JS را با مالک مشخص پوشش می‌دهد؛ `tests/module-ownership.cjs` علاوه بر مالکیت همه فایل‌ها، غیبت سه مسیر قدیمی و اتصال Bootstrap به مسیر جدید را کنترل می‌کند. هیچ Migration، تغییر داده، API یا رفتار UI رخ نداد. تمام تعاملات محلی ملزم به AJAX بدون full reload و CSS/JS همچنان ملزم به مسیر ماژولی هستند.
-- تمرکز توسعه فقط **M15** باقی می‌ماند و M01 بعد از پذیرش کامل M15 شروع می‌شود. باز: ۹۰ فایل وضعیت `migration-review`، حذف wrapperهای Legacy، الگوی DI/PSR-12، بهینه‌سازی فایل‌های بزرگ و پذیرش معماری/UX/امنیت. این اصلاح به‌تنهایی تکمیل M15 یا افزایش قطعی درصد ۴۴٪ تخمینی نیست. نتیجه CI و Merge باید با SHA مستقل ثبت شود.
-
-
-## M15 audit invariant — 2026-12-15
-
-The only allowed direct PHP children of `src/` are `autoload.php` and `bootstrap.php`; the shared composition root and route allowlist are `src/core/init.php` and `src/core/routes.php`. Place domain code in its owned controller/service/repository/page/view or namespaced layer; keep `docs/M15_FILE_OWNERSHIP.json` current. Legacy controllers remain `migration-review` until reviewed and integration-tested. For every interactive change, update only validated tenant-scoped `data-ajax-region` and its dependent regions; never force full document reload or silently retry financial POST. Source of truth: `docs/PROJECT_AUDIT_2026-12-15.fa.md`. Do not report the estimated 48% project score as verified acceptance.
-
-
-## M15 core composition root (2026-12-15)
-
-New web/CLI internals must use `src/core/init.php`; `src/core.php` is a temporary backward-compatible shim for existing CLI and tests. Preserve Tehran timezone and require-once order. Always register PHP/asset ownership in `docs/M15_FILE_OWNERSHIP.json`. Every local button/filter/form action remains same-origin AJAX updating only validated affected `data-ajax-region` panels and dependent regions, never a full reload; per-module CSS/JS stays under `public/assets/modules/<module>/{css,js}`. Do not claim M15 complete or inflate percentage for a narrow refactor.
-
-
-## M15 shared partial form guard (2026-12-15)
-
-Any new `admin`/`manage` POST action MUST be mapped to its exact `actionRegions` dependencies and covered by tests. When JS is active, an unknown action inside a managed AJAX region must be prevented and reported locally, with no request or document reload. Preserve native server-side fallback only when JavaScript is unavailable. GET export/receipt forms must resolve the pressed submit button and bypass AJAX **before** `preventDefault`, keeping downloads native. Document identity, unrelated DOM, form values and scroll must remain unchanged on rejected mutations. Follow `docs/UI_ASYNC_CONTRACT.fa.md`. Place module assets in module-specific CSS/JS folders; shared AJAX core stays under `public/assets/shared/js`. M15 remains active and incompletely accepted.
-
-## M15/M07 notification settings ownership and no-reload gate (2026-12-16)
-ManageController and organization-management.php must use Queue\\Service\\SmsTemplatesService / ReminderSettingsService and owned repositories; do not restore the three removed legacy notification settings files. Preserve requireManage, exact SMS placeholder validation, 0..10080 minutes, organization FOR UPDATE, tenant SQL, audit and transaction rollback. Test tests/notification-settings-contracts.php. Local notification settings changes must update only sms-templates data-ajax-region through same-origin AJAX with no full-document reload or retry of uncertain POST; all module assets stay in public/assets/modules/<module>/{css,js}, shared only in public/assets/shared/{css,js}. M15 acceptance and global Issue #33 are not completed by this slice.
-
-## M15/M07 owned booking notification queue (2026-12-16)
-The manager notification list and retry must use Queue\\Repository\\BookingNotificationsRepository, not the removed src/repositories/booking-notifications.php. Guard every query with requireManage and tenant id; only retry failed, non-superseded outbox entries using an atomic scoped UPDATE. Do not retry unknown or already claimed notifications. Run tests/booking-notification-repository-contracts.php and ajax-manager.cjs. Every local action must preserve the page and update only the affected AJAX regions; CSS/JS must remain in module-owned asset folders. Global no-reload/browser acceptance Issue #33 stays open until proved for all actions.
-
-## 2026-12-16 M03/M19/M20 policy migration and UX requirements
-Use namespaced BookingPricePolicyRepository, SchedulingPolicyRepository and SubscriptionPeriod. Never reintroduce legacy wrappers or global helper requires. Pricing uses tenant scope, scheduling requires manager auth/organization lock/audit/rollback, subscription dates map Tehran days to exclusive UTC boundaries with allowlisted SQL columns. All local forms, buttons and filters must update only their AJAX region (preserve unrelated DOM, focus and scroll); full-page reload is a regression. PSP redirect, logout, print and download are true navigation exceptions. Own CSS/JS under public/assets/modules/<module>/{css,js}, shared only in public/assets/shared/{css,js}. Run module ownership, AJAX checks, modular-policies-contracts.php and CI before merge.
-
-## M02 customer accounts and AJAX fragment navigation (2026-12-16)
-Customer identity persistence belongs to PSR-4 CustomerAccountRepository, never legacy src/repositories/accounts.php. All login/signup/account/recovery mutations use parameterized SQL, customer-only password reset, CAS password changes, audited controller auth, rotated session and CSRF. Local actions must not reload the document; preserve native hash anchors and cross-route/PSP/CSV/print/logout navigations. Modular CSS/JS in public/assets/modules/<module>/css and js; shared assets only in public/assets/shared/css and js. Keep contract tests and full CI green before any merge.
-
-## M01/M14 directory and dashboard migration (2026-12-16)
-Use owned PSR-4 DirectoryRepository and SystemDashboardRepository. Never reintroduce src/repositories/directory.php or dashboard.php. Public organization list checks own and parent validity, directory user toggle must invalidate sessions and exclude superadmin, system metrics require superadmin and Tehran-local date. Run directory-dashboard-repository-contracts.php and all previous CI checks before merge. All in-page actions must update only their scoped AJAX regions, never reload whole document; modular CSS/JS belongs under public/assets/modules/<module>/{css,js}.
-
-## Batched PSR-4 migrations and AJAX contract (2026-12-16)
-Owned namespaces: M01 IntegrationPolicyRepository, M03 OrganizationBreaksRepository, M08 CustomerTopUpPresentationService, M14 SmsReportsRepository. Never restore the four global legacy repository helpers. Ensure all consumers (CLI, controllers, services) use explicit PSR-4 classes and run the scoped integration repository test. Local user actions must never fully reload the document: fetch only the affected data-ajax-region and reject stale/foreign tenant fragments. Preserve native navigation for route changes, PSP, logout, print and downloads. CSS/JS under public/assets/modules/<module>/{css,js}, shared only in public/assets/shared/{css,js}. Record ownership and dynamic progress on each PR. CI green on exact HEAD required before main merge.
-
-## Owned M01/M10/M13/M14 repository batch — 2026-12-16
-Do not reintroduce legacy repositories organization.php, payment-reports.php, payment-history.php or queue-displays.php. Use OrganizationDirectoryRepository, PaymentReportsRepository, PaymentHistoryRepository and QueueDisplaysRepository with tenant/role guards. Keep CSV exports streaming all matching rows rather than UI page slices. Run tests/owned-repository-batch-contracts.php and existing MySQL integration suites. All local forms and controls use scoped AJAX regions without full-page reload. Put UI CSS/JS in public/assets/modules/<module>/{css,js} or shared in public/assets/shared/{css,js}; keep the ownership manifest and dynamic progress updated and merge green CI only.
-
-## Batched management repository migration (2026-12-16)
-Do not restore administration.php, integrations.php, provider-specialties.php, managed-bookings.php, tariffs.php in src/repositories. Use owned PSR-4 AdministrationRepository, IntegrationsRepository, ProviderSpecialtiesRepository, ManagedBookingsRepository, TariffsRepository. Ensure superadmin/tenant checks, prepared SQL, safe upsert secrets, Tehran business dates and booking limit. Run management-repository-contracts.php and all previous CI checks before main merge. No in-page button/form/filter should trigger a full document reload: only its scoped AJAX region should update. CSS and JS assets must be in public/assets/modules/<module>/{css,js}, shared in public/assets/shared/{css,js}. Every file must have owner in M15 manifest and dynamic progress updated.
-
-## HTTP redirects and M06 partial navigation (2026-12-16)
-All same-page GET, mutation POST, and post-mutation refresh fetches require `redirect:'error'`, including `public/assets/modules/manage-bookings/js/manage-bookings.js`. Never automatically follow a 3xx or replay an uncertain POST. Preserve document, unrelated DOM, tenant, route and user state on errors. Tests: `tests/ajax-manager.cjs`, `tests/asset-layout.cjs`, `tests/browser/manage-partial.spec.cjs`. Use scoped `data-ajax-region` updates, and keep every module's JS/CSS inside `public/assets/modules/<module>/{js,css}` or genuinely shared under `public/assets/shared/{js,css}`.
-
-## Owned customer queue and service catalog (2026-12-16)
-Do not reintroduce src/repositories/customer-bookings.php or service-types.php. M05 CustomerBookingsRepository owns customer bookings and NULL-safe provider/tenant-scoped queue positions; M04 ServiceTypesRepository owns manager-checked catalog reads. Run tests/customer-queue-repository-contracts.php, ajax-customer.cjs and complete CI. Do not refresh the whole document for local actions: replace only validated data-ajax-region(s), reject HTTP redirects, and never retry uncertain financial/booking POSTs. Assets stay in public/assets/modules/<module>/{css,js} or shared in public/assets/shared/{css,js}. Register file owners and update the dynamic progress scorecard.
+در گزارش هر بسته، موارد زیر را دقیق ذکر کن: PR و commit، وضعیت merge، CI شاخه PR و main، فایل‌های تغییرکرده، تست‌های اجراشده، migrationها، و محدودیت‌ها/کارهای باز. اگر هر تستی اجرا نشده یا سرویس خارجی در دسترس نبوده، صریحاً اعلام کن.

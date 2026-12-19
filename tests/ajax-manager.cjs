@@ -53,12 +53,13 @@ for(const [file,region] of Object.entries(panels)){
  assert.ok(read(file).includes('data-ajax-region="'+region+'"'),file+' must have a stable AJAX region');
 }
 const managerController=read('src/Application/Controller/ManageBookingsController.php');
+const managerReadController=read('src/Application/Controller/ManageBookingsReadController.php');
 const managerPostController=read('src/Application/Controller/ManageBookingsPostController.php');
 assert.match(managerController,/ManageBookingsPostController/,'manager route delegates POST actions to its owned handler');
 assert.match(managerPostController,/BookingMutationService\(/,'manager booking mutations stay inside the dedicated module controller');
-assert.match(managerController,/BookingNotificationsRepository/,'SMS retry and read use owned repository without changing partial navigation');
+assert.match(managerReadController,/BookingNotificationsRepository/,'SMS retry and read use owned repository without changing partial navigation');
 assert.match(js,/['\"]notifications['\"]/,'notifications remain an independently refreshed region');
-assert.match(managerController,/\$request->method==='POST'/,'manager requires validated request method');
+assert.match(managerController,/\$request->method === 'POST'/,'manager requires validated request method');
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'obsolete manager wrapper must not reappear');
 const view=read('src/views/manage-bookings.php');
 assert.match(view,/id="manager-workspace"/);

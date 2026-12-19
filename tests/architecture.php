@@ -70,7 +70,7 @@ if(!str_contains($socialRepo,'WHERE organization_id=?')
  throw new RuntimeException('M01 social links must use a tenant-scoped repository and server-side HTTPS validation');
 }
 $notificationRepositorySource=file_get_contents($root.'/src/Application/Repository/BookingNotificationsRepository.php');
-$notificationControllerSource=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$notificationControllerSource=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadController.php');
 if(!str_contains($notificationRepositorySource,'s.organization_id=?')
  || !str_contains($notificationRepositorySource,"n.status='failed'")
  || !str_contains($notificationRepositorySource,'superseded_at IS NULL')
@@ -154,10 +154,17 @@ if(substr_count($adminSubscription,'data-calendar data-allow-past data-clearable
    !str_contains($adminSubscription,'name="sub_to"')) {
     throw new RuntimeException('Admin subscription date range requires two past-enabled Persian calendar controls');
 }
-$managerBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+$managerBooking=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadController.php');
 if(str_contains($managerBooking,"??date(") ||
    !str_contains($managerBooking,"new \\DateTimeZone('Asia/Tehran')")) {
     throw new RuntimeException('Manager booking dates must follow Tehran');
+}
+$managerBookingEntry=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
+if(preg_match('/\\b(?:query|db)\\s*\\(/',$managerBookingEntry)
+ || !str_contains($managerBookingEntry,'requireManage($org)')
+ || !str_contains($managerBookingEntry,'ManageBookingsPostController())->handle($org)')
+ || !str_contains($managerBookingEntry,'ManageBookingsReadController())->render($org)')) {
+ throw new RuntimeException('M06 entry controller must authorize then delegate POST and read rendering');
 }
 // Resource selection is independent of the specialist and must be enforced at
 // both booking and payment confirmation, not only in the public form.

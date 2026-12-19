@@ -123,8 +123,11 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy 
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
 assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+const managerReadController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
 assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
-assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
+assert.ok(managerController.includes('ManageBookingsReadController())->render($org)'),'Manager controller must delegate GET rendering to its read handler');
+assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
+assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 read handler must use its owned repository');
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
 assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');
 assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');
@@ -132,7 +135,7 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
 assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
-assert.match(managerController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 controller');
+assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 read controller');
 
 // M01 superadmin and scoped organization management are direct PSR-4 controllers.
 for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
@@ -228,7 +231,7 @@ assert.match(calendarRepo,/organization_id=\?/);
 assert.match(referralRepo,/requireManage\(\$org\)/);
 assert.match(referralRepo,/FOR UPDATE/);
 assert.match(referralSvc,/requireManage\(\$org\)/);
-for(const file of ['src/Application/Controller/ManageController.php','src/Application/Controller/ManageBookingsController.php']){
+for(const file of ['src/Application/Controller/ManageController.php','src/Application/Controller/ManageBookingsReadController.php']){
  const source=fs.readFileSync(path.join(root,file),'utf8');
  assert.match(source,/ReferralPoliciesRepository::fromCurrentConnection/);
  assert.doesNotMatch(source,/repositories\/referral-policies\.php/);
@@ -433,7 +436,7 @@ for(const removedFile of ['src/repositories/booking-notifications.php']){
 const notifyPath='src/Application/Repository/BookingNotificationsRepository.php';
 assert.equal(byPath.get(notifyPath)?.owner,'M07','Booking notification repository must belong to M07');
 assert.equal(byPath.get(notifyPath)?.layer,'psr4-repository','Booking notification must be a namespaced repository');
-const notifyController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+const notifyController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
 assert.match(notifyController,/BookingNotificationsRepository/,'Manager notification actions must use the owned repository');
 
 
@@ -547,7 +550,7 @@ for(const [file,token] of [
  ['src/Application/Controller/ManageController.php','ProviderSpecialtiesRepository'],
  ['src/Application/Controller/ManageController.php','TariffsRepository'],
  ['src/Application/Controller/ManageController.php','IntegrationsRepository'],
- ['src/Application/Controller/ManageBookingsController.php','ManagedBookingsRepository'],
+ ['src/Application/Controller/ManageBookingsReadController.php','ManagedBookingsRepository'],
  ['src/Application/Service/OrganizationManagementService.php','TariffsRepository'],
  ['src/Application/Service/IntegrationSettingsService.php','IntegrationsRepository'],
  ['src/Application/Service/SiteAdministrationService.php','AdministrationRepository'],

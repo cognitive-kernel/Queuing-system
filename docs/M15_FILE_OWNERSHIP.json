@@ -310,6 +310,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Controller/ManageBookingsReadController.php",
+      "owner": "M06",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Controller/ManageController.php",
       "owner": "M01",
       "layer": "psr4-controller",

@@ -29,7 +29,7 @@ assert.doesNotMatch(shared,/location\.reload\s*\(/);
 const page=read('src/Application/Controller/AdminController.php');
 const handler=read('src/Application/Controller/AdminPostController.php');
 assert.match(page,/\$request->method==='POST'/,'Admin dispatch uses Request method');
-assert.ok(page.includes('new AdminPostController())->handle()'),'POST is delegated to the dedicated handler');
+assert.ok(page.includes('new AdminPostController($this->database))->handle()'),'POST is delegated to the dedicated handler');
 assert.doesNotMatch(page,/checkCsrf\(|rateLimit\('admin'/,'POST guards must live in the dedicated handler');
 assert.doesNotMatch(page,/\/pages\/admin\.php/,'No legacy superadmin adapter');
 const csrf=handler.indexOf('checkCsrf();');

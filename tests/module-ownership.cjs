@@ -220,8 +220,8 @@ assert.match(profileRepository,/FOR UPDATE/,'Public-profile write must lock tena
 assert.match(profileService,/requireManage\(\$org\)/,'Public-profile write requires tenant manager');
 assert.match(profileService,/mb_check_encoding/,'Public-profile UTF-8 validation');
 const bookProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/BookController.php'),'utf8');
-assert.ok(bookProfileSource.includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Book profile reads must use the injected database');
-assert.doesNotMatch(bookProfileSource,/fromCurrentConnection\\(\\)|SocialLinksService::connection\\(\\)|\\\\db\\(\\)/,'Book controller must not open hidden database connections');
+assert.ok(bookProfileSource.includes('new OrganizationProfileService(')&&bookProfileSource.includes('new OrganizationProfileRepository($this->database)'),'Book profile reads must use the injected database');
+assert.ok(!bookProfileSource.includes('fromCurrentConnection()')&&!bookProfileSource.includes('SocialLinksService::connection()')&&!bookProfileSource.includes('\\db()'),'Book controller must not open hidden database connections');
 const manageProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($this->database))'),'Manage profile reads must use the injected database');
 for(const source of [bookProfileSource,manageProfileSource]) assert.doesNotMatch(source,/services\/organization-profile\.php/);

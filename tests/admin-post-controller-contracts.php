@@ -12,7 +12,7 @@ if(str_contains($controller,'checkCsrf()') || str_contains($controller,"rateLimi
 }
 $csrf=strpos($handler,'checkCsrf();');
 $rate=strpos($handler,"rateLimit('admin',60,3600)");
-$dispatch=strpos($handler,"if($action==='org')");
+$dispatch=strpos($handler,'if($action===\\'org\\')');
 if($csrf===false || $rate===false || $dispatch===false || !($csrf<$rate && $rate<$dispatch)) {
     throw new RuntimeException('Admin POST must apply CSRF and rate limit before action dispatch');
 }

@@ -99,7 +99,10 @@ foreach(glob($root.'/public/assets/modules/*/css/*.css') as $path){
  }
  foreach(explode('}', $css) as $rule){
   if(trim($rule)==='')continue;
-  $selector=explode('{',$rule,2)[0];
+  $selector=trim(explode('{',$rule,2)[0]);
+  // Named @page rules are required for receipt paper profiles; allow only
+  // the four explicit M11 page names and keep all ordinary selectors scoped.
+  if($name==='receipt' && preg_match('/^@page\s+receipt-(?:58|80|a4|a5)$/',$selector))continue;
   foreach(explode(',',$selector) as $part){
    if(!str_starts_with(trim($part),'.page-'.$name.' '))throw new RuntimeException("Unscoped page style: ".$name);
   }

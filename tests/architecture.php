@@ -503,6 +503,9 @@ $m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminPo
 $m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 $m01ManageEntry=file_get_contents($root.'/src/Application/Controller/ManageController.php');
 if(!str_contains($m01ManageEntry,'private readonly Database $database')
+ || str_contains($m01ManageEntry,'fromCurrentConnection()')
+ || str_contains($m01ManageEntry,'SocialLinksService::connection()')
+ || str_contains($m01ManageEntry,'\\db()')
  || !str_contains($m01ManageEntry,'ManagePostController($this->database)')
  || !str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')

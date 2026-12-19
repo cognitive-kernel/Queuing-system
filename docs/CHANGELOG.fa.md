@@ -987,3 +987,9 @@
 - کنترلر ورودی M06 پس از authorization، عملیات POST را به handler موجود و خواندن/رندر GET را به `ManageBookingsReadController` واگذار می‌کند.
 - تمام queryها و متغیرهای view، tenant scope، تاریخ تهران و سرویس‌های مالی حفظ شدند؛ تست مستقل و تست‌های architecture/module/route/AJAX به‌روزرسانی شدند.
 - CI چهارگانه PR روی push و pull_request و CI پس از merge روی main سبز شدند. بدون migration، schema یا تغییر CSS/JS.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — PR #160: جداسازی queryهای read-side مدیریت نوبت
+
+- query فهرست پذیرش و حساب‌های دریافت به Repositoryهای مالک منتقل شدند؛ کنترلر خواندن مدیریت نوبت دیگر SQL مستقیم ندارد.
+- تست‌های repository، architecture و module ownership تقویت شدند. CI چهارگانه PR و main موفق؛ بدون migration یا تغییر CSS/JS.

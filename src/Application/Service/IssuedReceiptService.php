@@ -13,7 +13,10 @@ use Throwable;
  */
 final class IssuedReceiptService
 {
-    public function __construct(private readonly Database $db) {}
+    public function __construct(
+        private readonly Database $db,
+        private readonly ?\Closure $audit = null
+    ) {}
 
     public function issue(int $org, int $booking, string $type, int $actor): string
     {
@@ -94,6 +97,12 @@ final class IssuedReceiptService
                 'INSERT INTO issued_receipts(receipt_number,booking_id,receipt_type,snapshot_json,issued_by) VALUES(?,?,?,?,?)',
                 [$number,$booking,$type,$json,$actor]
             );
+            // Receipt issuance and its audit event are one atomic financial operation.
+            if ($this->audit !== null) {
+                ($this->audit)('receipt.issue',$org,['booking'=>$booking,'number'=>$number,'type'=>$type]);
+            } else {
+                \audit('receipt.issue',$org,['booking'=>$booking,'number'=>$number,'type'=>$type]);
+            }
             if ($ownTransaction) $pdo->commit();
             return $number;
         } catch(Throwable $e) {

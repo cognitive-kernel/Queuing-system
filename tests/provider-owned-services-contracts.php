@@ -33,6 +33,8 @@ final class ProviderPolicyStatement extends PDOStatement {
         if(str_starts_with($this->sql,'SELECT id FROM organizations'))return $this->pdo->orgExists?7:false;
         if(str_starts_with($this->sql,'SELECT id FROM service_providers'))return $this->pdo->providerExists?11:false;
         if(str_starts_with($this->sql,'SELECT id FROM service_types'))return $this->pdo->serviceExists?13:false;
+        if(str_starts_with($this->sql,'SELECT 1 FROM bookings b'))return $this->pdo->futureBookings?1:false;
+        if(str_starts_with($this->sql,'SELECT 1 FROM booking_payment_intents i'))return $this->pdo->futureHolds?1:false;
         return false;
     }
     public function fetch(int $mode=PDO::FETCH_DEFAULT,int $cursorOrientation=PDO::FETCH_ORI_NEXT,int $cursorOffset=0): mixed {
@@ -41,6 +43,7 @@ final class ProviderPolicyStatement extends PDOStatement {
 }
 final class ProviderPolicyPDO extends PDO {
     public bool $orgExists=true,$providerExists=true,$serviceExists=true,$caseExists=true,$failWrite=false;
+    public bool $futureBookings=false,$futureHolds=false;
     public array $calls=[],$events=[];
     private bool $active=false;
     public function __construct() {}
@@ -118,7 +121,33 @@ checkProviderOwned($GLOBALS['providerAudit'][1]===['provider_service.save',7,
     ['provider_id'=>11,'service_id'=>13,'fee_override_irr'=>250000,'active'=>1]],'rate audit');
 $pdo->calls=[];$pdo->events=[];
 $assignment->save(7,['provider_id'=>'11','service_id'=>'13','fee_override_irr'=>'','active'=>'0']);
-checkProviderOwned($pdo->calls[3]->params===[11,13,null,0],'nullable override and disable allowed');
+checkProviderOwned(count($pdo->calls)===6,'disabling checks both future bookings and unsettled holds');
+checkProviderOwned(str_contains($pdo->calls[3]->sql,'booking_provider_assignments') &&
+    str_contains($pdo->calls[3]->sql,'b.provider_id') &&
+    $pdo->calls[3]->params[0]===13 && $pdo->calls[3]->params[1]===7 &&
+    $pdo->calls[3]->params[3]===11,'latest assignment and initial provider are protected');
+checkProviderOwned(str_contains($pdo->calls[4]->sql,'capacity_reserved=1') &&
+    $pdo->calls[4]->params[0]===13 && $pdo->calls[4]->params[1]===7 &&
+    $pdo->calls[4]->params[2]===11,'unverified payment holds protect provider-service');
+checkProviderOwned($pdo->calls[5]->params===[11,13,null,0],'nullable override and disable allowed');
+$pdo->futureBookings=true;$pdo->calls=[];$pdo->events=[];
+$previousAudits=count($GLOBALS['providerAudit']);
+try{$assignment->save(7,['provider_id'=>'11','service_id'=>'13','fee_override_irr'=>'','active'=>'0']);
+    throw new RuntimeException('Booked service incorrectly disabled');}
+catch(RuntimeException $e){checkProviderOwned($e->getCode()===409,'confirmed future provider bookings block disable');}
+checkProviderOwned($pdo->events===['begin','rollback'] &&
+    count(array_filter($pdo->calls,fn($c)=>str_starts_with($c->sql,'INSERT INTO provider_services')))===0,
+    'future-booking denial rolls back without write');
+$pdo->futureBookings=false;$pdo->futureHolds=true;$pdo->calls=[];$pdo->events=[];
+try{$assignment->save(7,['provider_id'=>'11','service_id'=>'13','fee_override_irr'=>'','active'=>'0']);
+    throw new RuntimeException('Held service incorrectly disabled');}
+catch(RuntimeException $e){checkProviderOwned($e->getCode()===409,'unresolved provider payment holds block disable');}
+checkProviderOwned($pdo->events===['begin','rollback'] &&
+    count(array_filter($pdo->calls,fn($c)=>str_starts_with($c->sql,'INSERT INTO provider_services')))===0,
+    'held-payment denial rolls back without write');
+checkProviderOwned(count($GLOBALS['providerAudit'])===$previousAudits,
+    'refused deactivation creates no financial or audit mutation');
+$pdo->futureHolds=false;
 $pdo->caseExists=false;$pdo->calls=[];$pdo->events=[];
 try{$contact->record(7,$note);throw new RuntimeException('Foreign absence case accepted');}
 catch(RuntimeException $e){checkProviderOwned($e->getCode()===404,'absent or foreign case blocked');}

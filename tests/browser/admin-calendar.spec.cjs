@@ -19,8 +19,8 @@ test('admin subscription period renders two blank Persian pickers, accepts past 
    <button type="submit">اعمال فیلتر</button>
   </form>
  </body></html>`);
- await page.addScriptTag({path:'public/assets/shared/js/jalali.js'});
- await page.addScriptTag({path:'public/assets/shared/js/datepicker.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/jalali.js'});
+ await page.addScriptTag({url:server+'/assets/shared/js/datepicker.js'});
  const from=page.locator('.calendar-field').first();
  const to=page.locator('.calendar-field').nth(1);
  await expect(from.locator('[data-calendar]')).toContainText('انتخاب شروع');

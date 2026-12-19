@@ -136,6 +136,8 @@ assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager co
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
 assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
 assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 read controller');
+assert.match(managerReadController,/ReceptionBookingListRepository/,'M06 reception rows must use the owned read repository');
+assert.match(managerReadController,/allForOrganization\(\$org\)/,'M06 reception accounts must use the owned account repository');
 
 // M01 superadmin and scoped organization management are direct PSR-4 controllers.
 for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){

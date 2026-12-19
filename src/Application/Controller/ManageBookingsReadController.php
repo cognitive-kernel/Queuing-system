@@ -24,10 +24,9 @@ final class ManageBookingsReadController
          $notifications=(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
          if(!\validDate($receptionDate))\abort(422,'تاریخ پذیرش نامعتبر');
-         $receptionRows=\query("SELECT b.id,b.reference_code,b.fee_irr,u.first_name,u.last_name,s.start_time,s.end_time,r.attendance,r.service_fee_irr,q.public_number,q.status queue_status FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN users u ON u.id=b.customer_id LEFT JOIN booking_receptions r ON r.booking_id=b.id LEFT JOIN queue_tickets q ON q.booking_id=b.id WHERE s.organization_id=? AND s.slot_date=? AND b.status='confirmed' ORDER BY s.start_time,b.id",[$org,$receptionDate])->fetchAll();
-         $allReceptionAccounts=\query('SELECT id,method,label,destination_identifier,active FROM reception_payment_accounts WHERE organization_id=? ORDER BY label',[$org])->fetchAll();
+         $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository(new \Queue\Infrastructure\Database(\db())))->forDate($org,$receptionDate);
          $accountRepository=new \Queue\Repository\ReceptionAccountRepository(new \Queue\Infrastructure\Database(\db()));
-         $accountContext=$accountRepository->context($org);
+         $allReceptionAccounts=$accountRepository->allForOrganization($org);
          $receptionAccounts=$accountRepository->activeAccounts($org);
          $approvalService=new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(\db()));
          $discountPolicy=$approvalService->policy($org);

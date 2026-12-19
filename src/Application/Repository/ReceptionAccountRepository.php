@@ -27,6 +27,14 @@ final class ReceptionAccountRepository
         return [$org,$context['parent']];
     }
 
+    public function allForOrganization(int $org): array
+    {
+        return $this->db->query(
+            'SELECT id,method,label,destination_identifier,active FROM reception_payment_accounts WHERE organization_id=? ORDER BY label',
+            [$org]
+        )->fetchAll();
+    }
+
     public function activeAccounts(int $org): array
     {
         $owners=$this->allowedOwners($org,$this->context($org));

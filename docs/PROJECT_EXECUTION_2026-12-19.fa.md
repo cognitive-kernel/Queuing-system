@@ -165,3 +165,25 @@
 - قراردادهای `manage-bookings-post-controller-contracts.php`، `manage-bookings-read-controller-contracts.php`، `route-controller-contracts.php`، `architecture.php` و `module-ownership.cjs` این مرز را enforce می‌کنند. یک انتظار قدیمی در تست معماری شناسایی و اصلاح شد؛ پس از اصلاح، تمام jobهای CI موفق شدند.
 - PR #167: push CI `50477328251` و PR CI `50477331985`؛ پس از merge روی main، CI `50477470322` هر چهار job را با موفقیت گذراند. Merge SHA: `aa61071d738a8334af0ee822ed155412f3db43f5`.
 - M15-T01 از ۷٪ به ۸٪ افزایش یافت؛ درصد پویا از registry محاسبه می‌شود. بدون migration/schema یا تغییر CSS/JS؛ authorization، CSRF، rate-limit، tenant scope، تراکنش‌ها، پیام‌های flash/redirect و رفتار AJAX حفظ شدند. پذیرش نهایی M15 و Issue #33 همچنان باز است.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database به عملیات POST مدیریت سازمان (PR #169)
+
+- `ControllerFactory` یک نمونه `Database` به `ManageController` می‌دهد؛ کنترلر همان نمونه را به `ManagePostController` تزریق می‌کند.
+- actionهای ارجاع، پرونده غیبت، تخصص، منابع قابل رزرو، تعرفه ارائه‌دهنده، خدمات، زمان استراحت، ارائه‌دهنده، نمایشگر و مدیریت سازمان از همان Database استفاده می‌کنند. `OrganizationManagementService` و `IntegrationSettingsService` نیز به repositoryهای دارای اتصال تزریق‌شده متصل شدند؛ factoryهای پنهان از مسیر POST و سرویس مدیریت سازمان حذف شدند.
+- قراردادهای POST، architecture، module ownership، AJAX و آزمون PDO ایزوله به‌روزرسانی شدند. در ابتدا تست‌های مالکیت و یک تست سرویس قدیمی به سازنده بدون آرگومان وابسته بودند؛ انتظارها به DI جدید اصلاح و CI دوباره اجرا شد.
+- PR #169: push `50479838143`، PR `50479842445`، post-merge main `50479995785`؛ هر چهار job موفق. Merge SHA: `bfcae069b4495fcbbfdc8beb21efab839fd25b44`.
+- بدون migration/schema یا CSS/JS؛ authorization، rate-limit، CSRF، tenant scope، تراکنش‌ها، actionها، flash و redirect حفظ شدند.
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database به read model مدیریت سازمان (PR #171)
+
+- تمام queryهای GET در `ManageController` از همان Database تزریق‌شده استفاده می‌کنند؛ `fromCurrentConnection()`، `db()` و `SocialLinksService::connection()` از کنترلر حذف شدند.
+- repositoryهای تکراری برای تخصص‌ها، نمایشگرهای صف، زمان‌های استراحت و اطلاعات سازمان در همان request reuse شدند؛ نام متغیرهای view، scope سازمان و خروجی view حفظ شد.
+- قراردادهای `module-ownership.cjs`، `ajax-manage.cjs` و `architecture.php` به‌روز شدند. push CI `50480365966`، PR CI `50480403294` و post-merge main CI `50480579013` هر چهار job را گذراندند. Merge SHA: `ab08a1a9ac16129b78d2aa4fd348800583091f9e`.
+- M15-T01 از ۸٪ به ۱۰٪ رسید؛ بدون migration/schema و بدون تغییر CSS/JS. رفتار AJAX موجود حفظ شده و پذیرش واقعی همه تعاملات Issue #33 همچنان باز است.
+
+## ۱۹ دسامبر ۲۰۲۶ — پاک‌سازی PR تکراری #170
+
+- PR #170 همان تغییر read-side M01 را تکرار می‌کرد که در PR #171 ادغام شده بود؛ تغییر کد آن جداگانه لازم نبود.
+- دو assertion تکمیلی آن (عدم ساخت Database ثانویه و استفاده از SchedulingPolicyRepository و ReminderSettingsService تزریق‌شده) به `tests/architecture.php` در شاخه مستندات منتقل شد.
+- PR #170 بدون merge بسته شد تا فقط یک مسیر تغییر معتبر در main باقی بماند.

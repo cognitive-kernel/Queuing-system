@@ -1026,3 +1026,11 @@
 - حذف ساخت اتصال پنهان `new Database(db())` و فراخوانی `fromCurrentConnection()` از POST handler؛ actionها و مرزهای امنیتی قبلی حفظ شدند.
 - تست‌های PHP، route، architecture، module ownership، MySQL و Browser E2E سبز؛ push CI `50477328251`، PR CI `50477331985` و post-merge main CI `50477470322`.
 - M15-T01: ۷٪ ← ۸٪؛ بدون Migration/schema یا تغییر assetهای CSS/JS.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database مشترک به GET و POST مدیریت سازمان (PR #169 و #171)
+
+- `ManageController` و `ManagePostController` همان نمونه Database ساخته‌شده در `ControllerFactory` را دریافت می‌کنند؛ read model و تمام actionهای POST دیگر اتصال پنهان نمی‌سازند.
+- `OrganizationManagementService` و `IntegrationSettingsService` نیز repositoryهای تزریق‌شده را استفاده می‌کنند؛ queryهای GET از repositoryهای مالک و reuse در سطح request بهره می‌برند.
+- تست‌های architecture، module ownership، AJAX، POST contract و PDO ایزوله به‌روزرسانی شدند. push/PR/post-merge CI برای PR #169 و #171 هر چهار job را موفق گذراندند.
+- M15-T01: ۸٪ ← ۱۰٪؛ بدون Migration/schema یا تغییر CSS/JS.

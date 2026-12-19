@@ -504,6 +504,9 @@ $m01ManageController=file_get_contents($root.'/src/Application/Controller/Manage
 $m01ManageEntry=file_get_contents($root.'/src/Application/Controller/ManageController.php');
 if(!str_contains($m01ManageEntry,'private readonly Database $database')
  || str_contains($m01ManageEntry,'fromCurrentConnection()')
+ || str_contains($m01ManageEntry,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($m01ManageEntry,'new \\Queue\\Repository\\SchedulingPolicyRepository($this->database)')
+ || !str_contains($m01ManageEntry,'new \\Queue\\Service\\ReminderSettingsService(new \\Queue\\Repository\\ReminderSettingsRepository($this->database))')
  || str_contains($m01ManageEntry,'SocialLinksService::connection()')
  || str_contains($m01ManageEntry,'\\db()')
  || !str_contains($m01ManageEntry,'ManagePostController($this->database)')

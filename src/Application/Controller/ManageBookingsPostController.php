@@ -3,12 +3,18 @@ declare(strict_types=1);
 
 namespace Queue\Controller;
 
+use Queue\Infrastructure\Database;
+
 /**
  * Own manager-booking mutations separately from the read/render controller.
  * Existing action services retain authorization, tenant, CSRF and transaction rules.
  */
 final class ManageBookingsPostController
 {
+    public function __construct(private readonly Database $database)
+    {
+    }
+
     public function handle(int $org): void
     {
                   \rateLimit('manager-booking',60,600);
@@ -33,7 +39,7 @@ final class ManageBookingsPostController
                     $expectedIds[$bookingId]=(int)$raw;
                    }
                    $consent=($_POST['customer_consent']??'')==='1';
-                   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(\db())))->assignMany($org,$bookings,$provider,true,$consent,$expectedIds);
+                   (new \Queue\Service\ProviderAssignmentService($this->database))->assignMany($org,$bookings,$provider,true,$consent,$expectedIds);
                    \flash('ok','ارجاع گروهی ثبت شد.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='assign_provider') {
@@ -43,14 +49,14 @@ final class ManageBookingsPostController
                    $expected=filter_var($_POST['expected_provider']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
                    if($expected===false || $expected===null)\abort(422,'نسخه تخصیص نامعتبر است.');
                    $consent=($_POST['customer_consent']??'')==='1';
-                   (new \Queue\Service\ProviderAssignmentService(new \Queue\Infrastructure\Database(\db())))->assign($org,$id,$provider,$consent,(int)$expected);
+                   (new \Queue\Service\ProviderAssignmentService($this->database))->assign($org,$id,$provider,$consent,(int)$expected);
                    \flash('ok','ارائه‌دهنده تخصیص یافت.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='issue_receipt') {
                    \requireFinance($org);
                    \checkCsrf();
                    $type=(string)($_POST['receipt_type']??'booking');
-                   $receiptService=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(\db()));
+                   $receiptService=new \Queue\Service\IssuedReceiptService($this->database);
                    $number=$receiptService->issue($org,$id,$type,(int)\requireManage($org)['id']);
                    \flash('ok','رسید صادر شد: '.$number);
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
@@ -58,7 +64,7 @@ final class ManageBookingsPostController
                   if ($action==='operator_role') {
                    \checkCsrf();
                    
-                   \Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection()->change($org,$_POST);
+                   new \Queue\Service\ReceptionOperatorRoleService($this->database)->change($org,$_POST);
                    \flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
@@ -71,7 +77,7 @@ final class ManageBookingsPostController
                     $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    }
                    if(!$lineId || ($decision==='manual_link' && !$receiptId)) \abort(422,'شناسه مغایرت یا دریافت معتبر نیست.');
-                   (new \Queue\Service\BankStatementDisputeService(new \Queue\Infrastructure\Database(\db())))
+                   (new \Queue\Service\BankStatementDisputeService($this->database))
                        ->decide($org,(int)$lineId,$decision,$receiptId===null?null:(int)$receiptId,
                            (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
                    \flash('ok','تصمیم بررسی مغایرت با حفظ سابقه ثبت شد.');
@@ -88,7 +94,7 @@ final class ManageBookingsPostController
                    }
                    $raw=file_get_contents((string)$upload['tmp_name'],false,null,0,2097153);
                    if($raw===false || strlen($raw)>2097152) \abort(422,'خطا در خواندن فایل صورت‌حساب.');
-                   $result=(new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database(\db())))
+                   $result=(new \Queue\Service\BankStatementImportService($this->database))
                        ->ingest($org,(int)$account,$raw,(string)($_POST['source_label']??''));
                    \flash('ok','صورت‌حساب ثبت شد: '.(int)$result['inserted'].' ردیف؛ تطبیق قطعی شناسه/مبلغ: '.(int)$result['matched'].'؛ بررسی‌نشده: '.(int)$result['unmatched'].'؛ مبهم: '.(int)$result['ambiguous']);
                    \redirect(\route('manage-bookings',['org'=>$org]));
@@ -97,7 +103,7 @@ final class ManageBookingsPostController
                    \checkCsrf();
                    $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    if(!$receiptId) \abort(422,'شناسه دریافت نامعتبر است.');
-                   (new \Queue\Service\ManualReceiptReviewService(new \Queue\Infrastructure\Database(\db())))
+                   (new \Queue\Service\ManualReceiptReviewService($this->database))
                        ->decide($org,(int)$receiptId,(string)($_POST['decision']??''),$_POST);
                    \flash('ok','تصمیم بررسی مستقل دریافت ثبت شد.');
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
@@ -106,7 +112,7 @@ final class ManageBookingsPostController
                    \checkCsrf();
                    $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    if(!$receiptId) \abort(422,'شناسه دریافت نامعتبر است.');
-                   (new \Queue\Service\ManualReceiptCorrectionService(new \Queue\Infrastructure\Database(\db())))
+                   (new \Queue\Service\ManualReceiptCorrectionService($this->database))
                        ->correct($org,(int)$receiptId,$_POST);
                    \flash('ok','اصلاح دریافت بدون حذف سابقه ثبت شد.');
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
@@ -115,35 +121,35 @@ final class ManageBookingsPostController
                    \checkCsrf();
                    $requestId=filter_var($_POST['request_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    if(!$requestId) \abort(422,'شناسه درخواست نامعتبر است.');
-                   (new \Queue\Service\DiscountApprovalService(new \Queue\Infrastructure\Database(\db())))
+                   (new \Queue\Service\DiscountApprovalService($this->database))
                        ->decide($org,(int)$requestId,(string)($_POST['decision']??''),(string)($_POST['reason']??''));
                    \flash('ok','درخواست تخفیف تعیین تکلیف شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='discount_policy') {
-                   \checkCsrf();(new \Queue\Service\ReceptionDiscountPolicyService(new \Queue\Infrastructure\Database(\db())))->save($org,$_POST);
+                   \checkCsrf();(new \Queue\Service\ReceptionDiscountPolicyService($this->database))->save($org,$_POST);
                    \flash('ok','سقف تخفیف ذخیره شد.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if (str_starts_with($action,'account_')) {
                    \checkCsrf();
-                   \Queue\Service\ReceptionAccountManagementService::fromCurrentConnection()->execute($org,$action,$_POST);
+                   new \Queue\Service\ReceptionAccountManagementService($this->database)->execute($org,$action,$_POST);
                    \flash('ok','تنظیمات مقصد دریافت ذخیره شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if (str_starts_with($action,'reception_')) {
                    \checkCsrf();
-                   $service=new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database(\db()));
+                   $service=new \Queue\Service\ReceptionService($this->database);
                    $service->execute($org,$id,substr($action,10),$_POST);
                    \flash('ok','عملیات پذیرش ثبت شد.');
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
                   }
                   if ($action==='retry_sms') {
-                   if (!(new \Queue\Repository\BookingNotificationsRepository(new \Queue\Infrastructure\Database(\db())))->retryFailed($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');
+                   if (!(new \Queue\Repository\BookingNotificationsRepository($this->database))->retryFailed($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');
                    \audit('booking.sms.retry',$org,['notification'=>$id]);
                    \flash('ok','پیام در صف ارسال قرار گرفت.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
-                  $database = new \Queue\Infrastructure\Database(\db());
+                  $database = $this->database;
                   $service = new \Queue\Service\BookingMutationService(
                       $database, new \Queue\Repository\BookingRepository($database),
                       \availableSlots(...), \audit(...)

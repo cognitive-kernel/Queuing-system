@@ -45,6 +45,15 @@ final class ManualReceiptCorrectionService
                 [$receiptId,$org]
             )->fetch();
             if(!$receipt) \abort(404,'دریافت متعلق به این واحد یافت نشد.');
+            // Freeze evidence once reviewed or matched to a statement.
+            // Every financial writer locks organization before receipt.
+            foreach(['reception_receipt_reviews','reception_statement_lines',
+                     'reception_statement_dispute_decisions'] as $table){
+                if($this->db->query(
+                    'SELECT id FROM '.$table.' WHERE receipt_id=? LIMIT 1',[$receiptId]
+                )->fetchColumn()!==false)
+                    \abort(409,'دریافت دارای بررسی یا تطبیق مالی است؛ اصلاح مستقیم مجاز نیست.');
+            }
             if($this->db->query(
                 'SELECT id FROM reception_receipt_corrections WHERE request_token=?',
                 [$token]

@@ -52,6 +52,12 @@ final class ManualReceiptReviewService
                 [$receiptId]
             )->fetchColumn()!==false) \abort(409,'این دریافت قبلاً بررسی شده است.');
             if($decision==='accepted'){
+                // Never attest the original value after a partial correction.
+                if($this->db->query(
+                    'SELECT id FROM reception_receipt_corrections WHERE receipt_id=? LIMIT 1',
+                    [$receiptId]
+                )->fetchColumn()!==false)
+                    \abort(409,'دریافت اصلاح‌شده قابل تأیید نیست؛ رد یا بررسی مستقل لازم است.');
                 if((int)$manager['id']===(int)$receipt['actor_id'])
                     \abort(403,'ثبت‌کننده نمی‌تواند دریافت خودش را تأیید کند.');
                 if($receipt['booking_status']!=='confirmed'

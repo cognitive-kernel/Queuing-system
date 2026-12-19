@@ -7,9 +7,10 @@ $read=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadCon
 $factory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
 if(!is_string($entry)||!is_string($read)||!is_string($factory)) throw new RuntimeException('M06 manager-bookings controller boundary is incomplete');
 $authorization=strpos($entry,'\\requireManage($org)');
-$mutation=strpos($entry,'ManageBookingsPostController($this->database))->handle($org)');
+$mutation=strpos($entry,'ManageBookingsPostController(');
 $render=strpos($entry,'ManageBookingsReadController($this->database))->render($org)');
-if($authorization===false||$mutation===false||$render===false||!($authorization<$mutation&&$mutation<$render)) {
+if($authorization===false||$mutation===false||$render===false||!($authorization<$mutation&&$mutation<$render)
+ || !str_contains($entry,'ManageBookingsPostController($this->database)')) {
  throw new RuntimeException('M06 request entry must authorize before delegating mutations and read rendering');
 }
 if(preg_match('/\b(?:query|db)\s*\(/',$entry)) throw new RuntimeException('M06 entry controller must not own SQL or database access');

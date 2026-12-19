@@ -69,7 +69,7 @@ function runDashboard(): array {
 
 [$error,$html,$title,$calls]=runDashboard();
 mustDashboard($error===null && $title==='داشبورد','Customer title preserved');
-mustDashboard(\\AccountTestPdo::$instances===1,'Customer dashboard creates exactly one PDO connection for all reads');
+mustDashboard(AccountTestPdo::$instances===1,'Customer dashboard creates exactly one PDO connection for all reads');
 mustDashboard(str_contains($html,'id="dashboard-workspace"')
     && str_contains($html,'data-ajax-region="customer-bookings"')
     && str_contains($html,'data-ajax-region="customer-payments"'),
@@ -92,7 +92,7 @@ mustDashboard(!in_array(['superadmin'],$calls,true),
 $GLOBALS['dashboard_user']=['id'=>1,'first_name'=>'مدیرکل','is_superadmin'=>1];
 [$error,$html,$title,$calls]=runDashboard();
 mustDashboard($error===null && $title==='داشبورد','Superadmin title preserved');
-mustDashboard(\\AccountTestPdo::$instances===2,'Superadmin dashboard creates exactly one PDO connection for all reads');
+mustDashboard(AccountTestPdo::$instances===2,'Superadmin dashboard creates exactly one PDO connection for all reads');
 mustDashboard(str_contains($html,'class="system-dashboard"')
     && str_contains($html,'مدیرکل')
     && str_contains($html,'مدیریت کاربران'),
@@ -109,7 +109,7 @@ mustDashboard(!array_filter($calls,fn($c)=>$c[0]==='query'
 
 $GLOBALS['dashboard_user']=null;
 [$error,$html,$title,$calls]=runDashboard();
-mustDashboard(\\AccountTestPdo::$instances===3,'Unauthenticated dashboard route also composes one connection only');
+mustDashboard(AccountTestPdo::$instances===3,'Unauthenticated dashboard route also composes one connection only');
 mustDashboard($error?->getCode()===401 && $html===''
     && $calls===[['requireUser']],
     'Unauthenticated dashboard is denied before any query or fragment output');

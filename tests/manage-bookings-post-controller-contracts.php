@@ -24,7 +24,9 @@ if(!str_contains($source,'account_')
 }
 if(!str_contains($source,'private readonly Database $database')
  || !str_contains($entry,'ManageBookingsPostController($this->database)')
- || preg_match('/new \\\\Queue\\\\Infrastructure\\\\Database|fromCurrentConnection\\(\\)|\\\\db\\(\\)/',$source)){
+ || str_contains($source,'new \\Queue\\Infrastructure\\Database')
+ || str_contains($source,'fromCurrentConnection()')
+ || str_contains($source,'\\db()')){
  throw new RuntimeException('M06 POST handler must reuse the route controller injected database');
 }
 foreach(['ProviderAssignmentService($this->database)','IssuedReceiptService($this->database)',

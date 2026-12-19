@@ -1034,3 +1034,11 @@
 - `OrganizationManagementService` و `IntegrationSettingsService` نیز repositoryهای تزریق‌شده را استفاده می‌کنند؛ queryهای GET از repositoryهای مالک و reuse در سطح request بهره می‌برند.
 - تست‌های architecture، module ownership، AJAX، POST contract و PDO ایزوله به‌روزرسانی شدند. push/PR/post-merge CI برای PR #169 و #171 هر چهار job را موفق گذراندند.
 - M15-T01: ۸٪ ← ۱۰٪؛ بدون Migration/schema یا تغییر CSS/JS.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database مشترک به کنترلرهای مدیریت سایت (PR #173)
+
+- `AdminController` و `AdminPostController` همان Database ساخته‌شده در `ControllerFactory` را دریافت می‌کنند؛ readها، export، subscription actions و organization mutations اتصال پنهان ندارند.
+- `SiteAdministrationService` و `AdministrationRepository` از اتصال تزریق‌شده استفاده می‌کنند.
+- قراردادهای admin POST، architecture، module ownership و AJAX به‌روز شدند؛ push/PR/post-merge CI هر چهار job را موفق گذراندند.
+- M15-T01: ۱۰٪ ← ۱۱٪؛ بدون Migration/schema یا تغییر CSS/JS.

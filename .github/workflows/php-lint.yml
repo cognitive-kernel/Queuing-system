@@ -1,25 +1,16 @@
 name: PHP, calendar and MySQL checks
 on: [push, pull_request]
+env:
+  DB_HOST: 127.0.0.1
+  DB_NAME: queuing_system
+  DB_USER: queue
+  DB_PASS: test-password-only
+  APP_KEY: test-only-key-not-for-production-123456789
 jobs:
-  test:
+  php-contracts:
+    name: PHP syntax and isolated contracts
     runs-on: ubuntu-latest
-    services:
-      mysql:
-        image: mysql:8.4
-        env:
-          MYSQL_ROOT_PASSWORD: test-root-only
-          MYSQL_DATABASE: queuing_system
-          MYSQL_USER: queue
-          MYSQL_PASSWORD: test-password-only
-        ports:
-          - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
-    env:
-      DB_HOST: 127.0.0.1
-      DB_NAME: queuing_system
-      DB_USER: queue
-      DB_PASS: test-password-only
-      APP_KEY: test-only-key-not-for-production-123456789
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
@@ -65,6 +56,15 @@ jobs:
       - run: php tests/book-controller-contracts.php
       - run: php tests/owned-report-csv-contracts.php
       - run: php tests/architecture.php
+  frontend-contracts:
+    name: Frontend, AJAX and asset contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - run: node tests/asset-layout.cjs
       - run: node tests/module-ownership.cjs
       - run: node tests/progress-evidence.cjs
@@ -108,6 +108,27 @@ jobs:
       - run: node --check public/assets/modules/users/js/users.js
       - run: node --check public/assets/modules/manage-bookings/js/manage-bookings.js
       - run: node --check public/assets/shared/js/datepicker.js
+  mysql-integration:
+    name: MySQL migrations and integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-only
+          MYSQL_DATABASE: queuing_system
+          MYSQL_USER: queue
+          MYSQL_PASSWORD: test-password-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - name: Validate migration 040 on legacy tenant data
         run: |
@@ -206,6 +227,28 @@ jobs:
       - run: php tests/reception-walkin.php
       - run: php tests/customer-queue-position.php
       - run: php tests/concurrency.php
+  browser-e2e:
+    name: Browser end-to-end
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-root-only
+          MYSQL_DATABASE: queuing_system
+          MYSQL_USER: queue
+          MYSQL_PASSWORD: test-password-only
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_mysql, mbstring
+      - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

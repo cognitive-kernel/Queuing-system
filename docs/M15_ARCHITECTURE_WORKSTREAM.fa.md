@@ -1,11 +1,11 @@
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 
-## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، پس از PR #162
+## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، پس از PR #167
 
-- آخرین commit کد: `a7327dd4075b32f3babdf68ca4694568bb76c556`؛ CI چهارگانه head PR #165 و پس از merge سبز است (main run: `50476211057`).
+- آخرین commit کد: `aa61071d738a8334af0ee822ed155412f3db43f5`؛ CI چهارگانه head PR #167 و پس از merge سبز است (main run: `50477470322`).
 - مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند؛ اعداد قدیمی در بخش‌های تاریخ‌دار وضعیت امروز نیستند.
-- M15 برابر **۶۵٫۲۶٪** است: M15-T01 برابر ۷٪ و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
-- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد؛ PR #165 چهار Repository/Service باقیمانده را نیز به همان اتصال تزریق کرد و هر `fromCurrentConnection()` پنهان را از read controller حذف کرد؛ PR #163 و #164 وضعیت و شواهد را مستند کردند. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
+- M15 برابر **۶۵٫۴۴٪** است: M15-T01 برابر ۸٪ و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
+- PR #158 کنترلر ورودی، POST handler و read/render مدیریت نوبت را جدا کرد؛ PR #160 queryهای پذیرش و حساب‌های دریافت را به Repositoryهای مالک انتقال داد؛ PR #162 نمونه Database را از factory به کنترلرهای مدیریت و خواندن تزریق کرد؛ PR #165 چهار Repository/Service باقیمانده را نیز به همان اتصال تزریق کرد و هر `fromCurrentConnection()` پنهان را از read controller حذف کرد؛ PR #167 همان اتصال را به POST handler و تمام عملیات mutation تزریق کرد و `new Database(db())` و `fromCurrentConnection()` پنهان را از آن حذف کرد؛ PRهای #163، #164 و #166 وضعیت و شواهد را مستند کردند. read controller اکنون SQL مستقیم ندارد و wrapperهای Database را به‌صورت تکراری نمی‌سازد.
 - تست‌های repository، architecture، module ownership، route و AJAX به‌روز شده‌اند؛ CI چهارگانه روی head PR و پس از merge موفق است.
 - بدون migration/schema و بدون تغییر CSS/JS. عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` همچنان معیار اجباری است.
 - پذیرش نهایی ۲۱ ماژول همچنان ۰/۲۱؛ Issue #33 و Issue #68 باز می‌مانند.

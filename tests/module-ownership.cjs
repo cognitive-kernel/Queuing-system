@@ -145,15 +145,22 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
  assert.doesNotMatch(source,new RegExp('/pages/'+name+'\\.php'),'Direct controller cannot delegate to old route');
  assert.match(source,/\$request->method==='POST'/,'Admin/management POST uses Request method');
  assert.ok(source.includes(role+'('),'Admin/management must enforce the original role guard');
- const mutationSource=name==='manage'?fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8'):source;
- assert.match(mutationSource,/checkCsrf\(\)/,'Management mutation CSRF guard must remain');
+ const mutationPath=name==='manage'?'ManagePostController.php':'AdminPostController.php';
+ const mutationSource=name==='manage'||name==='admin'
+  ?fs.readFileSync(path.join(root,'src/Application/Controller/'+mutationPath),'utf8'):source;
+ assert.match(mutationSource,/checkCsrf\(\)/,'Administration mutation CSRF guard must remain');
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
+const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
 assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
+assert.ok(adminDirect.includes('new AdminPostController())->handle()'),'Admin POST delegates to dedicated handler');
+assert.equal(byPath.get('src/Application/Controller/AdminPostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 assert.match(adminDirect,/->refundReceipt\(/,'Admin refund receipt remains reachable');
 assert.match(adminDirect,/->receipt\(/,'Admin payment receipt remains reachable');
 assert.match(adminDirect,/->exportPayments\(/,'Admin protected CSV exports remain reachable');
-assert.match(adminDirect,/->recordRefund\(/,'Admin refund flow remains guarded');
+assert.match(adminPost,/->recordRefund\(/,'Admin refund flow remains guarded');
+assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remains guarded');
+assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
@@ -711,7 +718,7 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
  assert.equal(byPath.get(newPath)?.state,'namespaced');
 }
-for(const [controller,klass] of [['AdminController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
+for(const [controller,klass] of [['AdminPostController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
  const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
  assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
  assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');

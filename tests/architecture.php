@@ -35,6 +35,14 @@ foreach (['admin','manage'] as $name) {
   throw new RuntimeException('Direct administration/management controller contract failed: '.$name);
  }
 }
+$adminPostController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
+$adminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
+if(!str_contains($adminController,'superadmin();')
+ || !str_contains($adminController,'new AdminPostController())->handle()')
+ || !str_contains($adminPostController,'checkCsrf();')
+ || !str_contains($adminPostController,"rateLimit('admin',60,3600)")) {
+ throw new RuntimeException('Superadmin POST must delegate after role guard and preserve CSRF/rate-limit controls');
+}
 $publicProfileRepo=file_get_contents($root.'/src/Application/Repository/OrganizationProfileRepository.php');
 $publicProfileSvc=file_get_contents($root.'/src/Application/Service/OrganizationProfileService.php');
 if(!str_contains($publicProfileRepo,'WHERE organization_id=?')
@@ -477,7 +485,7 @@ if(!str_contains($m02Identity,'organization_users')
 $m01Site=file_get_contents($root.'/src/Application/Service/SiteAdministrationService.php');
 $m01Integration=file_get_contents($root.'/src/Application/Service/IntegrationSettingsService.php');
 $m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagementService.php');
-$m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
+$m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 if(!str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')

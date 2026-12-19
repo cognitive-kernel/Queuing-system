@@ -244,6 +244,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Controller/AdminPostController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Controller/AuthController.php",
       "owner": "M02",
       "layer": "psr4-controller",

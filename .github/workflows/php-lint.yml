@@ -25,6 +25,7 @@ jobs:
       - run: php tests/identity-controllers.php
       - run: php tests/auth-controller-contracts.php
       - run: php tests/admin-manage-controller-contracts.php
+      - run: php tests/admin-post-controller-contracts.php
       - run: php tests/manager-recovery-repository.php
       - run: php tests/social-links-contracts.php
       - run: php tests/calendar-referral-repository-contracts.php

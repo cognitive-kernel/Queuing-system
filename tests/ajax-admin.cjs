@@ -27,12 +27,18 @@ assert.match(shared,/\['sub_from','sub_to'\]/,'POST preserves report period');
 assert.match(shared,/notice_type/,'error flash severity preserved');
 assert.doesNotMatch(shared,/location\.reload\s*\(/);
 const page=read('src/Application/Controller/AdminController.php');
-const csrf=page.indexOf('checkCsrf();');
-const action=page.indexOf("if($action==='org')");
+const handler=read('src/Application/Controller/AdminPostController.php');
 assert.match(page,/\$request->method==='POST'/,'Admin dispatch uses Request method');
+assert.ok(page.includes('new AdminPostController())->handle()'),'POST is delegated to the dedicated handler');
+assert.doesNotMatch(page,/checkCsrf\(|rateLimit\('admin'/,'POST guards must live in the dedicated handler');
 assert.doesNotMatch(page,/\/pages\/admin\.php/,'No legacy superadmin adapter');
+const csrf=handler.indexOf('checkCsrf();');
+const action=handler.indexOf("if($action==='org')");
 assert.ok(csrf>0&&csrf<action,'CSRF before any admin mutation');
-assert.match(page,/superadmin\(\)/);
+assert.match(handler,/rateLimit\('admin',60,3600\)/,'Admin mutation throttle preserved');
+assert.match(page,/superadmin\(\)/,'Superadmin guard remains before POST dispatch');
+for(const action of ['org','manager','toggle','validity','subscription_plan','subscription_refund','subscription_attach_authority','subscription_retry'])
+ assert.ok(handler.includes("action==='"+action+"'"),'missing POST handler action '+action);
 const php=(route,header,method,action,query='')=>{
  const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};$_POST['action']=${JSON.stringify(action)};${query}require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;
@@ -47,4 +53,4 @@ assert.equal(php('admin','admin-workspace','GET','','$_GET["receipt"]=10;'),null
 assert.equal(php('admin','admin-workspace','GET','','$_GET["refund_receipt"]=10;'),null);
 assert.equal(php('admin','admin-workspace','POST','subscription_refund','$_GET["export"]="subscriptions";'),null);
 assert.match(read('public/index.php'),/notice_type/);
-console.log('Superadmin same-origin AJAX routes, CSRF, POST action allowlist and financial/download boundaries verified');
+console.log('Superadmin same-origin AJAX routes, delegated POST guards, action allowlist and financial/download boundaries verified');

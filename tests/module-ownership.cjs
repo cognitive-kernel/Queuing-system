@@ -149,11 +149,16 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
  assert.match(mutationSource,/checkCsrf\(\)/,'Management mutation CSRF guard must remain');
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
+const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
 assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
+assert.ok(adminDirect.includes('new AdminPostController())->handle()'),'Admin POST delegates to dedicated handler');
+assert.equal(byPath.get('src/Application/Controller/AdminPostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 assert.match(adminDirect,/->refundReceipt\(/,'Admin refund receipt remains reachable');
 assert.match(adminDirect,/->receipt\(/,'Admin payment receipt remains reachable');
 assert.match(adminDirect,/->exportPayments\(/,'Admin protected CSV exports remain reachable');
-assert.match(adminDirect,/->recordRefund\(/,'Admin refund flow remains guarded');
+assert.match(adminPost,/->recordRefund\(/,'Admin refund flow remains guarded');
+assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remains guarded');
+assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');

@@ -219,7 +219,7 @@ for(const file of ['src/Application/Controller/BookController.php','src/Applicat
  assert.match(source,/OrganizationProfileService::fromCurrentConnection/);
  assert.doesNotMatch(source,/services\/organization-profile\.php/);
 }
-assert.match(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8'),/OrganizationProfileService::fromCurrentConnection\(\)->save/);
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))->save'),'Organization profile writes must use injected database');
 
 // Owned M03/M21 calendar and referral policy code; never reintroduce legacy wrappers.
 for(const legacy of ['src/repositories/schedule-rules.php','src/repositories/referral-policies.php','src/services/referral-policies.php']) {
@@ -601,7 +601,7 @@ assert.equal(byPath.get(childIntegration)?.layer,'psr4-service','Integration pol
 assert.ok(!fs.existsSync(path.join(root,'src/services/integration-policy.php')),'Legacy child policy must stay removed');
 assert.ok(!byPath.has('src/services/integration-policy.php'),'Deleted integration policy remains inventoried');
 const mgmtOwned=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
-assert.match(mgmtOwned,/ChildIntegrationPolicyService::fromCurrentConnection\(\)->save/,'Management must call owned child policy service');
+assert.ok(mgmtOwned.includes('ChildIntegrationPolicyService($this->database'),'Management must call owned child policy service with shared database');
 const manageController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.doesNotMatch(manageController,/\/services\/integration-policy\.php/,'Manager may not load removed helper');
 for(const [oldPath,newPath] of [
@@ -647,7 +647,7 @@ const operatorActions=managerPostController;
 assert.ok(operatorActions.includes('ReceptionOperatorRoleService($this->database)'),'M06 operator role action must reuse the injected database');
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
 const orgLogoActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
-assert.match(orgLogoActions,/OrganizationLogoService::fromCurrentConnection/);
+assert.ok(orgLogoActions.includes('OrganizationLogoService($this->database)'),'Organization logo write must use injected database');
 for(const [oldPath,newPath,owner] of [
  ['src/services/reception-accounts.php','src/Application/Service/ReceptionAccountManagementService.php','M10'],
  ['src/services/queue-displays.php','src/Application/Service/QueueDisplayManagementService.php','M13']

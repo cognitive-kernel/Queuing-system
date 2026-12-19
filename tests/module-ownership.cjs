@@ -135,7 +135,7 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
 assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
-assert.match(managerController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 controller');
+assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 read controller');
 
 // M01 superadmin and scoped organization management are direct PSR-4 controllers.
 for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){

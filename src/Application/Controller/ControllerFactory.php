@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Controller;
+namespace Queue\Controller;
 
 final class ControllerFactory
 {
@@ -19,7 +19,7 @@ final class ControllerFactory
             'logout' => new LogoutController(),
             'account' => new AccountController(),
             'users' => new UsersController(),
-            'manage-bookings' => new ManageBookingsController(new \\Queue\\Infrastructure\\Database(\\db())),
+            'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
             'reception' => new ReceptionController(),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),
@@ -31,7 +31,7 @@ final class ControllerFactory
             'cancel' => new CancelController(),
             'admin' => new AdminController(),
             'manage' => new ManageController(),
-            default => throw new \\LogicException('Unknown controller'),
+            default => throw new \LogicException('Unknown controller'),
         };
     }
 }

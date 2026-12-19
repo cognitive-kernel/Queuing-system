@@ -69,6 +69,6 @@ assert.match(read('docs/UI_ASYNC_CONTRACT.fa.md'),/manage/);
 console.log('Management panel AJAX contract, tenant, legacy rebind and CSRF-preserving routes verified');
 
 assert.ok(read('src/Application/Controller/ManagePostController.php').includes('QueueDisplayManagementService($this->database))->update($org,$_POST)'),'Queue display POST must use the route-injected database');
-assert.match(read('src/Application/Controller/ManageController.php'),/QueueDisplaysRepository::fromCurrentConnection\(\)->providerAssignments\(\$org\)/);
+assert.ok(read('src/Application/Controller/ManageController.php').includes('QueueDisplaysRepository($this->database)'),'Queue display reads must use the injected database');
 assert.match(read('src/views/partials/queue-displays.php'),/name="announcement_seconds"/);
 assert.match(read('src/views/partials/queue-displays.php'),/value="display_edit"/);

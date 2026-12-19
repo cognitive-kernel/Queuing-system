@@ -379,3 +379,17 @@
 - CI روی head نهایی PR #167: push `50477328251` و pull_request `50477331985`؛ post-merge main CI `50477470322` هر چهار job را گذراند. Merge SHA `aa61071d738a8334af0ee822ed155412f3db43f5`.
 - M15-T01 از ۷٪ به ۸٪ رسید. بدون migration/schema و بدون تغییر CSS/JS؛ CSRF، authorization، rate-limit، tenant scope، تراکنش‌ها و AJAX موجود حفظ شدند.
 - این تغییر بخشی از A05 (تزریق وابستگی) و A06 (تفکیک مسئولیت) است؛ M15 هنوز پذیرفته نشده و Issue #33 برای پذیرش واقعی تمام کلیک‌ها باز می‌ماند.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database مشترک به عملیات POST (PR #169)
+
+- `ManageController` نمونه `Database` ساخته‌شده در `ControllerFactory` را به `ManagePostController` منتقل می‌کند. تمام سرویس‌های mutation ماژول M01/M03/M04/M13 و `OrganizationManagementService` از همان اتصال استفاده می‌کنند.
+- `IntegrationSettingsService` و `OrganizationManagementService` به repositoryهای تزریق‌شده بازآرایی شدند؛ ساخت اتصال مستقل و `fromCurrentConnection()` از POST handler حذف شد.
+- تست‌های route، POST contract، architecture، module ownership و AJAX به‌روز شدند. CI push `50479838143`، PR `50479842445` و post-merge `50479995785` سبز؛ merge SHA `bfcae069b4495fcbbfdc8beb21efab839fd25b44`.
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database مشترک به read model (PR #171)
+
+- همه queryهای `ManageController` با همان `Database` اجرا می‌شوند؛ هیچ `fromCurrentConnection()`، `db()` یا connection helper در کنترلر باقی نمانده است.
+- repositoryهای تخصص، نمایشگر صف، زمان استراحت و اطلاعات سازمان در طول request reuse شدند؛ قرارداد خروجی view و scope tenant تغییر نکرد.
+- تست‌های `ajax-manage.cjs`، `module-ownership.cjs` و `architecture.php` مرز جدید را enforce می‌کنند. CI push `50480365966`، PR `50480403294` و post-merge main `50480579013` هر چهار job را گذراندند؛ merge SHA `ab08a1a9ac16129b78d2aa4fd348800583091f9e`.
+- M15-T01 از ۸٪ به ۱۰٪ رسید. این دو PR M01 را از نظر اتصال GET/POST یکپارچه کردند؛ M15 کل پروژه هنوز پذیرش نهایی ندارد.

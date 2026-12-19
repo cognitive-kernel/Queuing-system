@@ -12,6 +12,7 @@ final class ProviderAvailabilityRepository
     // Caller must hold the organization lock for the entire allocation transaction.
     public function available(int $provider,int $booking,string $date,string $start,string $end,?int $excludeIntent=null): bool
     {
+        if($start >= $end) return false;
         $weekday=((int)(new DateTimeImmutable($date))->format('w')+1)%7;
         // Weekly windows and optional one-off date windows extend each
         // other. When both cover the interval, enforce the smaller capacity.
@@ -21,7 +22,21 @@ final class ProviderAvailabilityRepository
         $capacity=$weekly===null?(int)$dated:($dated===null?(int)$weekly:min((int)$weekly,(int)$dated));
         if($capacity<1)return false;
         if($this->db->query('SELECT id FROM provider_absences WHERE provider_id=? AND absence_date=? AND start_time<? AND end_time>? LIMIT 1',[$provider,$date,$end,$start])->fetchColumn()) return false;
-        $rows=$this->db->query("SELECT s.start_time,s.end_time FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE a.provider_id=? AND b.id<>? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS (SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=a.booking_id AND newer.id>a.id)",[$provider,$booking,$date,$end,$start])->fetchAll();
+        // Count the latest assignment, with b.provider_id only as the
+        // legacy fallback when no assignment history was ever recorded.
+        // Old initial-provider rows must not keep occupying the specialist
+        // after a genuine referral to another provider.
+        $rows=$this->db->query(
+            "SELECT s.start_time,s.end_time FROM bookings b
+             JOIN slots s ON s.id=b.slot_id
+             WHERE b.id<>? AND b.status='confirmed'
+               AND s.slot_date=? AND s.start_time<? AND s.end_time>?
+               AND COALESCE(
+                 (SELECT a.provider_id FROM booking_provider_assignments a
+                  WHERE a.booking_id=b.id ORDER BY a.id DESC LIMIT 1),
+                 b.provider_id)=?",
+            [$booking,$date,$end,$start,$provider]
+        )->fetchAll();
         // A verified payment in review remains a liability but its capacity
         // must not be reserved forever. Only unresolved, unverified holds
         // occupy the provider's future schedule.

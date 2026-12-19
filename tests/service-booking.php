@@ -200,6 +200,32 @@ try {
     serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),'verified review releases provider occupancy');
 
 
+    // Legacy confirmed bookings may carry a provider_id but have no
+    // booking_provider_assignments history. They must occupy capacity.
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,?,?,?)',
+        [$slot,$user,0,strtoupper(bin2hex(random_bytes(8))),$provider]);
+    $legacyBooking=(int)$pdo->lastInsertId();
+    serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),
+        'legacy initial provider booking consumes specialist capacity');
+    serviceCheck($availability->available($provider,$legacyBooking,$date,'09:00','09:30'),
+        'own legacy initial provider allocation excluded from reassignment');
+    serviceCheck(!$availability->available($provider,0,$date,'09:30','09:00'),
+        'invalid reversed provider interval is rejected');
+    query('DELETE FROM bookings WHERE id=?',[$legacyBooking]);
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),
+        'deleting legacy allocation restores available specialist capacity');
+    // Referral history supersedes the original provider_id; stale initial
+    // records cannot permanently reserve the original specialist.
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,?,?,?)',
+        [$slot,$user,0,strtoupper(bin2hex(random_bytes(8))),$provider]);
+    $referredBooking=(int)$pdo->lastInsertId();
+    query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?)',
+        [$referredBooking,$foreignProvider,'Foreign provider','Test unit','Test company',$user]);
+    serviceCheck($availability->available($provider,0,$date,'09:00','09:30'),
+        'most recent assignment releases original provider capacity');
+    query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$referredBooking]);
+    query('DELETE FROM bookings WHERE id=?',[$referredBooking]);
+
     $ref=strtoupper(bin2hex(random_bytes(8)));
     $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider,$chair);
     $bookings->recordProviderAssignment($booking,$selected,$user,$org);

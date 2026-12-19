@@ -21,7 +21,7 @@ final class BookController implements Controller
     public function render(Request $request, string &$title): void
     {
         $orgId = (int) ($_GET['org'] ?? 0);
-        $o = \findOrg($orgId);
+        $o = \findOrg($orgId, $this->database);
         if (!(new OrganizationDirectoryRepository($this->database))->acceptsBookings($orgId)) {
             \abort(404, 'رزرو جدید این مجموعه در دسترس نیست.');
         }

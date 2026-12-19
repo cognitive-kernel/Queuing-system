@@ -55,6 +55,7 @@ jobs:
       - run: php tests/dashboard-controller-contracts.php
       - run: php tests/book-controller-contracts.php
       - run: php tests/owned-report-csv-contracts.php
+      - run: php tests/architecture.php
   frontend-contracts:
     name: Frontend, AJAX and asset contracts
     runs-on: ubuntu-latest

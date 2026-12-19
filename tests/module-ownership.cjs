@@ -123,8 +123,11 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/reports.php')),'Legacy 
 assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller cannot have an inventory entry');
 assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
-assert.match(managerController,/BookingMutationService\(/,'Direct manager controller must use audited booking service');
+assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
 assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
+const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
+assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');
+assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');
 assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),'Legacy manager controller must remain removed');
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
@@ -565,7 +568,7 @@ assert.equal(byPath.get(discountOwned)?.layer,'psr4-service','Reception discount
 assert.ok(!fs.existsSync(path.join(root,'src/services/discount-policy.php')),'Legacy discount policy helper must stay removed');
 assert.ok(!byPath.has('src/services/discount-policy.php'),'Legacy discount service remains inventoried');
 assert.doesNotMatch(bootstrap,/services\/discount-policy\.php/,'Bootstrap cannot include removed discount helper');
-assert.match(managerController,/ReceptionDiscountPolicyService/,'Manager must call owned discount service');
+assert.match(managerPostController,/ReceptionDiscountPolicyService/,'Manager POST handler must call owned discount service');
 const childIntegration='src/Application/Service/ChildIntegrationPolicyService.php';
 assert.equal(byPath.get(childIntegration)?.owner,'M01','Integration policy service must belong to M01');
 assert.equal(byPath.get(childIntegration)?.layer,'psr4-service','Integration policy service must be PSR-4');
@@ -610,7 +613,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.owner,owner,'Owned service must have module '+owner);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
-const operatorActions=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+const operatorActions=managerPostController;
 assert.match(operatorActions,/ReceptionOperatorRoleService::fromCurrentConnection/);
 assert.doesNotMatch(operatorActions,/\/services\/operator-roles\.php/);
 const orgLogoActions=fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8');
@@ -624,7 +627,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.owner,owner,'Owned service must have module '+owner);
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
-const scopedReceipts=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
+const scopedReceipts=managerPostController;
 const scopedDisplays=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 assert.match(scopedReceipts,/ReceptionAccountManagementService::fromCurrentConnection/);
 assert.match(scopedDisplays,/QueueDisplayManagementService::fromCurrentConnection/);

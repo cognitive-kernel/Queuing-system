@@ -40,8 +40,11 @@ try {
             [$slots[$label],$users['customer'],50000,strtoupper(bin2hex(random_bytes(8)))]);
         $bookings[$label]=(int)$pdo->lastInsertId();
     }
+    $auditBefore=(int)query("SELECT COUNT(*) FROM audit_logs WHERE organization_id=? AND action='receipt.issue'",[$orgs['mine']])->fetchColumn();
     $service=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database($pdo));
     $number=$service->issue($orgs['mine'],$bookings['mine'],'booking',$users['manager']);
+    $auditAfter=(int)query("SELECT COUNT(*) FROM audit_logs WHERE organization_id=? AND action='receipt.issue'",[$orgs['mine']])->fetchColumn();
+    receiptAssert($auditAfter===$auditBefore+1,'receipt issuance and audit event are recorded together');
     $numbers[]=$number;
     receiptAssert(strlen($number)===32,'unique hexadecimal receipt identifier');
     $first=$service->readForManager($orgs['mine'],$number);
@@ -71,6 +74,24 @@ try {
     try{$service->issue($orgs['mine'],$bookings['mine'],'settlement',$users['manager']);}
     catch(RuntimeException $exception){$blocked=$exception->getCode()===409;}
     receiptAssert($blocked,'settlement receipt requires zero balance');
+
+    $failedNumber=null;
+    $failingService=new \Queue\Service\IssuedReceiptService(
+        new \Queue\Infrastructure\Database($pdo),
+        static function(string $action,?int $orgId,array $payload) use (&$failedNumber): void {
+            $failedNumber=(string)$payload['number'];
+            \audit($action,$orgId,$payload);
+            throw new RuntimeException('simulated audit persistence failure');
+        }
+    );
+    $failed=false;
+    try{$failingService->issue($orgs['mine'],$bookings['mine'],'booking',$users['manager']);}
+    catch(RuntimeException $exception){$failed=$exception->getMessage()==='simulated audit persistence failure';}
+    receiptAssert($failed && is_string($failedNumber) && $failedNumber!=='','audit failure is propagated');
+    receiptAssert((int)query('SELECT COUNT(*) FROM issued_receipts WHERE receipt_number=?',[$failedNumber])->fetchColumn()===0,
+        'receipt insert rolls back when audit persistence fails');
+    receiptAssert((int)query("SELECT COUNT(*) FROM audit_logs WHERE organization_id=? AND action='receipt.issue' AND payload_json LIKE ?",[$orgs['mine'],'%'.$failedNumber.'%'])->fetchColumn()===0,
+        'audit insert rolls back with receipt when issuance is incomplete');
 
     echo "Immutable receipt issuance, tenant boundary and financial state checks passed\n";
 } finally {

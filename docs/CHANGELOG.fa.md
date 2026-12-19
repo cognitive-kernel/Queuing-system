@@ -1011,3 +1011,11 @@
 
 - query فهرست پذیرش و حساب‌های دریافت به Repositoryهای مالک منتقل شدند؛ کنترلر خواندن مدیریت نوبت دیگر SQL مستقیم ندارد.
 - تست‌های repository، architecture و module ownership تقویت شدند. CI چهارگانه PR و main موفق؛ بدون migration یا تغییر CSS/JS.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M06/M15: تزریق Database مشترک به عملیات POST (PR #167)
+
+- `ManageBookingsPostController` همان نمونه `Database` مسیر را دریافت می‌کند؛ تمام Service/Repositoryهای عملیات POST از اتصال مشترک استفاده می‌کنند.
+- حذف ساخت اتصال پنهان `new Database(db())` و فراخوانی `fromCurrentConnection()` از POST handler؛ actionها و مرزهای امنیتی قبلی حفظ شدند.
+- تست‌های PHP، route، architecture، module ownership، MySQL و Browser E2E سبز؛ push CI `50477328251`، PR CI `50477331985` و post-merge main CI `50477470322`.
+- M15-T01: ۷٪ ← ۸٪؛ بدون Migration/schema یا تغییر assetهای CSS/JS.

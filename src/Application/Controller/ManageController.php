@@ -4,9 +4,14 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
 
 final class ManageController implements Controller
 {
+    public function __construct(private readonly Database $database)
+    {
+    }
+
     public function render(Request $request, string &$title): void
     {
         $module = 'manage';
@@ -17,7 +22,7 @@ final class ManageController implements Controller
           
           $org=(int)($_GET['org']??0);$u=requireManage($org);$o=findOrg($org);$title=$o['name'];
           if($request->method==='POST'){
-           (new ManagePostController())->handle($org,$u);
+           (new ManagePostController($this->database))->handle($org,$u);
           }
         $integrations=\Queue\Repository\IntegrationsRepository::fromCurrentConnection()->settings($org);
         $integrationPolicy=\Queue\Repository\IntegrationPolicyRepository::fromCurrentConnection()->context($org);

@@ -127,7 +127,7 @@ const managerReadController=fs.readFileSync(path.join(root,'src/Application/Cont
 assert.ok(managerController.includes('ManageBookingsPostController())->handle($org)'),'Manager controller must delegate POST mutations to its owned handler');
 assert.ok(managerController.includes('ManageBookingsReadController($this->database))->render($org)') && managerController.includes('private readonly Database $database'),'Manager controller must delegate GET rendering to its read handler');
 assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
-assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 read handler must use its owned repository');
+assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)->forOrganization\(\$org\)/,'M06 read handler must use the injected database with its owned repository');
 const managerPostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsPostController.php'),'utf8');
 assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController.php')?.owner,'M06','Manager POST controller must belong to M06');
 assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');
@@ -135,8 +135,8 @@ assert.ok(!fs.existsSync(path.join(root,'src/controllers/manage-bookings.php')),
 assert.ok(!byPath.has('src/controllers/manage-bookings.php'),'Removed manager controller cannot remain in inventory');
 assert.ok(!bootstrap.includes('/services/manage-booking.php'),'M06 legacy manager service must not initialize');
 assert.ok(!bootstrap.includes('/repositories/managed-bookings.php'),'M06 global repository wrapper must not load');
-assert.match(managerReadController,/ManagedBookingsRepository::fromCurrentConnection\(\)->forOrganization\(\$org\)/,'M06 repository must be called through PSR-4 read controller');
-assert.match(managerReadController,/ReceptionBookingListRepository/,'M06 reception rows must use the owned read repository');
+assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)->forOrganization\(\$org\)/,'M06 repository must use the injected database through the PSR-4 read controller');
+assert.match(managerReadController,/ReceptionBookingListRepository\(\$this->database\)/,'M06 reception rows must use the owned read repository and shared database');
 assert.match(managerReadController,/allForOrganization\(\$org\)/,'M06 reception accounts must use the owned account repository');
 
 // M01 superadmin and scoped organization management are direct PSR-4 controllers.

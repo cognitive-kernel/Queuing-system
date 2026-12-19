@@ -393,3 +393,11 @@
 - repositoryهای تخصص، نمایشگر صف، زمان استراحت و اطلاعات سازمان در طول request reuse شدند؛ قرارداد خروجی view و scope tenant تغییر نکرد.
 - تست‌های `ajax-manage.cjs`، `module-ownership.cjs` و `architecture.php` مرز جدید را enforce می‌کنند. CI push `50480365966`، PR `50480403294` و post-merge main `50480579013` هر چهار job را گذراندند؛ merge SHA `ab08a1a9ac16129b78d2aa4fd348800583091f9e`.
 - M15-T01 از ۸٪ به ۱۰٪ رسید. این دو PR M01 را از نظر اتصال GET/POST یکپارچه کردند؛ M15 کل پروژه هنوز پذیرش نهایی ندارد.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M01/M15: تزریق Database مشترک به مدیریت سایت (PR #173)
+
+- مسیر admin در `ControllerFactory` یک Database می‌سازد و به هر دو کنترلر read و POST تزریق می‌کند.
+- `SubscriptionRecordsRepository`، `SubscriptionAdministrationService`، `OrganizationDirectoryRepository` و `SiteAdministrationService` به‌همراه `AdministrationRepository` از همان اتصال استفاده می‌کنند؛ هیچ `fromCurrentConnection()` یا `db()` در AdminController/AdminPostController باقی نمانده است.
+- تست‌های admin POST، architecture، module ownership و AJAX به‌روز شدند. CI push `50481943237`، PR `50482030411` و post-merge `50482196213` هر چهار job را گذراندند؛ merge SHA `a7368a99a2393358b233c87e000540aace81fe95`.
+- M15-T01 از ۱۰٪ به ۱۱٪ رسید؛ این کار M01 را از نظر Composition Root و تزریق Database به مسیرهای مدیریت تکمیل‌تر می‌کند، اما M15 کل پروژه هنوز پذیرفته نشده است.

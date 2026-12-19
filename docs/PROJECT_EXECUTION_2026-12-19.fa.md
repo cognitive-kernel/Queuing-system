@@ -102,3 +102,8 @@
 ## ۱۹ دسامبر ۲۰۲۶ — M15/M06: تفکیک کنترلر خواندن و تغییرات مدیریت نوبت
 
 `ManageBookingsController` اکنون پس از احراز دسترسی سازمان و rate-limit، عملیات POST را به `ManageBookingsPostController` واگذار می‌کند؛ مسیر GET و آماده‌سازی داده‌های view در کنترلر اصلی باقی مانده است. منطق actionهای قبلی بدون تغییر به فایل جدید منتقل شده و مالکیت آن در manifest ثبت شده است. تست `manage-bookings-post-controller-contracts.php` و قرارداد route به CI افزوده شدند. هیچ تغییر دیتابیس یا CSS/JS انجام نشده؛ قرارداد AJAX و regionهای موجود دست‌نخورده‌اند. پذیرش سراسری همه تعاملات #33 و سایر معیارهای M15 هنوز باز است.
+
+
+## ۱۹ دسامبر ۲۰۲۶ — M15/M01: تفکیک کنترلر مدیریت سازمان
+
+تمام شاخه POST `ManageController` به `ManagePostController` منتقل شد؛ کنترلر اصلی همچنان `requireManage` را پیش از dispatch اجرا می‌کند و GET/خواندن داده‌ها در همان کلاس باقی مانده است. rate-limit، CSRF و سرویس‌های موجود بدون تغییر حفظ شده‌اند. مالکیت فایل و تست‌های architecture/module/AJAX/POST contract به‌روزرسانی شدند؛ بدون تغییر دیتابیس یا asset.

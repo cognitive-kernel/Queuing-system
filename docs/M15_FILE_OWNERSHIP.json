@@ -310,6 +310,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Controller/ManagePostController.php",
+      "owner": "M01",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Controller/OtpController.php",
       "owner": "M02",
       "layer": "psr4-controller",

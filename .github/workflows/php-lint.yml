@@ -51,6 +51,7 @@ jobs:
       - run: php tests/reception-controller-contracts.php
       - run: php tests/route-controller-contracts.php
       - run: php tests/manage-bookings-post-controller-contracts.php
+      - run: php tests/manage-post-controller-contracts.php
       - run: php tests/account-users-controllers.php
       - run: php tests/cancel-controller-contracts.php
       - run: php tests/dashboard-controller-contracts.php

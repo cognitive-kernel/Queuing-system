@@ -718,7 +718,7 @@ for(const [oldPath,newPath] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service');
  assert.equal(byPath.get(newPath)?.state,'namespaced');
 }
-for(const [controller,klass] of [['AdminController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
+for(const [controller,klass] of [['AdminPostController','SiteAdministrationService'],['ManagePostController','OrganizationManagementService']]){
  const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
  assert.match(s,new RegExp(klass+'::fromCurrentConnection'),'M01 controller must use owned service');
  assert.doesNotMatch(s,/\/services\/(?:administration|integrations|organization-management)\.php/,'No M01 legacy requires');

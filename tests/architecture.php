@@ -38,7 +38,7 @@ $receptionSource=file_get_contents($root.'/src/Application/Controller/ReceptionC
 if(str_contains($receptionSource,'/pages/reception.php') || str_contains($receptionSource,'FROM bookings b')
  || !str_contains($receptionSource,'private readonly Database $database')
  || preg_match('/fromCurrentConnection\\s*\\(/',$receptionSource)
- || preg_match('/new \\Queue\\Infrastructure\\Database\\s*\\(/',$receptionSource)
+ || str_contains($receptionSource,'new \\Queue\\Infrastructure\\Database(')
  || !str_contains($receiptFactory,"'reception' => new ReceptionController(new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Reception controller must use the request Database injected by the composition root and must not create hidden connections');
 }

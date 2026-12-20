@@ -1,3 +1,14 @@
+## به‌روزرسانی معماری — PR #223، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
+
+- آخرین commit کد: `61f8ab052a5351e150122406c1401e6ee28c0358`. PR #223 تزریق تنبل Database را به AuthController و ResetController گسترش داد.
+- ورود پس از CAPTCHA و account rate-limit؛ ثبت‌نام پس از اعتبارسنجی و OTP؛ reset پس از CAPTCHA/action/mobile/password/OTP از Database استفاده می‌کند.
+- GET ورود/ثبت‌نام و مسیر send OTP در reset factory را فراخوانی نمی‌کنند؛ تست auth تعداد PDOهای ساخته‌شده را برای GET و OTP نامعتبر بررسی می‌کند.
+- تست‌های auth-controller-contracts، identity-controllers، architecture، module-ownership، ajax-auth و ajax-identity سبز؛ CI PR run `50635327160` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
+- رجیستری شواهد: M15-T01 برابر **۱۹٪** و M15-T02 برابر **۱۲٪**؛ پیشرفت کل محاسبه‌شده **49.595٪** و باقی‌مانده **50.405٪**؛ M15 برابر **68.72٪**. پذیرش نهایی M02/M15 و Issue #33/#68 بازند.
+- بدون migration/schema یا تغییر CSS/JS.
+
+---
+
 ## به‌روزرسانی معماری — PR #220، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
 
 - آخرین commit کد: `484d7b85b73433133483b78084254f31d0658368`. PR #220 مسیر رزرو عمومی را به factory تنبل Database متصل کرد.

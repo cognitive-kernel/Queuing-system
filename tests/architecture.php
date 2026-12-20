@@ -15,6 +15,11 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
 $receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
+$receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
+$receiptRoutes=file_get_contents($root.'/src/core/routes.php');
+$receiptFactory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
+$receiptController=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
+$receiptRouter=file_get_contents($root.'/src/Application/Http/Router.php');
 if(preg_match('/\\bdb\\s*\\(/',$receiptController.$receiptVerificationController)
  || !str_contains($receiptController,'private readonly Database $database')
  || !str_contains($receiptVerificationController,'private readonly Database $database')
@@ -22,14 +27,8 @@ if(preg_match('/\\bdb\\s*\\(/',$receiptController.$receiptVerificationController
  || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController(new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('M11 receipt controllers must receive the request Database from the composition root');
 }
-$receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
-$receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
-$receiptRoutes=file_get_contents($root.'/src/core/routes.php');
-$receiptFactory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
-$receiptController=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
-$receiptRouter=file_get_contents($root.'/src/Application/Http/Router.php');
 if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
- || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController()")
+ || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController(new \\Queue\\Infrastructure\\Database(\\db()))")
  || !str_contains($receiptRouter,"'receipt-verify'")
  || !str_contains($receiptVerificationController,'verifyPublic')
  || !str_contains($receiptVerificationView,'تأیید پرداخت یا تسویه بانکی نیست')) {

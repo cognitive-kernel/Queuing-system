@@ -510,7 +510,7 @@ for(const controller of ['AuthController','AccountController','ResetController']
  assert.ok(s.includes('private readonly \\Closure $databaseFactory'),'M02 controller receives lazy Database factory: '+controller);
  assert.ok(!s.includes('fromCurrentConnection()')&&!s.includes('new \\Queue\\Infrastructure\\Database'),'M02 controller cannot create hidden Database wrappers: '+controller);
 }
-const identityFactory=read('src/Application/Controller/ControllerFactory.php');
+const identityFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
 for(const [route,controller] of [['auth','AuthController'],['account','AccountController'],['reset','ResetController']])
  assert.ok(identityFactory.includes("'"+route+"' => new "+controller+"(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M02 lazy factory missing: '+route);
 

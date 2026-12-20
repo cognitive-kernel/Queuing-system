@@ -59,11 +59,11 @@ $cancelSource=file_get_contents($root.'/src/Application/Controller/CancelControl
 if(!str_contains($accountSource,'private readonly \\Closure $databaseFactory')
  || preg_match('/fromCurrentConnection\\s*\\(/',$accountSource)
  || str_contains($accountSource,'new \\Queue\\Infrastructure\\Database(')
- || !str_contains($receiptFactory,"'account' => new AccountController(static fn() => new \\\\Queue\\\\Infrastructure\\Database(\\\\db()))")
+ || !str_contains($receiptFactory,"'account' => new AccountController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
  || !str_contains($cancelSource,'private readonly \\Closure $databaseFactory')
  || preg_match('/fromCurrentConnection\\s*\\(/',$cancelSource)
  || str_contains($cancelSource,'new \\Queue\\Infrastructure\\Database(')
- || !str_contains($receiptFactory,"'cancel' => new CancelController(static fn() => new \\\\Queue\\\\Infrastructure\\Database(\\\\db()))")) {
+ || !str_contains($receiptFactory,"'cancel' => new CancelController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Account and cancellation controllers must receive lazy Database factories from the composition root');
 }
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');

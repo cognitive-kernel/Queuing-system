@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: تزریق lazy Database به حساب و لغو نوبت (PR #217، ادغام‌شده)
+
+- AccountController و CancelController دیگر از `fromCurrentConnection()` استفاده نمی‌کنند؛ factory تنبل از composition root دریافت می‌کنند.
+- درخواست GET حساب بدون اتصال باقی می‌ماند؛ لغو نوبت اتصال را فقط پس از POST gate، احراز کاربر، CSRF و rate limit باز می‌کند.
+- تست‌های PHP/معماری/مالکیت و CI چهارگانه PR #217 موفق شدند.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M14/M15: اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
 
 - `ReportsController` factory تنبل Database می‌گیرد و تمام Repositoryهای گزارش از یک نمونه مشترک استفاده می‌کنند.

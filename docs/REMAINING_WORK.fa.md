@@ -1,3 +1,14 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: اتصال تنبل حساب و لغو نوبت (PR #217، ادغام‌شده)
+
+- [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از AccountController؛ ساخت اتصال فقط برای POST معتبر و پس از CSRF/rateLimit.
+- [x] حذف `BookingMutationService::fromCurrentConnection()` از CancelController؛ تزریق یک Database مشترک به BookingRepository و BookingMutationService پس از احراز کاربر و rate limit.
+- [x] تست عدم اتصال در GET حساب و ترتیب محافظتی لغو؛ تست‌های معماری/مالکیت و CI چهارگانه موفق.
+- [ ] تکمیل سایر کنترلرهای دارای `fromCurrentConnection()`، به‌ویژه Auth/Reset/Reserve/Reports/Subscription و مسیرهای Core Identity؛ پذیرش نهایی M15 باز است.
+- [ ] تکمیل پذیرش سراسری عدم full-page reload برای تمام کلیک‌ها و عملیات در نقش‌ها/موبایل/RTL/خطای شبکه؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M14/M15: اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `ReportsController` از `ControllerFactory`.

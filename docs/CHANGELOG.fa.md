@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: اتصال تنبل دیتابیس حساب و لغو (PR #217، ادغام‌شده)
+
+- `AccountController` و `CancelController` factory تنبل Database از `ControllerFactory` دریافت می‌کنند؛ در مسیر لغو، Database پس از POST/user/CSRF/rateLimit ساخته می‌شود.
+- `BookingRepository` و `BookingMutationService` از همان Database استفاده می‌کنند؛ مسیرهای `fromCurrentConnection()` از دو کنترلر حذف شدند.
+- CI PR `50633144396` و main پس از merge `50633373080` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M14/M15: اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
 
 - `ReportsController` factory تنبل Database می‌گیرد و تمام Repositoryهای گزارش از یک نمونه مشترک استفاده می‌کنند.

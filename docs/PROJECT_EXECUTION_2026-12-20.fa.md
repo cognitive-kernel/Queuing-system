@@ -1,3 +1,14 @@
+## M14/M15 — اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
+
+- PR #209 با merge SHA `f63d6632bf8b9e854117a6f8f06e28dbf470df01` در main ادغام شد.
+- `ReportsController` یک factory تنبل Database از `ControllerFactory` دریافت می‌کند؛ اعتبارسنجی بازه و مجوز مدیر/مدیرکل قبل از ساخت wrapper انجام می‌شود.
+- گزارش نوبت، پیامک، پرداخت، تاریخچه پرداخت و دریافت دستی در هر درخواست از یک نمونه Database استفاده می‌کنند؛ scope سازمان/واحد فرزند و بازه حداکثر ۳۶۶ روز در Repositoryها حفظ شده‌اند.
+- خروجی CSV نوبت دیگر در `ReportCsvExportService` اتصال پنهان ایجاد نمی‌کند؛ PDOStatement از Repository تزریق‌شده دریافت و به‌صورت کامل stream می‌شود. rate limit، BOM، محافظت formula injection و استثنای دانلود از قرارداد AJAX حفظ شده‌اند.
+- تست‌های `architecture.php`، `ajax-reports.cjs`، `report-finance.php` و `manual-receipt-report.php` موفق‌اند. CI شاخه PR run `50632119157` هر چهار job را موفق گذراند؛ Browser E2E برابر **۸۱/۸۱**.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر رابط AJAX.
+
+---
+
 ## M01/M15 — تزریق Database به Home و Users (PR #207، ادغام‌شده)
 
 - PR #207 با merge SHA `bf7e383fdc6acfecdc850584c24f33b5dc3106ae` در main ادغام شد.

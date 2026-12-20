@@ -1,3 +1,13 @@
+## ۲۰ دسامبر ۲۰۲۶ — M14/M15: اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
+
+- `ReportsController` factory تنبل Database می‌گیرد و تمام Repositoryهای گزارش از یک نمونه مشترک استفاده می‌کنند.
+- CSV نوبت PDOStatement تزریق‌شده را stream می‌کند؛ اتصال پنهان `fromCurrentConnection()` از سرویس CSV حذف شد.
+- tenant/date guards، rate limit، خروجی کامل، BOM و formula-injection guard حفظ شدند.
+- CI PR run `50632119157` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱؛ تست‌های مالی و دریافت دستی موفق.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M01/M15: تزریق Database به Home و Users (PR #207، ادغام‌شده)
 
 - `HomeController` اکنون Database تزریق‌شده را به DirectoryRepository می‌دهد؛ `UsersController` Database را فقط پس از superadmin authorization می‌سازد.

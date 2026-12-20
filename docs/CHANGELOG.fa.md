@@ -4,6 +4,7 @@
 - یک نمونه Database در هر درخواست مجاز بین Service و Repositoryهای پذیرش مشترک است؛ ساخت اتصال‌های تکراری و `fromCurrentConnection()` از مسیر کنترلر حذف شد.
 - rate limit عمومی و اختصاصی walk-in و تمام کنترل‌های نقش/tenant/CSRF حفظ شدند.
 - تست‌های PHP، معماری، MySQL و Browser E2E موفق‌اند؛ CI PR `50629835580` و main پس از merge `50630039821` هر چهار job موفق، Browser E2E برابر ۸۱/۸۱.
+- Scorecard پس از ثبت شواهد: پیشرفت مهندسی **49.497٪** و M15 **67.28٪**؛ M15-T01 برابر ۱۴٪ و M15-T02 برابر ۷٪. پذیرش نهایی M15 و Issue #68 باز هستند.
 - بدون migration/schema و بدون تغییر CSS/JS.
 
 ---

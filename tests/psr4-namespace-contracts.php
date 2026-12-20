@@ -27,7 +27,8 @@ foreach ($entries as $entry) {
         throw new RuntimeException('Manifest PSR-4 file is missing: '.$path);
     }
     $relative=substr($path,strlen('src/Application/'),-4);
-    $expected='Queue\\'.str_replace('/','\\',$relative);
+    $directory=dirname($relative);
+    $expected='Queue'.($directory==='.'?'':'\\'.str_replace('/','\\',$directory));
     $source=(string)file_get_contents($absolute);
     if (!preg_match('/^\\s*namespace\\s+([^;]+)\\s*;/m',$source,$match)) {
         throw new RuntimeException('Missing namespace declaration: '.$path);

@@ -66,6 +66,18 @@ if(!str_contains($reportsSource,'private readonly \\Closure $databaseFactory')
  || !str_contains($reportsSource,'new ManualReceiptReportsRepository($database, $appointmentReports)')) {
  throw new RuntimeException('M14 report controller and CSV export must reuse the request-scoped Database composed by ControllerFactory');
 }
+$accountSource=file_get_contents($root.'/src/Application/Controller/AccountController.php');
+$cancelSource=file_get_contents($root.'/src/Application/Controller/CancelController.php');
+if(!str_contains($accountSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$accountSource)
+ || str_contains($accountSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'account' => new AccountController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
+ || !str_contains($cancelSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$cancelSource)
+ || str_contains($cancelSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'cancel' => new CancelController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('Account and cancellation controllers must receive lazy Database factories from the composition root');
+}
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
  throw new RuntimeException('Reception read repository must scope by tenant and requested date');

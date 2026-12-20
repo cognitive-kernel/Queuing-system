@@ -163,6 +163,50 @@ final class IssuedReceiptService
         ];
     }
 
+    /** Create a public, tamper-evident verification signature for a receipt number. */
+    public function verificationSignature(string $number): string
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/D', $number)) \abort(404, 'رسید یافت نشد.');
+        $key = \config('APP_KEY');
+        if (strlen($key) < 32) \abort(503, 'کلید امن سامانه برای اعتبارسنجی رسید تنظیم نشده است.');
+        return hash_hmac('sha256', 'receipt.verify.v1:'.$number, $key);
+    }
+
+    /**
+     * Verify a public receipt link and return only non-personal receipt facts.
+     * Possession of the signed URL proves issuance, not bank settlement.
+     */
+    public function verifyPublic(string $number, string $signature): array
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/D', $number)
+            || !preg_match('/^[a-f0-9]{64}$/D', $signature)) {
+            \abort(404, 'رسید یافت نشد.');
+        }
+        if (!hash_equals($this->verificationSignature($number), $signature)) {
+            \abort(404, 'رسید یافت نشد.');
+        }
+        $row = $this->db->query(
+            'SELECT receipt_type,issued_at,snapshot_json FROM issued_receipts WHERE receipt_number=?',
+            [$number]
+        )->fetch();
+        if (!$row) \abort(404, 'رسید یافت نشد.');
+        $snapshot = json_decode((string)$row['snapshot_json'], true, 512, JSON_THROW_ON_ERROR);
+        $amounts = is_array($snapshot['amounts'] ?? null) ? $snapshot['amounts'] : [];
+        return [
+            'receipt_number' => $number,
+            'receipt_type' => (string)$row['receipt_type'],
+            'issued_at' => (string)$row['issued_at'],
+            'company' => (string)($snapshot['company'] ?? ''),
+            'unit' => (string)($snapshot['unit'] ?? ''),
+            'amounts' => [
+                'fee_irr' => (int)($amounts['fee_irr'] ?? 0),
+                'net_fee_irr' => (int)($amounts['net_fee_irr'] ?? 0),
+                'received_irr' => (int)($amounts['received_irr'] ?? 0),
+            ],
+            'manual_review_is_bank_verification' => false,
+        ];
+    }
+
     public function readForManager(int $org, string $number): array
     {
         if (!preg_match('/^[a-f0-9]{32}$/D',$number)) \abort(404,'رسید یافت نشد.');

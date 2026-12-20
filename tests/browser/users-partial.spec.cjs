@@ -26,7 +26,8 @@ async function initialize(page){
 }
 test('user status POST and pagination replace only directory region without document reload',async({page})=>{
  await initialize(page);
- await page.evaluate(()=>{document.documentElement.style.minHeight='1600px';window.scrollTo(0,350);expect(window.scrollY).toBe(350);});
+ const initialScroll=await page.evaluate(()=>{document.documentElement.style.minHeight='1600px';window.scrollTo(0,350);return window.scrollY;});
+ expect(initialScroll).toBe(350);
  const requests=[];
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());

@@ -363,13 +363,13 @@ const reservationControllerPath='src/Application/Controller/ReserveController.ph
 assert.equal(byPath.get(reservationControllerPath)?.owner,'M05','Reservation controller belongs to M05');
 const reservationSource=fs.readFileSync(path.join(root,reservationControllerPath),'utf8');
 assert.doesNotMatch(reservationSource,/\/pages\/reserve\.php/,'Reservation cannot include legacy adapter');
-assert.match(reservationSource,/\$request->method!=='POST'/,'Reservation method must use request abstraction');
-assert.match(reservationSource,/partialRoute\(\)==='reserve'/,'Free reservations must preserve scoped partial API');
+assert.match(reservationSource,/\$request->method\s*!==\s*'POST'/,'Reservation method must use request abstraction');
+assert.match(reservationSource,/partialRoute\(\)\s*===\s*'reserve'/,'Free reservations must preserve scoped partial API');
 assert.match(reservationSource,/PaymentHoldService/,'Paid reservation must retain server-side hold');
 assert.match(reservationSource,/private readonly \\Closure \$databaseFactory/,'Reservation must receive lazy Database factory');
 assert.doesNotMatch(reservationSource,/fromCurrentConnection\s*\(/,'Reservation must not create hidden database connections');
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8').includes("'reserve' => new ReserveController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"));
-assert.ok(reservationSource.indexOf("partialRoute()==='reserve' &&")<
+assert.ok(reservationSource.indexOf("partialRoute() === 'reserve' &&")<
  reservationSource.indexOf('PaymentHoldService'),'Partial requests must not create paid holds');
 
 // M05 public booking form must be dispatched by the owned PSR-4 controller.

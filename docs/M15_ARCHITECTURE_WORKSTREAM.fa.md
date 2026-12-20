@@ -1,3 +1,14 @@
+## به‌روزرسانی معماری — PR #217، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
+
+- آخرین commit کد: `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948`. PR #217 تزریق تنبل Database را به `AccountController` و `CancelController` گسترش داد.
+- Account factory را فقط در POST و پس از requireUser/CSRF/rateLimit اجرا می‌کند؛ Cancel نیز بعد از POST method gate و احراز کاربر/CSRF/rateLimit Database می‌سازد و همان نمونه را به BookingRepository و BookingMutationService می‌دهد.
+- تست‌های architecture و module ownership اتصال پنهان را ممنوع می‌کنند؛ تست cancel ترتیب دسترسی را با sentinel بررسی می‌کند.
+- CI PR run `50633144396` و post-merge main run `50633373080` هر چهار job موفق؛ Browser E2E برابر **۸۱/۸۱**.
+- رجیستری شواهد: M15-T01 برابر **۱۷٪** و M15-T02 برابر **۱۰٪**؛ پیشرفت کل محاسبه‌شده **49.568٪** و باقی‌مانده **50.432٪**. پذیرش نهایی M15 همچنان باز است.
+- Issue #33 و #68 باز می‌مانند؛ بدون migration/schema یا تغییر CSS/JS.
+
+---
+
 ## به‌روزرسانی معماری — PR #209، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
 
 - آخرین merge کد: `f63d6632bf8b9e854117a6f8f06e28dbf470df01`؛ PR #209 مسیر M14 Reports را به factory تنبل Database متصل کرد.

@@ -426,7 +426,8 @@ for (const name of ['booking','customer-cancellation']) {
 }
 assert.match(cancelSource,/private readonly \\Closure \$databaseFactory/,'Customer cancellation receives a lazy Database factory from ControllerFactory');
 assert.doesNotMatch(cancelSource,/BookingMutationService::fromCurrentConnection\s*\(/,'Customer cancellation cannot create a hidden Database connection');
-assert.match(cancelSource,/new \\Queue\\Service\\BookingMutationService\(/,'Customer cancellation constructs its service with the injected request Database');
+assert.match(cancelSource,/use Queue\\Service\\BookingMutationService;/,'Customer cancellation imports the owned application service');
+assert.match(cancelSource,/new BookingMutationService\(/,'Customer cancellation constructs its service with the injected request Database');
 for(const route of ['home','register','login','manage','book','reports','reception']){
  assert.ok(routeMap.includes("'"+route+"'=>"),'Route allowlist missing '+route);
 }

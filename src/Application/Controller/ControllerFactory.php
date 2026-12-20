@@ -23,6 +23,7 @@ final class ControllerFactory
             'reception' => new ReceptionController(),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(),
+            'receipt-verify' => new ReceiptVerificationController(),
             'dashboard' => new DashboardController(new \Queue\Infrastructure\Database(\db())),
             'book' => new BookController(new \Queue\Infrastructure\Database(\db())),
             'reserve' => new ReserveController(),

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 $root=dirname(__DIR__);
-$views=['manage','dashboard','book','auth','otp','reset','home','users','admin','account','reports','manage-bookings'];
+$views=['manage','dashboard','book','auth','otp','reset','home','users','admin','account','reports','manage-bookings','receipt-verification'];
 foreach($views as $name){
  $source=file_get_contents($root.'/src/views/'.$name.'.php');
  if(preg_match('/\b(?:query|db|currentUser|managingOrgs)\s*\(/',$source))throw new RuntimeException("Data access in view: ".$name);
@@ -13,6 +13,18 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
   : $root.'/src/pages/'.$name.'.php';
  $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
+}
+$receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
+$receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
+$receiptRoutes=file_get_contents($root.'/src/core/routes.php');
+$receiptFactory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
+$receiptRouter=file_get_contents($root.'/src/Application/Http/Router.php');
+if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
+ || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController()")
+ || !str_contains($receiptRouter,"'receipt-verify'")
+ || !str_contains($receiptVerificationController,'verifyPublic')
+ || !str_contains($receiptVerificationView,'تأیید پرداخت یا تسویه بانکی نیست')) {
+ throw new RuntimeException('Public receipt verification must be routed, signed and explicitly not claim bank settlement');
 }
 $receptionSource=file_get_contents($root.'/src/Application/Controller/ReceptionController.php');
 if(str_contains($receptionSource,'/pages/reception.php') || str_contains($receptionSource,'FROM bookings b')) {

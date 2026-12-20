@@ -358,6 +358,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Controller/ReceiptVerificationController.php",
+      "owner": "M11",
+      "layer": "psr4-controller",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Controller/ReceptionController.php",
       "owner": "M09",
       "layer": "psr4-controller",
@@ -1482,6 +1488,12 @@
     {
       "path": "src/views/queue-display.php",
       "owner": "M13",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/receipt-verification.php",
+      "owner": "M11",
       "layer": "view",
       "state": "supported"
     },

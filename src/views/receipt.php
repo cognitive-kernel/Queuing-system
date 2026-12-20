@@ -17,6 +17,7 @@ $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_
 <?php foreach($labels as $key=>$label):?><tr><th><?=esc($label)?></th><td><?=number_format((int)$amounts[$key])?> ریال</td></tr><?php endforeach;?>
 </tbody></table></div>
 <p>این رسید تصویر ثبت‌شده در زمان صدور است؛ تغییرات بعدی تراکنش‌ها آن را اصلاح نمی‌کند. دریافت دستی، تأیید مستقل بانک نیست.</p>
+<p><a href="<?=esc($verificationUrl)?>" rel="noopener">لینک عمومی اعتبارسنجی اصالت رسید</a></p>
 <div class="receipt-print-control">
 <label for="receipt-paper">اندازه چاپ</label>
 <select id="receipt-paper" data-receipt-paper>

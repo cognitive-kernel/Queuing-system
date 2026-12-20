@@ -85,8 +85,15 @@ if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) 
 $reserveController=file_get_contents($root.'/src/Application/Controller/ReserveController.php');
 if(str_contains($reserveController,'/pages/reserve.php')
  || !str_contains($reserveController,'PaymentHoldService')
- || !str_contains($reserveController,"partialRoute()==='reserve'")) {
- throw new RuntimeException('Reservation controller must be direct and guard partial financial holds');
+ || !str_contains($reserveController,"partialRoute()==='reserve'")
+ || !str_contains($reserveController,'private readonly \\Closure $databaseFactory')
+ || str_contains($reserveController,'fromCurrentConnection()')
+ || str_contains($reserveController,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($reserveController,'new OrganizationDirectoryRepository($database)')
+ || !str_contains($reserveController,'new BookingPricePolicyRepository($database)')
+ || !str_contains($reserveController,'new BookingService($database, $repository')
+ || !str_contains($receiptFactory,"'reserve' => new ReserveController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('Reservation controller must reuse one lazy Database across directory, pricing, hold and booking services while guarding partial financial holds');
 }
 foreach (['admin','manage'] as $name) {
  $path=$root.'/src/Application/Controller/'.ucfirst($name).'Controller.php';

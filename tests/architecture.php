@@ -54,6 +54,18 @@ if(!str_contains($homeSource,'private readonly Database $database')
  || !str_contains($receiptFactory,"'users' => new UsersController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Home and user directory controllers must receive one composed Database and must not create hidden connections');
 }
+$reportsSource=file_get_contents($root.'/src/Application/Controller/ReportsController.php');
+$reportCsvSource=file_get_contents($root.'/src/Application/Service/ReportCsvExportService.php');
+if(!str_contains($reportsSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$reportsSource)
+ || !str_contains($receiptFactory,"'reports' => new ReportsController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
+ || str_contains($reportCsvSource,'AppointmentReportsRepository::fromCurrentConnection')
+ || !str_contains($reportsSource,'new PaymentReportsRepository($database)')
+ || !str_contains($reportsSource,'new PaymentHistoryRepository($database)')
+ || !str_contains($reportsSource,'new SmsReportsRepository($database)')
+ || !str_contains($reportsSource,'new ManualReceiptReportsRepository($database, $appointmentReports)')) {
+ throw new RuntimeException('M14 report controller and CSV export must reuse the request-scoped Database composed by ControllerFactory');
+}
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
  throw new RuntimeException('Reception read repository must scope by tenant and requested date');

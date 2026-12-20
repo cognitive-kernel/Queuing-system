@@ -21,7 +21,7 @@ final class ControllerFactory
             'users' => new UsersController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
             'reception' => new ReceptionController(static fn() => new \Queue\Infrastructure\Database(\db())),
-            'reports' => new ReportsController(),
+            'reports' => new ReportsController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'receipt' => new ReceiptController(new \Queue\Infrastructure\Database(\db())),
             'receipt-verify' => new ReceiptVerificationController(new \Queue\Infrastructure\Database(\db())),
             'dashboard' => new DashboardController(new \Queue\Infrastructure\Database(\db())),

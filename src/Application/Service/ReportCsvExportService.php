@@ -48,10 +48,9 @@ final class ReportCsvExportService
         exit;
     }
 
-    public function appointments(array $report): never
+    public function appointments(PDOStatement $rows): never
     {
         $headers=['مجموعه','تاریخ میلادی','ساعت','نام','نام خانوادگی','موبایل','کد رهگیری','وضعیت','مبلغ اسمی ریال'];
-        $rows=\Queue\Repository\AppointmentReportsRepository::fromCurrentConnection()->rows($report);
         self::stream('appointments.csv',$headers,$rows);
     }
 

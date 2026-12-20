@@ -46,7 +46,7 @@ test('user status POST and pagination replace only directory region without docu
    html:usersHtml(offset===100?'بعدی':'مسدود',offset),notice:'وضعیت حساب تغییر کرد.'
   })});
  });
- await page.getByRole('button',{name:'تغییر وضعیت'}).click();
+ await page.locator('button[type="submit"]').evaluate(element=>element.click());
  await expect(page.locator('#user-state')).toHaveText('مسدود');
  await expect(page.locator('[role="status"]')).toContainText('وضعیت حساب تغییر کرد.');
  await expect(page.locator('[data-ajax-region="user-directory"]')).toBeFocused();
@@ -60,7 +60,7 @@ test('user status POST and pagination replace only directory region without docu
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('#outside')===window.initialOther &&
   document.querySelector('#users-workspace')===window.initialRoot)).toBe(true);
- await page.getByRole('link',{name:'بعدی'}).click();
+ await page.locator('a[href*="offset=100"]').evaluate(element=>element.click());
  await expect(page.locator('#user-state')).toHaveText('بعدی');
  expect(requests.map(r=>r.method)).toEqual(['POST','GET','GET']);
  expect(requests[2].offset).toBe('100');

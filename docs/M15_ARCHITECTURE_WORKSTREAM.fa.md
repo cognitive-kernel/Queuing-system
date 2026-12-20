@@ -1,9 +1,9 @@
 ## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #204
 
-- آخرین commit کد: `bf7e383fdc6acfecdc850584c24f33b5dc3106ae`؛ PR #207 پس از PR #204 ادغام شده است. PR #207 مسیر Home و Users را نیز به تزریق Database متصل کرد.
-- CI پس از merge روی main: run `50631260347`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
+- آخرین commit کد: `bf7e383fdc6acfecdc850584c24f33b5dc3106ae`؛ آخرین Scorecard تولیدی: `57484d6fc791b642ddbb0a1810a4c5def86300c4`.
+- CI پس از merge روی main: run `50631734754`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
 - PR #204 کنترلر پذیرش را به factory تنبل Database متصل کرد؛ اتصال پس از authorization، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود. PR #207 نیز HomeController را به Database تزریق‌شده و UsersController را به factory تنبل متصل کرد؛ درخواست بدون مجوز superadmin پیش از ساخت PDO متوقف می‌شود.
-- رجیستری جدید پس از PR #207: M15-T01 برابر **۱۵٪**، M15-T02 برابر **۸٪** و M15-T03 برابر **۰٪**؛ Scorecard پویا پس از بازسازی CI باید درصد کل/M15 را تعیین کند. پذیرش نهایی M15 همچنان باز است.
+- پیشرفت مهندسی کل **49.510٪** و M15 **67.56٪** است؛ رجیستری: M15-T01 **۱۵٪**، M15-T02 **۸٪** و M15-T03 **۰٪**. پذیرش نهایی M15 همچنان باز است.
 - مالکیت manifest در آخرین snapshot: ۲۵۷ فایل؛ ۱۴۴ namespaced، ۳۷ دارایی CSS/JS ماژولی، ۷۶ فایل پشتیبانی و صفر مورد `migration-review`. ۹۰/۹۰ مورد اولیه Legacy تعیین‌تکلیف شده‌اند؛ این به معنی پذیرش نهایی M15 نیست.
 - قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 و Issue #68 باز می‌مانند.
 - بدون migration/schema و بدون تغییر CSS/JS.

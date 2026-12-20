@@ -4,7 +4,7 @@
 - پس از POST/auth/rate-limit/CAPTCHA و اعتبارسنجی ورودی، یک Database ساخته می‌شود؛ بررسی اعتبار سازمان، تعرفه، رزرو، Payment Hold و Checkout همگی همان نمونه را reuse می‌کنند.
 - `BookingService` نیز به‌جای `fromCurrentConnection()` با همان Database و BookingRepository ساخته می‌شود.
 - تست‌های architecture، ajax-customer، ajax-reception-walkin و module-ownership سبز؛ CI PR run `50634272117` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
-- رجیستری پس از ثبت شواهد: M15-T01 برابر **۱۸٪** و M15-T02 برابر **۱۱٪**؛ پیشرفت کل محاسبه‌شده **49.582٪** و باقی‌مانده **50.418٪**. پذیرش نهایی M05/M15 و Issue #33/#68 بازند.
+- رجیستری پس از ثبت شواهد: M15-T01 برابر **۱۸٪** و M15-T02 برابر **۱۱٪**؛ پیشرفت کل محاسبه‌شده **49.581٪** و باقی‌مانده **50.419٪**. پذیرش نهایی M05/M15 و Issue #33/#68 بازند.
 - بدون migration/schema یا تغییر CSS/JS.
 
 ---

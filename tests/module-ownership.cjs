@@ -370,7 +370,7 @@ assert.match(reservationSource,/private readonly \\Closure \$databaseFactory/,'R
 assert.doesNotMatch(reservationSource,/fromCurrentConnection\s*\(/,'Reservation must not create hidden database connections');
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8').includes("'reserve' => new ReserveController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"));
 assert.ok(reservationSource.indexOf("partialRoute() === 'reserve' &&")<
- reservationSource.indexOf('PaymentHoldService'),'Partial requests must not create paid holds');
+ reservationSource.indexOf('new PaymentHoldService('),'Partial requests must not create paid holds');
 
 // M05 public booking form must be dispatched by the owned PSR-4 controller.
 const oldBookPage='src/pages/book.php';

@@ -92,7 +92,7 @@ final class ReserveController implements Controller
         );
         $bookingService = new BookingService($database, $repository, availableSlots(...), audit(...));
         $ref = $bookingService->create($bookingRequest);
-        if(partialRoute()==='reserve'){
+        if (partialRoute() === 'reserve') {
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             echo json_encode([

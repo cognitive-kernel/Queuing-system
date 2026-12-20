@@ -20,7 +20,7 @@ final class ReserveController implements Controller
 
     public function render(Request $request, string &$title): void
     {
-        if ($request->method !== 'POST') abort(405, 'روش غیرمجاز');
+        if($request->method!=='POST')abort(405,'روش غیرمجاز');
         $u = requireUser();
         rateLimit('reserve-ip', 30, 600);
         rateLimit('reserve-account', 10, 600, (string) $u['id']);
@@ -64,7 +64,7 @@ final class ReserveController implements Controller
         // In AJAX mode never create a payment hold or redirect to a gateway.
         // The client-side free marker is only a hint; authoritative price and policy
         // are always checked on the server immediately before the booking service.
-        if (partialRoute() === 'reserve' && $policy['mode'] !== 'free' && !$freeService) {
+        if(partialRoute()==='reserve' && $policy['mode']!=='free' && !$freeService){
             abort(409, 'تعرفه تغییر کرده است؛ برای پرداخت، وضعیت رزرو را دوباره بررسی کنید.');
         }
         if ($policy['mode'] !== 'free' && !$freeService) {
@@ -92,7 +92,7 @@ final class ReserveController implements Controller
         );
         $bookingService = new BookingService($database, $repository, availableSlots(...), audit(...));
         $ref = $bookingService->create($bookingRequest);
-        if (partialRoute() === 'reserve') {
+        if(partialRoute()==='reserve'){
             header('Content-Type: application/json; charset=utf-8');
             header('Cache-Control: no-store');
             echo json_encode([

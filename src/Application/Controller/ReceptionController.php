@@ -22,6 +22,7 @@ final class ReceptionController implements Controller
             checkCsrf();
             $action=(string)($_POST['action']??'');
             if ($action==='walkin_create') {
+                rateLimit('reception-walkin',20,600,(string)$actor['id']);
                 $result=(new \Queue\Service\WalkInBookingService($this->database))->create($org,$_POST);
                 flash('ok','نوبت حضوری ثبت شد. کد رهگیری: '.$result['reference'].
                       ($result['public_number']?' | شماره صف: '.$result['public_number']:'').

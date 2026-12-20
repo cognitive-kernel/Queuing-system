@@ -38,7 +38,7 @@ assert.match(configAdmin,/regions:\['subscription-revenue'\]/);
 const reportController=read('src/Application/Controller/ReportsController.php');
 assert.match(reportController,/appointmentReports->scope\(\$org\)/,'ReportsController validates tenant scope');
 assert.match(reportController,/appointmentReports->data\(\$org/,'ReportsController owns report rendering');
-assert.match(reportController,/private readonly \\Closure \\$databaseFactory/,'reports use lazy request-scoped Database composition');
+assert.match(reportController,/private readonly \\Closure \$databaseFactory/,'reports use lazy request-scoped Database composition');
 assert.doesNotMatch(reportController,/fromCurrentConnection\s*\(/,'reports cannot construct hidden Database wrappers');
 assert.match(reportController,/new PaymentReportsRepository\(\$database\)/,'payment reports reuse the request Database');
 assert.match(reportController,/new ManualReceiptReportsRepository\(\$database, \$appointmentReports\)/,'manual receipt reports reuse the same request Database');

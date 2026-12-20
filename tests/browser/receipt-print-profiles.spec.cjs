@@ -24,6 +24,8 @@ test('receipt print profiles switch locally without full page navigation',async(
  const initialUrl=page.url(),navigations=[];
  page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations.push(frame.url());});
  await page.addScriptTag({url:server+'/assets/modules/receipt/js/receipt.js'});
+ await expect(page.locator('[data-receipt-qr] svg')).toBeVisible();
+ expect(await page.locator('[data-receipt-qr]').getAttribute('data-verification-url')).toContain('signature=');
  for(const profile of ['58','80','a4','a5']){
   await page.locator('select[data-receipt-paper]').selectOption(profile);
   await expect(page.locator('body')).toHaveAttribute('data-receipt-paper',profile);

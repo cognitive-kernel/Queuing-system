@@ -20,6 +20,9 @@ assert.match(view,/data-ajax-region="identity-form"/);
 assert.match(view,/csrfField\(\)/);
 const controller=read('src/Application/Controller/AuthController.php');
 assert.match(controller,/checkChallenge\(\)/,'CAPTCHA remains mandatory');
+assert.match(controller,/private readonly \\Closure \$databaseFactory/,'authentication uses a lazy Database factory');
+assert.doesNotMatch(controller,/fromCurrentConnection\s*\(/,'authentication cannot create hidden Database wrappers');
+
 assert.match(controller,/session_regenerate_id\(true\)/,'session fixation protection remains');
 assert.match(controller,/unset\(\$_SESSION\['csrf'\]\)/,'new session rotates CSRF');
 assert.match(read('src/Application/Http/Middleware.php'),/if \(\$request->method === 'POST'\)[\s\S]*?checkCsrf\(\)/,'global CSRF remains');

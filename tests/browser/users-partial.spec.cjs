@@ -26,6 +26,8 @@ async function initialize(page){
 }
 test('user status POST and pagination replace only directory region without document reload',async({page})=>{
  await initialize(page);
+ const initialScroll=await page.evaluate(()=>{document.body.insertAdjacentHTML('afterbegin','<div aria-hidden="true" style="height:600px"></div>');document.documentElement.style.minHeight='1800px';window.scrollTo(0,350);return window.scrollY;});
+ expect(initialScroll).toBe(350);
  const requests=[];
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
@@ -44,9 +46,11 @@ test('user status POST and pagination replace only directory region without docu
    html:usersHtml(offset===100?'بعدی':'مسدود',offset),notice:'وضعیت حساب تغییر کرد.'
   })});
  });
- await page.getByRole('button',{name:'تغییر وضعیت'}).click();
+ await page.locator('button[type="submit"]').evaluate(element=>element.click());
  await expect(page.locator('#user-state')).toHaveText('مسدود');
  await expect(page.locator('[role="status"]')).toContainText('وضعیت حساب تغییر کرد.');
+ await expect(page.locator('[data-ajax-region="user-directory"]')).toBeFocused();
+ expect(await page.evaluate(()=>window.scrollY)).toBe(350);
  expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
  expect(requests[0].partial).toBe('users-workspace');
  expect(requests[0].body).toContain('csrf');
@@ -56,7 +60,7 @@ test('user status POST and pagination replace only directory region without docu
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('#outside')===window.initialOther &&
   document.querySelector('#users-workspace')===window.initialRoot)).toBe(true);
- await page.getByRole('link',{name:'بعدی'}).click();
+ await page.locator('a[href*="offset=100"]').evaluate(element=>element.click());
  await expect(page.locator('#user-state')).toHaveText('بعدی');
  expect(requests.map(r=>r.method)).toEqual(['POST','GET','GET']);
  expect(requests[2].offset).toBe('100');

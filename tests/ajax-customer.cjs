@@ -55,7 +55,7 @@ assert.equal(php('reserve','book-workspace','POST'),'reserve');
 assert.equal(php('reserve','book-workspace','GET'),null);
 assert.equal(php('reserve','dashboard-workspace','POST'),null);
 const free=read('src/Application/Controller/ReserveController.php');
-assert.ok(free.indexOf("partialRoute() === 'reserve' &&") < free.indexOf('PaymentHoldService'),
+assert.ok(free.indexOf("partialRoute() === 'reserve' &&") < free.indexOf('new PaymentHoldService('),
  'a paid booking cannot start a payment hold on an AJAX request');
 assert.match(free,/private readonly \\Closure \$databaseFactory/,'reservation receives a lazy Database factory');
 assert.doesNotMatch(free,/fromCurrentConnection\s*\(/,'reservation cannot create hidden Database wrappers');

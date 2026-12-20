@@ -1,11 +1,12 @@
-## مرجع معتبر جاری — ۱۹ دسامبر ۲۰۲۶، main پس از PR #180
+## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #204
 
-- آخرین commit کد: `e487b2935188779a5cc8f4e7cc13421f8ac35243`؛ PR #180 ادغام شده است. CI روی push `50494973958`، PR `50494979155` و post-merge main `50495138551` هر چهار job را گذراند.
-- مالکیت manifest: ۲۵۵ فایل؛ ۱۴۳ namespaced، ۳۷ modular CSS/JS، ۷۵ supported و **۰ migration-review**. ۹۰/۹۰ مورد اولیه بازبینی تعیین‌تکلیف شده‌اند.
-- M15 برابر **66.34٪** است؛ M15-T01 برابر **۱۳٪** و در جریان؛ M15-T02 (تست معماری/مالکیت) و M15-T03 (پذیرش نهایی) هنوز شروع نشده‌اند. تکمیل ۹۰ مورد اولیه به معنی پذیرش نهایی M15 نیست.
-- PR #180 اتصال مشترک را به مسیر GET رزرو عمومی گسترش داد: `BookController`، `findOrg()` و `availableSlots()` یک Database مشترک می‌گیرند؛ Repositoryهای Identity، SchedulingPolicy، Schedule، OrganizationBreaks، Tariffs، OrganizationDirectory، Profile، SocialLinks، BookingPricePolicy، Booking و PublicServiceOfferings از همان اتصال استفاده می‌کنند. امضای قدیمی helperها با پارامتر اختیاری سازگار مانده است.
-- تست‌های PHP، module ownership، architecture، MySQL و Browser E2E روی head نهایی و پس از merge موفق شدند. بدون migration/schema و بدون تغییر CSS/JS.
-- قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. پذیرش نهایی ۲۱ ماژول ۰/۲۱؛ Issue #33 و Issue #68 باز می‌مانند.
+- آخرین commit: `08b024142aa2626e8e759799d5c64603f6f01fd8`؛ PR #204 ادغام شده است.
+- CI پس از merge روی main: run `50630039821`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
+- PR #204 کنترلر پذیرش را به factory تنبل Database متصل کرد؛ اتصال پس از authorization، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود و یک نمونه بین Service/Repositoryهای همان درخواست مشترک است. تست `reception-controller-contracts.php` تضمین می‌کند درخواست نامعتبر/غیرمجاز پیش از اتصال رد شود؛ `architecture.php` نیز اتصال پنهان را ممنوع می‌کند.
+- رجیستری پیشرفت: M15-T01 برابر **۱۴٪**، M15-T02 برابر **۷٪** و M15-T03 برابر **۰٪**؛ درصد نهایی ماژول و کل مهندسی پس از اجرای خودکار Scorecard از روی رجیستری ثبت می‌شود.
+- مالکیت manifest در آخرین snapshot: ۲۵۷ فایل؛ ۱۴۴ namespaced، ۳۷ دارایی CSS/JS ماژولی، ۷۶ فایل پشتیبانی و صفر مورد `migration-review`. ۹۰/۹۰ مورد اولیه Legacy تعیین‌تکلیف شده‌اند؛ این به معنی پذیرش نهایی M15 نیست.
+- قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 و Issue #68 باز می‌مانند.
+- بدون migration/schema و بدون تغییر CSS/JS.
 
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها
 

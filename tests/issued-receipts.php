@@ -48,6 +48,24 @@ try {
     $numbers[]=$number;
     receiptAssert(strlen($number)===32,'unique hexadecimal receipt identifier');
     $first=$service->readForManager($orgs['mine'],$number);
+    $signature=$service->verificationSignature($number);
+    receiptAssert(preg_match('/^[a-f0-9]{64}$/D',$signature)===1,'public receipt signature is fixed-length hexadecimal');
+    $public=$service->verifyPublic($number,$signature);
+    receiptAssert($public['receipt_number']===$number
+        && $public['company']==='Receipt mine'
+        && !array_key_exists('customer',$public)
+        && !array_key_exists('provider',$public)
+        && !array_key_exists('booking_reference',$public),
+        'public verification exposes receipt facts without customer, provider or booking identifiers');
+    $invalidSignature=false;
+    try{$service->verifyPublic($number,str_repeat('0',64));}
+    catch(RuntimeException $exception){$invalidSignature=$exception->getCode()===404;}
+    receiptAssert($invalidSignature,'tampered public receipt signature is rejected');
+    $unknownNumber=str_repeat('a',32);
+    $unknown=false;
+    try{$service->verifyPublic($unknownNumber,$service->verificationSignature($unknownNumber));}
+    catch(RuntimeException $exception){$unknown=$exception->getCode()===404;}
+    receiptAssert($unknown,'signed but nonexistent receipt is not reported as valid');
     receiptAssert($first['receipt_type']==='booking' &&
         (int)$first['snapshot']['amounts']['fee_irr']===50000 &&
         $first['snapshot']['unit']==='Receipt mine','receipt contains fixed authorized snapshot');

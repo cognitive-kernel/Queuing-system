@@ -3,6 +3,7 @@
 - `HomeController` اکنون Database تزریق‌شده را به DirectoryRepository می‌دهد؛ `UsersController` Database را فقط پس از superadmin authorization می‌سازد.
 - تست معماری اتصال‌های پنهان را ممنوع می‌کند؛ تست مستقل ثابت می‌کند درخواست فاقد مجوز پیش از ایجاد PDO رد می‌شود.
 - CI شاخه PR `50631099729` و main پس از merge `50631260347` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱.
+- Scorecard پس از ثبت شواهد PR #207: پیشرفت کل **49.510٪** و M15 **67.56٪**؛ M15-T01 برابر ۱۵٪ و M15-T02 برابر ۸٪.
 - بدون migration/schema و بدون تغییر CSS/JS.
 
 ---

@@ -14,6 +14,15 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
+$receiptController=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
+$receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
+if(preg_match('/\\bdb\\s*\\(/',$receiptController.$receiptVerificationController)
+ || !str_contains($receiptController,'private readonly Database $database')
+ || !str_contains($receiptVerificationController,'private readonly Database $database')
+ || !str_contains($receiptFactory,"'receipt' => new ReceiptController(new \\Queue\\Infrastructure\\Database(\\db()))")
+ || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController(new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('M11 receipt controllers must receive the request Database from the composition root');
+}
 $receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
 $receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
 $receiptRoutes=file_get_contents($root.'/src/core/routes.php');

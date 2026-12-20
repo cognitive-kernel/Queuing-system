@@ -1,3 +1,15 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M15: اتصال تنبل دیتابیس ورود و بازیابی رمز (PR #223، ادغام‌شده)
+
+- [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از AuthController و ResetController.
+- [x] ساخت Database فقط پس از CAPTCHA و rate limit در ورود، پس از اعتبارسنجی/OTP در ثبت‌نام، و پس از اعتبارسنجی/OTP در reset.
+- [x] حفظ OTP، recovery validity، password hashing، session regeneration، CSRF rotation، redirect و فرم‌های AJAX محدود؛ تست‌های PHP/معماری/مالکیت/AJAX سبز؛ CI PR `50635327160` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
+- [ ] تکمیل سایر مسیرهای دارای factory پنهان، حذف wrapperهای Legacy و پذیرش نهایی M15؛ Issue #68 باز است.
+- [ ] تکمیل چرخه عملیاتی OTP/CAPTCHA/SMS و تست provider واقعی؛ CI سرویس SMS واقعی را تأیید نمی‌کند.
+- [ ] پذیرش سراسری همه کلیک‌ها و عملیات محلی بدون reload؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M05/M15: اتصال مشترک دیتابیس رزرو و پرداخت (PR #220، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `ReserveController`؛ ساخت اتصال پس از POST، احراز کاربر، rate limit، CAPTCHA و اعتبارسنجی ورودی.

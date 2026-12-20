@@ -300,9 +300,12 @@
           "id": "M11-T01",
           "title": "تکمیل قابلیت‌های باقیمانده رسید و چاپ",
           "weight": 28,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 5,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #194",
+            "note": "PR #194 با merge SHA 63a9e9c4fa2f37a81a2f76b8032fe32c820bb61e و CI موفق PR run 50606353238 ادغام شد. لینک اعتبارسنجی عمومی رسید با HMAC-SHA256 مبتنی بر APP_KEY، رد امضای دستکاری‌شده و نمایش حداقل اطلاعات غیرشخصی پیاده‌سازی شد. PDF فارسی دانلودی و تصویر QR هنوز باقی‌اند."
+          }
         },
         {
           "id": "M11-T02",

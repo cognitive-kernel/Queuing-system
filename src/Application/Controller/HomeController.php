@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Controller;
+namespace Queue\Controller;
 
-use Queue\\Http\\Request;
-use Queue\\Infrastructure\\Database;
-use Queue\\Repository\\DirectoryRepository;
+use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\DirectoryRepository;
 
 final class HomeController implements Controller
 {

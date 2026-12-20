@@ -524,11 +524,11 @@
           "id": "M18-T03",
           "title": "پذیرش مرورگر و عملیاتی تست و انتشار",
           "weight": 10.6,
-          "progress": 3,
+          "progress": 4,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #178 + PR #183 + PR #186",
-            "note": "PR #178 آزمون Playwright فیلتر تاریخ مدیریت نوبت را پوشش داد. PR #183 آزمون مرورگری دکمه‌های فعال‌سازی صدا و تمام‌صفحه نمایشگر صف را اضافه کرد. PR #186 آزمون مرورگری فیلتر تاریخ شمسی درآمد اشتراک مدیرکل را با GET غیرناوبری، حفظ document و DOM نامرتبط، تاریخچه مرورگر و focus پوشش داد. PR #186 با SHA ادغام `0a604732d5eabe162be5b0aa7a8b1270156817c3` در main قرار گرفت؛ CI شاخه پس از rerun `50508927612`، CI PR `50508932171` و CI پس از merge روی main `50509288547` هر چهار job موفق شدند. پذیرش سراسری Issue #33 همچنان باز است."
+            "reference": "PR #178 + PR #183 + PR #186 + PR #189",
+            "note": "PR #189 با merge SHA e8a8ad14d095b922c7c47f8e69b390e499bdc263 در main ادغام شد. در public/assets/modules/users/js/users.js بازیابی focus برای ناحیه user-directory پس از partial update فعال شد. آزمون Playwright حفظ document و DOM نامرتبط، حفظ scroll، focus، pagination و خطای 403 بدون reload یا ارسال مجدد را بررسی می‌کند. CI شاخه push 50583315120، CI PR 50583318325 و CI پس از merge روی main 50583428132 هر چهار job را با موفقیت گذراندند. Issue #33 و پذیرش کامل همه ماژول‌ها همچنان باز است؛ این پیشرفت فقط یک سناریوی مرورگری دیگر را پوشش می‌دهد."
           }
         },
         {

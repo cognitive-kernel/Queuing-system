@@ -1,3 +1,14 @@
+## M02/M15 — اتصال تنبل دیتابیس ورود، ثبت‌نام و بازیابی رمز (PR #223، ادغام‌شده)
+
+- PR #223 با merge SHA `61f8ab052a5351e150122406c1401e6ee28c0358` در main ادغام شد.
+- `AuthController` و `ResetController` factory تنبل Database از `ControllerFactory` دریافت می‌کنند؛ مسیر `fromCurrentConnection()` از هر دو کنترلر حذف شد.
+- ورود پس از CAPTCHA و rate-limit حساب؛ ثبت‌نام پس از اعتبارسنجی نام/موبایل/رمز و OTP؛ بازیابی رمز پس از CAPTCHA، allowlist عملیات، اعتبارسنجی موبایل/رمز و OTP به Database دسترسی پیدا می‌کند.
+- GET ورود/ثبت‌نام و مسیر ارسال OTP در reset factory را فراخوانی نمی‌کنند؛ تست auth تعداد PDOهای ساخته‌شده را برای GET و ورودی/OTP نامعتبر بررسی می‌کند.
+- تست‌های `auth-controller-contracts.php`، `identity-controllers.php`، `architecture.php`، `module-ownership.cjs`، `ajax-auth.cjs` و `ajax-identity.cjs` موفق‌اند. CI شاخه PR run `50635327160` هر چهار job موفق؛ Browser E2E برابر **۸۱/۸۱**.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر قراردادهای AJAX.
+
+---
+
 ## M05/M15 — اتصال مشترک دیتابیس رزرو و Payment Hold (PR #220، ادغام‌شده)
 
 - PR #220 با merge SHA `484d7b85b73433133483b78084254f31d0658368` در main ادغام شد.

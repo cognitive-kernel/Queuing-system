@@ -78,6 +78,18 @@ if(!str_contains($accountSource,'private readonly \\Closure $databaseFactory')
  || !str_contains($receiptFactory,"'cancel' => new CancelController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Account and cancellation controllers must receive lazy Database factories from the composition root');
 }
+$authSource=file_get_contents($root.'/src/Application/Controller/AuthController.php');
+$resetSource=file_get_contents($root.'/src/Application/Controller/ResetController.php');
+if(!str_contains($authSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$authSource)
+ || str_contains($authSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'auth' => new AuthController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
+ || !str_contains($resetSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$resetSource)
+ || str_contains($resetSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'reset' => new ResetController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('Auth and Reset controllers must receive lazy Database factories and avoid hidden repository connections');
+}
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
  throw new RuntimeException('Reception read repository must scope by tenant and requested date');

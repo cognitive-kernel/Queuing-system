@@ -430,11 +430,11 @@
           "id": "M15-T02",
           "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
           "weight": 10.8,
-          "progress": 5,
+          "progress": 6,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #192",
-            "note": "PR #192 با merge SHA df207bf361ef2d600d1ccfa1defc1ec4c6f124f1 و CI پس از merge run 50605567570 موفق شد. آزمون tests/psr4-namespace-contracts.php سازگاری ریشه Composer PSR-4 را با namespace و مسیر تمام فایل‌های namespaced ثبت‌شده بررسی می‌کند. این فقط یک لایه از آزمون معماری است؛ پذیرش نهایی M15 نیست."
+            "reference": "PR #192 + PR #199",
+            "note": "PR #192 با merge SHA df207bf361ef2d600d1ccfa1defc1ec4c6f124f1 و CI پس از merge run 50605567570 موفق شد؛ آزمون tests/psr4-namespace-contracts.php سازگاری ریشه Composer PSR-4 را بررسی می‌کند. PR #199 با merge SHA 7f2c6fde6f798fc62ffdd46611927385ec57dbb8 ادغام شد و هر چهار job در CI مربوط به PR run 50621201333 موفق شدند. آزمون tests/architecture.php اکنون الزام تزریق Database از ControllerFactory به ReceiptController و ReceiptVerificationController و ممنوعیت ساخت اتصال داخل کنترلرها را بررسی می‌کند. CI پس از ادغام روی main در حال اجراست؛ این فقط یک لایه تست معماری است و پذیرش نهایی M15 نیست."
           }
         },
         {

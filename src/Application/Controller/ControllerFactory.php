@@ -8,7 +8,7 @@ final class ControllerFactory
     public function create(string $module): Controller
     {
         return match ($module) {
-            'home' => new HomeController(),
+            'home' => new HomeController(new \Queue\Infrastructure\Database(\db())),
             'subscription' => new SubscriptionController(),
             'subscription-return' => new SubscriptionReturnController(),
             'queue-display' => new QueueDisplayController(),
@@ -18,7 +18,7 @@ final class ControllerFactory
             'auth' => new AuthController(),
             'logout' => new LogoutController(),
             'account' => new AccountController(),
-            'users' => new UsersController(),
+            'users' => new UsersController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
             'reception' => new ReceptionController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'reports' => new ReportsController(),

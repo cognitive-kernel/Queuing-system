@@ -42,6 +42,18 @@ if(str_contains($receptionSource,'/pages/reception.php') || str_contains($recept
  || !str_contains($receiptFactory,"'reception' => new ReceptionController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Reception controller must use a lazy shared Database factory after authorization and must not create hidden connections');
 }
+$homeSource=file_get_contents($root.'/src/Application/Controller/HomeController.php');
+$usersSource=file_get_contents($root.'/src/Application/Controller/UsersController.php');
+if(!str_contains($homeSource,'private readonly Database $database')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$homeSource)
+ || str_contains($homeSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'home' => new HomeController(new \\Queue\\Infrastructure\\Database(\\db()))")
+ || !str_contains($usersSource,'private readonly \\Closure $databaseFactory')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$usersSource)
+ || str_contains($usersSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($receiptFactory,"'users' => new UsersController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('Home and user directory controllers must receive one composed Database and must not create hidden connections');
+}
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {
  throw new RuntimeException('Reception read repository must scope by tenant and requested date');

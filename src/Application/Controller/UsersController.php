@@ -4,13 +4,17 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\DirectoryRepository;
 
 final class UsersController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
+
     public function render(Request $request, string &$title): void
     {
         $admin = \superadmin();
-        $directory = \Queue\Repository\DirectoryRepository::fromCurrentConnection();
+        $directory = new DirectoryRepository(($this->databaseFactory)());
         $title = 'مدیریت کاربران';
 
         if ($request->method === 'POST') {

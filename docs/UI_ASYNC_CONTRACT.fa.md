@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M12: نمایش و تازه‌سازی برآورد انتظار صف (PR #202)
+
+- `dashboard.js` درخواست GET همان‌مبدا با `X-Queue-Partial: dashboard-workspace` می‌فرستد؛ پاسخ فقط `customer-bookings` را جایگزین می‌کند.
+- برآورد انتظار و تعداد افراد جلوتر همراه همان fragment به‌روزرسانی می‌شوند؛ `customer-payments`، سند HTML، DOM نامرتبط، فوکوس و اسکرول حفظ می‌شوند.
+- تست Playwright تغییر همزمان تعداد افراد جلوتر و برآورد دقیقه را بدون navigation بررسی می‌کند؛ خطای GET نیز وضعیت قبلی را حفظ می‌کند.
+- CI push `50626332211` و PR `50626327899` هر چهار job را موفق گذراندند؛ ۸۱/۸۱ Browser E2E. هیچ reload کامل اضافه نشده است.
+
+---
+
 ## ۱۹ دسامبر ۲۰۲۶ — پذیرش مرورگری مدیریت نوبت (PR #178)
 
 - تست Playwright `tests/browser/manage-bookings-partial.spec.cjs` فیلتر تاریخ GET را بررسی می‌کند: پاسخ موفق فقط `date-filter`، `calendar`، `bookings` و `group-referral` را به‌روزرسانی می‌کند؛ document و پنل‌های مالی/پذیرش ثابت می‌مانند.

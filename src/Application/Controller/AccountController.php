@@ -7,6 +7,7 @@ use Queue\Http\Request;
 
 final class AccountController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
     public function render(Request $request, string &$title): void
     {
         $u = \requireUser();
@@ -15,7 +16,7 @@ final class AccountController implements Controller
         if ($request->method === 'POST') {
             \checkCsrf();
             \rateLimit('password-change', 5, 900, (string) $u['id']);
-            $accountRepository = \Queue\Repository\CustomerAccountRepository::fromCurrentConnection();
+            $accountRepository = new \Queue\Repository\CustomerAccountRepository(($this->databaseFactory)());
             $old = (string) ($_POST['old'] ?? '');
             $new = (string) ($_POST['new'] ?? '');
             $hash = $accountRepository->passwordHash((int) $u['id']);

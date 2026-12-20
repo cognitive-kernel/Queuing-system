@@ -10,6 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 $GLOBALS['events'] = [];
 $GLOBALS['sql_calls'] = [];
+$GLOBALS['users_authorized'] = true;
 $GLOBALS['old_hash'] = password_hash('correct-old-password', PASSWORD_DEFAULT);
 
 function requireUser(): array {
@@ -18,6 +19,7 @@ function requireUser(): array {
 }
 function superadmin(): array {
     $GLOBALS['events'][] = 'superadmin';
+    if (!$GLOBALS['users_authorized']) abort(403, 'Forbidden');
     return ['id' => 1, 'is_superadmin' => 1];
 }
 function checkCsrf(): void { $GLOBALS['events'][] = 'csrf'; }
@@ -150,5 +152,14 @@ must(count($sql) === 2
     && str_contains($sql[1][0], 'session_version=session_version+1'),
     'User activation/deactivation invalidates sessions in guarded repository mutation');
 must(in_array('audit:user.toggled', $events, true), 'User mutation is audited');
+
+$GLOBALS['users_authorized']=false;
+$beforeConnections=AccountTestPdo::$instances;
+[$error,,$title,$events,$sql]=visit('users');
+must($error?->getCode()===403 && $events===['superadmin'] && $sql===[],
+    'Unauthorized users request is denied before repository/database creation');
+must(AccountTestPdo::$instances===$beforeConnections,
+    'Unauthorized users request must not open a database connection');
+$GLOBALS['users_authorized']=true;
 
 echo "M15 direct account/users controllers and partial response contracts passed\n";

@@ -19,7 +19,7 @@ assert.match(service,/reserveCapacity\(\$slotId\)/,'capacity cannot be bypassed'
 assert.match(service,/selectedService\(\$service,\$provider,\$org\)/,'provider/service tenant verification');
 assert.match(service,/ResourceAvailabilityRepository/,'physical resource capacity checked');
 assert.match(service,/ProviderAvailabilityRepository/,'provider capacity checked');
-assert.match(service,/\$time=substr\(\$selection,0,5\)/,'walk-in keeps full HH:MM rather than regex hour capture');
+assert.match(service,/\$time\s*=\s*substr\(\$selection,\s*0,\s*5\)/,'walk-in keeps full HH:MM rather than regex hour capture');
 assert.match(read('src/Application/Controller/ReserveController.php'),/\$time=substr\(\$selection,0,5\)/,'public service booking keeps full HH:MM');
 assert.match(service,/SELECT id,is_active FROM users WHERE phone=\? FOR UPDATE/,'customer lookup locks account');
 assert.match(service,/password_hash\(\$randomPassword,PASSWORD_DEFAULT\)/,'new account has random password');

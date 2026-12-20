@@ -4,9 +4,13 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\CustomerAccountRepository;
 
 final class AuthController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
+
     public function render(Request $request, string &$title): void
     {
 
@@ -21,7 +25,6 @@ final class AuthController implements Controller
         if ($request->method === 'POST') {
             \rateLimit($request->route, $register ? 5 : 10, $register ? 3600 : 900);
             \checkChallenge();
-            $accountRepository = \Queue\Repository\CustomerAccountRepository::fromCurrentConnection();
             if ($register) {
                 $first = trim((string) ($_POST['first'] ?? ''));
                 $last = trim((string) ($_POST['last'] ?? ''));
@@ -37,6 +40,11 @@ final class AuthController implements Controller
                 } elseif (\config('APP_ENV', 'production') !== 'development') {
                     \abort(503, 'ثبت نام تا تنظیم سرویس پیامک غیرفعال است.');
                 }
+                $database = ($this->databaseFactory)();
+                if (!$database instanceof Database) {
+                    throw new \LogicException('Authentication database factory must return Database');
+                }
+                $accountRepository = new CustomerAccountRepository($database);
                 try {
                     $id = $accountRepository->createCustomer($mobile, $first, $last, $pass);
                 } catch (\PDOException $e) {
@@ -49,6 +57,11 @@ final class AuthController implements Controller
                 $login = trim((string) ($_POST['login'] ?? ''));
                 $login = \phone($login) ?? $login;
                 \rateLimit('login-account', 15, 900, mb_strtolower($login));
+                $database = ($this->databaseFactory)();
+                if (!$database instanceof Database) {
+                    throw new \LogicException('Authentication database factory must return Database');
+                }
+                $accountRepository = new CustomerAccountRepository($database);
                 $u = $accountRepository->byLogin($login);
                 if (!$u || !(int) $u['is_active']
                     || ((int) $u['must_change_password']

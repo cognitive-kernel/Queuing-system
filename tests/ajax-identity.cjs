@@ -35,6 +35,9 @@ assert.doesNotMatch(otp,/\/pages\/otp\.php/,'OTP controller must not include leg
 assert.doesNotMatch(reset,/\/pages\/reset\.php/,'Recovery controller must not include legacy route adapter');
 assert.match(otp,/checkChallenge\(\)/);
 assert.match(reset,/checkChallenge\(\)/);
+assert.match(reset,/private readonly \\Closure \$databaseFactory/,'password reset uses a lazy Database factory');
+assert.doesNotMatch(reset,/fromCurrentConnection\s*\(/,'password reset cannot create hidden Database wrappers');
+
 assert.match(reset,/in_array\(\$_POST\['action'\]\s*\?\?\s*null,\s*\['send',\s*'reset'\],\s*true\)/,'explicit action allowlist before verification');
 assert.match(reset,/verifyOtp\(/);
 assert.match(reset,/session_regenerate_id\(true\)/);

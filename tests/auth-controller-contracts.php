@@ -83,18 +83,21 @@ function runAuth(string $route, string $method = 'GET', array $input = []): arra
     return [$error, $html, $title, $GLOBALS['auth_events']];
 }
 
+AccountTestPdo::$instances = 0;
 [$error, $html, $title] = runAuth('login');
 checkAuth($error === null && $title === 'ورود'
     && str_contains($html, 'id="auth-workspace"')
     && str_contains($html, 'data-auth-route="login"')
     && str_contains($html, 'data-ajax-region="identity-form"'),
     'Login GET must render a scoped form, not a document');
+checkAuth(AccountTestPdo::$instances === 0, 'Login GET must not construct a Database');
 checkAuth(!str_contains($html, '<html'), 'Login GET cannot replace full HTML page');
 [$error, $html, $title] = runAuth('register');
 checkAuth($error === null && $title === 'ثبت‌نام'
     && str_contains($html, 'data-auth-route="register"')
     && str_contains($html, 'name="mobile"'),
     'Registration GET must render its own form');
+checkAuth(AccountTestPdo::$instances === 0, 'Registration GET must not construct a Database');
 
 [$error, , , $events] = runAuth('login', 'POST', ['login' => 'unknown', 'password' => 'bad']);
 checkAuth($error?->getCode() === 401
@@ -142,17 +145,19 @@ $GLOBALS['auth_env'] = 'development';
 checkAuth($error?->getCode() === 422 && !in_array('sql:insert',$events,true),
     'Short registration password must fail before DB mutation');
 $GLOBALS['auth_otp'] = true;
+AccountTestPdo::$instances = 0;
 [$error, , , $events] = runAuth('register', 'POST', [
     'first'=>'Ali','last'=>'Test','mobile'=>'09121234567',
     'password'=>'strong-password','otp'=>'bad-code'
 ]);
-checkAuth($error?->getCode() === 422 && !in_array('sql:insert',$events,true),
+checkAuth($error?->getCode() === 422 && !in_array('sql:insert',$events,true) && AccountTestPdo::$instances === 0,
     'OTP check must precede registration insert');
+AccountTestPdo::$instances = 0;
 [$error, , , $events] = runAuth('register', 'POST', [
     'first'=>'Ali','last'=>'Test','mobile'=>'09121234567',
     'password'=>'strong-password','otp'=>'123456'
 ]);
-checkAuth($error?->getCode() === 302
+checkAuth($error?->getCode() === 302 && AccountTestPdo::$instances === 1
     && $error->getMessage() === 'redirect:/?route=dashboard'
     && (int)($_SESSION['user_id'] ?? 0) === 42
     && !isset($_SESSION['csrf'])

@@ -4,9 +4,13 @@ declare(strict_types=1);
 namespace Queue\Controller;
 
 use Queue\Http\Request;
+use Queue\Infrastructure\Database;
+use Queue\Repository\CustomerAccountRepository;
 
 final class ResetController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
+
     public function render(Request $request, string &$title): void
     {
 
@@ -35,7 +39,11 @@ final class ResetController implements Controller
                 \abort(422, 'رمز جدید یا تکرار آن نامعتبر است.');
             }
             \verifyOtp($mobile, (string) ($_POST['otp'] ?? ''), 'reset');
-            \Queue\Repository\CustomerAccountRepository::fromCurrentConnection()->resetCustomerPassword($mobile, $new);
+            $database = ($this->databaseFactory)();
+            if (!$database instanceof Database) {
+                throw new \LogicException('Reset database factory must return Database');
+            }
+            (new CustomerAccountRepository($database))->resetCustomerPassword($mobile, $new);
             $_SESSION = [];
             session_regenerate_id(true);
             \flash('ok', 'در صورت وجود حساب مشتری فعال، رمز تغییر کرد.');

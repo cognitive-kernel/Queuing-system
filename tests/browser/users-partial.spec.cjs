@@ -26,6 +26,7 @@ async function initialize(page){
 }
 test('user status POST and pagination replace only directory region without document reload',async({page})=>{
  await initialize(page);
+ await page.evaluate(()=>{document.body.style.minHeight='1600px';window.scrollTo(0,350);});
  const requests=[];
  await page.route('**/*',async route=>{
   const req=route.request(),u=new URL(req.url());
@@ -47,6 +48,8 @@ test('user status POST and pagination replace only directory region without docu
  await page.getByRole('button',{name:'تغییر وضعیت'}).click();
  await expect(page.locator('#user-state')).toHaveText('مسدود');
  await expect(page.locator('[role="status"]')).toContainText('وضعیت حساب تغییر کرد.');
+ await expect(page.locator('[data-ajax-region="user-directory"]')).toBeFocused();
+ expect(await page.evaluate(()=>window.scrollY)).toBe(350);
  expect(requests.map(r=>r.method)).toEqual(['POST','GET']);
  expect(requests[0].partial).toBe('users-workspace');
  expect(requests[0].body).toContain('csrf');

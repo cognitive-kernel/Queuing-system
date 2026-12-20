@@ -15,7 +15,15 @@ final class CustomerBookingsRepository {
  /** Position is scoped by customer, organization and provider (NULL-safe). */
  public function queuePositions(int $customerId): array {
   $rows=$this->database->query(
-   "WITH provider_service AS (
+   "WITH customer_providers AS (
+      SELECT DISTINCT mine.organization_id,mine.provider_id
+      FROM queue_tickets mine
+      JOIN bookings customer_booking ON customer_booking.id=mine.booking_id
+      WHERE customer_booking.customer_id=? AND customer_booking.status='confirmed'
+        AND mine.provider_id IS NOT NULL
+        AND mine.status IN ('waiting','called','serving','missed')
+    ),
+    provider_service AS (
       SELECT q.organization_id,q.provider_id,
              COALESCE(
                AVG(CASE WHEN q.status='finished' AND q.started_at IS NOT NULL
@@ -28,6 +36,8 @@ final class CustomerBookingsRepository {
       FROM queue_tickets q
       JOIN bookings history_booking ON history_booking.id=q.booking_id
       JOIN slots s ON s.id=history_booking.slot_id
+      JOIN customer_providers relevant
+        ON relevant.organization_id=q.organization_id AND relevant.provider_id=q.provider_id
       WHERE q.provider_id IS NOT NULL
         AND history_booking.status='confirmed'
         AND q.queued_at>=UTC_TIMESTAMP()-INTERVAL 30 DAY
@@ -77,7 +87,7 @@ final class CustomerBookingsRepository {
       ON service.organization_id=mine.organization_id AND service.provider_id=mine.provider_id
     LEFT JOIN active_queue active
       ON active.organization_id=mine.organization_id AND active.provider_id=mine.provider_id
-    ORDER BY mine.ticket_id DESC",[$customerId])->fetchAll();
+    ORDER BY mine.ticket_id DESC",[$customerId,$customerId])->fetchAll();
   $result=[];
   foreach($rows as $item) {
    $result[(int)$item['booking_id']]=[

@@ -507,7 +507,12 @@ for(const controller of ['AuthController','AccountController','ResetController']
  const s=fs.readFileSync(path.join(root,'src/Application/Controller/'+controller+'.php'),'utf8');
  assert.match(s,/CustomerAccountRepository/,'M02 route uses owned account repository: '+controller);
  assert.doesNotMatch(s,/repositories\/accounts\.php/,'Old accounts wrapper must not be loaded in '+controller);
+ assert.ok(s.includes('private readonly \\Closure $databaseFactory'),'M02 controller receives lazy Database factory: '+controller);
+ assert.ok(!s.includes('fromCurrentConnection()')&&!s.includes('new \\Queue\\Infrastructure\\Database'),'M02 controller cannot create hidden Database wrappers: '+controller);
 }
+const identityFactory=read('src/Application/Controller/ControllerFactory.php');
+for(const [route,controller] of [['auth','AuthController'],['account','AccountController'],['reset','ResetController']])
+ assert.ok(identityFactory.includes("'"+route+"' => new "+controller+"(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M02 lazy factory missing: '+route);
 
 
 // M01/M14 directory and privileged dashboard must remain owned PSR-4 repositories.

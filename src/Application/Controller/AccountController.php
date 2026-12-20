@@ -16,7 +16,7 @@ final class AccountController implements Controller
         if ($request->method === 'POST') {
             \checkCsrf();
             \rateLimit('password-change', 5, 900, (string) $u['id']);
-            $accountRepository = \Queue\Repository\new \Queue\Repository\CustomerAccountRepository(($this->databaseFactory)());
+            $accountRepository = new \Queue\Repository\CustomerAccountRepository(($this->databaseFactory)());
             $old = (string) ($_POST['old'] ?? '');
             $new = (string) ($_POST['new'] ?? '');
             $hash = $accountRepository->passwordHash((int) $u['id']);

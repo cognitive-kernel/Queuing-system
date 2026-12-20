@@ -14,6 +14,16 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
+$receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
+$receiptVerificationView=file_get_contents($root.'/views/receipt-verification.php');
+$receiptRoutes=file_get_contents($root.'/core/routes.php');
+$receiptFactory=file_get_contents($root.'/Application/Controller/ControllerFactory.php');
+if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
+ || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController()")
+ || !str_contains($receiptVerificationController,'verifyPublic')
+ || !str_contains($receiptVerificationView,'تأیید پرداخت یا تسویه بانکی نیست')) {
+ throw new RuntimeException('Public receipt verification must be routed, signed and explicitly not claim bank settlement');
+}
 $receptionSource=file_get_contents($root.'/src/Application/Controller/ReceptionController.php');
 if(str_contains($receptionSource,'/pages/reception.php') || str_contains($receptionSource,'FROM bookings b')) {
  throw new RuntimeException('Reception controller must not embed old route adapter or raw SQL');

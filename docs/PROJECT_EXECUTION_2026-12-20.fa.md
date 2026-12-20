@@ -6,6 +6,7 @@
 - `fromCurrentConnection()` از هر دو کنترلر حذف شد؛ محدودیت فهرست عمومی، صفحه‌بندی کاربران، جلوگیری از تغییر حساب superadmin، افزایش `session_version`، audit و قرارداد AJAX حفظ شدند.
 - تست‌های `architecture.php`، `account-users-controllers.php` و `route-controller-contracts.php` سبز هستند؛ مورد جدید درخواست غیرمجاز را پیش از ساخت اتصال بررسی می‌کند.
 - CI شاخه PR run `50631099729` و CI پس از merge روی main run `50631260347` هر چهار job را موفق گذراندند؛ Browser E2E برابر **۸۱/۸۱**.
+- Scorecard پس از ثبت شواهد PR #207: پیشرفت کل **49.510٪** و M15 **67.56٪**؛ M15-T01 برابر ۱۵٪ و M15-T02 برابر ۸٪. پذیرش نهایی ۰/۲۱ باقی است.
 - بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر رفتار رابط کاربری.
 
 ---

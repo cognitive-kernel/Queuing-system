@@ -20,7 +20,7 @@ final class ControllerFactory
             'account' => new AccountController(),
             'users' => new UsersController(),
             'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
-            'reception' => new ReceptionController(new \Queue\Infrastructure\Database(\db())),
+            'reception' => new ReceptionController(static fn() => new \\Queue\\Infrastructure\\Database(\\db())),
             'reports' => new ReportsController(),
             'receipt' => new ReceiptController(new \Queue\Infrastructure\Database(\db())),
             'receipt-verify' => new ReceiptVerificationController(new \Queue\Infrastructure\Database(\db())),

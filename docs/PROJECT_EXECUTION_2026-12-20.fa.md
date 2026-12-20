@@ -1,3 +1,15 @@
+## M12/P1-03 — برآورد تقریبی زمان انتظار مشتری (PR #202، آماده ادغام)
+
+- `CustomerBookingsRepository::queuePositions` اکنون میانگین زمان خدمت تکمیل‌شده هر ارائه‌دهنده در ۳۰ روز اخیر را محاسبه می‌کند؛ اگر سابقه واقعی نباشد از مدت بازه رزرو استفاده می‌شود.
+- برآورد شامل زمان باقیمانده بلیت‌های called/serving و تعداد نوبت‌های waiting جلوتر است. برای صف بدون ارائه‌دهنده یا بدون مدت قابل اتکا مقدار تخمینی null می‌ماند؛ مقدار نمایشی SLA نیست.
+- داشبورد در همان سلول جایگاه صف، برآورد دقیقه را نشان می‌دهد. دکمه refresh فقط `customer-bookings` را با GET جزئی به‌روزرسانی می‌کند؛ سند، پنل پرداخت و DOM نامرتبط حفظ می‌شوند.
+- فایل‌های تغییرکرده: `CustomerBookingsRepository.php`، `dashboard.php`، `customer-queue-position.php`، `customer-queue-repository-contracts.php`، `dashboard-controller-contracts.php`، `ajax-customer.cjs`، `customer-partial.spec.cjs` و `PROGRESS_TASKS.json`.
+- CI push run `50626332211` و PR run `50626327899` هر چهار job را موفق گذراندند؛ Browser E2E برابر **۸۱/۸۱** و MySQL integration موفق بود.
+- M12-T01 و M12-T02 هرکدام از ۰٪ به **۱٪ درحال‌انجام** رسیدند؛ افزایش امتیاز فقط برای این برش محدود ثبت شده است. پذیرش نهایی M12 همچنان باز است.
+- بدون migration/schema جدید و بدون تغییر CSS/JS. باقی: ظرفیت قابل تنظیم، اولویت/تأخیر، صف بی‌ارائه‌دهنده، چندواحدی، SLA و UAT عملیاتی.
+
+---
+
 ## M15/M11 — تزریق اتصال مشترک دیتابیس به کنترلرهای رسید (PR #199)
 
 - PR #199 در main ادغام شد؛ `ReceiptController` و `ReceiptVerificationController` اکنون Database تزریق‌شده از ControllerFactory را دریافت می‌کنند و داخل کنترلر اتصال جدید نمی‌سازند.

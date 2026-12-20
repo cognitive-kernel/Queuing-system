@@ -83,8 +83,15 @@ $customerQueries=array_values(array_filter($calls,fn($c)=>$c[0]==='query'));
 mustDashboard(count($customerQueries)===4,
     'Customer reads subscription, bookings, queue positions and payment history exactly once');
 foreach($customerQueries as $call) {
-    mustDashboard($call[2] === [17],
+    $queueEstimate=str_contains($call[1],'WITH customer_providers AS');
+    $expected=$queueEstimate?[17,17]:[17];
+    mustDashboard($call[2] === $expected,
         'Every customer database query is strictly owner-scoped');
+    if($queueEstimate) {
+        mustDashboard(str_contains($call[1],'customer_booking.customer_id=?')
+            &&str_contains($call[1],'b.customer_id=?'),
+            'Queue history and displayed positions are both scoped to the authenticated customer');
+    }
 }
 mustDashboard(!in_array(['superadmin'],$calls,true),
     'System-only metrics must not execute for a customer');

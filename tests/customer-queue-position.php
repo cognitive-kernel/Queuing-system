@@ -47,10 +47,16 @@ try {
     $otherOrg=$insert('second','stranger',$providers['second'],$base);
     $unassigned=$insert('first','stranger',null,$base);
     $ownNull=$insert('first','customer',null,'2026-12-15 07:31:00');
+    $finished=$insert('first','stranger',$providers['first'],'2026-12-14 08:00:00','finished');
+    query('UPDATE queue_tickets SET started_at=?,finished_at=? WHERE booking_id=?',
+        ['2026-12-14 08:00:00','2026-12-14 08:30:00',$finished]);
+    $serving=$insert('first','stranger',$providers['first'],$base,'serving');
+    query('UPDATE queue_tickets SET started_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 5 MINUTE) WHERE booking_id=?',[$serving]);
     $positions=\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer']);
     positionCheck(count($positions)===2,'only the authenticated customer bookings are returned');
     positionCheck($positions[$mine]['status']==='waiting' && $positions[$mine]['ahead']===2,'queue count respects time, id, provider and tenant');
-    positionCheck($positions[$ownNull]['ahead']===1,'unassigned queue stays in its own bucket');
+    positionCheck($positions[$mine]['estimated_wait_minutes']===85,'wait estimate combines completed provider duration, active remainder and tickets ahead');
+    positionCheck($positions[$ownNull]['ahead']===1 && $positions[$ownNull]['estimated_wait_minutes']===null,'unassigned queue keeps its position without a misleading time estimate');
     positionCheck(!isset($positions[$older])&&!isset($positions[$otherOrg])&&!isset($positions[$otherProvider]),'no strangers are exposed');
     query("UPDATE queue_tickets SET status='called' WHERE booking_id=?",[$older]);
     positionCheck(\Queue\Repository\CustomerBookingsRepository::fromCurrentConnection()->queuePositions($users['customer'])[$mine]['ahead']===1,'called ticket no longer waiting ahead');

@@ -36,11 +36,11 @@ if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
 }
 $receptionSource=file_get_contents($root.'/src/Application/Controller/ReceptionController.php');
 if(str_contains($receptionSource,'/pages/reception.php') || str_contains($receptionSource,'FROM bookings b')
- || !str_contains($receptionSource,'private readonly Database $database')
+ || !str_contains($receptionSource,'private readonly \\Closure $databaseFactory')
  || preg_match('/fromCurrentConnection\\s*\\(/',$receptionSource)
  || str_contains($receptionSource,'new \\Queue\\Infrastructure\\Database(')
- || !str_contains($receiptFactory,"'reception' => new ReceptionController(new \\Queue\\Infrastructure\\Database(\\db()))")) {
- throw new RuntimeException('Reception controller must use the request Database injected by the composition root and must not create hidden connections');
+ || !str_contains($receiptFactory,"'reception' => new ReceptionController(static fn() => new \\\\Queue\\\\Infrastructure\\\\Database(\\\\db()))")) {
+ throw new RuntimeException('Reception controller must use a lazy shared Database factory after authorization and must not create hidden connections');
 }
 $receptionRead=file_get_contents($root.'/src/Application/Repository/ReceptionBookingListRepository.php');
 if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) {

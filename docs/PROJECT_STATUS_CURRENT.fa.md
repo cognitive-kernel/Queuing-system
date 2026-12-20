@@ -1,12 +1,12 @@
-# وضعیت معتبر مخزن — ۲۰ دسامبر ۲۰۲۶، پس از PRهای #199، #200 و #202
+# وضعیت معتبر مخزن — ۲۰ دسامبر ۲۰۲۶، پس از PRهای #199، #200، #202 و #204
 
 ## وضعیت فنی شاخه main
 
-- آخرین commit: `a9b33390f57cc48824c06e9f7e01f462b5372874`؛ PR #202 با موفقیت ادغام شد.
-- CI پس از ادغام: [run 50627272529](https://github.com/cognitive-kernel/Queuing-system/actions/runs/50627272529)؛ هر چهار job موفق: PHP syntax/contracts، Frontend/AJAX/assets، MySQL migrations/integration و Browser E2E.
-- بازسازی Scorecard: run `50627272474` موفق؛ پیشرفت از رجیستری کارهای وزن‌دار محاسبه شده است.
-- Browser E2E: **۸۱/۸۱ موفق**. تست MySQL شامل migrationها، صف و برآورد زمان انتظار نیز موفق است.
-- PR #199 تزریق Database مشترک به کنترلرهای رسید را انجام داد؛ PR #200 مشکل race در بازسازی Scorecard و CI را رفع کرد؛ PR #202 برآورد تقریبی انتظار صف مشتری را اضافه کرد.
+- آخرین commit: `08b024142aa2626e8e759799d5c64603f6f01fd8`؛ PR #204 با موفقیت ادغام شد.
+- CI پس از ادغام: [run 50630039821](https://github.com/cognitive-kernel/Queuing-system/actions/runs/50630039821)؛ هر چهار job موفق: PHP syntax/contracts، Frontend/AJAX/assets، MySQL migrations/integration و Browser E2E.
+- Browser E2E: **۸۱/۸۱ موفق**؛ آزمون‌های MySQL و معماری نیز موفق‌اند.
+- PR #204 کنترلر پذیرش را به یک Database مشترک و lazy متصل کرد؛ اتصال پس از مجوز، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود. rate limit عمومی و اختصاصی walk-in حفظ شده است.
+- PR #199 تزریق Database مشترک به کنترلرهای رسید را انجام داد؛ PR #200 race در بازسازی Scorecard و CI را رفع کرد؛ PR #202 برآورد تقریبی انتظار صف مشتری را اضافه کرد.
 
 ## پیشرفت و معماری جاری
 

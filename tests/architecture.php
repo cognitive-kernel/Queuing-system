@@ -54,6 +54,15 @@ if(!str_contains($homeSource,'private readonly Database $database')
  || !str_contains($receiptFactory,"'users' => new UsersController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('Home and user directory controllers must receive one composed Database and must not create hidden connections');
 }
+$cancelSource=file_get_contents($root.'/src/Application/Controller/CancelController.php');
+if(!str_contains($cancelSource,'private readonly \\Closure $databaseFactory')
+ || str_contains($cancelSource,'BookingMutationService::fromCurrentConnection')
+ || str_contains($cancelSource,'fromCurrentConnection()')
+ || str_contains($cancelSource,'new \\Queue\\Infrastructure\\Database(')
+ || !str_contains($cancelSource,'new BookingMutationService(')
+ || !str_contains($receiptFactory,"'cancel' => new CancelController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('M05 cancellation must compose one lazy Database after method, user, CSRF and rate-limit guards');
+}
 $reportsSource=file_get_contents($root.'/src/Application/Controller/ReportsController.php');
 $reportCsvSource=file_get_contents($root.'/src/Application/Service/ReportCsvExportService.php');
 if(!str_contains($reportsSource,'private readonly \\Closure $databaseFactory')

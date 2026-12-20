@@ -14,7 +14,6 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  $source=file_get_contents($controllerPath);
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
-$receiptController=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
 $receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
 if(preg_match('/\\bdb\\s*\\(/',$receiptController.$receiptVerificationController)
  || !str_contains($receiptController,'private readonly Database $database')
@@ -27,6 +26,7 @@ $receiptVerificationController=file_get_contents($root.'/src/Application/Control
 $receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
 $receiptRoutes=file_get_contents($root.'/src/core/routes.php');
 $receiptFactory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
+$receiptController=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
 $receiptRouter=file_get_contents($root.'/src/Application/Http/Router.php');
 if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
  || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController()")

@@ -427,9 +427,12 @@
           "id": "M15-T02",
           "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
           "weight": 10.8,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 5,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #192",
+            "note": "PR #192 با merge SHA df207bf361ef2d600d1ccfa1defc1ec4c6f124f1 و CI پس از merge run 50605567570 موفق شد. آزمون tests/psr4-namespace-contracts.php سازگاری ریشه Composer PSR-4 را با namespace و مسیر تمام فایل‌های namespaced ثبت‌شده بررسی می‌کند. این فقط یک لایه از آزمون معماری است؛ پذیرش نهایی M15 نیست."
+          }
         },
         {
           "id": "M15-T03",

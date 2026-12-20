@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M05/M15: اتصال مشترک دیتابیس رزرو و Payment Hold (PR #220، ادغام‌شده)
+
+- `ReserveController` factory تنبل Database دریافت می‌کند؛ repositoryها، BookingService، PaymentHoldService و PaymentCheckoutService یک نمونه مشترک را استفاده می‌کنند.
+- اتصال‌های تکراری و `fromCurrentConnection()` از کنترلر حذف شد؛ رزرو رایگان، مسیر paid hold و قرارداد AJAX حفظ شدند.
+- CI PR `50634272117` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: تزریق lazy Database به حساب و لغو نوبت (PR #217، ادغام‌شده)
 
 - AccountController و CancelController دیگر از `fromCurrentConnection()` استفاده نمی‌کنند؛ factory تنبل از composition root دریافت می‌کنند.

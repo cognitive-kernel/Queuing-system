@@ -1,3 +1,14 @@
+## M05/M15 — اتصال مشترک دیتابیس رزرو و Payment Hold (PR #220، ادغام‌شده)
+
+- PR #220 با merge SHA `484d7b85b73433133483b78084254f31d0658368` در main ادغام شد.
+- `ReserveController` یک factory تنبل Database دریافت می‌کند؛ factory پس از POST/auth/rate-limit/CAPTCHA/phone/selection/date validation اجرا می‌شود.
+- `OrganizationDirectoryRepository`، `BookingPricePolicyRepository`، `BookingRepository`، `PaymentIntentRepository`، `IntegrationPolicyRepository`، `PaymentHoldService`، `PaymentCheckoutService` و `BookingService` از همان Database استفاده می‌کنند؛ اتصال‌های تکراری و `fromCurrentConnection()` از مسیر کنترلر حذف شدند.
+- اعتبارسنجی انتخاب خدمت/ارائه‌دهنده/منبع، قیمت server-side، اعتبار سازمان، paid hold، callback امن، منع hold پولی در AJAX، رزرو رایگان و پاسخ JSON محدود حفظ شدند.
+- CI شاخه PR run `50634272117` هر چهار job موفق؛ Browser E2E برابر **۸۱/۸۱**. CI پس از merge روی main run `50634437928` در حال تکمیل است.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر قراردادهای AJAX.
+
+---
+
 ## M02/M05/M15 — اتصال تنبل حساب و لغو نوبت (PR #217، ادغام‌شده)
 
 - PR #217 با merge SHA `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948` در main ادغام شد.

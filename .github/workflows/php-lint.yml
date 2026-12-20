@@ -127,13 +127,23 @@ jobs:
           MYSQL_PASSWORD: test-password-only
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+        options: --health-cmd="mysqladmin --protocol=tcp -h 127.0.0.1 -uroot -ptest-root-only ping" --health-interval=5s --health-timeout=5s --health-retries=30
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_mysql, mbstring
+      - name: Wait for MySQL TCP readiness
+        run: |
+          for attempt in $(seq 1 60); do
+            if mysqladmin --protocol=tcp -h 127.0.0.1 -uroot -ptest-root-only ping --silent; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL did not become ready on TCP port 3306" >&2
+          exit 1
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - name: Validate migration 040 on legacy tenant data
         run: |
@@ -246,13 +256,23 @@ jobs:
           MYSQL_PASSWORD: test-password-only
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=5s --health-timeout=5s --health-retries=30
+        options: --health-cmd="mysqladmin --protocol=tcp -h 127.0.0.1 -uroot -ptest-root-only ping" --health-interval=5s --health-timeout=5s --health-retries=30
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: pdo_mysql, mbstring
+      - name: Wait for MySQL TCP readiness
+        run: |
+          for attempt in $(seq 1 60); do
+            if mysqladmin --protocol=tcp -h 127.0.0.1 -uroot -ptest-root-only ping --silent; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "MySQL did not become ready on TCP port 3306" >&2
+          exit 1
       - run: mysql -h 127.0.0.1 -u root -ptest-root-only < database/schema.sql
       - uses: actions/setup-node@v4
         with:

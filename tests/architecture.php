@@ -85,7 +85,7 @@ if(!str_contains($receptionRead,'WHERE s.organization_id=? AND s.slot_date=?')) 
 $reserveController=file_get_contents($root.'/src/Application/Controller/ReserveController.php');
 if(str_contains($reserveController,'/pages/reserve.php')
  || !str_contains($reserveController,'PaymentHoldService')
- || !str_contains($reserveController,"partialRoute()==='reserve'")
+ || !str_contains($reserveController,"partialRoute() === 'reserve'")
  || !str_contains($reserveController,'private readonly \\Closure $databaseFactory')
  || str_contains($reserveController,'fromCurrentConnection()')
  || str_contains($reserveController,'new \\Queue\\Infrastructure\\Database(')

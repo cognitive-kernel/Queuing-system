@@ -1,3 +1,14 @@
+## به‌روزرسانی معماری — PR #209، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
+
+- آخرین merge کد: `f63d6632bf8b9e854117a6f8f06e28dbf470df01`؛ PR #209 مسیر M14 Reports را به factory تنبل Database متصل کرد.
+- `ReportsController` پس از اعتبارسنجی بازه و احراز مجوز سازمان/مدیرکل یک Database دریافت می‌کند؛ تمام Repositoryهای گزارش همان نمونه را reuse می‌کنند.
+- `ReportCsvExportService` دیگر `AppointmentReportsRepository::fromCurrentConnection()` را فراخوانی نمی‌کند و فقط PDOStatement مالک‌شده توسط کنترلر را stream می‌کند.
+- تست‌های معماری و AJAX این مرز را enforce می‌کنند؛ تست‌های MySQL گزارش مالی و دریافت دستی نیز موفق‌اند. PR CI run `50632119157` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
+- رجیستری شواهد: M14-T01 برابر **۱٪**، M14-T02 برابر **۲٪**، M15-T01 برابر **۱۶٪** و M15-T02 برابر **۹٪**؛ این درصدها فقط پیشرفت همین برش‌اند، نه پذیرش کامل ماژول.
+- پذیرش نهایی M14/M15 همچنان باز است؛ Issue #33 و #68 باز می‌مانند. بدون migration/schema یا تغییر CSS/JS.
+
+---
+
 ## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #204
 
 - آخرین commit کد: `bf7e383fdc6acfecdc850584c24f33b5dc3106ae`؛ آخرین Scorecard تولیدی: `57484d6fc791b642ddbb0a1810a4c5def86300c4`.

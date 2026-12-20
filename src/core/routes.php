@@ -16,6 +16,7 @@ return [
  'reception'=>'reception',
  'reports'=>'reports',
  'receipt'=>'receipt',
+ 'receipt-verify'=>'receipt-verify',
  'dashboard'=>'dashboard',
  'book'=>'book',
  'reserve'=>'reserve',

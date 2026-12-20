@@ -424,7 +424,10 @@ for (const name of ['booking','customer-cancellation']) {
  const legacy='src/services/'+name+'.php';
  assert.ok(!fs.existsSync(path.join(root,legacy)) && !byPath.has(legacy) && !initializer.includes('/services/'+name+'.php'));
 }
-assert.ok(cancelSource.includes('BookingMutationService::fromCurrentConnection()->cancelCustomerBooking('));
+assert.ok(cancelSource.includes('new BookingMutationService('));
+assert.ok(cancelSource.includes('private readonly \\Closure $databaseFactory'));
+assert.ok(!cancelSource.includes('fromCurrentConnection()') && !cancelSource.includes('new \\Queue\\Infrastructure\\Database'));
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8').includes("'cancel' => new CancelController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"));
 for(const route of ['home','register','login','manage','book','reports','reception']){
  assert.ok(routeMap.includes("'"+route+"'=>"),'Route allowlist missing '+route);
 }

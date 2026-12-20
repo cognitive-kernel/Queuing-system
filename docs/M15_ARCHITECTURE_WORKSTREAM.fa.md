@@ -1,10 +1,10 @@
-## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #217
+## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #220
 
-- آخرین commit کد: `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948`؛ آخرین Scorecard موجود پیش از ثبت PR #217: پیشرفت کل **49.554٪** و M15 **67.85٪**.
-- PR #217 اتصال lazy را برای AccountController و CancelController تکمیل کرد: GET حساب بدون DB می‌ماند؛ لغو نوبت پس از POST gate، احراز کاربر، CSRF و rate limit یک Database می‌سازد و آن را به BookingRepository/BookingMutationService می‌دهد.
-- CI PR #217 run `50633144396` هر چهار job موفق؛ تست‌های account-users-controllers، cancel-controller-contracts، architecture و module-ownership سبز.
-- رجیستری پس از PR #217: M15-T01 برابر **۱۷٪** و M15-T02 برابر **۱۰٪**؛ درصد کل و ماژول پس از بازسازی Scorecard از رجیستری ثبت می‌شود. M15-T03 برابر ۰٪ و پذیرش نهایی معماری باز است.
-- مسیرهای باقیمانده شامل AuthController، ResetController، ReserveController، SubscriptionController، ReportsController، Core Identity و worker/CLIهای دارای factory مستقل‌اند. Issue #68 باز است.
+- آخرین commit کد: `63b7436e7bd1750aa1655a74293e7b34f2808981`؛ CI نهایی PR `50634470327` و post-merge main `50634272117` هر چهار job موفق.
+- PR #204: اتصال lazy و مشترک برای ReceptionController؛ PR #207: Home/Users؛ PR #209: Reports؛ PR #217: Account/Cancel؛ PR #220: Reserve/PaymentHold. این برش‌ها factoryهای پنهان را در چند مسیر عملیاتی حذف و تزریق وابستگی را از composition root انجام دادند.
+- در PR #220 درخواست partial پیش از ساخت Payment Hold رد می‌شود؛ در نتیجه کلیک AJAX رزرو به ساخت hold پرداخت منجر نمی‌شود.
+- رجیستری پیش از ثبت PR #220: پیشرفت کل **49.568٪** و M15 **68.14٪**؛ رجیستری جدید M15-T01 برابر **۱۸٪** و M15-T02 برابر **۱۱٪** است. درصد کل/M15 پس از بازسازی Scorecard از رجیستری ثبت می‌شود.
+- مسیرهای باقیمانده: AuthController، ResetController، SubscriptionController، Core Identity و worker/CLIهای دارای factory مستقل؛ پذیرش نهایی M15 باز است. Issue #68 باز است.
 - قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 باز است.
 - بدون migration/schema و بدون تغییر CSS/JS.
 

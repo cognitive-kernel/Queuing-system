@@ -18,6 +18,9 @@ $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_
 </tbody></table></div>
 <p>این رسید تصویر ثبت‌شده در زمان صدور است؛ تغییرات بعدی تراکنش‌ها آن را اصلاح نمی‌کند. دریافت دستی، تأیید مستقل بانک نیست.</p>
 <p><a href="<?=esc($verificationUrl)?>" rel="noopener">لینک عمومی اعتبارسنجی اصالت رسید</a></p>
+<div class="receipt-verification-qr" data-receipt-qr data-verification-url="<?=esc($verificationUrl)?>" aria-label="کد QR اعتبارسنجی رسید">
+<p>در حال تولید کد QR محلی…</p>
+</div>
 <div class="receipt-print-control">
 <label for="receipt-paper">اندازه چاپ</label>
 <select id="receipt-paper" data-receipt-paper>

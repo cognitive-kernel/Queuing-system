@@ -1,3 +1,14 @@
+## M02/M05/M15 — اتصال تنبل حساب و لغو نوبت (PR #217، ادغام‌شده)
+
+- PR #217 با merge SHA `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948` در main ادغام شد.
+- `AccountController` اکنون factory تنبل دریافت می‌کند؛ پس از احراز کاربر، CSRF و rate limit در POST اتصال ساخته می‌شود؛ GET حساب هیچ اتصال دیتابیسی باز نمی‌کند.
+- `CancelController` نیز factory تنبل دریافت می‌کند؛ ساخت Database فقط پس از بررسی POST، احراز کاربر، CSRF و rate limit انجام می‌شود. همان نمونه به `BookingRepository` و `BookingMutationService` داده می‌شود و نوع خروجی factory کنترل می‌شود.
+- تست‌های `account-users-controllers.php`، `cancel-controller-contracts.php`، `architecture.php` و `module-ownership.cjs` موفق‌اند؛ ترتیب محافظتی و عدم اتصال پنهان enforce می‌شود.
+- CI شاخه PR run `50633144396` هر چهار job را موفق گذراند؛ PHP، Frontend/AJAX/assets، MySQL integration و Browser E2E سبز.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر قراردادهای AJAX.
+
+---
+
 ## M14/M15 — اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
 
 - PR #209 با merge SHA `f63d6632bf8b9e854117a6f8f06e28dbf470df01` در main ادغام شد.

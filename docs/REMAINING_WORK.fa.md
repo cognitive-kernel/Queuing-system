@@ -1,3 +1,15 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: اتصال تنبل دیتابیس حساب و لغو (PR #217، ادغام‌شده)
+
+- [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از `AccountController`؛ factory فقط در POST و پس از requireUser/CSRF/rateLimit اجرا می‌شود.
+- [x] حذف `BookingMutationService::fromCurrentConnection()` از `CancelController`؛ factory پس از POST/user/CSRF/rateLimit اجرا می‌شود و یک Database به BookingRepository و BookingMutationService داده می‌شود.
+- [x] تست‌های account/cancel/architecture/module-ownership موفق؛ CI PR `50633144396` و main پس از merge `50633373080` هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**.
+- [ ] تکمیل سایر مسیرهای دارای factory پنهان، حذف wrapperهای Legacy و پذیرش نهایی M15؛ Issue #68 باز است.
+- [ ] تکمیل کامل گردش‌کار حساب/OTP/لغو، آزمون‌های امنیتی و پذیرش عملیاتی M02/M05.
+- [ ] پذیرش سراسری همه کلیک‌ها و عملیات محلی بدون reload در نقش‌ها/موبایل/RTL/خطای شبکه و مسیرهای مالی؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M14/M15: اتصال مشترک دیتابیس گزارش‌ها (PR #209، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `ReportsController` از `ControllerFactory`.

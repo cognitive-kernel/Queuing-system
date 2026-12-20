@@ -427,12 +427,9 @@
           "id": "M15-T02",
           "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
           "weight": 10.8,
-          "progress": 5,
-          "status": "in_progress",
-          "evidence": {
-            "reference": "PR #192",
-            "note": "آزمون جدید tests/psr4-namespace-contracts.php قرارداد Composer PSR-4 را با namespace و مسیر واقعی تمام فایل‌های namespaced ثبت‌شده در docs/M15_FILE_OWNERSHIP.json مقایسه می‌کند؛ فایل مفقود، namespace مفقود و ناسازگاری مسیر را در CI رد می‌کند. در انتظار CI و ادغام؛ این فقط یک لایه از آزمون معماری است و پذیرش نهایی M15 محسوب نمی‌شود."
-          }
+          "progress": 0,
+          "status": "pending",
+          "evidence": null
         },
         {
           "id": "M15-T03",

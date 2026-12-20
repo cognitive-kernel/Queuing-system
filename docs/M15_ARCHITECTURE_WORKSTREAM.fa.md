@@ -1,22 +1,11 @@
-## به‌روزرسانی معماری — PR #209، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
+## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #217
 
-- آخرین merge کد: `f63d6632bf8b9e854117a6f8f06e28dbf470df01`؛ PR #209 مسیر M14 Reports را به factory تنبل Database متصل کرد.
-- `ReportsController` پس از اعتبارسنجی بازه و احراز مجوز سازمان/مدیرکل یک Database دریافت می‌کند؛ تمام Repositoryهای گزارش همان نمونه را reuse می‌کنند.
-- `ReportCsvExportService` دیگر `AppointmentReportsRepository::fromCurrentConnection()` را فراخوانی نمی‌کند و فقط PDOStatement مالک‌شده توسط کنترلر را stream می‌کند.
-- تست‌های معماری و AJAX این مرز را enforce می‌کنند؛ تست‌های MySQL گزارش مالی و دریافت دستی نیز موفق‌اند. PR CI run `50632119157` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
-- رجیستری شواهد: M14-T01 برابر **۱٪**، M14-T02 برابر **۲٪**، M15-T01 برابر **۱۶٪** و M15-T02 برابر **۹٪**؛ این درصدها فقط پیشرفت همین برش‌اند، نه پذیرش کامل ماژول.
-- پذیرش نهایی M14/M15 همچنان باز است؛ Issue #33 و #68 باز می‌مانند. بدون migration/schema یا تغییر CSS/JS.
-
----
-
-## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #204
-
-- آخرین commit کد: `bf7e383fdc6acfecdc850584c24f33b5dc3106ae`؛ آخرین Scorecard تولیدی: `57484d6fc791b642ddbb0a1810a4c5def86300c4`.
-- CI پس از merge روی main: run `50631734754`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
-- PR #204 کنترلر پذیرش را به factory تنبل Database متصل کرد؛ اتصال پس از authorization، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود. PR #207 نیز HomeController را به Database تزریق‌شده و UsersController را به factory تنبل متصل کرد؛ درخواست بدون مجوز superadmin پیش از ساخت PDO متوقف می‌شود.
-- پیشرفت مهندسی کل **49.510٪** و M15 **67.56٪** است؛ رجیستری: M15-T01 **۱۵٪**، M15-T02 **۸٪** و M15-T03 **۰٪**. پذیرش نهایی M15 همچنان باز است.
-- مالکیت manifest در آخرین snapshot: ۲۵۷ فایل؛ ۱۴۴ namespaced، ۳۷ دارایی CSS/JS ماژولی، ۷۶ فایل پشتیبانی و صفر مورد `migration-review`. ۹۰/۹۰ مورد اولیه Legacy تعیین‌تکلیف شده‌اند؛ این به معنی پذیرش نهایی M15 نیست.
-- قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 و Issue #68 باز می‌مانند.
+- آخرین commit کد: `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948`؛ آخرین Scorecard موجود پیش از ثبت PR #217: پیشرفت کل **49.554٪** و M15 **67.85٪**.
+- PR #217 اتصال lazy را برای AccountController و CancelController تکمیل کرد: GET حساب بدون DB می‌ماند؛ لغو نوبت پس از POST gate، احراز کاربر، CSRF و rate limit یک Database می‌سازد و آن را به BookingRepository/BookingMutationService می‌دهد.
+- CI PR #217 run `50633144396` هر چهار job موفق؛ تست‌های account-users-controllers، cancel-controller-contracts، architecture و module-ownership سبز.
+- رجیستری پس از PR #217: M15-T01 برابر **۱۷٪** و M15-T02 برابر **۱۰٪**؛ درصد کل و ماژول پس از بازسازی Scorecard از رجیستری ثبت می‌شود. M15-T03 برابر ۰٪ و پذیرش نهایی معماری باز است.
+- مسیرهای باقیمانده شامل AuthController، ResetController، ReserveController، SubscriptionController، ReportsController، Core Identity و worker/CLIهای دارای factory مستقل‌اند. Issue #68 باز است.
+- قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 باز است.
 - بدون migration/schema و بدون تغییر CSS/JS.
 
 # مسیر تکمیل متمرکز M15 — معماری و مالکیت فایل‌ها

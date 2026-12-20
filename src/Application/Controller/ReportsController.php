@@ -1,44 +1,68 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\Controller;
+namespace Queue\\Controller;
 
-use Queue\Http\Request;
+use Queue\\Http\\Request;
+use Queue\\Infrastructure\\Database;
+use Queue\\Repository\\AppointmentReportsRepository;
+use Queue\\Repository\\ManualReceiptReportsRepository;
+use Queue\\Repository\\PaymentHistoryRepository;
+use Queue\\Repository\\PaymentReportsRepository;
+use Queue\\Repository\\SmsReportsRepository;
+use Queue\\Service\\ReportCsvExportService;
 
-// The report is built here, not delegated to an HTTP-facing legacy wrapper.
-// Shared SQL query functions remain in the owned repositories until M15 DI review.
+// M14 report queries share one request-scoped Database composed by ControllerFactory.
 final class ReportsController implements Controller
 {
+    public function __construct(private readonly \\Closure $databaseFactory) {}
+
     public function render(Request $request, string &$title): void
     {
         $org = (int) ($_GET['org'] ?? 0);
         $from = (string) ($_GET['from'] ?? date('Y-m-d', strtotime('-30 days')));
         $to = (string) ($_GET['to'] ?? date('Y-m-d', strtotime('+30 days')));
 
-        $appointmentReports=\Queue\Repository\AppointmentReportsRepository::fromCurrentConnection();
+        // Validate inputs and authorize the requested tenant before composing the
+        // report Database. Repository scope checks remain in place as defense in depth.
+        new \\Queue\\Domain\\ReportPeriod($from, $to);
+        if ($org === 0) {
+            \\superadmin();
+        } else {
+            \\requireManage($org);
+            \\findOrg($org);
+        }
+
+        $database = ($this->databaseFactory)();
+        if (!$database instanceof Database) {
+            throw new \\LogicException('Reports database factory must return Database');
+        }
+
+        $appointmentReports = new AppointmentReportsRepository($database);
         $appointmentReports->scope($org);
-        // Keep identical date validation and authorization for HTML and CSV.
-        new \Queue\Domain\ReportPeriod($from, $to);
 
         if (($_GET['format'] ?? '') === 'payments-csv') {
-            \rateLimit('report-export', 20, 600);
-            (new \Queue\Service\ReportCsvExportService())->payments(\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($org, $from, $to));
+            \\rateLimit('report-export', 20, 600);
+            (new ReportCsvExportService())->payments(
+                (new PaymentReportsRepository($database))->exportRows($org, $from, $to)
+            );
         }
         if (($_GET['format'] ?? '') === 'manual-receipts-csv') {
-            \rateLimit('report-export', 20, 600);
-            (new \Queue\Service\ReportCsvExportService())->manualReceipts(\Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->rows($org, $from, $to));
+            \\rateLimit('report-export', 20, 600);
+            $manualReports = new ManualReceiptReportsRepository($database, $appointmentReports);
+            (new ReportCsvExportService())->manualReceipts($manualReports->rows($org, $from, $to));
         }
 
         $r = $appointmentReports->data($org, $from, $to);
         if (($_GET['format'] ?? '') === 'csv') {
-            \rateLimit('report-export', 20, 600);
-            (new \Queue\Service\ReportCsvExportService())->appointments($r);
+            \\rateLimit('report-export', 20, 600);
+            (new ReportCsvExportService())->appointments($appointmentReports->rows($r));
         }
 
-        $smsReport = \Queue\Repository\SmsReportsRepository::fromCurrentConnection()->forPeriod($org, $from, $to);
-        $paymentReport = \Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->summary($org, $from, $to);
-        $paymentHistory = \Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forManager($org, $from, $to);
-        $manualReceiptReport = \Queue\Repository\ManualReceiptReportsRepository::fromCurrentConnection()->summary($org, $from, $to);
+        $smsReport = (new SmsReportsRepository($database))->forPeriod($org, $from, $to);
+        $paymentReport = (new PaymentReportsRepository($database))->summary($org, $from, $to);
+        $paymentHistory = (new PaymentHistoryRepository($database))->forManager($org, $from, $to);
+        $manualReceiptReport = (new ManualReceiptReportsRepository($database, $appointmentReports))->summary($org, $from, $to);
         $managerPaymentView = true;
         require dirname(__DIR__, 2) . '/views/reports.php';
     }

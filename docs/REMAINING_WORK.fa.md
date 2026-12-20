@@ -1,3 +1,16 @@
+## ۲۰ دسامبر ۲۰۲۶ — M05/M15: اتصال مشترک دیتابیس رزرو و پرداخت (PR #220، ادغام‌شده)
+
+- [x] تزریق factory تنبل Database به `ReserveController`؛ ساخت اتصال پس از POST، احراز کاربر، rate limit، CAPTCHA و اعتبارسنجی ورودی.
+- [x] استفاده یک نمونه Database در بررسی اعتبار سازمان، تعرفه، رزرو، Payment Hold، Payment Checkout و BookingService.
+- [x] حذف اتصال‌های تکراری و `fromCurrentConnection()` از مسیر کنترلر؛ حفظ رزرو رایگان، paid hold، callback و منع hold پولی در AJAX.
+- [x] تست‌های architecture، ajax-customer، ajax-reception-walkin و module-ownership؛ CI شاخه PR run `50634272117` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
+- [ ] اتصال عملیاتی و پذیرش واقعی PSP/بانک، refund/webhook، مغایرت و failure recovery همچنان P0 باز است؛ CI به‌تنهایی سرویس بانکی واقعی را تأیید نمی‌کند.
+- [ ] تکمیل سایر مسیرهای دارای factory پنهان، حذف wrapperهای Legacy و پذیرش نهایی M15؛ Issue #68 باز است.
+- [ ] پذیرش سراسری همه کلیک‌ها و عملیات محلی بدون reload؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: اتصال تنبل حساب و لغو نوبت (PR #217، ادغام‌شده)
 
 - [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از AccountController؛ ساخت اتصال فقط برای POST معتبر و پس از CSRF/rateLimit.

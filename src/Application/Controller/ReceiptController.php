@@ -12,6 +12,10 @@ final class ReceiptController implements Controller
         \requireManage($org);
         $service=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database(\db()));
         $receipt=$service->readForManager($org,(string)($_GET['number']??''));
+        $verificationUrl=\route('receipt-verify',[
+            'number'=>$receipt['receipt_number'],
+            'signature'=>$service->verificationSignature($receipt['receipt_number']),
+        ]);
         $title='رسید '.$receipt['receipt_number'];
         require dirname(__DIR__,2).'/views/receipt.php';
     }

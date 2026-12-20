@@ -44,6 +44,7 @@ final class ReceptionController implements Controller
             if (in_array($kind,['discount','receipt'],true)) requireFinance($org);
             $booking=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
             if (!$booking) abort(422,'شناسه نوبت نامعتبر است.');
+            $database=$getDatabase();
             (new \Queue\Service\ReceptionService($database))->execute($org,(int)$booking,$kind,$_POST);
             flash('ok','عملیات پذیرش ثبت شد.');
             redirect(route('reception',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));

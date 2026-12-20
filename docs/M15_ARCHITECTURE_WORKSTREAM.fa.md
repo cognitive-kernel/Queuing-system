@@ -1,9 +1,9 @@
 ## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #204
 
-- آخرین commit کد: `08b024142aa2626e8e759799d5c64603f6f01fd8`؛ آخرین commit مستندات/Scorecard: `eb78ef99b664052aa14c07fffbec4d5b941a6b89`؛ PR #204 و PR #205 ادغام شده‌اند.
-- CI پس از merge کد روی main: run `50630039821`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند. CI PR مستندات run `50630375530` نیز چهار job موفق دارد.
-- PR #204 کنترلر پذیرش را به factory تنبل Database متصل کرد؛ اتصال پس از authorization، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود و یک نمونه بین Service/Repositoryهای همان درخواست مشترک است. تست `reception-controller-contracts.php` تضمین می‌کند درخواست نامعتبر/غیرمجاز پیش از اتصال رد شود؛ `architecture.php` نیز اتصال پنهان را ممنوع می‌کند.
-- پیشرفت مهندسی کل: **49.497٪**؛ M15 برابر **67.28٪**. رجیستری: M15-T01 برابر **۱۴٪**، M15-T02 برابر **۷٪** و M15-T03 برابر **۰٪**؛ پذیرش نهایی M15 همچنان انجام نشده است.
+- آخرین commit کد: `bf7e383fdc6acfecdc850584c24f33b5dc3106ae`؛ PR #207 پس از PR #204 ادغام شده است. PR #207 مسیر Home و Users را نیز به تزریق Database متصل کرد.
+- CI پس از merge روی main: run `50631260347`؛ هر چهار job موفق، Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
+- PR #204 کنترلر پذیرش را به factory تنبل Database متصل کرد؛ اتصال پس از authorization، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود. PR #207 نیز HomeController را به Database تزریق‌شده و UsersController را به factory تنبل متصل کرد؛ درخواست بدون مجوز superadmin پیش از ساخت PDO متوقف می‌شود.
+- رجیستری جدید پس از PR #207: M15-T01 برابر **۱۵٪**، M15-T02 برابر **۸٪** و M15-T03 برابر **۰٪**؛ Scorecard پویا پس از بازسازی CI باید درصد کل/M15 را تعیین کند. پذیرش نهایی M15 همچنان باز است.
 - مالکیت manifest در آخرین snapshot: ۲۵۷ فایل؛ ۱۴۴ namespaced، ۳۷ دارایی CSS/JS ماژولی، ۷۶ فایل پشتیبانی و صفر مورد `migration-review`. ۹۰/۹۰ مورد اولیه Legacy تعیین‌تکلیف شده‌اند؛ این به معنی پذیرش نهایی M15 نیست.
 - قرارداد عدم full-page reload و ساختار `public/assets/modules/<module>/{css,js}` و `public/assets/shared/{css,js}` همچنان اجباری است. Issue #33 و Issue #68 باز می‌مانند.
 - بدون migration/schema و بدون تغییر CSS/JS.

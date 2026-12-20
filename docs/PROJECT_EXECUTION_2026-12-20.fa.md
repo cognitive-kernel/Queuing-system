@@ -1,3 +1,15 @@
+## M01/M15 — تزریق Database به Home و Users (PR #207، ادغام‌شده)
+
+- PR #207 با merge SHA `bf7e383fdc6acfecdc850584c24f33b5dc3106ae` در main ادغام شد.
+- `HomeController` یک Database از composition root دریافت می‌کند و آن را به `DirectoryRepository` می‌دهد.
+- `UsersController` factory تنبل دریافت می‌کند؛ `superadmin()` پیش از ساخت Database اجرا می‌شود، بنابراین درخواست فاقد مجوز هیچ PDOای ایجاد نمی‌کند.
+- `fromCurrentConnection()` از هر دو کنترلر حذف شد؛ محدودیت فهرست عمومی، صفحه‌بندی کاربران، جلوگیری از تغییر حساب superadmin، افزایش `session_version`، audit و قرارداد AJAX حفظ شدند.
+- تست‌های `architecture.php`، `account-users-controllers.php` و `route-controller-contracts.php` سبز هستند؛ مورد جدید درخواست غیرمجاز را پیش از ساخت اتصال بررسی می‌کند.
+- CI شاخه PR run `50631099729` و CI پس از merge روی main run `50631260347` هر چهار job را موفق گذراندند؛ Browser E2E برابر **۸۱/۸۱**.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر رفتار رابط کاربری.
+
+---
+
 ## M09/M15 — اتصال مشترک و lazy در کنترلر پذیرش (PR #204، ادغام‌شده)
 
 - PR #204 با merge SHA `08b024142aa2626e8e759799d5c64603f6f01fd8` در main ادغام شد.

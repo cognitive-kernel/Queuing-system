@@ -1,3 +1,14 @@
+## ۲۰ دسامبر ۲۰۲۶ — M01/M15: اتصال مشترک Home و Users (PR #207، ادغام‌شده)
+
+- [x] تزریق Database به HomeController و استفاده DirectoryRepository از همان نمونه.
+- [x] تزریق factory تنبل به UsersController؛ رد درخواست فاقد superadmin قبل از ساخت اتصال دیتابیس.
+- [x] حذف اتصال پنهان `fromCurrentConnection()` از هر دو کنترلر و enforce کردن مرز با تست معماری.
+- [x] تست‌های route، مجوز و عدم ساخت PDO برای درخواست غیرمجاز؛ CI PR `50631099729` و main `50631260347` هر چهار job موفق، Browser E2E برابر ۸۱/۸۱.
+- [ ] تکمیل سایر مسیرهای دارای factory پنهان، حذف wrapperهای Legacy و پذیرش نهایی M15؛ Issue #68 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M09/M15: اتصال مشترک دیتابیس در کنترلر پذیرش (PR #204، ادغام‌شده)
 
 - [x] حذف ساخت اتصال‌های تکراری از `ReceptionController` و جایگزینی با یک Database مشترک برای Service/Repositoryهای مسیر پذیرش.

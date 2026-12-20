@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M01/M15: تزریق Database به Home و Users (PR #207، ادغام‌شده)
+
+- `HomeController` اکنون Database تزریق‌شده را به DirectoryRepository می‌دهد؛ `UsersController` Database را فقط پس از superadmin authorization می‌سازد.
+- تست معماری اتصال‌های پنهان را ممنوع می‌کند؛ تست مستقل ثابت می‌کند درخواست فاقد مجوز پیش از ایجاد PDO رد می‌شود.
+- CI شاخه PR `50631099729` و main پس از merge `50631260347` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M09/M15: اتصال مشترک دیتابیس در کنترلر پذیرش (PR #204، ادغام‌شده)
 
 - `ReceptionController` یک factory تنبل Database از composition root دریافت می‌کند؛ اتصال تنها پس از مجوز، CSRF و اعتبارسنجی عملیات/شناسه/تاریخ ساخته می‌شود.

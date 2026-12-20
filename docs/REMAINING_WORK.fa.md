@@ -1,3 +1,14 @@
+## ۲۰ دسامبر ۲۰۲۶ — M05/M15: اتصال مشترک رزرو و Payment Hold (PR #220، ادغام‌شده)
+
+- [x] حذف اتصال‌های مستقل از ReserveController و اشتراک یک Database میان Repositoryها و Serviceهای رزرو/پرداخت.
+- [x] حفظ کنترل‌های method، تاریخ/انتخاب خدمت و مجوز؛ جلوگیری از ساخت Payment Hold در درخواست partial/AJAX.
+- [x] تست‌های معماری، مالکیت ماژول، AJAX مشتری و walk-in؛ CI نهایی PR `50634470327` و main `50634272117` هر چهار job موفق.
+- [ ] تکمیل سایر مسیرهای دارای factory پنهان، به‌ویژه Auth/Reset/Subscription و Core Identity؛ پذیرش نهایی M15 باز است.
+- [ ] تکمیل پذیرش سراسری عدم full-page reload برای همه عملیات/نقش‌ها/موبایل/RTL/خطای شبکه؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: اتصال تنبل حساب و لغو نوبت (PR #217، ادغام‌شده)
 
 - [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از AccountController؛ ساخت اتصال فقط برای POST معتبر و پس از CSRF/rateLimit.

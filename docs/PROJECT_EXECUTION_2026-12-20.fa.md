@@ -1,3 +1,15 @@
+## M09/M15 — اتصال مشترک و lazy در کنترلر پذیرش (PR #204، ادغام‌شده)
+
+- PR #204 با merge SHA `08b024142aa2626e8e759799d5c64603f6f01fd8` در main ادغام شد.
+- `ReceptionController` اکنون factory تنبل Database را از `ControllerFactory` دریافت می‌کند. ساخت Database فقط پس از احراز نقش و عبور از CSRF و اعتبارسنجی عملیات/شناسه/تاریخ انجام می‌شود؛ در هر درخواست مجاز فقط یک نمونه ساخته می‌شود.
+- همان Database به `WalkInBookingService`، `ReceptionService`، `BookingRepository`، `BookingPricePolicyRepository`، `PublicServiceOfferingsRepository`، `ReceptionBookingListRepository`، `DiscountApprovalService` و `ReceptionAccountRepository` داده می‌شود. ساخت اتصال‌های تکراری و `fromCurrentConnection()` از مسیر کنترلر حذف شد.
+- rate limit عمومی عملیات پذیرش و rate limit اختصاصی ثبت مراجعه حضوری حفظ شد. نقش‌های پذیرش/مالی، tenant scope، CSRF و منطق صف/تخفیف/دریافت تغییر نکردند.
+- تست‌های `reception-controller-contracts.php` و `architecture.php` سبز هستند؛ درخواست نامعتبر یا غیرمجاز پیش از ساخت اتصال متوقف می‌شود و تست معماری بازگشت اتصال پنهان را ممنوع می‌کند.
+- CI شاخه PR run `50629835580` و CI پس از merge روی main run `50630039821` هر چهار job را موفق گذراندند؛ Browser E2E برابر **۸۱/۸۱**، MySQL integration و Frontend/AJAX/assets موفق‌اند.
+- بدون migration/schema، بدون تغییر CSS/JS و بدون تغییر قراردادهای عدم رفرش صفحه.
+
+---
+
 ## M12/P1-03 — برآورد تقریبی زمان انتظار مشتری (PR #202، ادغام‌شده)
 
 - PR #202 با merge SHA `a9b33390f57cc48824c06e9f7e01f462b5372874` در main ادغام شد. `CustomerBookingsRepository::queuePositions` میانگین زمان خدمت تکمیل‌شده هر ارائه‌دهنده در ۳۰ روز اخیر را محاسبه می‌کند؛ اگر سابقه واقعی نباشد از مدت بازه رزرو استفاده می‌شود.

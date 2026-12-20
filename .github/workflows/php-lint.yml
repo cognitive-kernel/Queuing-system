@@ -60,6 +60,7 @@ jobs:
       - run: php tests/book-controller-contracts.php
       - run: php tests/owned-report-csv-contracts.php
       - run: php tests/architecture.php
+      - run: php tests/psr4-namespace-contracts.php
   frontend-contracts:
     name: Frontend, AJAX and asset contracts
     runs-on: ubuntu-latest

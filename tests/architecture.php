@@ -15,9 +15,9 @@ foreach(['admin','account','auth','users','home','dashboard','manage'] as $name)
  if(preg_match('/\b(?:query|db)\s*\(/',$source))throw new RuntimeException("SQL in controller: ".$name);
 }
 $receiptVerificationController=file_get_contents($root.'/src/Application/Controller/ReceiptVerificationController.php');
-$receiptVerificationView=file_get_contents($root.'/views/receipt-verification.php');
-$receiptRoutes=file_get_contents($root.'/core/routes.php');
-$receiptFactory=file_get_contents($root.'/Application/Controller/ControllerFactory.php');
+$receiptVerificationView=file_get_contents($root.'/src/views/receipt-verification.php');
+$receiptRoutes=file_get_contents($root.'/src/core/routes.php');
+$receiptFactory=file_get_contents($root.'/src/Application/Controller/ControllerFactory.php');
 if(!str_contains($receiptRoutes,"'receipt-verify'=>'receipt-verify'")
  || !str_contains($receiptFactory,"'receipt-verify' => new ReceiptVerificationController()")
  || !str_contains($receiptVerificationController,'verifyPublic')

@@ -1,3 +1,14 @@
+## به‌روزرسانی معماری — PR #220، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
+
+- آخرین commit کد: `484d7b85b73433133483b78084254f31d0658368`. PR #220 مسیر رزرو عمومی را به factory تنبل Database متصل کرد.
+- پس از POST/auth/rate-limit/CAPTCHA و اعتبارسنجی ورودی، یک Database ساخته می‌شود؛ بررسی اعتبار سازمان، تعرفه، رزرو، Payment Hold و Checkout همگی همان نمونه را reuse می‌کنند.
+- `BookingService` نیز به‌جای `fromCurrentConnection()` با همان Database و BookingRepository ساخته می‌شود.
+- تست‌های architecture، ajax-customer، ajax-reception-walkin و module-ownership سبز؛ CI PR run `50634272117` چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
+- رجیستری پس از ثبت شواهد: M15-T01 برابر **۱۸٪** و M15-T02 برابر **۱۱٪**؛ پیشرفت کل محاسبه‌شده **49.582٪** و باقی‌مانده **50.418٪**. پذیرش نهایی M05/M15 و Issue #33/#68 بازند.
+- بدون migration/schema یا تغییر CSS/JS.
+
+---
+
 ## مرجع معتبر جاری — ۲۰ دسامبر ۲۰۲۶، main پس از PR #217
 
 - آخرین commit کد: `1c0f5aee03b1a0b1c72b4c0ef8d1311ecc22d948`؛ آخرین Scorecard موجود پیش از ثبت PR #217: پیشرفت کل **49.554٪** و M15 **67.85٪**.

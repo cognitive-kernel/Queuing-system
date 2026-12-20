@@ -89,13 +89,14 @@ test('booking day filter only updates date and slots, preserves other panels and
 
 test('queue position refresh updates only customer booking region, not payments or document',async({page})=>{
  await onOrigin(page,'route=dashboard');
- const frame=(ahead)=>`<div id="dashboard-workspace" data-partial-root>
+ const frame=(ahead,wait)=>`<div id="dashboard-workspace" data-partial-root>
  <div data-ajax-region="customer-bookings" tabindex="-1">
  <button type="button" data-queue-refresh>به‌روزرسانی وضعیت صف</button>
  <span data-queue-refresh-status role="status"></span>
- <p data-ahead>تعداد نفرات جلوتر: ${ahead}</p></div>
+ <p data-ahead>تعداد نفرات جلوتر: ${ahead}</p>
+ <p data-wait>برآورد انتظار: ${wait} دقیقه (تقریبی)</p></div>
  <div data-ajax-region="customer-payments" tabindex="-1"><p>پرداخت ثابت</p></div></div>`;
- await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">پروفایل ثابت</p>'+frame(3)+'</body></html>');
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">پروفایل ثابت</p>'+frame(3,90)+'</body></html>');
  await page.evaluate(()=>{
   window.initialDocument=document;
   window.other=document.querySelector('#unrelated');
@@ -107,11 +108,12 @@ test('queue position refresh updates only customer booking region, not payments 
   if(u.searchParams.get('route')!=='dashboard')return route.continue();
   requests.push({method:req.method(),headers:req.headers(),navigation:req.isNavigationRequest()});
   if(fail)return route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:'ارتباط صف برقرار نیست.'})});
-  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:frame(1)})});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:frame(1,60)})});
  });
  await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
  await page.getByRole('button',{name:'به‌روزرسانی وضعیت صف'}).click();
  await expect(page.locator('[data-ahead]')).toHaveText('تعداد نفرات جلوتر: 1');
+ await expect(page.locator('[data-wait]')).toHaveText('برآورد انتظار: 60 دقیقه (تقریبی)');
  await expect(page.locator('[data-ajax-region="customer-bookings"]')).toBeFocused();
  expect(requests.map(r=>r.method)).toEqual(['GET']);
  expect(requests[0].headers['x-queue-partial']).toBe('dashboard-workspace');

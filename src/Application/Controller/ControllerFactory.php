@@ -26,7 +26,7 @@ final class ControllerFactory
             'receipt-verify' => new ReceiptVerificationController(new \Queue\Infrastructure\Database(\db())),
             'dashboard' => new DashboardController(new \Queue\Infrastructure\Database(\db())),
             'book' => new BookController(new \Queue\Infrastructure\Database(\db())),
-            'reserve' => new ReserveController(),
+            'reserve' => new ReserveController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'topup' => new TopUpController(),
             'payment-return' => new PaymentReturnController(),
             'cancel' => new CancelController(static fn() => new \Queue\Infrastructure\Database(\db())),

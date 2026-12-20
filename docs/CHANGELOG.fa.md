@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M05/M15: تزریق Database به رزرو و Payment Hold (PR #220، ادغام‌شده)
+
+- ReserveController یک Database مشترک را بین Repositoryها و Serviceهای رزرو/پرداخت به اشتراک می‌گذارد؛ اتصال‌های مستقل و `fromCurrentConnection()` حذف شدند.
+- درخواست partial پیش از ساخت Payment Hold رد می‌شود؛ قرارداد عدم ایجاد پرداخت ناخواسته در عملیات AJAX حفظ شد.
+- CI نهایی PR و CI پس از merge هر چهار job موفق شدند.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M05/M15: تزریق lazy Database به حساب و لغو نوبت (PR #217، ادغام‌شده)
 
 - AccountController و CancelController دیگر از `fromCurrentConnection()` استفاده نمی‌کنند؛ factory تنبل از composition root دریافت می‌کنند.

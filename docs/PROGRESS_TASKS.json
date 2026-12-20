@@ -520,10 +520,11 @@
           "id": "M18-T02",
           "title": "تست خودکار، امنیت و صحت داده تست و انتشار",
           "weight": 10.6,
-          "progress": 1,
+          "progress": 2,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #150"
+            "reference": "PR #150 + PR #198",
+            "note": "PR #198 healthcheck و readiness اتصال MySQL را در هر دو job دیتابیسی CI روی TCP صریح کرد و قبل از import schema انتظار محدود افزود. خطای race در شروع MySQL با اجرای کامل تست migrations/integration روی CI push run 50617621136 و CI PR run 50617643281 رفع و هر چهار job در هر دو اجرا موفق شدند. پذیرش مستقل امنیتی و عملیاتی انتشار همچنان باز است."
           }
         },
         {

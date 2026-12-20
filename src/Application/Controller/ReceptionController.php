@@ -8,7 +8,7 @@ use Queue\Infrastructure\Database;
 
 final class ReceptionController implements Controller
 {
-    public function __construct(private readonly Database $database) {}
+    public function __construct(private readonly \Closure $databaseFactory) {}
 
     public function render(Request $request, string &$title): void
     {
@@ -19,7 +19,7 @@ final class ReceptionController implements Controller
         $canFinance=canOperateFinance($org);
         $database=null;
         $getDatabase=function() use (&$database): Database {
-            if (!$database instanceof Database) $database=($databaseFactory)();
+            if (!$database instanceof Database) $database=($this->databaseFactory)();
             return $database;
         };
         if ($request->method === 'POST') {
@@ -28,6 +28,7 @@ final class ReceptionController implements Controller
             $action=(string)($_POST['action']??'');
             if ($action==='walkin_create') {
                 rateLimit('reception-walkin',20,600,(string)$actor['id']);
+                $database=$getDatabase();
                 $result=(new \Queue\Service\WalkInBookingService($database))->create($org,$_POST);
                 flash('ok','نوبت حضوری ثبت شد. کد رهگیری: '.$result['reference'].
                       ($result['public_number']?' | شماره صف: '.$result['public_number']:'').

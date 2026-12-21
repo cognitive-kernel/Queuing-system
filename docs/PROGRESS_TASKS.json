@@ -47,9 +47,12 @@
           "id": "M02-T02",
           "title": "تست خودکار، امنیت و صحت داده هویت، OTP و حساب",
           "weight": 14.1,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 2,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #217 + PR #223",
+            "note": "PR #217 تست‌های AccountController را برای عدم ساخت اتصال در GET حساب و ترتیب CSRF/rate-limit به‌روزرسانی کرد. PR #223 tests/auth-controller-contracts.php نبود Database در GET ورود/ثبت‌نام و مسیرهای ورودی/OTP نامعتبر ثبت‌نام را بررسی می‌کند؛ tests/identity-controllers.php مسیر ارسال OTP و رمز ضعیف را بدون DB می‌آزماید؛ tests/ajax-auth.cjs و tests/ajax-identity.cjs مرز lazy Database و عدم ساخت اتصال پنهان را enforce می‌کنند. CI شاخه PR #223 run 50635327160 و CI پس از merge روی main run 50635503664 هر چهار job موفق؛ Browser E2E برابر 81/81. این فقط پیشرفت محدود آزمون‌های قرارداد و DI است؛ آزمون provider واقعی OTP/SMS، تست نفوذ، چرخه بازیابی کامل و پذیرش عملیاتی M02 همچنان باقی است."
+          }
         },
         {
           "id": "M02-T03",

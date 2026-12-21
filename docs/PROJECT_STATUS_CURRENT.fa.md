@@ -479,3 +479,4 @@
 - workerهای `tests/concurrency.php` اکنون Database، BookingRepository، availability و audit را به‌صورت صریح می‌سازند؛ آزمون رقابت ظرفیت و invariant رزرو تغییر نکرده است.
 - گارد معماری بازگشت factory را منع می‌کند. بدون migration/schema یا تغییر UI/CSS/JS.
 - M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۸٪ و ۲۰٪ می‌شوند؛ پذیرش عملیاتی M05 و Issue #33/#68 همچنان باز است.
+

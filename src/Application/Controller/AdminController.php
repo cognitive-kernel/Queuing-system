@@ -22,7 +22,7 @@ final class AdminController implements Controller
     public function render(Request $request, string &$title): void
     {
         $module = 'admin';
-        superadmin();
+        superadmin($this->database());
 
         $subscriptionRecords = null;
         $subscriptionAdmin = null;

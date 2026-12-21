@@ -1,3 +1,17 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M15: اتصال تنبل مدیریت کل سایت و عملیات POST (PR #234، ادغام‌شده)
+
+- [x] تزریق factory تنبل Database به `AdminController` و `AdminPostController` از `ControllerFactory`.
+- [x] احراز superadmin پیش از ساخت DB؛ اعتبارسنجی شناسه رسید پیش از DB؛ ترتیب POST برابر CSRF، rate-limit، allowlist و سپس اتصال.
+- [x] ورودی نامعتبر سازمان، مدیر، شناسه پرداخت و شناسه سازمان پیش از ساخت PDO رد می‌شود؛ هر عملیات معتبر یک Database مشترک استفاده می‌کند.
+- [x] تست‌های قرارداد مدیریت، معماری، مالکیت ماژول و AJAX به‌روز شدند؛ Push CI `50738755841` و PR CI `50738760985` هر چهار job موفق.
+- [x] PR #234 با merge SHA `4367078bdfaa49240ff91843b5360e3c756a674c` در main ادغام شد.
+- [ ] CI پس از merge روی main run `50738983587` هنوز در حال اجراست.
+- [ ] پذیرش کامل M01، ممیزی امنیت مستقل و UAT نقش‌های مدیریت باز هستند؛ Issue #68 بسته نشده است.
+- [ ] پذیرش سراسری همه تعاملات محلی بدون full-page reload همچنان در Issue #33 باز است.
+- بدون migration/schema و بدون تغییر UI/CSS/JS.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M08/M15: اتصال تنبل کنترلرهای شارژ و بازگشت پرداخت (PR #231، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `TopUpController` و `PaymentReturnController` از `ControllerFactory`.

@@ -53,11 +53,11 @@ final class ManageBookingsPostController
                    \flash('ok','ارائه‌دهنده تخصیص یافت.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='issue_receipt') {
-                   \requireFinance($org);
+                   \requireFinance($org,$this->database);
                    \checkCsrf();
                    $type=(string)($_POST['receipt_type']??'booking');
                    $receiptService=new \Queue\Service\IssuedReceiptService($this->database);
-                   $number=$receiptService->issue($org,$id,$type,(int)\requireManage($org)['id']);
+                   $number=$receiptService->issue($org,$id,$type,(int)\requireManage($org,$this->database)['id']);
                    \flash('ok','رسید صادر شد: '.$number);
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
                   }

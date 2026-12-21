@@ -71,6 +71,22 @@ $GLOBALS['m01_csrf']=true;
 guardM01($err?->getCode()===400 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
  'Unknown admin mutation rejected after role/CSRF/throttle without creating PDO');
 
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'org','name'=>'x','slug'=>'x']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization input rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'manager','username'=>'x','first'=>'A','last'=>'B','password'=>'short','org'=>7]);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid manager input rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'subscription_retry','payment_id'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid payment retry ID rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'validity','org'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization validity ID rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'toggle','org'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization toggle ID rejected before PDO creation');
+
 [$err,,$calls]=dispatchM01('manage','POST',['org'=>7],['action'=>'display_create']);
 guardM01($err?->getCode()===403 && $calls===['manage:7'],
  'Unauthorized tenant rejected before profile or display mutation');

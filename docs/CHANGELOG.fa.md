@@ -1,3 +1,12 @@
+## ۲۰ دسامبر ۲۰۲۶ — M02/M15: اتصال تنبل دیتابیس ورود و بازیابی رمز (PR #223، ادغام‌شده)
+
+- AuthController و ResetController factory تنبل Database دریافت می‌کنند؛ repository فقط بعد از challenge، rate limit و اعتبارسنجی ورودی/OTP ساخته می‌شود.
+- مسیرهای `fromCurrentConnection()` از این دو کنترلر حذف شدند؛ session/CSRF/OTP و AJAX حفظ شدند.
+- CI PR `50635327160` هر چهار job موفق؛ Browser E2E برابر ۸۱/۸۱.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M05/M15: اتصال مشترک دیتابیس رزرو و Payment Hold (PR #220، ادغام‌شده)
 
 - `ReserveController` factory تنبل Database دریافت می‌کند؛ repositoryها، BookingService، PaymentHoldService و PaymentCheckoutService یک نمونه مشترک را استفاده می‌کنند.

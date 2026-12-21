@@ -1,3 +1,8 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: تست خودکار مصرف‌کننده factoryهای دیتابیس
+- تست جدید `tests/unused-db-factory-contracts.php` به PHP CI اضافه شد تا factoryهای بدون call-site واقعی را شناسایی کند.
+- comment و string literal در تشخیص مصرف‌کننده نادیده گرفته می‌شوند؛ factoryهای مورد استفاده واقعی حفظ می‌شوند.
+- پذیرش نهایی M15 همچنان باز است.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۱۳ factory اتصال بلااستفاده
 - پس از جست‌وجوی call-site، ۱۳ factory ایستا از repository/serviceها حذف شدند؛ constructorهای تزریق‌شده بدون تغییر ماندند.
 - `tests/architecture.php` بازگشت این factoryها را ممنوع می‌کند.

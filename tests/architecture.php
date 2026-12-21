@@ -117,7 +117,7 @@ foreach (['admin','manage'] as $name) {
 $adminPostController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $adminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
 if(!str_contains($adminController,'private readonly \Closure $databaseFactory')
- || !str_contains($adminController,'superadmin();')
+ || !str_contains($adminController,'superadmin($this->database())')
  || !str_contains($adminController,'new AdminPostController(fn (): Database => $this->database()))->handle()')
  || !str_contains($receiptFactory,"'admin' => new AdminController(static fn() => new \Queue\Infrastructure\Database(\db()))")
  || !str_contains($adminPostController,'private readonly \Closure $databaseFactory')
@@ -126,7 +126,7 @@ if(!str_contains($adminController,'private readonly \Closure $databaseFactory')
  || !str_contains($adminPostController,"in_array(\$action, ['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'], true)")) {
  throw new RuntimeException('Admin controller must lazily create one Database only after superadmin, CSRF, rate-limit and action validation');
 }
-$adminGuardPosition=strpos($adminController,'superadmin();');
+$adminGuardPosition=strpos($adminController,'superadmin($this->database())');
 $adminDatabasePosition=strpos($adminController,'$this->database()');
 $adminPostCsrfPosition=strpos($adminPostController,'checkCsrf();');
 $adminPostRatePosition=strpos($adminPostController,"rateLimit('admin', 60, 3600)");

@@ -1,3 +1,10 @@
+
+
+## M14/P2-01 — تازه‌سازی آمار داشبورد مدیرکل (PR #244)
+- `tests/browser/system-dashboard-partial.spec.cjs` موفقیت refresh، حفظ document/sidebar/button/unrelated DOM، عدم navigation، خطای 503 و رد fragment تکراری را بررسی می‌کند.
+- `tests/ajax-customer.cjs` وجود root/region، header و رد redirect را enforce می‌کند.
+- Push CI `50748801074`، PR CI `50748809855` و post-merge main CI `50749119196` هر چهار job موفق شدند.
+- این مدرک تنها یک عملیات GET در داشبورد مدیرکل را پوشش می‌دهد؛ پذیرش کامل M14 و Issue #33 باز هستند.
 # معیارهای پذیرش قابل‌ردیابی برای محاسبه پیشرفت — ۱۵ دسامبر ۲۰۲۶
 
 ## 2026-12-16 — دسته اصلاحات M01/M03/M08/M14 و قرارداد بدون رفرش

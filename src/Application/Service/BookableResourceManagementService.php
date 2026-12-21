@@ -10,10 +10,6 @@ final class BookableResourceManagementService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
 private function resourceHasFutureAllocations(int $resource): bool {
     $now=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');

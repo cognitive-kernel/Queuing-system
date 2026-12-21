@@ -720,3 +720,15 @@ foreach ([
   throw new RuntimeException('Unused implicit Database factory reintroduced: '.$factoryPath);
  }
 }
+
+
+// Queue-display service and repository must receive the test/request Database explicitly.
+foreach ([
+ 'src/Application/Service/QueueDisplayManagementService.php',
+ 'src/Application/Repository/QueueDisplaysRepository.php',
+] as $factoryPath) {
+ $factorySource=file_get_contents($root.'/'.$factoryPath);
+ if (str_contains($factorySource,'fromCurrentConnection')) {
+  throw new RuntimeException('Queue-display code must not reintroduce an implicit Database factory: '.$factoryPath);
+ }
+}

@@ -551,3 +551,10 @@
 - `SubscriptionRecordsRepository`، `SubscriptionAdministrationService`، `OrganizationDirectoryRepository` و `SiteAdministrationService` به‌همراه `AdministrationRepository` از همان اتصال استفاده می‌کنند؛ هیچ `fromCurrentConnection()` یا `db()` در AdminController/AdminPostController باقی نمانده است.
 - تست‌های admin POST، architecture، module ownership و AJAX به‌روز شدند. CI push `50481943237`، PR `50482030411` و post-merge `50482196213` هر چهار job را گذراندند؛ merge SHA `a7368a99a2393358b233c87e000540aace81fe95`.
 - M15-T01 از ۱۰٪ به ۱۱٪ رسید؛ این کار M01 را از نظر Composition Root و تزریق Database به مسیرهای مدیریت تکمیل‌تر می‌کند، اما M15 کل پروژه هنوز پذیرفته نشده است.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M13/M15: حذف دو factory اتصال پنهان مختص تست
+- جست‌وجوی call-site نشان داد `QueueDisplayManagementService::fromCurrentConnection()` و `QueueDisplaysRepository::fromCurrentConnection()` فقط در تست تنظیمات نمایشگر صف استفاده می‌شدند و مسیر production مصرف‌کننده‌ای نداشتند.
+- تست `tests/queue-display-settings.php` اکنون یک `Database` صریح از همان PDO تست می‌سازد و آن را به سرویس و repository تزریق می‌کند؛ اتصال‌های تست و رفتار tenant/token/transaction حفظ شده‌اند.
+- `tests/architecture.php` بازگشت هر دو factory را منع می‌کند. تست عمومی unused-factory نیز همچنان تمام factoryهای باقی‌مانده را بررسی می‌کند.
+- بدون تغییر schema/migration، منطق صف، UI، CSS یا JS. M15-T01 و M15-T02 فقط پس از CI موفق PR به‌ترتیب به ۲۵٪ و ۱۷٪ می‌رسند؛ پذیرش نهایی M13/M15 و Issue #33/#68 باز می‌ماند.

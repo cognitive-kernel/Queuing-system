@@ -8,14 +8,7 @@ use Queue\Infrastructure\Database;
 /** M13: independently owned queue-display mutations with scoped locks and audit. */
 final class QueueDisplayManagementService
 {
-    public function __construct(private readonly Database $database) {}
-
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
-
-    /** @return array{string,string,int,int,int,array<int,string>} */
+    public function __construct(private readonly Database $database) {}/** @return array{string,string,int,int,int,array<int,string>} */
     private function settings(array $input): array
     {
         $title=$input['display_title']??null;

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 namespace Queue\Repository;
 
+use Queue\Infrastructure\Database;
+
 final class OrganizationProfileRepository
 {
     public function __construct(private readonly Database $database) {}

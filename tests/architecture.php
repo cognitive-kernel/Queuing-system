@@ -123,7 +123,7 @@ if(!str_contains($adminController,'private readonly \Closure $databaseFactory')
  || !str_contains($adminPostController,'private readonly \Closure $databaseFactory')
  || !str_contains($adminPostController,'checkCsrf();')
  || !str_contains($adminPostController,"rateLimit('admin', 60, 3600)")
- || !str_contains($adminPostController,"in_array($action, ['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'], true)")) {
+ || !str_contains($adminPostController,"in_array(\$action, ['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'], true)")) {
  throw new RuntimeException('Admin controller must lazily create one Database only after superadmin, CSRF, rate-limit and action validation');
 }
 $adminGuardPosition=strpos($adminController,'superadmin();');

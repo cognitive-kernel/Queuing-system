@@ -16,7 +16,7 @@ function audit(
         $u['id'] ?? null,
         $action,
         $orgId,
-        json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+        json_encode($payload, JSON_UNESCAPED_UNICODE),
     ];
     if ($database !== null) {
         $database->query(

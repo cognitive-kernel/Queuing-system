@@ -1,3 +1,13 @@
+## ۲۱ دسامبر ۲۰۲۶ — PR #266 در حال بررسی: حذف factoryهای اتصال پنهان در CLI
+
+- IntegrationPolicyRepository::fromCurrentConnection() فقط از worker ارسال پیامک فراخوانی می‌شد؛ worker اکنون یک Database مشترک می‌سازد و همان نمونه را به BookingRepository و IntegrationPolicyRepository می‌دهد.
+- OrganizationDirectoryRepository::fromCurrentConnection() فقط از worker refresh اعتبار سازمان استفاده می‌شد؛ worker اکنون Database را صریح ساخته و به repository تزریق می‌کند.
+- tests/architecture.php قرارداد composition صریح دو worker را enforce می‌کند؛ تست عمومی tests/unused-db-factory-contracts.php نیز پس از حذف factoryها تعداد و call-siteهای باقی‌مانده را بازبینی می‌کند.
+- منطق business، claim/retry پیامک، tenant scope، SQL و رفتار اعتبار سازمان تغییر نکرده است. بدون migration/schema و بدون تغییر UI/CSS/JS.
+- PR #266 باز است؛ CI push run 50772757006 در زمان ثبت این یادداشت queued است. فقط پس از موفقیت همه چهار job و CI پس از merge می‌توان تغییر را در main تکمیل‌شده دانست.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: نتیجه نهایی بسته‌های factory و scanner (PR #257/#258/#259)
 - PR #257 چهار factory بدون مصرف‌کننده را حذف کرد؛ PR #258 سیزده مورد دیگر را حذف کرد؛ PR #259 هفت مورد دیگر را با کمک scanner کشف و حذف کرد.
 - `tests/unused-db-factory-contracts.php` در PHP CI اجرا می‌شود؛ comment و string literal را نادیده می‌گیرد و هر factory باید call-site واقعی PHP داشته باشد.

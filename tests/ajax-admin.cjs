@@ -36,7 +36,7 @@ const csrf=handler.indexOf('checkCsrf();');
 const action=handler.indexOf("if ($action === 'org')");
 assert.ok(csrf>0&&csrf<action,'CSRF before any admin mutation');
 assert.match(handler,/rateLimit\('admin',\s*60,\s*3600\)/,'Admin mutation throttle preserved');
-assert.match(page,/superadmin\(\)/,'Superadmin guard remains before POST dispatch');
+assert.match(page,/superadmin\(\$this->database\(\)\)/,'Superadmin guard must use the shared request database before POST dispatch');
 for(const action of ['org','manager','toggle','validity','subscription_plan','subscription_refund','subscription_attach_authority','subscription_retry'])
  assert.ok(handler.includes("$action === '"+action+"'"),'missing POST handler action '+action);
 const php=(route,header,method,action,query='')=>{

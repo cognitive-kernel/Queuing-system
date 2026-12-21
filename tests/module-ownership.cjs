@@ -167,7 +167,7 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
 const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
-assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
+assert.ok(adminDirect.indexOf('superadmin($this->database())')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
 assert.ok(adminDirect.includes('new AdminPostController(fn (): Database => $this->database()))->handle()'),'Admin POST delegates to dedicated handler');
 assert.ok(adminDirect.includes('private readonly \\Closure $databaseFactory') && !adminDirect.includes('fromCurrentConnection()') && !adminDirect.includes('\\db()'),'Admin GET must use the injected database without hidden factories');
 assert.ok(adminPost.includes('private readonly \\Closure $databaseFactory') && !adminPost.includes('fromCurrentConnection()') && !adminPost.includes('\\db()'),'Admin POST must use the injected database without hidden factories');
@@ -181,11 +181,14 @@ assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remai
 assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
-assert.ok(manageDirect.includes('private readonly Database $database'),'M01 manage read handler must accept the shared database');
+assert.ok(manageDirect.includes('private readonly \\Closure $databaseFactory'),'M01 manage controller must receive a lazy Database factory');
 assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 manage read handler must not open hidden database connections');
-assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
-assert.ok(manageDirect.includes('ManagePostController($this->database))->handle($org,$u)'),'M01 POST actions delegate to owned handler');
-assert.ok(manageDirect.includes('QueueDisplaysRepository($this->database)'),'Queue display assignments must use the injected database');
+assert.match(manageDirect,/requireManage\(\$org,\s*\$database\)/,'M01 scoped manage role uses the shared request database');
+assert.ok(manageDirect.includes('requireManage($org, $database)') && manageDirect.includes('findOrg($org, $database)'),'M01 authorization and organization lookup reuse the request database');
+const controllerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
+assert.ok(controllerFactory.includes("'manage' => new ManageController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M01 manage controller receives a lazy Database factory');
+assert.ok(manageDirect.includes('ManagePostController($database))->handle($org, $u)'),'M01 POST actions delegate to owned handler with shared database');
+assert.ok(manageDirect.includes('QueueDisplaysRepository($database)'),'Queue display assignments must use the shared database');
 assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.
@@ -223,7 +226,7 @@ const bookProfileSource=fs.readFileSync(path.join(root,'src/Application/Controll
 assert.ok(bookProfileSource.includes('new OrganizationProfileService(')&&bookProfileSource.includes('new OrganizationProfileRepository($this->database)'),'Book profile reads must use the injected database');
 assert.ok(!bookProfileSource.includes('fromCurrentConnection()')&&!bookProfileSource.includes('SocialLinksService::connection()')&&!bookProfileSource.includes('\\db()'),'Book controller must not open hidden database connections');
 const manageProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($this->database))'),'Manage profile reads must use the injected database');
+assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($database))'),'Manage profile reads must use the injected database');
 for(const source of [bookProfileSource,manageProfileSource]) assert.doesNotMatch(source,/services\/organization-profile\.php/);
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Organization profile writes must use injected database');
 
@@ -250,7 +253,7 @@ assert.match(referralRepo,/requireManage\(\$org\)/);
 assert.match(referralRepo,/FOR UPDATE/);
 assert.match(referralSvc,/requireManage\(\$org\)/);
 const manageReferralSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageReferralSource.includes('ReferralPoliciesRepository($this->database)'),'Manage referral policy reads must use the injected database');
+assert.ok(manageReferralSource.includes('ReferralPoliciesRepository($database)'),'Manage referral policy reads must use the injected database');
 assert.doesNotMatch(manageReferralSource,/repositories\/referral-policies\.php/);
 assert.match(managerReadController,/ReferralPoliciesRepository\(\$this->database\)/);
 assert.doesNotMatch(managerReadController,/ReferralPoliciesRepository::fromCurrentConnection/);
@@ -611,7 +614,7 @@ for(const [file,owner,layer] of [["src/Application/Repository/CustomerBookingsRe
  assert.equal(byPath.get(file)?.layer,layer,'Wrong repository layer: '+file);
 }
 assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer bookings require the injected owned repository');
-assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8').includes('ServiceTypesRepository($this->database)'),'Service types are delegated to managed catalog repository with injected database');
+assert.ok(fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8').includes('ServiceTypesRepository($database)'),'Service types are delegated to managed catalog repository with injected database');
 
 for(const legacy of ['src/services/manage-booking.php','src/repositories/organization-validity.php']){
  assert.ok(!fs.existsSync(path.join(root,legacy)),'Migrated legacy restored: '+legacy);
@@ -656,7 +659,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
 const manageEntry=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageEntry.includes('private readonly Database $database') && manageEntry.includes('ManagePostController($this->database)'),'M01 manage route must inject its shared database into POST handler');
+assert.ok(manageEntry.includes('private readonly \\Closure $databaseFactory') && manageEntry.includes('ManagePostController($database)'),'M01 manage route must inject its shared database into POST handler');
 assert.ok(managePostController.includes('private readonly Database $database'),'M01 POST handler must accept the shared database');
 assert.doesNotMatch(managePostController,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 POST handler must not open hidden database connections');
 const scopedManagement=managePostController;

@@ -42,6 +42,7 @@ jobs:
       - run: php tests/owned-operator-logo-contracts.php
       - run: php tests/owned-account-display-contracts.php
       - run: php tests/owned-subscription-admin-contracts.php
+      - run: php tests/subscription-controller-di-contracts.php
       - run: php tests/owned-site-management-contracts.php
       - run: php tests/owned-repository-batch-contracts.php
       - run: php tests/organization-validity-contracts.php

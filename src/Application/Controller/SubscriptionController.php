@@ -1,12 +1,24 @@
 <?php
 declare(strict_types=1);
+
 namespace Queue\Controller;
+
+use Queue\Infrastructure\Database;
+use Queue\Payment\ZarinpalGateway;
+use Queue\Repository\SubscriptionRecordsRepository;
+use Queue\Service\SubscriptionService;
+
 final class SubscriptionController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
+
     public function render(\Queue\Http\Request $request,string &$title): void
     {
-        $u=\requireUser();$title='تمدید اشتراک';
-        $subscriptionRecords=\Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection();
+        $u=\requireUser();
+        $title='تمدید اشتراک';
+        $database=($this->databaseFactory)();
+        if(!$database instanceof Database)throw new \LogicException('Invalid request Database factory');
+        $subscriptionRecords=new SubscriptionRecordsRepository($database);
         $companies=$subscriptionRecords->companies((int)$u['id']);
         $org=(int)($_GET['org']??0);$company=null;
         foreach($companies as $c)if((int)$c['id']===$org)$company=$c;
@@ -16,7 +28,7 @@ final class SubscriptionController implements Controller
             $months=filter_var($_POST['months']??null,FILTER_VALIDATE_INT);
             $amount=filter_var($_POST['amount']??null,FILTER_VALIDATE_INT);
             if(!in_array($months,[1,3,6,12],true)||!$amount||$amount<0)\abort(422,'پلن نامعتبر است.');
-            $service=new \Queue\Service\SubscriptionService(new \Queue\Infrastructure\Database(\db()),new \Queue\Payment\ZarinpalGateway());
+            $service=new SubscriptionService($database,new ZarinpalGateway());
             \redirect($service->start($org,(int)$u['id'],$months,$amount));
         }
         if(isset($_GET['refund_receipt'])){

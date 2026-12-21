@@ -9,10 +9,7 @@ use Queue\Domain\ReportPeriod;
 /** M10: customer/manager payment history; labels are presentation domain data. */
 final class PaymentHistoryRepository
 {
-    public function __construct(private readonly Database $database) {}
-    public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
-
-    public function forCustomer(int $customer): array {
+    public function __construct(private readonly Database $database) {}public function forCustomer(int $customer): array {
         return $this->database->query("SELECT o.name,p.status,p.total_irr,p.payable_irr,p.provider_reference,p.paid_at,b.reference_code,b.status AS booking_status,s.slot_date,COALESCE((SELECT SUM(r.amount_irr) FROM booking_payment_refunds r WHERE r.payment_id=p.id),0) refunded FROM booking_payment_intents p JOIN organizations o ON o.id=p.organization_id JOIN slots s ON s.id=p.slot_id LEFT JOIN bookings b ON b.id=p.booking_id WHERE p.customer_id=? ORDER BY p.id DESC LIMIT 100",[$customer])->fetchAll();
     }
     public function forManager(int $org,string $from,string $to): array {

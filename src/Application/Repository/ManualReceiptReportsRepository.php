@@ -8,15 +8,7 @@ use Queue\Infrastructure\Database;
 /** M14: tenant-authorized reporting; streams preserve complete result sets. */
 final class ManualReceiptReportsRepository
 {
-    public function __construct(private readonly Database $database, private readonly AppointmentReportsRepository $appointmentReports) {}
-
-    public static function fromCurrentConnection(): self
-    {
-        $database=new Database(\db());
-        return new self($database,new AppointmentReportsRepository($database));
-    }
-
-/**
+    public function __construct(private readonly Database $database, private readonly AppointmentReportsRepository $appointmentReports) {}/**
  * Manual collections reporting, scoped by the BOOKING'S CURRENT UNIT.
  * An accepted internal review is never represented as bank confirmation.
  * The export streams all matching rows rather than a UI-limited sample.

@@ -1,9 +1,9 @@
 'use strict';
 const assert = require('node:assert/strict');
-const { parseProgressMarker, applyProgress } = require('./progress-pr-sync.cjs');
+const { parseProgressMarker, hasProgressDeclaration, applyProgress } = require('./progress-pr-sync.cjs');
 const updates = parseProgressMarker('Summary\n\n<!-- queue-progress\nM14-T01=2\nM14-T02 = 3\n-->');
 assert.deepEqual(updates, [{ id: 'M14-T01', progress: 2 }, { id: 'M14-T02', progress: 3 }]);
-assert.deepEqual(parseProgressMarker('no metadata'), []);
+assert.deepEqual(parseProgressMarker('no metadata'), []);\nassert.equal(hasProgressDeclaration('<!-- queue-progress: none -->'), true);\nassert.equal(hasProgressDeclaration('no declaration'), false);
 assert.throws(() => parseProgressMarker('<!-- queue-progress\nM14-T01=100\n-->'), /1..99/);
 assert.throws(() => parseProgressMarker('<!-- queue-progress\nM14-T01=2\nM14-T01=3\n-->'), /Duplicate/);
 assert.throws(() => parseProgressMarker('<!-- queue-progress\nM99-T01=2\n-->'), /Invalid queue-progress line/);

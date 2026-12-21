@@ -9,7 +9,6 @@ use Queue\Infrastructure\Database;
 final class OrganizationDirectoryRepository
 {
     public function __construct(private readonly Database $database) {}
-    public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
 
     /** Tehran-local validity for parent and child organizations. */
     public function acceptsBookings(int $org): bool {

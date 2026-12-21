@@ -445,11 +445,11 @@
           "id": "M15-T02",
           "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
           "weight": 10.8,
-          "progress": 13,
+          "progress": 14,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #192 + PR #199 + PR #204 + PR #207 + PR #209 + PR #217 + PR #220 + PR #223 + PR #231",
-            "note": "PR #231 با merge SHA 84133ce250a73f9e0d32f135baf6cbc1012b5002، factory تنبل Database را به TopUpController و PaymentReturnController اضافه کرد؛ اعتبارسنجی POST/auth/rate-limit/config/callback/booking ID و token/authority پیش از ساخت اتصال حفظ شد و یک Database مشترک به repository/serviceهای هر درخواست داده شد. تست tests/architecture.php قرارداد wiring و منع اتصال پنهان را کنترل می‌کند. Push CI run 50731581728 و PR CI run 50731585464 هر چهار job را موفق گذراندند. این افزایش فقط یک واحد درصد برای معماری/قرارداد DI است؛ پذیرش عملیاتی PSP، بانک، refund و M08/M15 باز است. CI پس از merge روی main run 50736918698 در حال اجراست و تا تکمیل آن پذیرش post-merge ثبت نمی‌شود."
+            "reference": "PR #192 + PR #199 + PR #204 + PR #207 + PR #209 + PR #217 + PR #220 + PR #223 + PR #231 + PR #234",
+            "note": "PR #234 با merge SHA 4367078bdfaa49240ff91843b5360e3c756a674c، AdminController و AdminPostController را از Database eager به factory تنبل مشترک منتقل کرد. احراز superadmin پیش از هر اتصال؛ receipt ID پیش از DB؛ POST با CSRF و rate-limit و allowlist؛ ورودی‌های نامعتبر org/manager/payment/validity/toggle پیش از ساخت PDO رد می‌شوند. تست‌های tests/admin-manage-controller-contracts.php و tests/admin-post-controller-contracts.php و tests/architecture.php و tests/module-ownership.cjs و tests/ajax-admin.cjs به‌روزرسانی شدند. Push CI run 50738755841 و PR CI run 50738760985 هر چهار job را موفق گذراندند. این افزایش فقط یک واحد درصد برای مرز معماری/guard contract است؛ قابلیت‌های عملیاتی M01، پذیرش امنیتی و M15 نهایی همچنان بازند. CI پس از merge روی main run 50738983587 هنوز در حال اجراست."
           }
         },
         {

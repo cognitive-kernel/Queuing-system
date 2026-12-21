@@ -18,7 +18,11 @@ function parseProgressMarker(body) {
   }
   return updates;
 }
-function hasProgressDeclaration(body) {\n  const text = String(body || '');\n  return parseProgressMarker(text).length > 0 || /<!--\\s*queue-progress\\s*:\\s*none\\s*-->/i.test(text);\n}\nfunction applyProgress(taskData, updates, evidence) {
+function hasProgressDeclaration(body) {
+  const text = String(body || '');
+  return parseProgressMarker(text).length > 0 || /<!--\s*queue-progress\s*:\s*none\s*-->/i.test(text);
+}
+function applyProgress(taskData, updates, evidence) {
   const byId = new Map(); for (const module of taskData.modules) for (const task of module.tasks) byId.set(task.id, task);
   let changed = 0;
   for (const update of updates) {
@@ -32,7 +36,13 @@ function hasProgressDeclaration(body) {\n  const text = String(body || '');\n  r
   return changed;
 }
 function main() {
-  const updates = parseProgressMarker(process.env.PR_BODY || '');
+  const body = process.env.PR_BODY || '';
+  if (process.argv.includes('--require-marker')) {
+    assert.ok(hasProgressDeclaration(body), 'Every PR must declare progress with queue-progress or queue-progress: none.');
+    console.log('PR progress declaration is valid.');
+    return;
+  }
+  const updates = parseProgressMarker(body);
   if (!updates.length) { console.log('No queue-progress marker; registry unchanged.'); return; }
   const number = Number(process.env.PR_NUMBER), sha = String(process.env.MERGE_SHA || '');
   assert.ok(Number.isInteger(number) && number > 0, 'PR_NUMBER is required when progress marker exists');

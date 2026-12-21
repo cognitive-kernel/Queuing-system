@@ -131,7 +131,7 @@ assert.ok(managerController.includes('requireManage($org, $database)'),'M06 mana
 assert.ok(managerController.includes('private readonly \\Closure $databaseFactory'),'M06 manager route must receive a lazy database factory');
 assert.ok(managerReadController.includes('availableSlots($org,$date,$this->database)') && managerReadController.includes('availableSlots($org,$day,$this->database)'),'M06 slot generation must reuse request database');
 const managerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
-assert.ok(managerFactory.includes("'manage-bookings' => new ManageBookingsController(static fn() => new \\\\Queue\\\\Infrastructure\\\\Database(\\\\db()))"),'M06 manager route must use lazy database factory');
+assert.ok(managerFactory.includes("'manage-bookings' => new ManageBookingsController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M06 manager route must use lazy database factory');
 assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)\)->forOrganization\(\$org\)/,'M06 read handler must use the injected database with its owned repository');
 assert.doesNotMatch(managerReadController,/fromCurrentConnection\(\)/,'M06 read handler must not open hidden database connections');
 for(const dependency of ['ProvidersRepository','ReferralPoliciesRepository','ReceptionOperatorRoleService']){

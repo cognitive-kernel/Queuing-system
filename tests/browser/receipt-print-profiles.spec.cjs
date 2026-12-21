@@ -5,7 +5,7 @@ test('receipt print profiles switch locally without full page navigation',async(
  await page.goto(server+'/?route=home');
  await page.setContent(`<!doctype html><html lang="fa" dir="rtl"><head><link rel="stylesheet" href="${server}/assets/modules/receipt/css/receipt.css"></head><body class="page-receipt">
  <aside id="outside">بخش ثابت</aside>
- <article class="panel" data-receipt-number="R-1405/12/30">
+ <article class="panel" data-receipt-number="R-رسید-۱۴۰۵/۱۲/۳۰">
   <div class="receipt-verification-qr" data-receipt-qr data-verification-url="https://example.test/?route=receipt-verify&amp;number=0123456789abcdef0123456789abcdef&amp;signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"><p>در حال تولید کد QR محلی…</p></div>
   <div class="receipt-print-control">
    <label for="receipt-paper">اندازه چاپ</label>
@@ -39,7 +39,7 @@ test('receipt print profiles switch locally without full page navigation',async(
  expect(await page.evaluate(()=>window.receiptPrintInvoked===true)).toBe(true);
  const originalTitle=await page.title();
  await page.getByRole('button',{name:'ذخیره PDF (از پنجره چاپ)'}).click();
- expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-1405-12-30',documentTitle:'receipt-R-1405-12-30'});
+ expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰',documentTitle:'receipt-R-1405-12-30'});
  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
  expect(await page.title()).toBe(originalTitle);
  expect(navigations).toEqual([]);

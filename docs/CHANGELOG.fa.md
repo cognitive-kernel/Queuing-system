@@ -1311,3 +1311,8 @@
 - تست‌های موقعیت صف مشتری، رزرو خدمت، هشدار غیبت و نقش پذیرش اکنون Database مشترک را صریح می‌سازند و به سرویس‌ها/repositoryها تزریق می‌کنند؛ رفتار تراکنش، tenant، ظرفیت و مجوز تغییر نکرده است.
 - `tests/architecture.php` بازگشت این پنج factory را منع می‌کند. بدون تغییر schema/migration یا UI/CSS/JS.
 - M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۷٪ و ۱۹٪ می‌شوند؛ پذیرش عملیاتی M04/M05/M09/M12 و Issue #33/#68 همچنان باز است.
+
+## ۲۱ دسامبر ۲۰۲۶ — M15: composition صریح workerهای CLI (PR #266، ادغام‌شده)
+- حذف factoryهای اتصال پنهان IntegrationPolicyRepository و OrganizationDirectoryRepository؛ هر دو worker اکنون Database صریح تزریق می‌کنند.
+- منطق ارسال/تلاش مجدد پیامک و به‌روزرسانی اعتبار سازمان تغییر نکرد؛ بدون migration/schema و بدون تغییر CSS/JS.
+- Push `50773010261`، PR `50773016204` و post-merge main `50774298914` هر چهار job موفق؛ progress sync `50774299453` موفق.

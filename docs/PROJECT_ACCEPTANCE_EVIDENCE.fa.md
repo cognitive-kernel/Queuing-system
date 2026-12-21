@@ -266,3 +266,12 @@
 - هر Push/PR/Post-merge run چهار job اصلی را با نتیجه success گذراند: PHP contracts، Frontend/AJAX/assets، MySQL integration و Browser E2E.
 - Progress sync برای هر PR موفق شد و M15-T01/T02 به‌ترتیب از ۲۴٪/۱۶٪ به ۲۸٪/۲۰٪ رسیدند.
 - این بسته‌ها فقط factoryهای تستی را حذف و DI تست‌ها را صریح کردند؛ migration/schema و CSS/JS تغییر نکرد.
+
+## ۲۱ دسامبر ۲۰۲۶ — شواهد CI و همگام‌سازی PR #266
+
+| PR | Push CI | PR CI | Post-merge main CI | Progress sync |
+|---|---:|---:|---:|---:|
+| [#266](https://github.com/cognitive-kernel/Queuing-system/pull/266) | 50773010261 | 50773016204 | 50774298914 | 50774299453 |
+
+- هر سه اجرای CI چهار job اصلی را با نتیجه success گذراندند: PHP contracts، Frontend/AJAX/assets، MySQL integration و Browser E2E.
+- PR #266 دو factory مورد استفاده workerهای CLI را حذف و composition صریح Database را جایگزین کرد؛ progress sync موفق، M15-T01/T02 را به ۲۹٪/۲۱٪ به‌روزرسانی کرد.

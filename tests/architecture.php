@@ -732,3 +732,16 @@ foreach ([
   throw new RuntimeException('Queue-display code must not reintroduce an implicit Database factory: '.$factoryPath);
  }
 }
+
+
+// Reporting repositories must receive an explicit request/test Database.
+foreach ([
+ 'src/Application/Repository/PaymentHistoryRepository.php',
+ 'src/Application/Repository/PaymentReportsRepository.php',
+ 'src/Application/Repository/ManualReceiptReportsRepository.php',
+] as $factoryPath) {
+ $factorySource=file_get_contents($root.'/'.$factoryPath);
+ if (str_contains($factorySource,'fromCurrentConnection')) {
+  throw new RuntimeException('Implicit reporting Database factory reintroduced: '.$factoryPath);
+ }
+}

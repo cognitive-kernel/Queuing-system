@@ -44,4 +44,8 @@ $owned=file_get_contents(dirname(__DIR__).'/src/Application/Service/ReportCsvExp
 checkCsvOwned(str_contains($owned,'while($row=$rows->fetch(PDO::FETCH_NUM))'),
     'stream report rows until exhausted, not a loaded UI page');
 checkCsvOwned(str_contains($owned,'Cache-Control: no-store'),'CSV must avoid client-side cache');
+checkCsvOwned(str_contains($owned,"function sms(PDOStatement $rows)"),'SMS report has a streaming CSV response');
+checkCsvOwned(str_contains($owned,"'sms-report.csv'"),'SMS export has a stable download filename');
+checkCsvOwned(str_contains($owned,"'وضعیت ارسال'"),'SMS export labels delivery status');
+checkCsvOwned(str_contains($owned,"'زمان پذیرش سرویس UTC'"),'SMS export distinguishes provider acceptance from handset delivery');
 echo "M14 CSV formula guard, unicode, multi-line, streaming contracts passed\n";

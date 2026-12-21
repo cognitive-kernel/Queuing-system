@@ -9,8 +9,8 @@ final class ControllerFactory
     {
         return match ($module) {
             'home' => new HomeController(new \Queue\Infrastructure\Database(\db())),
-            'subscription' => new SubscriptionController(static fn() => new \\Queue\\Infrastructure\\Database(\\db())),
-            'subscription-return' => new SubscriptionReturnController(static fn() => new \\Queue\\Infrastructure\\Database(\\db())),
+            'subscription' => new SubscriptionController(static fn() => new \Queue\Infrastructure\Database(\db())),
+            'subscription-return' => new SubscriptionReturnController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'queue-display' => new QueueDisplayController(),
             'queue-snapshot' => new QueueSnapshotController(),
             'reset' => new ResetController(static fn() => new \Queue\Infrastructure\Database(\db())),

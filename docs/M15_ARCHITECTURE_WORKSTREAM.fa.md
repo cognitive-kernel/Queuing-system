@@ -589,3 +589,9 @@
 - workerهای `tests/concurrency.php` اکنون Database، BookingRepository، availability و audit را به‌صورت صریح می‌سازند؛ آزمون رقابت ظرفیت و invariant رزرو تغییر نکرده است.
 - گارد معماری بازگشت factory را منع می‌کند. بدون migration/schema یا تغییر UI/CSS/JS.
 - M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۸٪ و ۲۰٪ می‌شوند؛ پذیرش عملیاتی M05 و Issue #33/#68 همچنان باز است.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M05/M15: اشتراک اتصال داشبورد در احراز هویت و فهرست واحدها
+- `DashboardController` همان `Database` ساخته‌شده در composition root را به `requireUser`، `managingOrgs` و `operatorOrganizations` تزریق می‌کند؛ مسیر داشبورد دیگر برای این سه خواندن به factory اتصال پنهان fallback نمی‌کند.
+- تست `tests/dashboard-controller-contracts.php` هویت یکسان شیء Database را برای کاربر عادی و مدیرکل کنترل می‌کند و تعداد اتصال PDO هر درخواست را یک نگه می‌دارد. `tests/architecture.php` نیز wiring صریح را enforce می‌کند.
+- کوئری‌ها، tenant scope، نقش‌ها، خروجی داشبورد و regionهای AJAX تغییر نکرده‌اند؛ بدون Migration و بدون تغییر CSS/JS. این برش معماری M15 را تقویت می‌کند اما پذیرش نهایی M05/M15 و Issue #33/#68 را نمی‌بندد.

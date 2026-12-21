@@ -2338,7 +2338,7 @@ function boot(){
   pdfButton.addEventListener('click',()=>{
    const receipt=document.querySelector('[data-receipt-number]');
    const rawNumber=receipt?.dataset.receiptNumber||'receipt';
-   const safeNumber=rawNumber.normalize('NFKC').replace(/[^a-zA-Z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,64)||'receipt';
+   const safeNumber=rawNumber.normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,64)||'receipt';
    const originalTitle=document.title;
    const restore=()=>{
     document.title=originalTitle;

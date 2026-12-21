@@ -9,7 +9,6 @@ use Throwable;
 /** M01: saved integration configuration, with credential-preserving upsert. */
 final class IntegrationsRepository {
  public function __construct(private readonly Database $database) {}
- public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
  public function settings(int $org): array {
   \requireManage($org);
   return $this->database->query('SELECT sms_provider,sms_sender,payment_provider,booking_mode,deposit_percent,sms_secret IS NOT NULL AS sms_saved,payment_secret IS NOT NULL AS payment_saved FROM organization_integrations WHERE organization_id=?',[$org])->fetch() ?: ['sms_provider'=>'inherit','sms_sender'=>'','payment_provider'=>'inherit','booking_mode'=>'inherit','deposit_percent'=>30,'sms_saved'=>0,'payment_saved'=>0];

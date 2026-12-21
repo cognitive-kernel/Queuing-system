@@ -1,3 +1,11 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۱۳ factory اتصال بدون مصرف‌کننده (بسته دوم)
+- [x] حذف factoryهای بدون call-site از ۱۳ repository/service: Administration، ProviderServices، OrganizationBreaks، ProviderSpecialties، BookableResources، Providers، ServiceTypeManagement، ReceptionAccountManagement، OrganizationBreakManagement، ProviderServiceAssignment، SubscriptionRecords، SubscriptionAdministration و BookableResourceManagement.
+- [x] constructorها و تزریق Database حفظ شدند؛ فقط مسیر ساخت اتصال پنهان حذف شد.
+- [x] گسترش `tests/architecture.php` برای جلوگیری از بازگشت هر ۱۳ factory.
+- [ ] اجرای CI چهارگانه PR و post-merge main؛ تا موفقیت هر دو، این بسته ادغام‌شده/verified محسوب نمی‌شود.
+- [ ] بررسی سایر factoryها فقط با جست‌وجوی call-site؛ موارد دارای مصرف‌کننده واقعی CLI/test/production باید حفظ شوند.
+- [ ] ادامه حذف wrapperهای دارای توجیه، source splitting، PSR-4/PSR-12 و پذیرش امنیتی/مرورگر M15؛ Issue #68 باز است.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف چهار factory اتصال بدون مصرف‌کننده
 - [x] حذف `fromCurrentConnection()` از `ProviderAbsenceContactService`، `SiteAdministrationService` و `OrganizationProfileService`؛ جست‌وجوی call-site برای هر سه مورد نتیجه‌ای نداشت.
 - [x] حذف `OrganizationProfileRepository::fromCurrentConnection()`؛ تنها مصرف‌کننده آن factory بلااستفاده `OrganizationProfileService::fromCurrentConnection()` بود.

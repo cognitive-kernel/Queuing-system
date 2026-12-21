@@ -1,3 +1,15 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک اتصال در identity و مدیریت (PR #236)
+
+- PR #236 با merge SHA `6bd9a5ea8e91b0e28d1b2fd790e3a18355a546f0` در main ادغام شد.
+- `currentUser`، `requireUser`، `superadmin`، `canManage` و `requireManage` Database اختیاری می‌پذیرند؛ fallback قبلی برای مصرف‌کنندگان دیگر حفظ شد.
+- `AdminController` و `ManageController` یک نمونه Database را در authorization، tenant lookup، `findOrg`، POST handler و repository/serviceهای خواندن/نوشتن reuse می‌کنند.
+- تست‌ها تأیید می‌کنند `requireManage` و `findOrg` همان شیء Database را دریافت می‌کنند و برای مسیرهای admin نیز اتصال جداگانه ساخته نمی‌شود.
+- Push CI `50741373840`، PR CI `50741379256` و post-merge main CI `50741616618` هر چهار job موفق؛ Scorecard workflow `50741616826` موفق.
+- M15-T02 فقط از ۱۴٪ به ۱۵٪ افزایش می‌یابد؛ این یک برش معماری/اشتراک اتصال است، نه پذیرش نهایی M01/M02/M15.
+- بدون migration/schema و بدون تغییر CSS/JS؛ قرارداد no-full-reload و مالکیت assetها بدون تغییر باقی ماندند.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M15: مدیریت کل سایت با Database تنبل (PR #234)
 
 - PR #234 با merge SHA `4367078bdfaa49240ff91843b5360e3c756a674c` در main ادغام شد.

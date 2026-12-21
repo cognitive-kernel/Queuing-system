@@ -445,11 +445,11 @@
           "id": "M15-T02",
           "title": "تست معماری، مالکیت و سازگاری ماژول‌ها",
           "weight": 10.8,
-          "progress": 14,
+          "progress": 15,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #192 + PR #199 + PR #204 + PR #207 + PR #209 + PR #217 + PR #220 + PR #223 + PR #231 + PR #234",
-            "note": "PR #234 با merge SHA 4367078bdfaa49240ff91843b5360e3c756a674c، AdminController و AdminPostController را از Database eager به factory تنبل مشترک منتقل کرد. احراز superadmin پیش از هر اتصال؛ receipt ID پیش از DB؛ POST با CSRF و rate-limit و allowlist؛ ورودی‌های نامعتبر org/manager/payment/validity/toggle پیش از ساخت PDO رد می‌شوند. تست‌های tests/admin-manage-controller-contracts.php و tests/admin-post-controller-contracts.php و tests/architecture.php و tests/module-ownership.cjs و tests/ajax-admin.cjs به‌روزرسانی شدند. Push CI run 50738755841 و PR CI run 50738760985 هر چهار job را موفق گذراندند. این افزایش فقط یک واحد درصد برای مرز معماری/guard contract است؛ قابلیت‌های عملیاتی M01، پذیرش امنیتی و M15 نهایی همچنان بازند. CI پس از merge روی main run 50738983587 هنوز در حال اجراست."
+            "reference": "PR #192 + PR #199 + PR #204 + PR #207 + PR #209 + PR #217 + PR #220 + PR #223 + PR #229 + PR #231 + PR #234 + PR #236",
+            "note": "PR #236 با merge SHA 6bd9a5ea8e91b0e28d1b2fd790e3a18355a546f0، مسیرهای احراز هویت و مدیریت را به Database درخواست‌محور مشترک متصل کرد. currentUser/requireUser/superadmin/canManage/requireManage اکنون Database اختیاری می‌پذیرند و fallback قبلی برای سایر مصرف‌کنندگان حفظ شده است. AdminController، ManageController، AdminPostController و ManagePostController در هر درخواست از یک نمونه Database استفاده می‌کنند؛ requireManage و findOrg نیز همان نمونه را دریافت می‌کنند. تست‌های admin/manage، architecture، module-ownership، AJAX و manage-post این قرارداد را enforce می‌کنند. Push CI run 50741373840 و PR CI run 50741379256 هر چهار job را موفق گذراندند. Post-merge main CI run 50741616618 هر چهار job را موفق گذراند و scorecard workflow run 50741616826 موفق بود. این افزایش فقط یک واحد درصد برای اشتراک اتصال و قرارداد معماری است؛ پذیرش عملیاتی M01/M02 و M15 نهایی همچنان باز است."
           }
         },
         {

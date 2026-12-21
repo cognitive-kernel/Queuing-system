@@ -1,3 +1,14 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک اتصال در احراز هویت و مدیریت (PR #236)
+
+- توابع identity/authorization امکان دریافت Database مشترک را پیدا کردند؛ فراخوانی‌های قدیمی بدون آرگومان سازگار ماندند.
+- کنترلرهای admin و manage همان Database را برای احراز هویت، بررسی tenant، findOrg، handlerهای POST و repository/serviceها استفاده می‌کنند.
+- اتصال‌های پنهان اضافی `fromCurrentConnection()` در مسیرهای admin/manage حذف شدند.
+- Push CI `50741373840`، PR CI `50741379256` و post-merge main CI `50741616618` هر چهار job موفق؛ Scorecard workflow `50741616826` موفق.
+- merge SHA: `6bd9a5ea8e91b0e28d1b2fd790e3a18355a546f0`.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ پذیرش عملیاتی و نهایی ماژول‌ها همچنان باز است.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M15: اتصال تنبل کنترلرهای مدیریت کل سایت (PR #234)
 
 - `AdminController` و `AdminPostController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند.

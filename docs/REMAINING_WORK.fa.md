@@ -1,3 +1,17 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک Database در احراز هویت و مدیریت (PR #236، ادغام‌شده)
+
+- [x] افزودن پارامتر Database اختیاری به `currentUser`، `requireUser`، `superadmin`، `canManage` و `requireManage` با حفظ fallback قبلی.
+- [x] استفاده از یک Database درخواست‌محور در `AdminController` و `ManageController` برای احراز هویت، کنترل tenant، `findOrg`، handlerهای POST و repository/serviceها.
+- [x] حذف اتصال پنهان اضافی از مسیرهای admin/manage؛ تست‌ها اشتراک همان نمونه Database را بررسی می‌کنند.
+- [x] Push CI `50741373840`، PR CI `50741379256` و post-merge main CI `50741616618` هر چهار job را موفق گذراندند؛ Scorecard workflow `50741616826` موفق.
+- [x] PR #236 با merge SHA `6bd9a5ea8e91b0e28d1b2fd790e3a18355a546f0` در main ادغام شد.
+- [ ] پذیرش کامل M01/M02، ممیزی امنیت مستقل و UAT نقش‌های مدیر/واحد باز هستند.
+- [ ] پذیرش سراسری همه تعاملات بدون full-page reload همچنان در Issue #33 باز است.
+- [ ] پذیرش نهایی معماری در Issue #68 باز است.
+- بدون migration/schema و بدون تغییر UI/CSS/JS.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M15: اتصال تنبل مدیریت کل سایت و عملیات POST (PR #234، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `AdminController` و `AdminPostController` از `ControllerFactory`.

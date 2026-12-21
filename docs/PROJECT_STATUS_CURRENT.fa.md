@@ -1,3 +1,22 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #231
+
+## تغییر کد ادغام‌شده
+- PR #231 با merge SHA `84133ce250a73f9e0d32f135baf6cbc1012b5002` در `main` ادغام شد.
+- `TopUpController` و `PaymentReturnController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند.
+- ساخت اتصال تا پس از guardهای درخواست شارژ/بازگشت پرداخت به تعویق افتاده و هر درخواست مجاز یک Database مشترک را بین repository و service استفاده می‌کند.
+- تست معماری `tests/architecture.php` wiring و منع اتصال پنهان را کنترل می‌کند.
+- Push CI run `50731581728` و PR CI run `50731585464` روی head نهایی هر چهار job را موفق گذراندند.
+- CI پس از merge روی main، run `50736918698` در حال اجراست؛ تا سبز شدن هر چهار job، وضعیت post-merge را موفق اعلام نمی‌کنیم.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد AJAX بدون full reload و مسیرهای مالک‌دار asset حفظ شده‌اند.
+
+## ثبت پیشرفت
+- فقط `M15-T02` (تست معماری، مالکیت و سازگاری) از ۱۲٪ به ۱۳٪ افزایش داده شد؛ شاهد: PR #231، merge SHA و هر دو CI نهایی push/PR.
+- این افزایش یک برش کوچک DI/architecture contract است؛ نه تکمیل درگاه، refund، تطبیق بانک، پذیرش M08 یا پذیرش نهایی M15.
+- Scorecard پس از merge این مستندات باید توسط workflow از `docs/PROGRESS_TASKS.json` دوباره تولید و عدد خروجی همان workflow گزارش شود.
+- پذیرش PSP/بانک واقعی، refund، security و Issue #33/#68 همچنان باز هستند.
+
+---
+
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #229
 
 ## تغییرات کد تأییدشده

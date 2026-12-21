@@ -1,3 +1,14 @@
+## ۲۱ دسامبر ۲۰۲۶ — M08/M15: اتصال تنبل کنترلرهای شارژ و بازگشت پرداخت (PR #231)
+
+- `TopUpController` و `PaymentReturnController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند.
+- guardهای احراز، rate-limit، پیکربندی، callback، booking ID، token و authority قبل از ساخت اتصال حفظ شدند؛ یک نمونه Database در هر درخواست مجاز بین repository/serviceها مشترک است.
+- تست معماری wiring و نبود اتصال پنهان را کنترل می‌کند.
+- Push CI `50731581728` و PR CI `50731585464` هر چهار job موفق؛ merge SHA: `84133ce250a73f9e0d32f135baf6cbc1012b5002`.
+- post-merge main CI run `50736918698` در زمان ثبت این یادداشت هنوز در حال اجرا بود.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ پذیرش عملیاتی PSP/بانک/refund همچنان باز است.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M20/M15: اشتراک از Database مشترک درخواست استفاده می‌کند (PR #229)
 
 - `SubscriptionController` و `SubscriptionReturnController` اکنون factory تنبل Database از `ControllerFactory` دریافت می‌کنند.

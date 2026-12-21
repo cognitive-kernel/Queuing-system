@@ -613,14 +613,17 @@ $m01Org=file_get_contents($root.'/src/Application/Service/OrganizationManagement
 $m01AdminController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $m01ManageController=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 $m01ManageEntry=file_get_contents($root.'/src/Application/Controller/ManageController.php');
-if(!str_contains($m01ManageEntry,'private readonly Database $database')
+if(!str_contains($m01ManageEntry,'private readonly \Closure $databaseFactory')
  || str_contains($m01ManageEntry,'fromCurrentConnection()')
  || str_contains($m01ManageEntry,'new \\Queue\\Infrastructure\\Database(')
- || !str_contains($m01ManageEntry,'new \\Queue\\Repository\\SchedulingPolicyRepository($this->database)')
- || !str_contains($m01ManageEntry,'new \\Queue\\Service\\ReminderSettingsService(new \\Queue\\Repository\\ReminderSettingsRepository($this->database))')
+ || !str_contains($m01ManageEntry,'new \\Queue\\Repository\\SchedulingPolicyRepository($database)')
+ || !str_contains($m01ManageEntry,'new \\Queue\\Service\\ReminderSettingsService(new \\Queue\\Repository\\ReminderSettingsRepository($database))')
  || str_contains($m01ManageEntry,'SocialLinksService::connection()')
  || str_contains($m01ManageEntry,'\\db()')
- || !str_contains($m01ManageEntry,'ManagePostController($this->database)')
+ || !str_contains($m01ManageEntry,'ManagePostController($database)')
+ || !str_contains($m01ManageEntry,'requireManage($org, $database)')
+ || !str_contains($m01ManageEntry,'findOrg($org, $database)')
+ || !str_contains($receiptFactory,"'manage' => new ManageController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
  || !str_contains($m01Site,'superadmin()')
  || !str_contains($m01Site,'beginTransaction')
  || !str_contains($m01Site,'rollBack')

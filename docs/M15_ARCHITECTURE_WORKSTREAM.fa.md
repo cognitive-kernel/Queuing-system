@@ -1,3 +1,15 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M15: مدیریت کل سایت با Database تنبل (PR #234)
+
+- PR #234 با merge SHA `4367078bdfaa49240ff91843b5360e3c756a674c` در main ادغام شد.
+- `AdminController` و `AdminPostController` factory تنبل Database از composition root دریافت می‌کنند؛ هر درخواست مجاز فقط یک نمونه مشترک ایجاد می‌کند.
+- guardهای superadmin، CSRF، rate-limit، allowlist و ورودی‌های نامعتبر پیش از ساخت PDO اجرا می‌شوند. شناسه رسید نیز قبل از DB بررسی می‌شود.
+- تست‌های `admin-manage-controller-contracts.php` و `admin-post-controller-contracts.php` ساخت PDO را برای درخواست غیرمجاز/ورودی نامعتبر صفر assert می‌کنند؛ `architecture.php`، `module-ownership.cjs` و `ajax-admin.cjs` wiring و سازگاری را کنترل می‌کنند.
+- Push CI `50738755841` و PR CI `50738760985` هر چهار job موفق؛ post-merge main CI run `50738983587` هنوز در حال اجراست.
+- M15-T02 فقط از ۱۳٪ به ۱۴٪ افزایش می‌یابد؛ این یک برش معماری/guard contract است، نه پذیرش نهایی M01/M15.
+- بدون migration/schema و بدون تغییر CSS/JS؛ no-full-reload و مالکیت assetها بدون تغییر باقی ماندند.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M08/M15: کنترلرهای شارژ و بازگشت پرداخت (PR #231)
 
 - PR #231 با merge SHA `84133ce250a73f9e0d32f135baf6cbc1012b5002` در main ادغام شد.

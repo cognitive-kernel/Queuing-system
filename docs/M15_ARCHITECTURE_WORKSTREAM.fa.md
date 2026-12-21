@@ -1,3 +1,13 @@
+
+
+## ۲۱ دسامبر ۲۰۲۶ — وضعیت معتبر جاری M15 پس از PR #247
+
+- Manifest جاری: **۲۵۷ مدخل مالکیت**؛ ۱۴۴ namespaced، ۳۷ modular assets، ۷۶ supported و **صفر migration-review**. ۹۰/۹۰ مورد اولیه بررسی/تعیین‌تکلیف شده‌اند؛ این به معنی تکمیل M15 نیست.
+- PRهای اخیر اتصال Database درخواست‌محور را در M01/M02/M06/M08/M10/M20 گسترش داده‌اند؛ PR #247 نیز factory بلااستفاده `SystemDashboardRepository::fromCurrentConnection()` را حذف و منع بازگشت آن را در `tests/architecture.php` تثبیت کرد.
+- CI PR #247: push `50750782878`، PR `50750807371`، post-merge main `50751093814` هر چهار job موفق؛ scorecard workflow `50751093865` موفق.
+- **باقی‌مانده M15:** بررسی call site و حذف ایمن factoryهای سازگاری دیگر، حذف wrapperها و وابستگی‌های function/require که هنوز مصرف واقعی دارند، جداسازی sourceهای بزرگ، PSR-12/PSR-4 review، آزمون امنیتی و پذیرش نهایی مرورگر/عملیاتی.
+- Issue #68 باز است؛ Issue #33 نیز برای پوشش همه عملیات محلی بدون full-page reload باز است. هیچ‌یک از ۲۱ ماژول پذیرش نهایی نشده‌اند.
+- M15-T01 از ۱۹٪ به ۲۰٪ رسید؛ فقط بابت حذف یک factory بلااستفاده و تست جلوگیری از بازگشت آن.
 ## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اشتراک Database در مدیریت نوبت (PR #238)
 
 - PR #238 با merge SHA `c70c12677ee53a874ba9edd3317639ce300f64cf` در main ادغام شد.

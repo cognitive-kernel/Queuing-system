@@ -4,7 +4,7 @@ $s=$receipt['snapshot'];
 $amounts=$s['amounts'];
 $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_irr'=>'خالص هزینه','received_irr'=>'دریافتی خالص','balance_irr'=>'مانده','overpayment_irr'=>'اضافه دریافت'];
 ?>
-<article class="panel">
+<article class="panel" data-receipt-number="<?=esc($receipt['receipt_number'])?>">
 <h1>رسید <?=esc($receipt['receipt_number'])?></h1>
 <p>نوع: <?=esc(['booking'=>'رزرو','payment'=>'دریافت','settlement'=>'تسویه'][$receipt['receipt_type']]??$receipt['receipt_type'])?></p>
 <p>زمان صدور ثبت‌شده (UTC): <?=esc($s['issued_at_utc'])?></p>
@@ -30,5 +30,6 @@ $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_
 <option value="a5">A5</option>
 </select>
 <button class="btn" type="button" data-receipt-print>چاپ</button>
+<button class="btn" type="button" data-receipt-pdf>ذخیره PDF (از پنجره چاپ)</button>
 </div>
 </article>

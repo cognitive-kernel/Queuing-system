@@ -5,7 +5,7 @@ test('receipt print profiles switch locally without full page navigation',async(
  await page.goto(server+'/?route=home');
  await page.setContent(`<!doctype html><html lang="fa" dir="rtl"><head><link rel="stylesheet" href="${server}/assets/modules/receipt/css/receipt.css"></head><body class="page-receipt">
  <aside id="outside">بخش ثابت</aside>
- <article class="panel">
+ <article class="panel" data-receipt-number="R-رسید-۱۴۰۵/۱۲/۳۰">
   <div class="receipt-verification-qr" data-receipt-qr data-verification-url="https://example.test/?route=receipt-verify&amp;number=0123456789abcdef0123456789abcdef&amp;signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"><p>در حال تولید کد QR محلی…</p></div>
   <div class="receipt-print-control">
    <label for="receipt-paper">اندازه چاپ</label>
@@ -14,13 +14,14 @@ test('receipt print profiles switch locally without full page navigation',async(
     <option value="a4" selected>A4</option><option value="a5">A5</option>
    </select>
    <button type="button" data-receipt-print>چاپ</button>
+   <button type="button" data-receipt-pdf>ذخیره PDF (از پنجره چاپ)</button>
   </div>
  </article>
  </body></html>`);
  await page.evaluate(()=>{
   window.receiptDocument=document;
   window.receiptOutside=document.querySelector('#outside');
-  window.print=()=>{window.receiptPrintInvoked=true;};
+  window.print=()=>{window.receiptPrintInvoked=true;window.receiptPrintTitle=document.title;};
  });
  const initialUrl=page.url(),navigations=[];
  page.on('framenavigated',frame=>{if(frame===page.mainFrame())navigations.push(frame.url());});
@@ -34,7 +35,12 @@ test('receipt print profiles switch locally without full page navigation',async(
    document.querySelector('#outside')===window.receiptOutside)).toBe(true);
   expect(page.url()).toBe(initialUrl);
  }
- await page.getByRole('button',{name:'چاپ'}).click();
+ await page.getByRole('button',{name:'چاپ',exact:true}).click();
  expect(await page.evaluate(()=>window.receiptPrintInvoked===true)).toBe(true);
+ const originalTitle=await page.title();
+ await page.getByRole('button',{name:'ذخیره PDF (از پنجره چاپ)'}).click();
+ expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰',documentTitle:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰'});
+ await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
+ expect(await page.title()).toBe(originalTitle);
  expect(navigations).toEqual([]);
 });

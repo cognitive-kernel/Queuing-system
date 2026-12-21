@@ -104,7 +104,7 @@ assert.match(systemDashboard,/id="system-dashboard-workspace"/);
 assert.match(systemDashboard,/data-ajax-region="system-dashboard-metrics"/);
 assert.match(systemDashboard,/data-system-metrics-refresh/);
 assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/function bootSystemDashboard\(root\)/);
-assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/\['dashboard-workspace'\]/);
+assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/headers:\{'X-Queue-Partial':'dashboard-workspace','Accept':'application\/json'\}/);
 assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/redirect:'error'/);
 assert.match(read('public/index.php'),/'dashboard','book'/);
 

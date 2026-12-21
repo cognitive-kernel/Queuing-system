@@ -19,7 +19,7 @@ final class ControllerFactory
             'logout' => new LogoutController(),
             'account' => new AccountController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'users' => new UsersController(static fn() => new \Queue\Infrastructure\Database(\db())),
-            'manage-bookings' => new ManageBookingsController(new \Queue\Infrastructure\Database(\db())),
+            'manage-bookings' => new ManageBookingsController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'reception' => new ReceptionController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'reports' => new ReportsController(static fn() => new \Queue\Infrastructure\Database(\db())),
             'receipt' => new ReceiptController(new \Queue\Infrastructure\Database(\db())),

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "description": "وزن کارهای باقیمانده هر ماژول؛ پیشرفت هر کار فقط با ثبت evidence به‌روز می‌شود. وزن‌ها بر حسب واحد درصد از کل همان ماژول هستند.",
-  "update_policy": "برای هر PR یا commit دارای پیشرفت، progress و evidence.reference را ثبت کنید؛ پس از merge و CI سبز، progress=100 و evidence شامل SHA و CI run شود. workflow گزارش را خودکار بازسازی می‌کند.",
+  "update_policy": "پیشرفت میانی به‌صورت خودکار از marker استاندارد <!-- queue-progress --> در توضیحات PR پس از merge به main ثبت می‌شود؛ درصد فقط افزایشی است و هر مقدار ۱ تا ۹۹ نیازمند task معتبر است. verified فقط با ثبت شواهد SHA، CI موفق و پذیرش صریح مجاز است. workflow گزارش را پس از هر merge و push مرتبط بازسازی می‌کند.",
   "modules": [
     {
       "id": "M01",
@@ -405,22 +405,22 @@
           "id": "M14-T01",
           "title": "تکمیل قابلیت‌های باقیمانده گزارش و داشبورد",
           "weight": 28,
-          "progress": 1,
+          "progress": 2,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #209",
-            "note": "PR #209 با merge SHA f63d6632bf8b9e854117a6f8f06e28dbf470df01 در main ادغام شد: ReportsController اکنون یک Database مشترک را برای گزارش نوبت، پیامک، پرداخت، تاریخچه پرداخت و دریافت دستی استفاده می‌کند. مسیرهای HTML و CSV حفظ شده‌اند؛ این فقط یک برش DI است و تکمیل قابلیت‌های گزارش محسوب نمی‌شود."
+            "reference": "PR #244",
+            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تکمیل عملیات تازه‌سازی آمار داشبورد مدیرکل؛ تست مرورگر و CI چهارگانه PR و main موفق (run 50749119196)."
           }
         },
         {
           "id": "M14-T02",
           "title": "تست خودکار، امنیت و صحت داده گزارش و داشبورد",
           "weight": 16.8,
-          "progress": 2,
+          "progress": 3,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #209",
-            "note": "PR #209 تست architecture را برای تزریق factory تنبل به ReportsController، ممنوعیت fromCurrentConnection در کنترلر و حذف اتصال پنهان از ReportCsvExportService گسترش داد؛ ajax-reports نیز اشتراک Database و PDOStatement خروجی CSV را کنترل می‌کند. CI شاخه PR run 50632119157 هر چهار job موفق، شامل report-finance و manual-receipt-report و Browser E2E است. پذیرش امنیتی/عملیاتی M14 همچنان باز است."
+            "reference": "PR #244",
+            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تست partial GET، حفظ DOM و خطاهای 503/fragment تکراری؛ CI چهارگانه PR و main موفق (run 50749119196)."
           }
         },
         {

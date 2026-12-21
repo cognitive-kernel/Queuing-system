@@ -1,5 +1,11 @@
 
 
+## M15 — حذف شش factory اتصال بلااستفاده (PR #249)
+- Repository-wide call-site search برای شش factory بدون نتیجه بود؛ آن‌ها حذف شدند و constructor تزریق Database حفظ شد.
+- تست معماری بازگشت factoryها را ممنوع می‌کند؛ factoryهای دارای call-site (CLI/test) حفظ شدند.
+- PR CI `50752284284` هر چهار job موفق؛ push CI و post-merge main CI هنوز queued هستند و در این مرحله ادعای پذیرش پس از merge نمی‌شود.
+
+
 ## M15 — حذف factory اتصال پنهان بلااستفاده (PR #247)
 - Repository-wide search هیچ call site برای `SystemDashboardRepository::fromCurrentConnection()` نیافت؛ factory حذف شد.
 - `tests/architecture.php` نبود `fromCurrentConnection` و `new Database()` را در repository enforce می‌کند.

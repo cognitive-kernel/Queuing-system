@@ -91,20 +91,21 @@ guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] &
  'Invalid organization toggle ID rejected without creating a second PDO');
 
 [$err,,$calls]=dispatchM01('manage','POST',['org'=>7],['action'=>'display_create']);
-guardM01($err?->getCode()===403 && $calls===['manage:7'],
+guardM01($err?->getCode()===403 && $calls===['manage:7'] && AccountTestPdo::$instances===1 && count($GLOBALS['m01_database_refs'])===1,
  'Unauthorized tenant rejected before profile or display mutation');
 $GLOBALS['m01_manage']=true;
 $GLOBALS['m01_csrf']=false;
 [$err,$title,$calls]=dispatchM01('manage','POST',['org'=>7],['action'=>'display_create']);
 guardM01($err?->getCode()===403 && $title==='مجموعه آزمایشی'
- && $calls===['manage:7','find-org:7','rate:manage','csrf'],
+ && $calls===['manage:7','find-org:7','rate:manage','csrf'] && AccountTestPdo::$instances===1
+ && count($GLOBALS['m01_database_refs'])===2 && $GLOBALS['m01_database_refs'][0]===$GLOBALS['m01_database_refs'][1],
  'Authorized tenant still requires CSRF before displaying token');
 [$err,,$calls]=dispatchM01('manage','POST',['org'=>7],['action'=>'specialty_create']);
 guardM01($err?->getCode()===403 && $calls===['manage:7','find-org:7','rate:manage','csrf'],
  'Specialty mutation requires scoped role and CSRF');
 $GLOBALS['m01_manage']=false;
 [$err,,$calls]=dispatchM01('manage','GET',['org'=>8]);
-guardM01($err?->getCode()===403 && $calls===['manage:8'],
+guardM01($err?->getCode()===403 && $calls===['manage:8'] && AccountTestPdo::$instances===1 && count($GLOBALS['m01_database_refs'])===1,
  'Cross-tenant view blocked before any database access');
 
 echo "M01 direct admin and manage controller authorization, financial route and CSRF contracts passed\n";

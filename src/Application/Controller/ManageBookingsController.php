@@ -9,20 +9,28 @@ use Queue\Infrastructure\Database;
 /** Route manager-booking requests after authorization and delegate each responsibility. */
 final class ManageBookingsController implements Controller
 {
-    public function __construct(private readonly Database $database)
+    private ?Database $database = null;
+
+    public function __construct(private readonly \Closure $databaseFactory)
     {
+    }
+
+    private function database(): Database
+    {
+        return $this->database ??= ($this->databaseFactory)();
     }
 
     public function render(Request $request, string &$title): void
     {
+        $database = $this->database();
         $org = (int) ($_GET['org'] ?? 0);
-        \requireManage($org);
-        \findOrg($org);
+        \requireManage($org, $database);
+        \findOrg($org, $database);
 
         if ($request->method === 'POST') {
-            (new ManageBookingsPostController($this->database))->handle($org);
+            (new ManageBookingsPostController($database))->handle($org);
         }
 
-        (new ManageBookingsReadController($this->database))->render($org);
+        (new ManageBookingsReadController($database))->render($org);
     }
 }

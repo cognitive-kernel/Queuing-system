@@ -124,9 +124,14 @@ assert.ok(!byPath.has('src/controllers/reports.php'),'Removed report controller 
 assert.ok(!bootstrap.includes('/repositories/reports.php')&&!bootstrap.includes('/repositories/manual-receipt-reports.php'),'M14 reports are autoloaded, not bootstrap legacy includes');
 const managerController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsController.php'),'utf8');
 const managerReadController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
-assert.ok(managerController.includes('ManageBookingsPostController($this->database))->handle($org)'),'Manager controller must inject the shared database into its POST handler');
-assert.ok(managerController.includes('ManageBookingsReadController($this->database))->render($org)') && managerController.includes('private readonly Database $database'),'Manager controller must delegate GET rendering to its read handler');
+assert.ok(managerController.includes('ManageBookingsPostController($database))->handle($org)'),'Manager controller must inject the shared database into its POST handler');
+assert.ok(managerController.includes('ManageBookingsReadController($database))->render($org)') && managerController.includes('private readonly \\Closure $databaseFactory'),'Manager controller must delegate GET rendering to its read handler');
 assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
+assert.ok(managerController.includes('requireManage($org, $database)'),'M06 manager authorization must reuse request database');
+assert.ok(managerController.includes('private readonly \\Closure $databaseFactory'),'M06 manager route must receive a lazy database factory');
+assert.ok(managerReadController.includes('availableSlots($org,$date,$this->database)') && managerReadController.includes('availableSlots($org,$day,$this->database)'),'M06 slot generation must reuse request database');
+const managerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
+assert.ok(managerFactory.includes("'manage-bookings' => new ManageBookingsController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M06 manager route must use lazy database factory');
 assert.match(managerReadController,/new \\Queue\\Repository\\ManagedBookingsRepository\(\$this->database\)\)->forOrganization\(\$org\)/,'M06 read handler must use the injected database with its owned repository');
 assert.doesNotMatch(managerReadController,/fromCurrentConnection\(\)/,'M06 read handler must not open hidden database connections');
 for(const dependency of ['ProvidersRepository','ReferralPoliciesRepository','ReceptionOperatorRoleService']){

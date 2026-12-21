@@ -16,12 +16,12 @@ final class ManageBookingsReadController
     {
          $tehranToday=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d');
          $date=(string)($_GET['date']??$tehranToday);if(!\validDate($date))\abort(422,'تاریخ نامعتبر');
-         $slots=\availableSlots($org,$date);
+         $slots=\availableSlots($org,$date,$this->database);
          $calendarDays=[];
          $base=new \DateTimeImmutable($date,new \DateTimeZone('Asia/Tehran'));
          for($i=0;$i<7;$i++){
           $day=$base->modify('+'.$i.' days')->format('Y-m-d');
-          $calendarDays[$day]=\availableSlots($org,$day);
+          $calendarDays[$day]=\availableSlots($org,$day,$this->database);
          }
          $rows=(new \Queue\Repository\ManagedBookingsRepository($this->database))->forOrganization($org);
          $providers=(new \Queue\Repository\ProvidersRepository($this->database))->managedProviders($org);

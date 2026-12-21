@@ -275,10 +275,12 @@ if(preg_match('/\\bquery\\s*\\(/',$managerBookingReadSource)
 }
 $managerBookingEntry=file_get_contents($root.'/src/Application/Controller/ManageBookingsController.php');
 if(preg_match('/\\b(?:query|db)\\s*\\(/',$managerBookingEntry)
- || !str_contains($managerBookingEntry,'requireManage($org)')
- || !str_contains($managerBookingEntry,'ManageBookingsPostController($this->database))->handle($org)')
- || !str_contains($managerBookingEntry,'ManageBookingsReadController($this->database))->render($org)')
- || !str_contains($managerBookingEntry,'private readonly Database $database')) {
+ || !str_contains($managerBookingEntry,'requireManage($org, $database)')
+ || !str_contains($managerBookingEntry,'ManageBookingsPostController($database))->handle($org)')
+ || !str_contains($managerBookingEntry,'ManageBookingsReadController($database))->render($org)')
+ || !str_contains($managerBookingEntry,'private readonly \Closure $databaseFactory')
+ || !str_contains($managerBookingEntry,'\\requireManage($org, $database)')
+ || !str_contains($receiptFactory,"'manage-bookings' => new ManageBookingsController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
  throw new RuntimeException('M06 entry controller must authorize then delegate POST and read rendering');
 }
 // Resource selection is independent of the specialist and must be enforced at

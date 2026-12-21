@@ -12,7 +12,7 @@ $actions=[
 foreach($actions as $action){
  if(!str_contains($source,$action)) throw new RuntimeException('M06 POST action missing: '.$action);
 }
-foreach(['checkCsrf()','requireFinance($org)','BankStatementImportService','BankStatementDisputeService',
+foreach(['checkCsrf()','requireFinance($org,$this->database)','BankStatementImportService','BankStatementDisputeService',
  'ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService',
  'ReceptionService','BookingMutationService','BookingNotificationsRepository'] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M06 POST contract missing: '.$contract);
@@ -22,9 +22,10 @@ if(!str_contains($source,'account_')
  || !str_contains($source,"rateLimit('manager-booking',60,600)")){
  throw new RuntimeException('M06 POST routing, rate limit or delegated action families changed');
 }
-if(!str_contains($source,'use Queue\\Infrastructure\\Database;')
+if(!str_contains($source,'\\requireManage($org,$this->database)[\'id\']')
+ || !str_contains($source,'use Queue\\Infrastructure\\Database;')
  || !str_contains($source,'private readonly Database $database')
- || !str_contains($entry,'ManageBookingsPostController($this->database)')
+ || !str_contains($entry,'ManageBookingsPostController($database)')
  || str_contains($source,'new \\Queue\\Infrastructure\\Database')
  || str_contains($source,'fromCurrentConnection()')
  || str_contains($source,'\\db()')){

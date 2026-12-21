@@ -1,3 +1,12 @@
+## ۲۱ دسامبر ۲۰۲۶ — M10/M16: حسابرسی درخواست‌محور در صورت‌حساب (PR #241)
+
+- `audit()` Database درخواست را اختیاری می‌پذیرد؛ برای ورود صورت‌حساب و رسیدگی به مغایرت، actor lookup و درج رویداد حسابرسی با همان Database سرویس انجام می‌شود.
+- `BankStatementImportService` و `BankStatementDisputeService` Database را به `requireManage` می‌دهند تا کنترل tenant/role نیز از همان نمونه استفاده کند.
+- تست قراردادی `tests/audit-database-contracts.php` wiring جدید و fallback سازگار قبلی را enforce می‌کند؛ CI چهارگانه PR و main سبز است.
+- CSV واردشده همچنان مدرک اپراتور است، نه تأیید بانک. تطبیق زنده با بانک/PSP، رسیدگی خودکار به پرداخت‌های گمشده یا دیررس، و refund واقعی هنوز معیارهای باز P0-01/P0-02 هستند.
+
+---
+
 # Reception and settlement
 
 Migration 017 introduces attendance independent of reservation status, service fee independent of upfront reservation charge, append-only discount and manual receipt records, and organization-scoped payment destinations.

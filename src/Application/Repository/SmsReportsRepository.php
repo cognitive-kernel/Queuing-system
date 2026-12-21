@@ -25,7 +25,7 @@ final class SmsReportsRepository
     }
 
     /** Stream every SMS outbox event for the authorized tenant and appointment period. */
-    public function exportRows(int $org,string $from,string $to): \\PDOStatement
+    public function exportRows(int $org,string $from,string $to): \PDOStatement
     {
         [$scope,$args]=(new AppointmentReportsRepository($this->database))->scope($org);
         $period=new ReportPeriod($from,$to);

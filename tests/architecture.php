@@ -562,7 +562,7 @@ $m20Repo=file_get_contents($root.'/src/Application/Repository/SubscriptionRecord
 $m20Admin=file_get_contents($root.'/src/Application/Service/SubscriptionAdministrationService.php');
 $m20Controller=file_get_contents($root.'/src/Application/Controller/AdminController.php');
 $m20Dash=file_get_contents($root.'/src/Application/Controller/DashboardController.php');
-if(str_contains($m20Dash,'fromCurrentConnection') || !str_contains($m20Dash,'new SubscriptionRecordsRepository($this->database())') || !str_contains($m20Dash,'new CustomerTopUpPresentationService($this->database)')) {
+if(str_contains($m20Dash,'fromCurrentConnection') || !str_contains($m20Dash,'new SubscriptionRecordsRepository($this->database)') || !str_contains($m20Dash,'new CustomerTopUpPresentationService($this->database)')) {
  throw new RuntimeException('Dashboard must use the single Database instance composed by ControllerFactory');
 }
 $m20Subscription=file_get_contents($root.'/src/Application/Controller/SubscriptionController.php');

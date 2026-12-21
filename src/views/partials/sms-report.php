@@ -3,6 +3,7 @@ $labels=['total'=>'کل پیام‌ها','pending'=>'در صف','sending'=>'در
 ?>
 <section class="panel">
 <h2>گزارش عملکرد پیامک‌ها</h2>
+<p><a class="btn secondary" href="<?=esc(route('reports',['org'=>$org,'from'=>$from,'to'=>$to,'format'=>'sms-csv']))?>">دانلود جزئیات کامل پیامک‌ها (CSV)</a></p>
 <p>بازه گزارش بر اساس تاریخ فعلی نوبت است. پذیرش سرویس به معنی تحویل قطعی به گوشی نیست.</p>
 <div class="grid">
 <?php foreach($labels as $key=>$label): ?>

@@ -1,3 +1,10 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: پاک‌سازی هفت factory کشف‌شده توسط تست خودکار
+- تست مصرف‌کننده واقعی، هفت factory دیگر را بدون call-site PHP تشخیص داد: `IntegrationSettingsService`، `ChildIntegrationPolicyService`، `ProviderSpecialtyManagementService`، `ReferralPoliciesRepository`، `CustomerAccountRepository`، `AppointmentReportsRepository` و `DirectoryRepository`.
+- factoryها حذف شدند؛ constructorها و Database تزریق‌شده حفظ شدند. `DirectoryRepository` نیز factory بلااستفاده داشت؛ CLI از `OrganizationDirectoryRepository` استفاده می‌کند و آن مسیر دست‌نخورده باقی ماند.
+- تست معماری بازگشت این هفت factory را منع می‌کند. تست جدید `unused-db-factory-contracts.php` کل Application را اسکن می‌کند و باید در CI فهرست باقی‌مانده را خالی ببیند.
+- این پاک‌سازی هنوز به معنی تکمیل M15 نیست؛ پذیرش نهایی، مرزبندی ماژول‌ها، source splitting و PSR review همچنان باز است.
+
+---
 ## ۲۱ دسامبر ۲۰۲۶ — M15: کشف خودکار factoryهای اتصال بدون مصرف‌کننده
 - تست جدید `tests/unused-db-factory-contracts.php` تمام کلاس‌های PSR-4 زیر `src/Application` را بررسی می‌کند؛ هر `fromCurrentConnection()` باید حداقل یک call-site واقعی PHP در `src/public/bin/tests` داشته باشد.
 - برای جلوگیری از false-positive، tokenهای comment و literal string پیش از جست‌وجو حذف می‌شوند؛ بنابراین اشاره متنی در مستند یا assertion رشته‌ای به‌عنوان مصرف واقعی شمرده نمی‌شود.

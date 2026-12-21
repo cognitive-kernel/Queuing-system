@@ -4,7 +4,7 @@
 - شش factory بدون مصرف‌کننده از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف شدند.
 - جست‌وجوی call-site برای هر شش نام انجام شد؛ factoryهای DirectoryRepository (مصرف CLI) و QueueDisplaysRepository (مصرف test) عمداً حفظ شدند.
 - `tests/architecture.php` عدم بازگشت شش factory را enforce می‌کند.
-- PR CI `50752284284` هر چهار job موفق؛ push CI `50752232134` و post-merge main CI `50752707867` در زمان ثبت queued بودند.
+- Push CI `50752232134`، PR CI `50752284284` و post-merge main CI `50752707867` هر چهار job موفق شدند.
 - M15-T01 برابر ۲۱٪ درحال‌انجام است؛ صفر migration-review به معنی تکمیل نهایی معماری نیست. حذف wrapperهای دارای مصرف‌کننده، بازبینی PSR-4/PSR-12، source splitting، امنیت و browser acceptance همچنان بازند.
 
 

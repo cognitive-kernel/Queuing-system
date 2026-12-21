@@ -186,7 +186,7 @@ assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Que
 assert.match(manageDirect,/requireManage\(\$org,\s*\$database\)/,'M01 scoped manage role uses the shared request database');
 assert.ok(manageDirect.includes('requireManage($org, $database)') && manageDirect.includes('findOrg($org, $database)'),'M01 authorization and organization lookup reuse the request database');
 const controllerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
-assert.ok(controllerFactory.includes("'manage' => new ManageController(static fn() => new \Queue\Infrastructure\Database(\db()))"),'M01 manage controller receives a lazy Database factory');
+assert.ok(controllerFactory.includes("'manage' => new ManageController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'M01 manage controller receives a lazy Database factory');
 assert.ok(manageDirect.includes('ManagePostController($database))->handle($org, $u)'),'M01 POST actions delegate to owned handler with shared database');
 assert.ok(manageDirect.includes('QueueDisplaysRepository($database)'),'Queue display assignments must use the shared database');
 assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');

@@ -59,7 +59,7 @@
 - ورودی نامعتبر سازمان، مدیر، شناسه پرداخت و شناسه سازمان پیش از ساخت PDO رد می‌شود؛ هر عملیات پذیرفته‌شده یک Database مشترک استفاده می‌کند.
 - تست‌های `admin-manage-controller-contracts.php`، `admin-post-controller-contracts.php`، `architecture.php`، `module-ownership.cjs` و `ajax-admin.cjs` به‌روز شدند.
 - Push CI run `50738755841` و PR CI run `50738760985` هر چهار job را موفق گذراندند.
-- CI پس از merge روی main، run `50738983587` هنوز در حال اجراست؛ تا پایان آن post-merge green اعلام نمی‌شود.
+- [x] CI پس از merge PR #234 روی main، run `50738983587` هر چهار job را با نتیجه success گذراند.
 - بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد no-full-reload و ساختار assetها حفظ شدند.
 
 ## ثبت پیشرفت
@@ -78,7 +78,7 @@
 - ساخت اتصال تا پس از guardهای درخواست شارژ/بازگشت پرداخت به تعویق افتاده و هر درخواست مجاز یک Database مشترک را بین repository و service استفاده می‌کند.
 - تست معماری `tests/architecture.php` wiring و منع اتصال پنهان را کنترل می‌کند.
 - Push CI run `50731581728` و PR CI run `50731585464` روی head نهایی هر چهار job را موفق گذراندند.
-- CI پس از merge روی main، run `50736918698` در حال اجراست؛ تا سبز شدن هر چهار job، وضعیت post-merge را موفق اعلام نمی‌کنیم.
+- [x] CI پس از merge PR #231 روی main، run `50736918698` هر چهار job را با نتیجه success گذراند.
 - بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد AJAX بدون full reload و مسیرهای مالک‌دار asset حفظ شده‌اند.
 
 ## ثبت پیشرفت
@@ -309,7 +309,7 @@
 
 - آزمون `tests/psr4-namespace-contracts.php` اضافه شد تا ریشه Composer و namespace واقعی تمام فایل‌های `namespaced` در manifest را با مسیر `src/Application/` تطبیق دهد؛ فایل مفقود، namespace مفقود یا مسیر ناسازگار باعث شکست CI می‌شود.
 - آزمون به job مربوط به PHP contracts اضافه شده و مستند مستقل `docs/M15_PSR4_NAMESPACE_CONTRACT.fa.md` قواعد آن را ثبت می‌کند.
-- PR #192 هنوز در انتظار CI است؛ تا سبز شدن تمام jobها و بررسی پس از merge، این کار «درحال انجام» است و در `main` ادغام‌شده محسوب نمی‌شود. این تغییر فقط پوشش یکپارچگی PSR-4 را تقویت می‌کند و جایگزین پذیرش نهایی معماری یا UI نیست.
+- [x] PR #192 با merge SHA `df207bf361ef2d600d1ccfa1defc1ec4c6f124f1` در main ادغام شد؛ پنج post-merge check از جمله بازسازی scorecard موفق شدند. این فقط قرارداد PSR-4 را پوشش می‌دهد و جایگزین پذیرش نهایی معماری یا UI نیست.
 
 
 ## ۲۰ دسامبر ۲۰۲۶ — ثبت پیشرفت M15-T02 پس از ادغام PR #192

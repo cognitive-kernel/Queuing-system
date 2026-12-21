@@ -8,10 +8,6 @@ final class OrganizationProfileService
 {
     public function __construct(private readonly OrganizationProfileRepository $repository) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(OrganizationProfileRepository::fromCurrentConnection());
-    }
 
     public function fields(): array
     {

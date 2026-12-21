@@ -1,3 +1,16 @@
+## ۲۱ دسامبر ۲۰۲۶ — M20/M15: اتصال مشترک دیتابیس کنترلرهای اشتراک (PR #229، ادغام‌شده)
+
+- [x] تزریق factory تنبل Database به `SubscriptionController` و `SubscriptionReturnController` از `ControllerFactory`.
+- [x] حذف ساخت Database مستقل از مسیر checkout؛ Repository خواندن اشتراک و `SubscriptionService` اکنون یک Database درخواست را reuse می‌کنند.
+- [x] callback پرداخت پس از اعتبارسنجی token و authority اتصال دیتابیس را می‌سازد.
+- [x] تست `tests/subscription-controller-di-contracts.php` به CI اضافه شد؛ CI push `50729757701` و PR `50729764518` هر چهار job را موفق گذراندند.
+- [ ] پذیرش عملیاتی اشتراک، PSP واقعی، refund، تطبیق بانکی، callback/failure recovery و امنیت M20 همچنان باز است.
+- [ ] تکمیل پذیرش نهایی M15 و حذف/بررسی سایر مرزهای اتصال پنهان؛ Issue #68 باز است.
+- [ ] پذیرش سراسری همه کلیک‌ها و عملیات محلی بدون reload در نقش‌ها، موبایل/RTL و خطاهای شبکه؛ Issue #33 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M15: اتصال تنبل دیتابیس ورود و بازیابی رمز (PR #223، ادغام‌شده)
 
 - [x] حذف `CustomerAccountRepository::fromCurrentConnection()` از AuthController و ResetController.

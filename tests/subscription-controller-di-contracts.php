@@ -20,3 +20,4 @@ $assert(str_contains($return,'new SubscriptionService($database,new ZarinpalGate
 $assert(str_contains($factory,"'subscription' => new SubscriptionController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'subscription factory wiring');
 $assert(str_contains($factory,"'subscription-return' => new SubscriptionReturnController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))"),'payment return factory wiring');
 echo "M20 subscription controllers use one lazy request-scoped Database after guards\\n";
+echo "M20 subscription controllers use one lazy request-scoped Database after guards\n";

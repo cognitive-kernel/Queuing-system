@@ -11,10 +11,6 @@ use DateTimeZone;
 final class SystemDashboardRepository
 {
     public function __construct(private readonly Database $database) {}
-    public static function fromCurrentConnection(): self {
-        return new self(new Database(\db()));
-    }
-
     public function systemDashboardMetrics(): array {
         \superadmin();
         $today=(new DateTimeImmutable('now',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');

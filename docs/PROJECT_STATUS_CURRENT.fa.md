@@ -331,3 +331,13 @@
 - PR #194 با merge SHA `63a9e9c4fa2f37a81a2f76b8032fe32c820bb61e` در `main` ادغام شد؛ CI شاخه PR در run `50606353238` هر چهار job را با موفقیت گذراند.
 - لینک اعتبارسنجی عمومی HMAC-SHA256، رد امضای دستکاری‌شده/رسید ناموجود و نمایش حداقل اطلاعات غیرشخصی اضافه شد. M11-T01 با شواهد PR #194 در وضعیت درحال‌انجام و پیشرفت ۵٪ ثبت شد.
 - PDF فارسی دانلودی، تصویر QR و پذیرش چاپگر واقعی همچنان باقی‌اند؛ این تغییر آن‌ها را تکمیل‌شده محسوب نمی‌کند.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M14/P2-01: تازه‌سازی آمار داشبورد مدیرکل بدون رفرش (PR #244)
+- PR #244 با merge SHA `fafad2e52a10d72562c8ad82e632c759dcfad419` در main ادغام شد.
+- داشبورد مدیرکل دکمه GET همان‌مبدا با هدر `X-Queue-Partial: dashboard-workspace` دارد؛ فقط `system-dashboard-metrics` تعویض می‌شود.
+- ریشه و region پاسخ باید یکتا باشند؛ Redirect رد می‌شود و در پاسخ ناقص/تکراری/خطای HTTP، آمار فعلی باقی می‌ماند.
+- Playwright: `tests/browser/system-dashboard-partial.spec.cjs`؛ قرارداد ساختاری: `tests/ajax-customer.cjs`.
+- Push CI `50748801074`، PR CI `50748809855` و post-merge main CI `50749119196` هر چهار job موفق؛ scorecard workflow `50749119257` موفق.
+- فقط `M14-T03` از ۰٪ به ۱٪ رسید؛ این یک برش مرورگری است، نه پذیرش کل M14 یا Issue #33.
+- CSS/JS در `public/assets/modules/dashboard/{css,js}` باقی ماندند؛ بدون migration/schema.

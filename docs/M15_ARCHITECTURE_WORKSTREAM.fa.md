@@ -1,3 +1,12 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: نتیجه نهایی بسته‌های factory و scanner (PR #257/#258/#259)
+- PR #257 چهار factory بدون مصرف‌کننده را حذف کرد؛ PR #258 سیزده مورد دیگر را حذف کرد؛ PR #259 هفت مورد دیگر را با کمک scanner کشف و حذف کرد.
+- `tests/unused-db-factory-contracts.php` در PHP CI اجرا می‌شود؛ comment و string literal را نادیده می‌گیرد و هر factory باید call-site واقعی PHP داشته باشد.
+- نتیجه scanner در CI PR #259: **۱۴ factory باقی‌مانده دارای call-site واقعی PHP** هستند.
+- CI push/PR/post-merge برای هر سه PR چهار job success شد: #257 به‌ترتیب `50760851481`/`50760858846`/`50761124425`؛ #258 `50761754905`/`50761805440`/`50762258948`؛ #259 `50763201766`/`50763207051`/`50763692277`.
+- Progress sync پس از هر merge موفق شد: `50761124644`، `50762258695`، `50763690988`. M15-T01 اکنون ۲۴٪، M15-T02 اکنون ۱۶٪ و کل M15 برابر ۷۰٫۰۵٪ است.
+- پذیرش نهایی M15 باز است؛ source splitting، PSR-4/PSR-12، حذف wrapperهای دارای مصرف‌کننده پس از refactor و UAT/امنیت همچنان باقی‌اند.
+
+---
 ## ۲۱ دسامبر ۲۰۲۶ — M15: پاک‌سازی هفت factory کشف‌شده توسط تست خودکار
 - تست مصرف‌کننده واقعی، هفت factory دیگر را بدون call-site PHP تشخیص داد: `IntegrationSettingsService`، `ChildIntegrationPolicyService`، `ProviderSpecialtyManagementService`، `ReferralPoliciesRepository`، `CustomerAccountRepository`، `AppointmentReportsRepository` و `DirectoryRepository`.
 - factoryها حذف شدند؛ constructorها و Database تزریق‌شده حفظ شدند. `DirectoryRepository` نیز factory بلااستفاده داشت؛ CLI از `OrganizationDirectoryRepository` استفاده می‌کند و آن مسیر دست‌نخورده باقی ماند.

@@ -8,10 +8,7 @@ use Queue\Infrastructure\Database;
 /** M13: manager-guarded display and provider-scoped read queries. */
 final class QueueDisplaysRepository
 {
-    public function __construct(private readonly Database $database) {}
-    public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
-
-    public function providers(int $org): array {
+    public function __construct(private readonly Database $database) {}public function providers(int $org): array {
         \requireManage($org);
         return $this->database->query('SELECT id,full_name FROM service_providers WHERE organization_id=? AND active=1 ORDER BY full_name,id',[$org])->fetchAll();
     }

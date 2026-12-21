@@ -76,8 +76,8 @@ checkRoute(!str_contains($reportSource, 'reportPage('),
 // M06 no longer relies on a legacy global controller or route shim.
 $managerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
 $managerReadSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsReadController.php');
-checkRoute(str_contains($managerSource, 'ManageBookingsPostController($this->database))->handle($org)')
-    && str_contains($managerSource, 'ManageBookingsReadController($this->database))->render($org)') && str_contains($managerSource, 'private readonly Database $database')
+checkRoute(str_contains($managerSource, 'ManageBookingsPostController($database))->handle($org)')
+    && str_contains($managerSource, 'ManageBookingsReadController($database))->render($org)') && str_contains($managerSource, 'private readonly \\Closure $databaseFactory')
     && str_contains($managerReadSource, 'views/manage-bookings.php'),
     'M06 entry controller delegates POST and GET to dedicated mutation/read handlers');
 $postSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsPostController.php');

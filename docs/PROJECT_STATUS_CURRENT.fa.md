@@ -341,3 +341,11 @@
 - Push CI `50748801074`، PR CI `50748809855` و post-merge main CI `50749119196` هر چهار job موفق؛ scorecard workflow `50749119257` موفق.
 - فقط `M14-T03` از ۰٪ به ۱٪ رسید؛ این یک برش مرورگری است، نه پذیرش کل M14 یا Issue #33.
 - CSS/JS در `public/assets/modules/dashboard/{css,js}` باقی ماندند؛ بدون migration/schema.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M14/M15: حذف factory اتصال پنهان بلااستفاده (PR #247)
+- PR #247 با merge SHA `cf487fc93e4828ce1abd9329fa6d7297ca5c3404` در main ادغام شد.
+- `SystemDashboardRepository::fromCurrentConnection()` هیچ مصرف‌کننده‌ای نداشت و حذف شد؛ `DashboardController` فقط Database تزریق‌شده را استفاده می‌کند.
+- تست `tests/architecture.php` بازگشت factory یا `new Database()` در این repository را ممنوع می‌کند.
+- Push CI `50750782878`، PR CI `50750807371` و post-merge main CI `50751093814` هر چهار job موفق؛ scorecard workflow `50751093865` موفق.
+- فقط `M15-T01` از ۱۹٪ به ۲۰٪ رسید؛ این حذف یک مسیر ساخت اتصال بلااستفاده است، نه تکمیل M15.

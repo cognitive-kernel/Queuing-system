@@ -1,5 +1,13 @@
 
 
+## ۲۱ دسامبر ۲۰۲۶ — M14/M15: حذف factory اتصال پنهان (PR #247، ادغام‌شده)
+- [x] factory بلااستفاده `SystemDashboardRepository::fromCurrentConnection()` حذف شد؛ هیچ call site نداشت.
+- [x] تست معماری بازگشت `fromCurrentConnection` و `new Database()` را در repository منع می‌کند.
+- [x] Push `50750782878`، PR `50750807371` و post-merge main `50751093814` هر چهار job موفق؛ scorecard `50751093865` موفق.
+- [ ] سایر factoryهای سازگاری/legacy باید موردبه‌مورد با جست‌وجوی call site بررسی شوند؛ حذف کورکورانه آن‌ها مجاز نیست.
+- [ ] پذیرش نهایی معماری M15 و Issue #68 همچنان باز است.
+
+
 ## ۲۱ دسامبر ۲۰۲۶ — M14/P2-01: داشبورد مدیرکل (PR #244، ادغام‌شده)
 - [x] دکمه تازه‌سازی آمار مدیرکل با GET همان‌مبدا و هدر partial اضافه شد؛ فقط region `system-dashboard-metrics` جایگزین می‌شود.
 - [x] اعتبارسنجی یکتایی ریشه و region، رد redirect و حفظ داده قبلی در خطا/پاسخ تکراری.

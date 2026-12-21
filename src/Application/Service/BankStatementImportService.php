@@ -22,7 +22,7 @@ final class BankStatementImportService
     /** @return array{import_id:int,inserted:int,matched:int,ambiguous:int,unmatched:int} */
     public function ingest(int $org,int $account,string $content,string $source): array
     {
-        $manager=\requireManage($org);
+        $manager=\requireManage($org,$this->db);
         if($account<1 || !is_string($source) || trim($source)==='' || strlen($source)>128 ||
             !preg_match('//u',$source) || $content==='' || strlen($content)>self::MAX_BYTES ||
             str_contains($content,"\0")) {
@@ -150,7 +150,7 @@ final class BankStatementImportService
                 );
             }
             \audit('reception.statement_import',$org,['import_id'=>$import,'account_id'=>$account,
-                'inserted'=>$stats['inserted'],'matched'=>$stats['matched'],'ambiguous'=>$stats['ambiguous']]);
+                'inserted'=>$stats['inserted'],'matched'=>$stats['matched'],'ambiguous'=>$stats['ambiguous']],$this->db);
             $pdo->commit();
             return $stats;
         }catch(Throwable $e){
@@ -161,7 +161,7 @@ final class BankStatementImportService
 
     public function lines(int $org,int $limit=100): array
     {
-        \requireManage($org);
+        \requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         return $this->db->query(
             "SELECT x.id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,

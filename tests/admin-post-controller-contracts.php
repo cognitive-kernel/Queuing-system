@@ -5,8 +5,16 @@ $root = dirname(__DIR__);
 $controller = file_get_contents($root . '/src/Application/Controller/AdminController.php');
 $handler = file_get_contents($root . '/src/Application/Controller/AdminPostController.php');
 $factory = file_get_contents($root . '/src/Application/Controller/ControllerFactory.php');
+$manageController = file_get_contents($root . '/src/Application/Controller/ManageController.php');
+$identity = file_get_contents($root . '/src/core/identity.php');
 
-if (!str_contains($controller, 'private readonly \\Closure $databaseFactory')
+
+if (!str_contains($manageController, 'private readonly \\Closure $databaseFactory')
+    || !str_contains($manageController, 'requireManage($org, $database)')
+    || !str_contains($manageController, 'findOrg($org, $database)')
+    || !str_contains($identity, 'function requireManage(int $orgId, ?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($identity, 'function superadmin(?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($controller, 'private readonly \\Closure $databaseFactory')
     || !str_contains($handler, 'private readonly \\Closure $databaseFactory')
     || str_contains($controller, 'fromCurrentConnection()')
     || str_contains($handler, 'fromCurrentConnection()')
@@ -18,7 +26,7 @@ if (!str_contains($controller, 'private readonly \\Closure $databaseFactory')
     throw new RuntimeException('M01 admin controllers must receive one lazy Database factory from ControllerFactory');
 }
 
-if (!str_contains($controller, 'superadmin();')
+if (!str_contains($controller, 'superadmin($this->database())')
     || !str_contains($controller, 'new AdminPostController(fn (): Database => $this->database()))->handle()')) {
     throw new RuntimeException('Admin controller must authorize superadmin before delegating POST');
 }

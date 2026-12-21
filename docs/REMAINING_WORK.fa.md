@@ -1281,3 +1281,10 @@
 - `DashboardController` همان `Database` ساخته‌شده در composition root را به `requireUser`، `managingOrgs` و `operatorOrganizations` تزریق می‌کند؛ مسیر داشبورد دیگر برای این سه خواندن به factory اتصال پنهان fallback نمی‌کند.
 - تست `tests/dashboard-controller-contracts.php` هویت یکسان شیء Database را برای کاربر عادی و مدیرکل کنترل می‌کند و تعداد اتصال PDO هر درخواست را یک نگه می‌دارد. `tests/architecture.php` نیز wiring صریح را enforce می‌کند.
 - کوئری‌ها، tenant scope، نقش‌ها، خروجی داشبورد و regionهای AJAX تغییر نکرده‌اند؛ بدون Migration و بدون تغییر CSS/JS. این برش معماری M15 را تقویت می‌کند اما پذیرش نهایی M05/M15 و Issue #33/#68 را نمی‌بندد.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — رفع race در همگام‌سازی پیشرفت
+- PR #274 با merge SHA `a825c2997c17a87d5a5e9aea90c5e10d37e2f08d` ادغام شد؛ اجرای push و PR CI روی head نهایی هر چهار گروه را با موفقیت گذراندند.
+- progress sync اولیه به علت اجرای هم‌زمان check تکراری Browser E2E در لحظه بسته‌شدن PR شکست خورد؛ اجرای push scorecard موفق شد اما چون event از نوع push بود، marker PR را اعمال نکرد.
+- PR جاری، workflow را طوری اصلاح می‌کند که برای آخرین check از هر گروه تا ۱۰ دقیقه منتظر بماند؛ پس از merge باید marker معتبر PR #274 نیز در registry همگام شود.
+- عدد فعلی ۴۹٫۸۲۸٪ تا اجرای موفق sync بعدی، عدد رسمی قابل‌تأیید است؛ هیچ افزایش دستی یا تخمینی به آن اضافه نمی‌شود.

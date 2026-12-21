@@ -8,10 +8,6 @@ final class OrganizationProfileRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
     /** @return array<string,mixed> */
     public function forOrganization(int $org): array

@@ -7,10 +7,6 @@ namespace Queue\Service;
 final class SiteAdministrationService
 {
     public function __construct(private readonly \Queue\Infrastructure\Database $database,private readonly \Queue\Repository\AdministrationRepository $repository) {}
-    public static function fromCurrentConnection(): self {
-        $database=new \Queue\Infrastructure\Database(\db());
-        return new self($database,new \Queue\Repository\AdministrationRepository($database));
-    }
 
 public function createOrganization(string $name, string $slug, int $parent): void
 {

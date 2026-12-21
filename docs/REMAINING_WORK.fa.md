@@ -1,3 +1,12 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف چهار factory اتصال بدون مصرف‌کننده
+- [x] حذف `fromCurrentConnection()` از `ProviderAbsenceContactService`، `SiteAdministrationService` و `OrganizationProfileService`؛ جست‌وجوی call-site برای هر سه مورد نتیجه‌ای نداشت.
+- [x] حذف `OrganizationProfileRepository::fromCurrentConnection()`؛ تنها مصرف‌کننده آن factory بلااستفاده `OrganizationProfileService::fromCurrentConnection()` بود.
+- [x] گسترش `tests/architecture.php` برای جلوگیری از بازگشت هر چهار factory.
+- [x] تست‌های رفتاری موجود provider، مدیریت سایت و پروفایل سازمان همچنان در CI اجرا می‌شوند.
+- [ ] اجرای CI چهارگانه PR و post-merge main؛ تا پیش از سبز شدن هر دو، این بسته ادغام‌شده یا verified محسوب نمی‌شود.
+- [ ] ادامه بررسی factoryهای باقی‌مانده فقط با جست‌وجوی call-site؛ factoryهای مورد استفاده CLI/test/production باید حفظ شوند.
+- [ ] تکمیل مرزهای معماری، source splitting، PSR-4/PSR-12 و پذیرش امنیتی/مرورگر M15؛ Issue #68 باز است.
+
 ## سازوکار ثبت پیشرفت — اصلاح‌شده
 - [x] اتصال workflow به رویداد PR ادغام‌شده و همگام‌سازی خودکار taskها از marker `queue-progress`.
 - [x] الزام declaration برای هر PR؛ در صورت نبود پیشرفت، marker صریح `queue-progress: none` لازم است.

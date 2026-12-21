@@ -1,3 +1,11 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف چهار factory اتصال بلااستفاده
+- پس از جست‌وجوی سراسری call-site در شاخه main، factoryهای `ProviderAbsenceContactService::fromCurrentConnection()`، `SiteAdministrationService::fromCurrentConnection()` و `OrganizationProfileService::fromCurrentConnection()` هیچ مصرف‌کننده‌ای نداشتند.
+- `OrganizationProfileRepository::fromCurrentConnection()` تنها از factory بلااستفاده سرویس پروفایل فراخوانی می‌شد؛ هر دو حذف شدند. controllerها و سرویس‌های واقعی از قبل Database/Repository تزریق‌شده می‌گیرند.
+- تست `tests/architecture.php` اکنون بازگشت هر چهار factory را منع می‌کند؛ قراردادهای provider، site-management و organization-profile رفتار عملیاتی را پوشش می‌دهند.
+- هیچ migration، تغییر schema یا تغییر UI/CSS/JS لازم نیست. درصد M15-T01 فقط پس از merge و CI موفق از ۲۱٪ به ۲۲٪ ثبت می‌شود.
+- factoryهای دارای مصرف‌کننده واقعی، از جمله مسیر CLI در `DirectoryRepository`، حذف نشده‌اند. پذیرش نهایی M15 و Issue #68 همچنان باز است.
+
+---
 
 
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف factoryهای بلااستفاده (PR #249)

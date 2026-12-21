@@ -6,7 +6,7 @@
 - PRهای اخیر کد: #204 پذیرش و کنترلرها، #207 Home/Users، #209 گزارش‌ها، #217 حساب/لغو، #220 رزرو/Payment Hold، #223 ورود/ثبت‌نام/بازیابی رمز.
 - PR #223 اتصال تنبل Database را به AuthController و ResetController اضافه کرد؛ Database فقط بعد از CAPTCHA، rate-limit، اعتبارسنجی ورودی و OTP ساخته می‌شود. از این دو کنترلر `fromCurrentConnection()` حذف شد.
 - CI شاخه PR #223: run `50635327160`، هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. CI پس از merge PR #223: run `50635503664`، هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
-- CI پس از merge مستندسازی PR #224: run `50728585058`؛ در زمان ثبت این سند سه job PHP، MySQL و Frontend/AJAX موفق شده‌اند و Browser E2E هنوز در حال اجراست. نتیجه نهایی باید پس از پایان job مرورگر ثبت شود. Scorecard workflow run `50728584870` موفق است.
+- CI پس از merge مستندسازی PR #224: run `50728585058`؛ هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. Scorecard workflow run `50728584870` نیز موفق است. Scorecard workflow run `50728584870` موفق است.
 
 ## پیشرفت داینامیک
 

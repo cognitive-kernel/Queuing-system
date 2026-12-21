@@ -1,5 +1,13 @@
 
 
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف factoryهای بلااستفاده (PR #249)
+- شش factory بدون مصرف‌کننده از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف شدند.
+- جست‌وجوی call-site برای هر شش نام انجام شد؛ factoryهای DirectoryRepository (مصرف CLI) و QueueDisplaysRepository (مصرف test) عمداً حفظ شدند.
+- `tests/architecture.php` عدم بازگشت شش factory را enforce می‌کند.
+- PR CI `50752284284` هر چهار job موفق؛ push CI `50752232134` و post-merge main CI `50752707867` در زمان ثبت queued بودند.
+- M15-T01 برابر ۲۱٪ درحال‌انجام است؛ صفر migration-review به معنی تکمیل نهایی معماری نیست. حذف wrapperهای دارای مصرف‌کننده، بازبینی PSR-4/PSR-12، source splitting، امنیت و browser acceptance همچنان بازند.
+
+
 ## ۲۱ دسامبر ۲۰۲۶ — وضعیت معتبر جاری M15 پس از PR #247
 
 - Manifest جاری: **۲۵۷ مدخل مالکیت**؛ ۱۴۴ namespaced، ۳۷ modular assets، ۷۶ supported و **صفر migration-review**. ۹۰/۹۰ مورد اولیه بررسی/تعیین‌تکلیف شده‌اند؛ این به معنی تکمیل M15 نیست.

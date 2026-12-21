@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),round=n=>Number(n.toFixed(2)),round3=n=>Number(n.toFixed(3));
-const START='<!-- DYNAMIC_PROGRESS_START -->',END='<!-- DYNAMIC_PROGRESS_END -->';
+const START='<!-- DYNAMIC_PROGRESS_START -->',END='<!-- DYNAMIC_PROGRESS_END -->';\nconst SUMMARY_START='<!-- DYNAMIC_PROGRESS_SUMMARY_START -->',SUMMARY_END='<!-- DYNAMIC_PROGRESS_SUMMARY_END -->';
 function parseAcceptance(source){
  const rows=source.split(/\r?\n/).filter(s=>/^\| AC-\d{3} \|/.test(s)),byModule=new Map();
  for(const line of rows){const [id,module,,status,,note]=line.split('|').slice(1,-1).map(s=>s.trim());
@@ -56,7 +56,18 @@ function markdown(r){const a=r.architecture;return [START,'## درصد پیشر�
  ...r.modules.flatMap(m=>m.tasks.map(t=>'| '+t.id+' | '+t.title+' | '+t.weight.toFixed(2)+' | '+t.progress+'٪ | '+(t.weight*t.progress/100).toFixed(2)+' | '+t.status+' | '+(t.evidence?.reference||'—')+' |')),'',
  'برای ثبت پیشرفت، marker `queue-progress` را در توضیحات PR درج کنید؛ پس از merge workflow task registry و گزارش را به‌روز می‌کند. کار verified نیازمند SHA، CI موفق و معیار پذیرش تکمیل‌شده است.','',
  'دستورها: node tests/progress-dynamic.cjs --json، --write-docs و --check-docs.',END].join('\n');}
+function summaryMarkdown(r){return [SUMMARY_START,
+'### وضعیت پویا و معتبر پروژه',
+'',
+'**پیشرفت مهندسی: '+r.overall_percent.toFixed(3)+'٪** | باقی‌مانده: **'+r.remaining_percent.toFixed(3)+'٪** | تغییر نسبت به خط پایه: **+'+r.delta_from_baseline.toFixed(3)+' واحد درصد**.',
+'',
+'**کارها:** '+r.tasks.verified+'/'+r.tasks.total+' تأییدشده؛ '+r.tasks.in_progress+' در حال انجام؛ '+r.tasks.pending+' شروع‌نشده/مسدود. **پذیرش نهایی:** '+r.accepted_modules+'/'+r.total_modules+' ماژول.',
+'',
+'**معماری M15:** '+r.modules.find(m=>m.id==='M15').percent.toFixed(2)+'٪. این شاخص تخمین مهندسی است و معادل آمادگی انتشار نیست.',
+'',
+'منبع یگانه درصد و جزئیات هر ۲۱ ماژول: `docs/PROJECT_PROGRESS_SCORECARD.fa.md`. این بخش در هر اجرای موفق workflow پیشرفت، به‌صورت خودکار بازتولید می‌شود.',
+SUMMARY_END].join('\\n');}
 function updateDocument(source,table){const start=source.indexOf(START),end=source.indexOf(END);if(start>=0||end>=0){assert.ok(start>=0&&end>start,'Malformed dynamic progress markers');return source.slice(0,start)+table+source.slice(end+END.length);}const first=source.indexOf('\n');assert.ok(first>0,'Missing scorecard heading');return source.slice(0,first+1)+'\n'+table+'\n'+source.slice(first+1);}
 function main(){const result=calculate(JSON.parse(read('docs/PROGRESS_BASELINE.json')),JSON.parse(read('docs/M15_FILE_OWNERSHIP.json')),read('docs/PROJECT_ACCEPTANCE_EVIDENCE.fa.md'),JSON.parse(read('docs/PROGRESS_TASKS.json')));const dest='docs/PROJECT_PROGRESS_SCORECARD.fa.md',old=read(dest),generated=updateDocument(old,markdown(result));if(process.argv.includes('--write-docs'))fs.writeFileSync(path.join(root,dest),generated);if(process.argv.includes('--check-docs'))assert.equal(old,generated,'Stale progress report: run node tests/progress-dynamic.cjs --write-docs');if(process.env.GITHUB_STEP_SUMMARY)fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,markdown(result).replace(START,'').replace(END,'')+'\n');if(process.argv.includes('--json'))console.log(JSON.stringify(result,null,2));else console.log('Dynamic weighted progress '+result.overall_percent.toFixed(2)+'%; remaining '+result.remaining_percent.toFixed(2)+'%; tasks '+result.tasks.verified+'/'+result.tasks.total+' verified, '+result.tasks.in_progress+' in progress; final acceptance '+result.accepted_modules+'/21.');}
 if(require.main===module)main();
-module.exports={calculate,parseAcceptance,validateTasks,markdown,updateDocument};
+module.exports={calculate,parseAcceptance,validateTasks,markdown,summaryMarkdown,updateDocument};

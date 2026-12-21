@@ -18,7 +18,7 @@ function parseProgressMarker(body) {
   }
   return updates;
 }
-function applyProgress(taskData, updates, evidence) {
+function hasProgressDeclaration(body) {\n  const text = String(body || '');\n  return parseProgressMarker(text).length > 0 || /<!--\\s*queue-progress\\s*:\\s*none\\s*-->/i.test(text);\n}\nfunction applyProgress(taskData, updates, evidence) {
   const byId = new Map(); for (const module of taskData.modules) for (const task of module.tasks) byId.set(task.id, task);
   let changed = 0;
   for (const update of updates) {
@@ -43,4 +43,4 @@ function main() {
   console.log('Merged PR #' + number + ': ' + changed + ' progress task(s) advanced; no task can regress or become verified through this marker.');
 }
 if (require.main === module) main();
-module.exports = { parseProgressMarker, applyProgress };
+module.exports = { parseProgressMarker, hasProgressDeclaration, applyProgress };

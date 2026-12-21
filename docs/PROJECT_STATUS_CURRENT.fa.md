@@ -6,7 +6,7 @@
 - خواندن سوابق/رسید اشتراک و شروع checkout از یک Database درخواست استفاده می‌کنند. callback پرداخت فقط پس از اعتبارسنجی token و authority اتصال را می‌سازد.
 - تست `tests/subscription-controller-di-contracts.php` به CI اضافه شد.
 - CI شاخه push run `50729757701` و PR run `50729764518` هر چهار job را موفق گذراندند: PHP contracts، Frontend/AJAX/assets، MySQL integration و Browser E2E.
-- CI پس از merge روی main run `50729959596` هنگام ثبت این وضعیت در حال اجراست؛ تا تکمیل آن، موفقیت post-merge ادعا نمی‌شود.
+- CI پس از merge روی main run `50729959596` نیز هر چهار job را موفق گذراند.
 - بدون migration/schema و بدون تغییر UI/CSS/JS. قرارداد بدون reload و ساختار پوشه‌های asset تغییری نکرده‌اند.
 
 ## ثبت پیشرفت

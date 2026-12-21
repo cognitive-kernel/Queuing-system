@@ -9,10 +9,6 @@ final class ProvidersRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
     public function managedProviders(int $org): array {
         \requireManage($org);

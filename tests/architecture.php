@@ -562,7 +562,7 @@ $m20Repo=file_get_contents($root.'/src/Application/Repository/SubscriptionRecord
 $m20Admin=file_get_contents($root.'/src/Application/Service/SubscriptionAdministrationService.php');
 $m20Controller=file_get_contents($root.'/src/Application/Controller/AdminController.php');
 $m20Dash=file_get_contents($root.'/src/Application/Controller/DashboardController.php');
-if(str_contains($m20Dash,'fromCurrentConnection') || !str_contains($m20Dash,'new SubscriptionRecordsRepository($this->database)') || !str_contains($m20Dash,'new CustomerTopUpPresentationService($this->database)')) {
+if(str_contains($m20Dash,'fromCurrentConnection') || !str_contains($m20Dash,'new SubscriptionRecordsRepository($this->database())') || !str_contains($m20Dash,'new CustomerTopUpPresentationService($this->database)')) {
  throw new RuntimeException('Dashboard must use the single Database instance composed by ControllerFactory');
 }
 $m20Subscription=file_get_contents($root.'/src/Application/Controller/SubscriptionController.php');
@@ -629,16 +629,16 @@ if(!str_contains($m01ManageEntry,'private readonly Database $database')
  || !str_contains($m01Integration,'IntegrationSecret::encrypt')
  || !str_contains($m01Org,'requireManage($org)')
  || !str_contains($m01Org,'IntegrationSettingsService')
- || !str_contains($m01AdminController,'SiteAdministrationService($this->database,new AdministrationRepository($this->database))')
- || !str_contains($adminController,'private readonly Database $database')
- || !str_contains($m01AdminController,'private readonly Database $database')
+ || !str_contains($m01AdminController,'SiteAdministrationService($database, new AdministrationRepository($database))')
+ || !str_contains($adminController,'private readonly \Closure $databaseFactory')
+ || !str_contains($m01AdminController,'private readonly \Closure $databaseFactory')
  || str_contains($adminController,'fromCurrentConnection()')
  || str_contains($m01AdminController,'fromCurrentConnection()')
  || str_contains($adminController,'\\db()')
  || str_contains($m01AdminController,'\\db()')
  || !str_contains($adminController,'SubscriptionRecordsRepository($this->database)')
- || !str_contains($adminController,'SubscriptionAdministrationService($this->database)')
- || !str_contains($m01AdminController,'SubscriptionAdministrationService($this->database)')
+ || !str_contains($adminController,'SubscriptionAdministrationService($this->database())')
+ || !str_contains($m01AdminController,'SubscriptionAdministrationService($database)')
  || !str_contains($m01ManageController,'OrganizationManagementService($this->database)')
  || str_contains($m01AdminController,'services/administration.php')
  || str_contains($m01ManageController,'services/organization-management.php')) {

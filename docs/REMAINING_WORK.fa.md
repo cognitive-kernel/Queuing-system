@@ -47,7 +47,7 @@
 - [x] ورودی نامعتبر سازمان، مدیر، شناسه پرداخت و شناسه سازمان پیش از ساخت PDO رد می‌شود؛ هر عملیات معتبر یک Database مشترک استفاده می‌کند.
 - [x] تست‌های قرارداد مدیریت، معماری، مالکیت ماژول و AJAX به‌روز شدند؛ Push CI `50738755841` و PR CI `50738760985` هر چهار job موفق.
 - [x] PR #234 با merge SHA `4367078bdfaa49240ff91843b5360e3c756a674c` در main ادغام شد.
-- [ ] CI پس از merge روی main run `50738983587` هنوز در حال اجراست.
+- [x] CI پس از merge PR #234 روی main، run `50738983587` هر چهار job را با نتیجه success گذراند.
 - [ ] پذیرش کامل M01، ممیزی امنیت مستقل و UAT نقش‌های مدیریت باز هستند؛ Issue #68 بسته نشده است.
 - [ ] پذیرش سراسری همه تعاملات محلی بدون full-page reload همچنان در Issue #33 باز است.
 - بدون migration/schema و بدون تغییر UI/CSS/JS.
@@ -60,7 +60,7 @@
 - [x] اجرای guardهای احراز، rate-limit، تنظیمات، callback URL، booking ID، token و authority پیش از ساخت اتصال.
 - [x] استفاده از یک Database مشترک برای repository/serviceهای هر درخواست؛ تست معماری wiring و نبود اتصال پنهان.
 - [x] Push CI `50731581728` و PR CI `50731585464` هر چهار job را موفق گذراندند؛ PR با merge SHA `84133ce250a73f9e0d32f135baf6cbc1012b5002` وارد main شد.
-- [ ] CI پس از merge روی main run `50736918698` در حال اجراست؛ تا پایان آن post-merge green تأیید نشده است.
+- [x] CI پس از merge PR #231 روی main، run `50736918698` هر چهار job را با نتیجه success گذراند.
 - [ ] درگاه واقعی، تطبیق تراکنش بانکی، refund، webhook/failure recovery و پذیرش امنیتی M08 همچنان باز هستند.
 - [ ] پذیرش معماری M15 و پذیرش سراسری عدم full-page reload در Issue #33 همچنان باز است.
 - بدون migration/schema و بدون تغییر CSS/JS.
@@ -169,7 +169,7 @@
 
 - [x] `ReceiptController` و `ReceiptVerificationController` اکنون شیء `Queue\\Infrastructure\\Database` را از `ControllerFactory` دریافت می‌کنند؛ ساخت اتصال پنهان با `db()` از داخل کنترلرها حذف شد.
 - [x] `tests/architecture.php` قرارداد معماری را کنترل می‌کند: هر دو کنترلر باید Database تزریق‌شده داشته باشند و composition root مسئول ساخت اتصال باشد.
-- [x] PR #199 با merge SHA `7f2c6fde6f798fc62ffdd46611927385ec57dbb8` ادغام شد. هر چهار job در CI مربوط به PR run `50621201333` موفق شدند. CI پس از merge روی main در run `50621591428` در حال اجراست؛ تا نتیجه نهایی، پذیرش post-merge ثبت نمی‌شود.
+- [x] PR #199 با merge SHA `7f2c6fde6f798fc62ffdd46611927385ec57dbb8` ادغام شد. هر چهار job در CI مربوط به PR run `50621201333` موفق شدند. CI پس از merge روی main در run `50621591428` هر چهار job را با نتیجه success گذراند.
 - [x] ریزکار M15-T02 از ۵٪ به ۶٪ با شاهد PR #199 افزایش یافت؛ بازسازی خودکار scorecard پس از تغییر رجیستری انجام می‌شود.
 - [ ] پذیرش کامل M11/M15، آزمون مستقل اتصال در سناریوهای عملیاتی و تأیید نهایی رسید/چاپ همچنان باز است. بدون تغییر schema/migration، CSS/JS یا منطق مالی رسید.
 

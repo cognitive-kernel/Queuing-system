@@ -23,4 +23,7 @@ jobs:
       - name: Validate and calculate PR progress preview
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
-        run: node tests/progress-preview.cjs
+          PROGRESS_BASE_REF: origin/main
+        run: |
+          git fetch origin main --depth=1
+          node tests/progress-preview.cjs

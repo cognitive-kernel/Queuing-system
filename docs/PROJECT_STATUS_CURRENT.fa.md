@@ -349,3 +349,11 @@
 - تست `tests/architecture.php` بازگشت factory یا `new Database()` در این repository را ممنوع می‌کند.
 - Push CI `50750782878`، PR CI `50750807371` و post-merge main CI `50751093814` هر چهار job موفق؛ scorecard workflow `50751093865` موفق.
 - فقط `M15-T01` از ۱۹٪ به ۲۰٪ رسید؛ این حذف یک مسیر ساخت اتصال بلااستفاده است، نه تکمیل M15.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف شش factory اتصال بلااستفاده (PR #249)
+- PR #249 با merge SHA `d470dbe8213243b4af51c71117962fd64ed274ef` در main ادغام شد.
+- شش factory بدون call-site از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف شدند.
+- `tests/architecture.php` بازگشت آن‌ها را منع می‌کند. factoryهای دارای مصرف‌کننده (CLI و test) حفظ شدند.
+- PR CI run `50752284284` هر چهار job موفق؛ push CI `50752232134` و post-merge main CI `50752707867` هنوز queued هستند؛ بنابراین این بسته verified اعلام نمی‌شود.
+- M15-T01 از ۲۰٪ به ۲۱٪ درحال‌انجام رسید؛ پذیرش نهایی معماری باز است.

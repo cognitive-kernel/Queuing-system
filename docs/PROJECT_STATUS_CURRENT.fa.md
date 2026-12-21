@@ -1,3 +1,21 @@
+# وضعیت جاری پروژه — ۲۱ دسامبر ۲۰۲۶، پس از PR #259
+
+- پیشرفت مهندسی وزن‌دار: **۴۹٫۷۲۵٪**؛ باقی‌مانده: **۵۰٫۲۷۵٪**.
+- M15 معماری: **۷۰٫۰۵٪**؛ M15-T01=۲۴٪ و M15-T02=۱۶٪؛ هیچ task جدیدی verified نشده است.
+- ۱ از ۶۴ task تأیید نهایی، ۱۴ در حال انجام، ۴۹ شروع‌نشده/مسدود؛ پذیرش نهایی ماژول‌ها **۰ از ۲۱**.
+- PRهای #257، #258 و #259 در main ادغام شده‌اند. CI چهارگانه push، PR و post-merge main برای هر بسته موفق است.
+- PR #259 تست `tests/unused-db-factory-contracts.php` را اضافه کرد؛ نتیجه CI: **۱۴ factory باقی‌مانده دارای call-site واقعی PHP** هستند. Factory بدون مصرف‌کننده جدید، CI را fail می‌کند.
+- در مجموع ۳۱ factory اتصال پنهان بدون مصرف‌کننده در بسته‌های #247، #249، #257، #258 و #259 حذف و guard معماری اضافه شده است.
+- قرارداد عدم full-page reload و تفکیک CSS/JS در مستندات اجباری است؛ با این حال پذیرش سراسری همه صفحات/نقش‌ها در Issue #33 هنوز باز است.
+- موانع P0 باز: P0-01، P0-02، P0-04، P0-05، P0-06؛ ۱۲ مورد P1 و ۴ مورد P2 نیز بازند. پذیرش واقعی بانک/PSP/SMS، ممیزی امنیت و استقرار هنوز کامل نیست.
+
+## شواهد CI و همگام‌سازی پیشرفت
+- PR #257: PR CI `50760858846`، push CI `50760851481`، post-merge main CI `50761124425`؛ هر چهار job در هر اجرا success. Sync `50761124644` موفق.
+- PR #258: PR CI `50761805440`، push CI `50761754905`، post-merge main CI `50762258948`؛ هر چهار job success. Sync `50762258695` موفق.
+- PR #259: PR CI `50763207051`، push CI `50763201766`، post-merge main CI `50763692277`؛ هر چهار job success. Sync `50763690988` موفق.
+- امتیاز کل از ۴۹٫۶۹۴٪ به ۴۹٫۷۲۵٪ افزایش یافت؛ افزایش فقط از taskهای مستند M15 و بعد از merge/CI سبز ثبت شد.
+
+---
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، رفع موارد کشف‌شده توسط factory scanner
 
 - تست جدید هفت factory بلااستفاده دیگر را شناسایی کرد؛ آن‌ها از IntegrationSettingsService، ChildIntegrationPolicyService، ProviderSpecialtyManagementService، ReferralPoliciesRepository، CustomerAccountRepository، AppointmentReportsRepository و DirectoryRepository حذف شدند.

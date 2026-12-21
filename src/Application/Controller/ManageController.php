@@ -28,7 +28,7 @@ final class ManageController implements Controller
         $o = findOrg($org, $database);
         $title = $o['name'];
 
-        if ($request->method === 'POST') {
+        if($request->method==='POST'){
             (new ManagePostController($database))->handle($org, $u);
         }
 

@@ -35,7 +35,7 @@ if (str_contains($controller, 'checkCsrf()') || str_contains($controller, "rateL
     throw new RuntimeException('Admin POST guards must be owned by AdminPostController');
 }
 
-$auth = strpos($controller, 'superadmin();');
+$auth = strpos($controller, 'superadmin($this->database())');
 $controllerDatabase = strpos($controller, '$this->database()');
 $csrf = strpos($handler, 'checkCsrf();');
 $rate = strpos($handler, "rateLimit('admin', 60, 3600)");
@@ -44,7 +44,7 @@ $handlerDatabase = strpos($handler, '$this->database()');
 if ($auth === false || $controllerDatabase === false || $controllerDatabase < $auth
     || $csrf === false || $rate === false || $allowlist === false || $handlerDatabase === false
     || !($csrf < $rate && $rate < $allowlist && $allowlist < $handlerDatabase)) {
-    throw new RuntimeException('Admin database creation must follow superadmin, CSRF, rate limit and action validation');
+    throw new RuntimeException('Admin and manage authorization must share the request Database; POST validation precedes further database work');
 }
 
 foreach (['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'] as $action) {

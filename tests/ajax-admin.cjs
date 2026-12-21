@@ -29,16 +29,16 @@ assert.doesNotMatch(shared,/location\.reload\s*\(/);
 const page=read('src/Application/Controller/AdminController.php');
 const handler=read('src/Application/Controller/AdminPostController.php');
 assert.match(page,/\$request->method==='POST'/,'Admin dispatch uses Request method');
-assert.ok(page.includes('new AdminPostController($this->database))->handle()'),'POST is delegated to the dedicated handler');
+assert.ok(page.includes('new AdminPostController(fn (): Database => $this->database()))->handle()'),'POST is delegated to the dedicated handler');
 assert.doesNotMatch(page,/checkCsrf\(|rateLimit\('admin'/,'POST guards must live in the dedicated handler');
 assert.doesNotMatch(page,/\/pages\/admin\.php/,'No legacy superadmin adapter');
 const csrf=handler.indexOf('checkCsrf();');
-const action=handler.indexOf("if($action==='org')");
+const action=handler.indexOf("if ($action === 'org')");
 assert.ok(csrf>0&&csrf<action,'CSRF before any admin mutation');
-assert.match(handler,/rateLimit\('admin',60,3600\)/,'Admin mutation throttle preserved');
+assert.match(handler,/rateLimit\('admin',\s*60,\s*3600\)/,'Admin mutation throttle preserved');
 assert.match(page,/superadmin\(\)/,'Superadmin guard remains before POST dispatch');
 for(const action of ['org','manager','toggle','validity','subscription_plan','subscription_refund','subscription_attach_authority','subscription_retry'])
- assert.ok(handler.includes("action==='"+action+"'"),'missing POST handler action '+action);
+ assert.match(handler,new RegExp('\\$action\\s*===\\s*\\''+action+'\\''),'missing POST handler action '+action);
 const php=(route,header,method,action,query='')=>{
  const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};$_POST['action']=${JSON.stringify(action)};${query}require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;

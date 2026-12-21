@@ -26,6 +26,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      checks: read
     steps:
       - name: Checkout latest main
         uses: actions/checkout@v4

@@ -58,30 +58,37 @@ function findOrg(int $id, ?\Queue\Infrastructure\Database $database = null): arr
     return $o;
 }
 
-function canOperateReception(int $org): bool
+function canOperateReception(int $org, ?\Queue\Infrastructure\Database $database = null): bool
 {
-    $user=currentUser();
+    $user = currentUser($database);
     if (!$user || (int)$user['must_change_password']) return false;
-    return canManage($org)
-        || \Queue\Repository\IdentityRepository::fromCurrentConnection()->hasReceptionOperatorRole($org,(int)$user['id'],'reception')
-        || \Queue\Repository\IdentityRepository::fromCurrentConnection()->hasReceptionOperatorRole($org,(int)$user['id'],'finance');
+    $identityRepository = $database !== null
+        ? new \Queue\Repository\IdentityRepository($database)
+        : \Queue\Repository\IdentityRepository::fromCurrentConnection();
+    return canManage($org, $database)
+        || $identityRepository->hasReceptionOperatorRole($org, (int)$user['id'], 'reception')
+        || $identityRepository->hasReceptionOperatorRole($org, (int)$user['id'], 'finance');
 }
-function canOperateFinance(int $org): bool
+function canOperateFinance(int $org, ?\Queue\Infrastructure\Database $database = null): bool
 {
-    $user=currentUser();
+    $user = currentUser($database);
     if (!$user || (int)$user['must_change_password']) return false;
-    return canManage($org) || \Queue\Repository\IdentityRepository::fromCurrentConnection()->hasReceptionOperatorRole($org,(int)$user['id'],'finance');
+    $identityRepository = $database !== null
+        ? new \Queue\Repository\IdentityRepository($database)
+        : \Queue\Repository\IdentityRepository::fromCurrentConnection();
+    return canManage($org, $database)
+        || $identityRepository->hasReceptionOperatorRole($org, (int)$user['id'], 'finance');
 }
-function requireReception(int $org): array
+function requireReception(int $org, ?\Queue\Infrastructure\Database $database = null): array
 {
-    $user=requireUser();
-    if (!canOperateReception($org)) abort(403,'اجازه پذیرش این واحد را ندارید.');
+    $user = requireUser($database);
+    if (!canOperateReception($org, $database)) abort(403, 'اجازه پذیرش این واحد را ندارید.');
     return $user;
 }
-function requireFinance(int $org): array
+function requireFinance(int $org, ?\Queue\Infrastructure\Database $database = null): array
 {
-    $user=requireUser();
-    if (!canOperateFinance($org)) abort(403,'اجازه عملیات مالی این واحد را ندارید.');
+    $user = requireUser($database);
+    if (!canOperateFinance($org, $database)) abort(403, 'اجازه عملیات مالی این واحد را ندارید.');
     return $user;
 }
 

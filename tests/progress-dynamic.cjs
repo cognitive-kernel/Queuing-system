@@ -2,7 +2,8 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),round=n=>Number(n.toFixed(2)),round3=n=>Number(n.toFixed(3));
-const START='<!-- DYNAMIC_PROGRESS_START -->',END='<!-- DYNAMIC_PROGRESS_END -->';\nconst SUMMARY_START='<!-- DYNAMIC_PROGRESS_SUMMARY_START -->',SUMMARY_END='<!-- DYNAMIC_PROGRESS_SUMMARY_END -->';
+const START='<!-- DYNAMIC_PROGRESS_START -->',END='<!-- DYNAMIC_PROGRESS_END -->';
+const SUMMARY_START='<!-- DYNAMIC_PROGRESS_SUMMARY_START -->',SUMMARY_END='<!-- DYNAMIC_PROGRESS_SUMMARY_END -->';
 function parseAcceptance(source){
  const rows=source.split(/\r?\n/).filter(s=>/^\| AC-\d{3} \|/.test(s)),byModule=new Map();
  for(const line of rows){const [id,module,,status,,note]=line.split('|').slice(1,-1).map(s=>s.trim());

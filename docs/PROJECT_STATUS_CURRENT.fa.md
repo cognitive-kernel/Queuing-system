@@ -1,3 +1,23 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #234
+
+## تغییر کد ادغام‌شده
+- PR #234 با merge SHA `4367078bdfaa49240ff91843b5360e3c756a674c` در `main` ادغام شد.
+- `AdminController` و `AdminPostController` اکنون factory تنبل Database از `ControllerFactory` دریافت می‌کنند.
+- `superadmin()` پیش از ساخت اتصال اجرا می‌شود؛ شناسه رسید قبل از DB اعتبارسنجی می‌شود؛ POST ابتدا CSRF، rate-limit و allowlist عملیات را طی می‌کند.
+- ورودی نامعتبر سازمان، مدیر، شناسه پرداخت و شناسه سازمان پیش از ساخت PDO رد می‌شود؛ هر عملیات پذیرفته‌شده یک Database مشترک استفاده می‌کند.
+- تست‌های `admin-manage-controller-contracts.php`، `admin-post-controller-contracts.php`، `architecture.php`، `module-ownership.cjs` و `ajax-admin.cjs` به‌روز شدند.
+- Push CI run `50738755841` و PR CI run `50738760985` هر چهار job را موفق گذراندند.
+- CI پس از merge روی main، run `50738983587` هنوز در حال اجراست؛ تا پایان آن post-merge green اعلام نمی‌شود.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد no-full-reload و ساختار assetها حفظ شدند.
+
+## ثبت پیشرفت
+- فقط `M15-T02` (تست معماری، مالکیت و سازگاری) از ۱۳٪ به ۱۴٪ افزایش یافت؛ شاهد: PR #234، merge SHA و CIهای نهایی push/PR.
+- این افزایش یک برش معماری و guard-order است؛ نه تکمیل مدیریت سایت، M01 یا پذیرش نهایی M15.
+- Scorecard پس از merge مستندات باید توسط workflow از `docs/PROGRESS_TASKS.json` دوباره تولید شود.
+- پذیرش نهایی M01–M21 همچنان صفر از ۲۱ است؛ Issue #33 و #68 باز هستند.
+
+---
+
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #231
 
 ## تغییر کد ادغام‌شده

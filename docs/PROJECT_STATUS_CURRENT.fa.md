@@ -1,3 +1,21 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #229
+
+## تغییرات کد تأییدشده
+- PR #229 با merge SHA `d960cbcc214274c980fa9febd78bf261efe40e49` در `main` ادغام شد.
+- `SubscriptionController` و `SubscriptionReturnController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند؛ اتصال پنهان و ساخت Database تکراری از مسیر این دو کنترلر حذف شد.
+- خواندن سوابق/رسید اشتراک و شروع checkout از یک Database درخواست استفاده می‌کنند. callback پرداخت فقط پس از اعتبارسنجی token و authority اتصال را می‌سازد.
+- تست `tests/subscription-controller-di-contracts.php` به CI اضافه شد.
+- CI شاخه push run `50729757701` و PR run `50729764518` هر چهار job را موفق گذراندند: PHP contracts، Frontend/AJAX/assets، MySQL integration و Browser E2E.
+- CI پس از merge روی main run `50729959596` نیز هر چهار job را موفق گذراند.
+- بدون migration/schema و بدون تغییر UI/CSS/JS. قرارداد بدون reload و ساختار پوشه‌های asset تغییری نکرده‌اند.
+
+## ثبت پیشرفت
+- `M20-T02` از ۰٪ به ۱٪ درحال‌انجام تغییر کرد؛ این افزایش فقط برای تست DI/قرارداد اضافه‌شده در PR #229 است، نه پذیرش کامل ماژول اشتراک.
+- درصد کل توسط workflow تولید scorecard از روی `docs/PROGRESS_TASKS.json` بازتولید می‌شود؛ عدد نهایی باید از خروجی همان workflow خوانده شود.
+- پذیرش نهایی M20، اتصال عملیاتی PSP/بانک، refund، امنیت و UAT همچنان باز است.
+
+---
+
 # وضعیت معتبر مخزن — ۲۱ دسامبر ۲۰۲۶، پس از PR #227
 
 ## وضعیت فنی شاخه main

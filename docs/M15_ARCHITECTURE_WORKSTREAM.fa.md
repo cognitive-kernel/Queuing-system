@@ -1,3 +1,15 @@
+## ۲۱ دسامبر ۲۰۲۶ — M20/M15: اتصال تنبل Database در مسیر اشتراک (PR #229)
+
+- PR #229 با SHA `d960cbcc214274c980fa9febd78bf261efe40e49` ادغام شد.
+- `SubscriptionController` یک factory تنبل دریافت می‌کند؛ پس از `requireUser()` یک Database می‌سازد و همان نمونه را به `SubscriptionRecordsRepository` و `SubscriptionService` می‌دهد.
+- `SubscriptionReturnController` نیز factory تنبل دریافت می‌کند و تنها پس از اعتبارسنجی token و authority، Database را می‌سازد و به `SubscriptionService` می‌دهد.
+- تست `tests/subscription-controller-di-contracts.php` نبود اتصال پنهان، ترتیب guardها و wiring در composition root را enforce می‌کند.
+- CI push `50729757701`، PR `50729764518` و post-merge main `50729959596` هر چهار job را موفق گذراندند.
+- M20-T02 به‌صورت محافظه‌کارانه ۱٪ درحال‌انجام ثبت شد؛ این برش، پذیرش کامل M20 یا M15 نیست.
+- بدون migration/schema یا تغییر CSS/JS؛ Issue #33 و پذیرش نهایی M15 همچنان بازند.
+
+---
+
 ## به‌روزرسانی معماری — PR #223، ادغام‌شده در ۲۰ دسامبر ۲۰۲۶
 
 - آخرین commit کد: `61f8ab052a5351e150122406c1401e6ee28c0358`. PR #223 تزریق تنبل Database را به AuthController و ResetController گسترش داد.

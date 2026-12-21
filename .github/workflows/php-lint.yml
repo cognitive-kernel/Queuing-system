@@ -76,6 +76,12 @@ jobs:
       - run: node tests/module-ownership.cjs
       - run: node tests/progress-evidence.cjs
       - run: node tests/progress-dynamic.test.cjs
+      - name: Require explicit progress declaration on PR
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node tests/progress-pr-sync.cjs --require-marker
+      - run: node tests/progress-pr-sync.test.cjs
       - run: node tests/progress-dynamic.cjs --write-docs && node tests/progress-dynamic.cjs --check-docs
       - run: node tests/calendar.cjs
       - run: node tests/queue-display-reconnect.cjs

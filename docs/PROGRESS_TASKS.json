@@ -443,11 +443,11 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 21,
+          "progress": 22,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #247 + PR #249",
-            "note": "PR #247 با merge SHA cf487fc93e4828ce1abd9329fa6d7297ca5c3404 یک factory بلااستفاده SystemDashboardRepository::fromCurrentConnection را حذف کرد. PR #249 با merge SHA d470dbe8213243b4af51c71117962fd64ed274ef شش factory بلااستفاده دیگر را از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف کرد. برای همه شش مورد جست‌وجوی call-site انجام شد و هیچ مصرف‌کننده‌ای یافت نشد؛ DirectoryRepository (CLI) و QueueDisplaysRepository (test) عمداً نگه داشته شدند چون call-site دارند. tests/architecture.php اکنون بازگشت این شش factory را منع می‌کند. PR #249 push CI run 50752232134، PR CI run 50752284284 و post-merge main CI run 50752707867 هر چهار job را با نتیجه success گذراندند. PR #252 مستندسازی این شواهد را با push CI run 50753091614، PR CI run 50753120118 و post-merge main CI run 50753622553 تکمیل کرد؛ هر چهار job در هر سه اجرا موفق شدند و scorecard workflow run 50753622520 نیز موفق شد. این کار درحال‌انجام است و تا سبز شدن post-merge به verified تبدیل نمی‌شود."
+            "reference": "PR #257 (https://github.com/cognitive-kernel/Queuing-system/pull/257)",
+            "note": "PR #247 با merge SHA cf487fc93e4828ce1abd9329fa6d7297ca5c3404 یک factory بلااستفاده SystemDashboardRepository::fromCurrentConnection را حذف کرد. PR #249 با merge SHA d470dbe8213243b4af51c71117962fd64ed274ef شش factory بلااستفاده دیگر را از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف کرد. برای همه شش مورد جست‌وجوی call-site انجام شد و هیچ مصرف‌کننده‌ای یافت نشد؛ DirectoryRepository (CLI) و QueueDisplaysRepository (test) عمداً نگه داشته شدند چون call-site دارند. tests/architecture.php اکنون بازگشت این شش factory را منع می‌کند. PR #249 push CI run 50752232134، PR CI run 50752284284 و post-merge main CI run 50752707867 هر چهار job را با نتیجه success گذراندند. PR #252 مستندسازی این شواهد را با push CI run 50753091614، PR CI run 50753120118 و post-merge main CI run 50753622553 تکمیل کرد؛ هر چهار job در هر سه اجرا موفق شدند و scorecard workflow run 50753622520 نیز موفق شد. این کار درحال‌انجام است و تا سبز شدن post-merge به verified تبدیل نمی‌شود. Progress automatically synchronized after merge a634c89ffca4fdf02e985c30598c07f16e99d91d."
           }
         },
         {

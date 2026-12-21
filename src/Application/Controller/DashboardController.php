@@ -19,11 +19,11 @@ final class DashboardController implements Controller
 
     public function render(Request $request, string &$title): void
     {
-        $u = \requireUser();
+        $u = \requireUser($this->database);
         $title = 'داشبورد';
 
-        $organizations = \managingOrgs((int) $u['id']);
-        $operatorOrganizations = \operatorOrganizations((int) $u['id']);
+        $organizations = \managingOrgs((int) $u['id'], $this->database);
+        $operatorOrganizations = \operatorOrganizations((int) $u['id'], $this->database);
 
         $subscriptionCompanies = (new SubscriptionRecordsRepository($this->database))
             ->companies((int) $u['id']);

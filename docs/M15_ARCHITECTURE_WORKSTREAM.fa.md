@@ -1,10 +1,10 @@
-## ۲۱ دسامبر ۲۰۲۶ — PR #266 در حال بررسی: حذف factoryهای اتصال پنهان در CLI
+## ۲۱ دسامبر ۲۰۲۶ — PR #266 ادغام‌شده: تزریق صریح Database به workerهای CLI
 
-- IntegrationPolicyRepository::fromCurrentConnection() فقط از worker ارسال پیامک فراخوانی می‌شد؛ worker اکنون یک Database مشترک می‌سازد و همان نمونه را به BookingRepository و IntegrationPolicyRepository می‌دهد.
-- OrganizationDirectoryRepository::fromCurrentConnection() فقط از worker refresh اعتبار سازمان استفاده می‌شد؛ worker اکنون Database را صریح ساخته و به repository تزریق می‌کند.
-- tests/architecture.php قرارداد composition صریح دو worker را enforce می‌کند؛ تست عمومی tests/unused-db-factory-contracts.php نیز پس از حذف factoryها تعداد و call-siteهای باقی‌مانده را بازبینی می‌کند.
-- منطق business، claim/retry پیامک، tenant scope، SQL و رفتار اعتبار سازمان تغییر نکرده است. بدون migration/schema و بدون تغییر UI/CSS/JS.
-- PR #266 باز است؛ CI push run 50772757006 در زمان ثبت این یادداشت queued است. فقط پس از موفقیت همه چهار job و CI پس از merge می‌توان تغییر را در main تکمیل‌شده دانست.
+- factoryهای IntegrationPolicyRepository::fromCurrentConnection() و OrganizationDirectoryRepository::fromCurrentConnection() پس از بررسی call-siteهای واقعی حذف شدند.
+- worker ارسال پیامک یک Database مشترک می‌سازد و همان نمونه را به BookingRepository و IntegrationPolicyRepository تزریق می‌کند؛ worker refresh اعتبار سازمان نیز Database را صریح به OrganizationDirectoryRepository می‌دهد.
+- منطق business، claim/retry و superseded-check پیامک، tenant scope، SQL و رفتار اعتبار سازمان تغییر نکرده است. بدون migration/schema و بدون تغییر UI/CSS/JS.
+- Push CI `50773010261`، PR CI `50773016204`، post-merge main CI `50774298914` و progress sync `50774299453` موفق شدند؛ هر چهار job اصلی در هر سه اجرای CI success بودند.
+- M15-T01 به ۲۹٪ و M15-T02 به ۲۱٪ رسید؛ کل M15 برابر ۷۱٫۴۹٪ است. پذیرش نهایی M15 باز است؛ Issue #68 بسته نشده است.
 
 ---
 

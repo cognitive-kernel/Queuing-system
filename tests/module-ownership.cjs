@@ -354,7 +354,9 @@ assert.equal(byPath.get(dashboardController)?.owner,'M05','Dashboard PSR-4 owner
 const dashboardSource=fs.readFileSync(path.join(root,dashboardController),'utf8');
 assert.match(dashboardSource,/implements Controller/);
 assert.doesNotMatch(dashboardSource,/\/pages\/dashboard\.php/,'Direct dashboard cannot include deleted adapter');
-assert.match(dashboardSource,/requireUser\(\)/,'Dashboard must require authentication');
+assert.match(dashboardSource,/requireUser\(\$this->database\)/,'Dashboard authentication must reuse the route database');
+assert.match(dashboardSource,/managingOrgs\(\(int\) \$u\['id'\], \$this->database\)/,'Managed organization reads must reuse the route database');
+assert.match(dashboardSource,/operatorOrganizations\(\(int\) \$u\['id'\], \$this->database\)/,'Operator organization reads must reuse the route database');
 assert.match(dashboardSource,/systemDashboardMetrics\(\)/,'Admin dashboard must remain available');
 assert.match(dashboardSource,/new CustomerBookingsRepository\(\$this->database\)/,'Customer booking and queue reads must share the route database');
 assert.match(dashboardSource,/new PaymentHistoryRepository\(\$this->database\)/,'Customer payment history must share the route database');

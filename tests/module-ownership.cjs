@@ -183,7 +183,7 @@ const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/Ma
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
 assert.ok(manageDirect.includes('private readonly \Closure $databaseFactory'),'M01 manage controller must receive a lazy Database factory');
 assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 manage read handler must not open hidden database connections');
-assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
+assert.match(manageDirect,/requireManage\(\$org,\s*\$database\)/,'M01 scoped manage role uses the shared request database');
 assert.ok(manageDirect.includes('requireManage($org, $database)') && manageDirect.includes('findOrg($org, $database)'),'M01 authorization and organization lookup reuse the request database');
 const controllerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
 assert.ok(controllerFactory.includes("'manage' => new ManageController(static fn() => new \Queue\Infrastructure\Database(\db()))"),'M01 manage controller receives a lazy Database factory');

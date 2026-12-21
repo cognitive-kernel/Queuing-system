@@ -39,6 +39,7 @@ function rateLimit(string $key,int $max,int $seconds,string $identity=''): void 
 }
 function dispatchM01(string $module,string $method,array $get=[],array $post=[]): array {
  $GLOBALS['m01_events']=[];
+ AccountTestPdo::$instances=0;
  $_GET=$get;$_POST=$post;$_FILES=[];
  $title='initial';$error=null;
  ob_start();
@@ -50,25 +51,41 @@ function dispatchM01(string $module,string $method,array $get=[],array $post=[])
  return [$error,$title,$GLOBALS['m01_events'],$html];
 }
 [$err,$title,$calls,$html]=dispatchM01('admin','GET');
-guardM01($err?->getCode()===403 && $title==='initial' && $calls===['superadmin'] && $html==='',
- 'Unauthorized superadmin GET must stop before any billing read');
+guardM01($err?->getCode()===403 && $title==='initial' && $calls===['superadmin'] && $html==='' && AccountTestPdo::$instances===0,
+ 'Unauthorized superadmin GET must stop before any billing read or PDO creation');
 [$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'subscription_refund','payment_id'=>4]);
-guardM01($err?->getCode()===403 && $calls===['superadmin'],
- 'Unauthorized refund POST must stop before CSRF or financial mutation');
+guardM01($err?->getCode()===403 && $calls===['superadmin'] && AccountTestPdo::$instances===0,
+ 'Unauthorized refund POST must stop before CSRF, financial mutation or PDO creation');
 $GLOBALS['m01_superadmin']=true;
 [$err,,$calls]=dispatchM01('admin','GET',['receipt'=>'invalid']);
-guardM01($err?->getCode()===404 && $calls===['superadmin'],
- 'Malformed receipt ID rejected before retrieving financial statement');
+guardM01($err?->getCode()===404 && $calls===['superadmin'] && AccountTestPdo::$instances===0,
+ 'Malformed receipt ID rejected before retrieving financial statement or creating PDO');
 [$err,,$calls]=dispatchM01('admin','GET',['refund_receipt'=>'invalid']);
-guardM01($err?->getCode()===404 && $calls===['superadmin'],
- 'Malformed refund receipt ID rejected before reading financial statement');
+guardM01($err?->getCode()===404 && $calls===['superadmin'] && AccountTestPdo::$instances===0,
+ 'Malformed refund receipt ID rejected before reading financial statement or creating PDO');
 [$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'toggle','org'=>7]);
 guardM01($err?->getCode()===403 && $calls===['superadmin','csrf'],
  'Superadmin mutation requires CSRF before toggle');
 $GLOBALS['m01_csrf']=true;
 [$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'not_in_allowlist']);
-guardM01($err?->getCode()===400 && $calls===['superadmin','csrf','rate:admin'],
- 'Unknown admin mutation rejected only after role, CSRF, throttle');
+guardM01($err?->getCode()===400 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Unknown admin mutation rejected after role/CSRF/throttle without creating PDO');
+
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'org','name'=>'x','slug'=>'x']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization input rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'manager','username'=>'x','first'=>'A','last'=>'B','password'=>'short','org'=>7]);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid manager input rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'subscription_retry','payment_id'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid payment retry ID rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'validity','org'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization validity ID rejected before PDO creation');
+[$err,,$calls]=dispatchM01('admin','POST',[],['action'=>'toggle','org'=>'invalid']);
+guardM01($err?->getCode()===422 && $calls===['superadmin','csrf','rate:admin'] && AccountTestPdo::$instances===0,
+ 'Invalid organization toggle ID rejected before PDO creation');
 
 [$err,,$calls]=dispatchM01('manage','POST',['org'=>7],['action'=>'display_create']);
 guardM01($err?->getCode()===403 && $calls===['manage:7'],

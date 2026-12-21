@@ -1,12 +1,5 @@
 
 
-## M15 — حذف factory اتصال پنهان بلااستفاده (PR #247)
-- Repository-wide search هیچ call site برای `SystemDashboardRepository::fromCurrentConnection()` نیافت؛ factory حذف شد.
-- `tests/architecture.php` نبود `fromCurrentConnection` و `new Database()` را در repository enforce می‌کند.
-- Push CI `50750782878`، PR CI `50750807371` و post-merge main CI `50751093814` هر چهار job موفق شدند.
-- این شاهد فقط حذف یک factory بلااستفاده است؛ factoryهای دیگر و پذیرش نهایی M15 همچنان بازند.
-
-
 ## M14/P2-01 — تازه‌سازی آمار داشبورد مدیرکل (PR #244)
 - `tests/browser/system-dashboard-partial.spec.cjs` موفقیت refresh، حفظ document/sidebar/button/unrelated DOM، عدم navigation، خطای 503 و رد fragment تکراری را بررسی می‌کند.
 - `tests/ajax-customer.cjs` وجود root/region، header و رد redirect را enforce می‌کند.

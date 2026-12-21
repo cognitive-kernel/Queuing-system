@@ -745,3 +745,18 @@ foreach ([
   throw new RuntimeException('Implicit reporting Database factory reintroduced: '.$factoryPath);
  }
 }
+
+
+// Test-only queue/provider services must use explicit shared Database injection.
+foreach ([
+ 'src/Application/Repository/CustomerBookingsRepository.php',
+ 'src/Application/Repository/PublicServiceOfferingsRepository.php',
+ 'src/Application/Service/ProviderManagementService.php',
+ 'src/Application/Service/ReceptionOperatorRoleService.php',
+ 'src/Application/Service/BookingMutationService.php',
+] as $factoryPath) {
+ $factorySource=file_get_contents($root.'/'.$factoryPath);
+ if (str_contains($factorySource,'fromCurrentConnection')) {
+  throw new RuntimeException('Test-only implicit Database factory reintroduced: '.$factoryPath);
+ }
+}

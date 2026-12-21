@@ -38,7 +38,7 @@ assert.ok(csrf>0&&csrf<action,'CSRF before any admin mutation');
 assert.match(handler,/rateLimit\('admin',\s*60,\s*3600\)/,'Admin mutation throttle preserved');
 assert.match(page,/superadmin\(\)/,'Superadmin guard remains before POST dispatch');
 for(const action of ['org','manager','toggle','validity','subscription_plan','subscription_refund','subscription_attach_authority','subscription_retry'])
- assert.match(handler,new RegExp('\\$action\\s*===\\s*\\''+action+'\\''),'missing POST handler action '+action);
+ assert.ok(handler.includes("$action === '"+action+"'"),'missing POST handler action '+action);
 const php=(route,header,method,action,query='')=>{
  const code=`$_GET['route']=${JSON.stringify(route)};$_SERVER['HTTP_X_QUEUE_PARTIAL']=${JSON.stringify(header)};$_SERVER['REQUEST_METHOD']=${JSON.stringify(method)};$_POST['action']=${JSON.stringify(action)};${query}require 'src/core/http.php';echo json_encode(['route'=>partialRoute()]);`;
  return JSON.parse(execFileSync('php',['-r',code],{cwd:root,encoding:'utf8'})).route;

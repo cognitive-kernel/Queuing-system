@@ -253,3 +253,16 @@
 
 
 - **نمایش هر پیشرفت کوچک:** درصد کل پروژه با دقت سه رقم اعشار منتشر می‌شود؛ آزمون رگرسیون تضمین می‌کند حتی پیشرفت ۱٪ یک کار نیز در شاخص کل قابل مشاهده باشد. درصد ماژول‌ها و ریزکارها همچنان با دقت مستقل خود نمایش داده می‌شوند.
+
+## ۲۱ دسامبر ۲۰۲۶ — شواهد CI و همگام‌سازی پیشرفت PRهای #261 تا #264
+
+| PR | Push CI | PR CI | Post-merge main CI | Progress sync |
+|---|---:|---:|---:|---:|
+| [#261](https://github.com/cognitive-kernel/Queuing-system/pull/261) | 50768042198 | 50768066905 | 50768537295 | 50768538660 |
+| [#262](https://github.com/cognitive-kernel/Queuing-system/pull/262) | 50769705459 | 50769714019 | 50770052240 | 50770052005 |
+| [#263](https://github.com/cognitive-kernel/Queuing-system/pull/263) | 50770664186 | 50770696994 | 50771223202 | 50771223809 |
+| [#264](https://github.com/cognitive-kernel/Queuing-system/pull/264) | 50771680020 | 50771705359 | 50772119436 | 50772120637 |
+
+- هر Push/PR/Post-merge run چهار job اصلی را با نتیجه success گذراند: PHP contracts، Frontend/AJAX/assets، MySQL integration و Browser E2E.
+- Progress sync برای هر PR موفق شد و M15-T01/T02 به‌ترتیب از ۲۴٪/۱۶٪ به ۲۸٪/۲۰٪ رسیدند.
+- این بسته‌ها فقط factoryهای تستی را حذف و DI تست‌ها را صریح کردند؛ migration/schema و CSS/JS تغییر نکرد.

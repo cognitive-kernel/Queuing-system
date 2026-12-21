@@ -1,42 +1,54 @@
 <?php
 declare(strict_types=1);
-namespace Queue\Controller;
+
+namespace Queue\\Controller;
+
+use Queue\\Infrastructure\\Database;
+use Queue\\Payment\\ZarinpalGateway;
+use Queue\\Repository\\SubscriptionRecordsRepository;
+use Queue\\Service\\SubscriptionService;
+
 final class SubscriptionController implements Controller
 {
-    public function render(\Queue\Http\Request $request,string &$title): void
+    public function __construct(private readonly \\Closure $databaseFactory) {}
+
+    public function render(\\Queue\\Http\\Request $request,string &$title): void
     {
-        $u=\requireUser();$title='تمدید اشتراک';
-        $subscriptionRecords=\Queue\Repository\SubscriptionRecordsRepository::fromCurrentConnection();
+        $u=\\requireUser();
+        $title='تمدید اشتراک';
+        $database=($this->databaseFactory)();
+        if(!$database instanceof Database)throw new \\LogicException('Invalid request Database factory');
+        $subscriptionRecords=new SubscriptionRecordsRepository($database);
         $companies=$subscriptionRecords->companies((int)$u['id']);
         $org=(int)($_GET['org']??0);$company=null;
         foreach($companies as $c)if((int)$c['id']===$org)$company=$c;
-        if(!$company)\abort(403,'دسترسی ندارید.');
+        if(!$company)\\abort(403,'دسترسی ندارید.');
         if($request->method==='POST'){
-            \checkCsrf();\rateLimit('subscription',10,600,(string)$u['id']);
+            \\checkCsrf();\\rateLimit('subscription',10,600,(string)$u['id']);
             $months=filter_var($_POST['months']??null,FILTER_VALIDATE_INT);
             $amount=filter_var($_POST['amount']??null,FILTER_VALIDATE_INT);
-            if(!in_array($months,[1,3,6,12],true)||!$amount||$amount<0)\abort(422,'پلن نامعتبر است.');
-            $service=new \Queue\Service\SubscriptionService(new \Queue\Infrastructure\Database(\db()),new \Queue\Payment\ZarinpalGateway());
-            \redirect($service->start($org,(int)$u['id'],$months,$amount));
+            if(!in_array($months,[1,3,6,12],true)||!$amount||$amount<0)\\abort(422,'پلن نامعتبر است.');
+            $service=new SubscriptionService($database,new ZarinpalGateway());
+            \\redirect($service->start($org,(int)$u['id'],$months,$amount));
         }
         if(isset($_GET['refund_receipt'])){
-            if($request->method!=='GET')\abort(405,'روش نامعتبر.');
+            if($request->method!=='GET')\\abort(405,'روش نامعتبر.');
             $id=filter_var($_GET['refund_receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-            if(!$id)\abort(404,'رسید یافت نشد.');
+            if(!$id)\\abort(404,'رسید یافت نشد.');
             $refund=$subscriptionRecords->refundReceipt($id,(int)$u['id'],$org);
-            $receiptBack=\route('subscription',['org'=>$org,'receipt'=>$refund['payment_id']]);
+            $receiptBack=\\route('subscription',['org'=>$org,'receipt'=>$refund['payment_id']]);
             $title='رسید استرداد اشتراک';
             require dirname(__DIR__,2).'/views/partials/subscription-refund-receipt.php';
             return;
         }
         if(isset($_GET['receipt'])){
-            if($request->method!=='GET')\abort(405,'روش نامعتبر.');
+            if($request->method!=='GET')\\abort(405,'روش نامعتبر.');
             $id=filter_var($_GET['receipt'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-            if(!$id)\abort(404,'رسید یافت نشد.');
+            if(!$id)\\abort(404,'رسید یافت نشد.');
             $receipt=$subscriptionRecords->receipt($id,(int)$u['id'],$org);
             $refundReceipts=$subscriptionRecords->refundReceipts($id,(int)$u['id'],$org);
             $refundRoute='subscription';$refundRouteParams=['org'=>$org];
-            $receiptBack=\route('subscription',['org'=>$org]);
+            $receiptBack=\\route('subscription',['org'=>$org]);
             $title='رسید اشتراک';
             require dirname(__DIR__,2).'/views/partials/subscription-receipt.php';
             return;

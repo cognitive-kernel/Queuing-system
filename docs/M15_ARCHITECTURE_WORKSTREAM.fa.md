@@ -1,3 +1,15 @@
+## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اشتراک Database در مدیریت نوبت (PR #238)
+
+- PR #238 با merge SHA `c70c12677ee53a874ba9edd3317639ce300f64cf` در main ادغام شد.
+- `ManageBookingsController` یک Database درخواست‌محور را به `requireManage`، `findOrg`، ManageBookingsReadController، ManageBookingsPostController و `availableSlots` می‌دهد.
+- guardهای `canOperateReception/Finance` و `requireReception/Finance` Database اختیاری می‌پذیرند؛ fallback قبلی برای مصرف‌کنندگان دیگر حفظ شد.
+- تست‌های manager-bookings read/post، architecture، module-ownership، route و AJAX قرارداد را enforce می‌کنند.
+- Push CI `50743536641`، PR CI `50743544133` و post-merge main CI `50743777412` هر چهار job موفق؛ Scorecard workflow `50743777440` موفق.
+- M06-T02 فقط از ۰٪ به ۱٪ افزایش می‌یابد؛ این یک برش کوچک تست/اشتراک اتصال است، نه پذیرش نهایی M06 یا M15.
+- بدون migration/schema و بدون تغییر CSS/JS؛ no-full-reload و مالکیت assetها بدون تغییر باقی ماندند.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک اتصال در identity و مدیریت (PR #236)
 
 - PR #236 با merge SHA `6bd9a5ea8e91b0e28d1b2fd790e3a18355a546f0` در main ادغام شد.

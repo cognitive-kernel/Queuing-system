@@ -1,3 +1,22 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #238
+
+## تغییر کد ادغام‌شده
+- PR #238 با merge SHA `c70c12677ee53a874ba9edd3317639ce300f64cf` در `main` ادغام شد.
+- `ManageBookingsController` اکنون factory تنبل Database دریافت می‌کند و همان اتصال را به `requireManage`، `findOrg`، handlerهای GET/POST و `availableSlots` می‌دهد.
+- `canOperateReception`، `canOperateFinance`، `requireReception` و `requireFinance` امکان دریافت Database درخواست‌محور را دارند؛ فراخوانی‌های قبلی بدون آرگومان سازگار مانده‌اند.
+- بررسی مجوز مالی/tenant در `ManageBookingsPostController` نیز از همان Database استفاده می‌کند.
+- تست‌های قرارداد مدیریت نوبت، معماری، مالکیت ماژول، route و AJAX به‌روزرسانی شدند.
+- Push CI run `50743536641` و PR CI run `50743544133` هر چهار job را موفق گذراندند.
+- post-merge main CI run `50743777412` هر چهار job را موفق گذراند؛ Scorecard workflow run `50743777440` نیز موفق بود.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد no-full-reload و ساختار assetها حفظ شدند.
+
+## ثبت پیشرفت
+- فقط `M06-T02` (تست خودکار، امنیت و صحت داده مدیریت نوبت) از ۰٪ به ۱٪ افزایش یافت؛ شاهد: PR #238، merge SHA و CIهای نهایی.
+- این افزایش یک برش کوچک تست/اشتراک اتصال است؛ نه تکمیل مدیریت نوبت، عملیات بانکی/رسید یا پذیرش عملیاتی M06.
+- پذیرش نهایی همچنان صفر از ۲۱ ماژول است؛ Issue #33 و #68 باز هستند.
+
+---
+
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #236
 
 ## تغییر کد ادغام‌شده

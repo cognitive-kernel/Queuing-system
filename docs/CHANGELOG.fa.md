@@ -1,3 +1,13 @@
+## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اتصال مشترک مدیریت نوبت (PR #238)
+
+- `ManageBookingsController` یک factory تنبل Database دریافت می‌کند و همان نمونه را به authorization، tenant lookup، read/post handlers و محاسبه slotها می‌دهد.
+- guardهای reception/finance امکان دریافت Database مشترک را پیدا کردند؛ فراخوانی‌های قدیمی سازگار ماندند.
+- Push CI `50743536641`، PR CI `50743544133` و post-merge main CI `50743777412` هر چهار job موفق؛ Scorecard workflow `50743777440` موفق.
+- merge SHA: `c70c12677ee53a874ba9edd3317639ce300f64cf`.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ پذیرش عملیاتی M06 همچنان باز است.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک اتصال در احراز هویت و مدیریت (PR #236)
 
 - توابع identity/authorization امکان دریافت Database مشترک را پیدا کردند؛ فراخوانی‌های قدیمی بدون آرگومان سازگار ماندند.

@@ -166,9 +166,12 @@
           "id": "M06-T02",
           "title": "تست خودکار، امنیت و صحت داده مدیریت نوبت",
           "weight": 15.3,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 1,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #238",
+            "note": "PR #238 با merge SHA c70c12677ee53a874ba9edd3317639ce300f64cf، ManageBookingsController را به factory تنبل Database متصل کرد و همان نمونه را به requireManage، findOrg، ManageBookingsReadController، ManageBookingsPostController و availableSlots برای تمام روزهای درخواستی داد. canOperateReception، canOperateFinance، requireReception و requireFinance اکنون Database اختیاری می‌پذیرند و مسیرهای قبلی بدون آرگومان سازگارند. ManageBookingsPostController نیز بررسی مالی/tenant را با همان اتصال انجام می‌دهد. تست‌های manage-bookings-read-controller-contracts.php، manage-bookings-post-controller-contracts.php، architecture.php، module-ownership.cjs، route-controller-contracts.php و ajax-manager.cjs قرارداد را enforce می‌کنند. Push CI run 50743536641 و PR CI run 50743544133 هر چهار job را موفق گذراندند. Post-merge main CI run 50743777412 هر چهار job را موفق گذراند و scorecard workflow run 50743777440 موفق بود. این فقط یک برش کوچک تست/اتصال مشترک در M06 است؛ پذیرش عملیاتی کامل مدیریت نوبت، بانک، رسیدها و UAT همچنان باز است."
+          }
         },
         {
           "id": "M06-T03",

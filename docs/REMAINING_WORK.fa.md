@@ -1,3 +1,17 @@
+## ۲۱ دسامبر ۲۰۲۶ — M10/M16/M15: اشتراک Database در حسابرسی صورت‌حساب (PR #241، ادغام‌شده)
+
+- [x] تابع `audit()` Database درخواست را اختیاری دریافت می‌کند؛ actor lookup و insert حسابرسی از همان نمونه انجام می‌شود و fallback قدیمی حفظ شده است.
+- [x] guardهای `requireManage` و ثبت audit در `BankStatementImportService` و `BankStatementDisputeService` از Database تزریق‌شده استفاده می‌کنند.
+- [x] تست قراردادی `tests/audit-database-contracts.php` اضافه و در PHP CI اجرا شد.
+- [x] Push CI `50745119366`، PR CI `50745126109` و post-merge main CI `50745568750` هر چهار job موفق؛ Scorecard workflow `50745568789` موفق.
+- [x] PR #241 با merge SHA `b5dfe3d9d4c6420ca2e8faddf90b0594821bc221` در main ادغام شد.
+- [ ] P0-02 همچنان باز است: feed/API واقعی بانک و PSP، رسیدگی به پاسخ گمشده/دیررس، تطبیق چند پرداخت/قسط/استرداد و امضای مستقل حسابرسی.
+- [ ] P0-01 همچنان باز است: استرداد واقعی از API درگاه و تأیید سند قطعی بانک؛ این تغییر صرفاً مسیر audit داخلی را هم‌اتصال کرد.
+- [ ] ممیزی امنیت مستقل و UAT مالی باز هستند.
+- بدون migration/schema و بدون تغییر UI/CSS/JS.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اشتراک Database در مدیریت نوبت (PR #238، ادغام‌شده)
 
 - [x] اتصال تنبل Database در `ManageBookingsController` و اشتراک نمونه واحد با authorization، `findOrg`، read/post handlers و `availableSlots`.

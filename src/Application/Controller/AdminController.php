@@ -64,7 +64,7 @@ final class AdminController implements Controller
             ($subscriptionAdmin ??= new \Queue\Service\SubscriptionAdministrationService($this->database()))->exportPayments($_GET['export'] === 'subscription-refunds', $subscriptionPeriod);
         }
 
-        if ($request->method === 'POST') {
+        if($request->method==='POST'){
             (new AdminPostController(fn (): Database => $this->database()))->handle();
             return;
         }

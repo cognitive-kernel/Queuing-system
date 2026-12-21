@@ -12,18 +12,18 @@ $GLOBALS['m01_csrf']=false;
 function guardM01(bool $ok,string $reason): void {
  if(!$ok)throw new RuntimeException('M01 direct controllers: '.$reason);
 }
-function superadmin(?\\Queue\\Infrastructure\\Database $database=null): array {
+function superadmin(?\Queue\Infrastructure\Database $database=null): array {
  $GLOBALS['m01_events'][]='superadmin';
  if(!$GLOBALS['m01_superadmin'])abort(403,'Admin denied');
  return ['id'=>11];
 }
-function requireManage(int $org,?\\Queue\\Infrastructure\\Database $database=null): array {
+function requireManage(int $org,?\Queue\Infrastructure\Database $database=null): array {
  $GLOBALS['m01_events'][]='manage:'.$org;
  $GLOBALS['m01_database_refs'][]=$database;
  if(!$GLOBALS['m01_manage'] || $org<=0)abort(403,'Manage denied');
  return ['id'=>12,'organization_id'=>$org];
 }
-function findOrg(int $org,?\\Queue\\Infrastructure\\Database $database=null): array {
+function findOrg(int $org,?\Queue\Infrastructure\Database $database=null): array {
  $GLOBALS['m01_events'][]='find-org:'.$org;
  $GLOBALS['m01_database_refs'][]=$database;
  if($org<=0)abort(404,'Unknown tenant');

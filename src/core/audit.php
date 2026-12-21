@@ -9,7 +9,7 @@ function audit(
     string $action,
     ?int $orgId = null,
     array $payload = [],
-    ?\\Queue\\Infrastructure\\Database $database = null
+    ?\Queue\Infrastructure\Database $database = null
 ): void {
     $u = currentUser($database);
     $parameters = [

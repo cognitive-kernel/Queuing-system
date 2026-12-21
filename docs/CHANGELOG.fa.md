@@ -1,3 +1,11 @@
+## ۲۱ دسامبر ۲۰۲۶ — PR #266 در حال بررسی: تزریق صریح Database به workerهای CLI
+
+- حذف IntegrationPolicyRepository::fromCurrentConnection() و OrganizationDirectoryRepository::fromCurrentConnection() پس از بررسی call-siteهای واقعی.
+- worker پیامک یک Database مشترک می‌سازد و آن را به BookingRepository و IntegrationPolicyRepository تزریق می‌کند؛ worker اعتبار سازمان نیز Database را صریح به OrganizationDirectoryRepository می‌دهد.
+- guard معماری برای جلوگیری از بازگشت factoryهای پنهان به دو worker افزوده شد.
+- بدون تغییر منطق ارسال/تلاش مجدد پیامک، SQL اعتبار سازمان، schema/migration یا UI/CSS/JS.
+- PR #266 باز است؛ CI push 50772757006 هنوز queued است. این تغییر تا موفقیت چهار job و CI پس از merge تکمیل‌شده محسوب نمی‌شود.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۲۴ factory بی‌مصرف و افزودن scanner
 - PR #257 چهار، PR #258 سیزده و PR #259 هفت factory اتصال پنهان بدون call-site را حذف کردند.
 - تست `tests/unused-db-factory-contracts.php` به PHP CI اضافه شد؛ در CI تعداد ۱۴ factory باقی‌مانده با call-site واقعی PHP تأیید شدند.

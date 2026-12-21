@@ -31,6 +31,6 @@ assert.equal(result.rows[0].projected,30);
 assert.ok(Math.abs(result.addedPoints-3.334)<0.001);
 assert.ok(result.projected>result.current);
 assert.equal(preview('<!-- queue-progress: none -->',files).rows.length,0);
-assert.throws(()=>preview('<!-- queue-progress\nM99-T01=30\n-->',files),/Unknown progress task/);
+assert.throws(()=>preview('<!-- queue-progress\nM99-T01=30\n-->',files),/Invalid queue-progress line/);
 assert.match(markdown(result),/پیش‌نمایش زنده/);
 console.log('Live PR progress preview and non-mutating projection tests passed.');

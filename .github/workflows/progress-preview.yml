@@ -1,0 +1,26 @@
+name: Live PR progress preview
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: progress-preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Calculate proposed progress without changing main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate and calculate PR progress preview
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node tests/progress-preview.cjs

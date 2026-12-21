@@ -1,3 +1,17 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #244
+
+## M14/P2-01 — به‌روزرسانی داشبورد مدیرکل بدون بارگذاری مجدد
+- PR #244 با merge SHA `fafad2e52a10d72562c8ad82e632c759dcfad419` در `main` ادغام شد.
+- در `src/views/system-dashboard.php` ناحیه مستقل `system-dashboard-metrics` و کنترل refresh اضافه شد.
+- `public/assets/modules/dashboard/js/dashboard.js` با GET هم‌مبدأ، هدر `X-Queue-Partial`، `redirect: 'error'` و اعتبارسنجی fragment فقط آمار را جایگزین می‌کند؛ document، sidebar، دکمه، ناحیه‌های نامرتبط، scroll و focus حفظ می‌شوند.
+- CSS/JS در پوشه اختصاصی ماژول dashboard قرار دارد؛ migration/schema تغییر نکرد.
+- تست Playwright موفقیت، خطای HTTP، fragment تکراری، حفظ document و عدم navigation را پوشش می‌دهد.
+- CI شاخه PR run `50748809855` و CI پس از merge روی main run `50749370687` هر چهار job (PHP، Frontend/AJAX/assets، MySQL integration و Browser E2E) را با نتیجه success گذراندند.
+- ثبت شواهد: `M14-T01` از ۱٪ به ۲٪ و `M14-T02` از ۲٪ به ۳٪؛ فقط برای همین برش قابلیت و تست، نه تکمیل M14.
+- [ ] گزارش‌های دیگر، پذیرش عملیاتی M14 و پذیرش سراسری همه کلیک‌ها/فرم‌ها در Issue #33 همچنان باز هستند.
+
+---
+
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #241
 
 ## تغییر کد ادغام‌شده: audit درخواست‌محور در تطبیق صورت‌حساب (M10/M16/M15)

@@ -7,7 +7,7 @@
 - PR #223 اتصال تنبل Database را به AuthController و ResetController اضافه کرد؛ Database فقط بعد از CAPTCHA، rate-limit، اعتبارسنجی ورودی و OTP ساخته می‌شود. از این دو کنترلر `fromCurrentConnection()` حذف شد.
 - CI شاخه PR #223: run `50635327160`، هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. CI پس از merge PR #223: run `50635503664`، هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
 - CI پس از merge PR #224: run `50728585058` و پس از PR #225: run `50729004185`؛ هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. Scorecard workflow پس از PR #226: run `50729093088` موفق است.
-- CI شاخه PR #226: run `50728892152`؛ هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. CI پس از merge PR #226 روی main: run `50729093142` در حال اجرا در زمان تهیه این سند است؛ نتیجه نهایی باید پس از پایان jobها ثبت شود.
+- CI شاخه PR #226: run `50728892152`؛ هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**. CI پس از merge PR #226 روی main: run `50729093142`؛ هر چهار job موفق و Browser E2E برابر **۸۱/۸۱**.
 
 ## پیشرفت داینامیک
 

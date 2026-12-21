@@ -4,7 +4,7 @@
 - `SubscriptionController` یک factory تنبل دریافت می‌کند؛ پس از `requireUser()` یک Database می‌سازد و همان نمونه را به `SubscriptionRecordsRepository` و `SubscriptionService` می‌دهد.
 - `SubscriptionReturnController` نیز factory تنبل دریافت می‌کند و تنها پس از اعتبارسنجی token و authority، Database را می‌سازد و به `SubscriptionService` می‌دهد.
 - تست `tests/subscription-controller-di-contracts.php` نبود اتصال پنهان، ترتیب guardها و wiring در composition root را enforce می‌کند.
-- CI push `50729757701` و PR `50729764518` هر چهار job موفق؛ CI post-merge main run `50729959596` هنگام ثبت این یادداشت در حال اجراست.
+- CI push `50729757701`، PR `50729764518` و post-merge main `50729959596` هر چهار job را موفق گذراندند.
 - M20-T02 به‌صورت محافظه‌کارانه ۱٪ درحال‌انجام ثبت شد؛ این برش، پذیرش کامل M20 یا M15 نیست.
 - بدون migration/schema یا تغییر CSS/JS؛ Issue #33 و پذیرش نهایی M15 همچنان بازند.
 

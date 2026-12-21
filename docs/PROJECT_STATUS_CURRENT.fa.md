@@ -1,3 +1,17 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، بازبینی تکمیلی M15
+
+## تغییر کد در شاخه بررسی
+- چهار factory اتصال پنهان بدون مصرف‌کننده حذف شدند: `ProviderAbsenceContactService`، `SiteAdministrationService`، `OrganizationProfileService` و `OrganizationProfileRepository`.
+- برای هر factory جست‌وجوی call-site انجام شد؛ factory مخزن پروفایل فقط از factory سرویس پروفایل صدا زده می‌شد و هر دو حذف شدند.
+- `tests/architecture.php` برای جلوگیری از بازگشت هر چهار factory گسترش یافت. تست‌های موجود `provider-owned-services-contracts.php`، `owned-site-management-contracts.php` و `organization-profile-contracts.php` رفتارهای واقعی را پوشش می‌دهند.
+- مسیرهای production از قبل dependency injection داشتند؛ هیچ مصرف‌کننده واقعی تغییر نکرده است.
+- بدون migration/schema و بدون تغییر UI/CSS/JS. CI شاخه و PR باید قبل از ادغام موفق شود؛ post-merge main نیز جداگانه بررسی می‌شود.
+
+## سازوکار پیشرفت
+- workflow پس از merge درصد را از marker مشخص‌شده در توضیحات PR ثبت می‌کند؛ marker باید بر اساس کار واقعی و evidence باشد. این ثبت خودکار است، اما تعیین درصد هنوز به declaration صریح task نیاز دارد و کشف معنایی تغییر کد خودکار نیست.
+- هیچ taskی با این تغییر verified نمی‌شود؛ پذیرش نهایی M15 و ۲۱ ماژول همچنان باز است.
+
+---
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶
 
 ## اصلاح سازوکار پیشرفت پویا

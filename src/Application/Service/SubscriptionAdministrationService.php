@@ -10,10 +10,6 @@ final class SubscriptionAdministrationService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
 public function retryPayment(int $id): bool {
     \superadmin();

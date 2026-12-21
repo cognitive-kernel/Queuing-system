@@ -1,3 +1,16 @@
+## ۲۱ دسامبر ۲۰۲۶ — M08/M15: اتصال تنبل کنترلرهای شارژ و بازگشت پرداخت (PR #231، ادغام‌شده)
+
+- [x] تزریق factory تنبل Database به `TopUpController` و `PaymentReturnController` از `ControllerFactory`.
+- [x] اجرای guardهای احراز، rate-limit، تنظیمات، callback URL، booking ID، token و authority پیش از ساخت اتصال.
+- [x] استفاده از یک Database مشترک برای repository/serviceهای هر درخواست؛ تست معماری wiring و نبود اتصال پنهان.
+- [x] Push CI `50731581728` و PR CI `50731585464` هر چهار job را موفق گذراندند؛ PR با merge SHA `84133ce250a73f9e0d32f135baf6cbc1012b5002` وارد main شد.
+- [ ] CI پس از merge روی main run `50736918698` در حال اجراست؛ تا پایان آن post-merge green تأیید نشده است.
+- [ ] درگاه واقعی، تطبیق تراکنش بانکی، refund، webhook/failure recovery و پذیرش امنیتی M08 همچنان باز هستند.
+- [ ] پذیرش معماری M15 و پذیرش سراسری عدم full-page reload در Issue #33 همچنان باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M20/M15: اتصال مشترک دیتابیس کنترلرهای اشتراک (PR #229، ادغام‌شده)
 
 - [x] تزریق factory تنبل Database به `SubscriptionController` و `SubscriptionReturnController` از `ControllerFactory`.

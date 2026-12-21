@@ -1,3 +1,14 @@
+## ۲۱ دسامبر ۲۰۲۶ — M01/M15: اتصال تنبل کنترلرهای مدیریت کل سایت (PR #234)
+
+- `AdminController` و `AdminPostController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند.
+- احراز superadmin، CSRF، rate-limit، allowlist و اعتبارسنجی شناسه‌ها پیش از ساخت اتصال اجرا می‌شوند؛ Database هر درخواست reuse می‌شود.
+- تست‌های PHP/معماری/مالکیت/AJAX قراردادهای جدید را enforce می‌کنند.
+- Push CI `50738755841` و PR CI `50738760985` هر چهار job موفق؛ merge SHA: `4367078bdfaa49240ff91843b5360e3c756a674c`.
+- post-merge main CI run `50738983587` در زمان ثبت این یادداشت در حال اجرا بود.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ پذیرش نهایی M01/M15 و Issue #33/#68 باز هستند.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M08/M15: اتصال تنبل کنترلرهای شارژ و بازگشت پرداخت (PR #231)
 
 - `TopUpController` و `PaymentReturnController` از `ControllerFactory` factory تنبل Database دریافت می‌کنند.

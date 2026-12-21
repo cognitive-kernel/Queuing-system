@@ -619,7 +619,8 @@
             "sha": "d960cbcc214274c980fa9febd78bf261efe40e49",
             "ci_run": 50729764518,
             "push_ci_run": 50729757701,
-            "note": "PR #229 در main ادغام شد: SubscriptionController و SubscriptionReturnController از ControllerFactory factory تنبل Database دریافت می‌کنند؛ خواندن اشتراک و شروع پرداخت یک Database درخواست را reuse می‌کنند و callback پرداخت فقط پس از اعتبارسنجی token/authority اتصال را می‌سازد. تست tests/subscription-controller-di-contracts.php به CI اضافه شد. CI شاخه push run 50729757701 و PR run 50729764518 هر چهار job (PHP، Frontend/AJAX/assets، MySQL و Browser E2E) را موفق گذراندند. این شواهد فقط یک برش DI و تست قراردادی است؛ پذیرش واقعی PSP/بانک، refund و عملیات اشتراک همچنان باز است. CI پس از merge روی main run 50729959596 هنگام ثبت این مدرک در حال اجراست."
+            "note": "PR #229 در main ادغام شد: SubscriptionController و SubscriptionReturnController از ControllerFactory factory تنبل Database دریافت می‌کنند؛ خواندن اشتراک و شروع پرداخت یک Database درخواست را reuse می‌کنند و callback پرداخت فقط پس از اعتبارسنجی token/authority اتصال را می‌سازد. تست tests/subscription-controller-di-contracts.php به CI اضافه شد. CI شاخه push run 50729757701 و PR run 50729764518 هر چهار job (PHP، Frontend/AJAX/assets، MySQL و Browser E2E) را موفق گذراندند. این شواهد فقط یک برش DI و تست قراردادی است؛ پذیرش واقعی PSP/بانک، refund و عملیات اشتراک همچنان باز است. CI پس از merge روی main run 50729959596 هنگام ثبت این مدرک در حال اجراست.",
+            "post_merge_ci_run": 50729959596
           }
         },
         {

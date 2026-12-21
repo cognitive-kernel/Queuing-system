@@ -3,7 +3,7 @@
 ## M15 — حذف شش factory اتصال بلااستفاده (PR #249)
 - Repository-wide call-site search برای شش factory بدون نتیجه بود؛ آن‌ها حذف شدند و constructor تزریق Database حفظ شد.
 - تست معماری بازگشت factoryها را ممنوع می‌کند؛ factoryهای دارای call-site (CLI/test) حفظ شدند.
-- PR CI `50752284284` هر چهار job موفق؛ push CI و post-merge main CI هنوز queued هستند و در این مرحله ادعای پذیرش پس از merge نمی‌شود.
+- Push CI `50752232134`، PR CI `50752284284` و post-merge main CI `50752707867` هر چهار job موفق شدند.
 
 
 ## M15 — حذف factory اتصال پنهان بلااستفاده (PR #247)

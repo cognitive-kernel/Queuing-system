@@ -544,11 +544,11 @@
           "id": "M18-T02",
           "title": "تست خودکار، امنیت و صحت داده تست و انتشار",
           "weight": 10.6,
-          "progress": 2,
+          "progress": 3,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #150 + PR #198",
-            "note": "PR #198 healthcheck و readiness اتصال MySQL را در هر دو job دیتابیسی CI روی TCP صریح کرد و قبل از import schema انتظار محدود افزود. خطای race در شروع MySQL با اجرای کامل تست migrations/integration روی CI push run 50617621136 و CI PR run 50617643281 رفع و هر چهار job در هر دو اجرا موفق شدند. پذیرش مستقل امنیتی و عملیاتی انتشار همچنان باز است."
+            "reference": "PR #256 (https://github.com/cognitive-kernel/Queuing-system/pull/256)",
+            "note": "PR #198 healthcheck و readiness اتصال MySQL را در هر دو job دیتابیسی CI روی TCP صریح کرد و قبل از import schema انتظار محدود افزود. خطای race در شروع MySQL با اجرای کامل تست migrations/integration روی CI push run 50617621136 و CI PR run 50617643281 رفع و هر چهار job در هر دو اجرا موفق شدند. پذیرش مستقل امنیتی و عملیاتی انتشار همچنان باز است. Progress automatically synchronized after merge e80837030d9d9c1a07c90a64c70c7d6ca89dbb95."
           }
         },
         {

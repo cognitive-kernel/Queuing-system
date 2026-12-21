@@ -10,10 +10,6 @@ final class ProviderSpecialtyManagementService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
 /**
  * Specialty vocabulary belongs to the unit, not the parent organization.

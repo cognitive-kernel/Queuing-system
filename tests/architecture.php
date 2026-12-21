@@ -792,3 +792,11 @@ foreach ([
         throw new RuntimeException('Dashboard must reuse the request Database for identity/organization reads: '.$requiredCall);
     }
 }
+
+$identityHelpersSource=file_get_contents($root.'/src/core/identity.php');
+if (!str_contains($identityHelpersSource,'function managingOrgs(int $userId, ?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($identityHelpersSource,'function operatorOrganizations(int $user, ?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($identityHelpersSource,'$user = currentUser($database);')
+    || !str_contains($identityHelpersSource,'new \\Queue\\Repository\\IdentityRepository($database)')) {
+    throw new RuntimeException('Identity organization helpers must accept and reuse the request Database');
+}

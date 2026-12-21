@@ -1,5 +1,5 @@
 <?php declare(strict_types=1); ?>
-<div class="system-dashboard">
+<div class="system-dashboard" id="system-dashboard-workspace">
     <aside class="panel dashboard-sidebar">
         <h2>مدیریت سامانه</h2>
         <a href="<?=esc(route('admin'))?>">شرکت‌ها و مدیران</a>
@@ -10,7 +10,11 @@
     <section class="dashboard-content">
         <h1>سلام، <?=esc($u['first_name'])?></h1>
         <p>نمای کلی سامانه نوبتینو</p>
-        <div class="dashboard-metrics">
+        <div class="system-dashboard-toolbar">
+            <button class="btn" type="button" data-system-metrics-refresh>به‌روزرسانی آمار</button>
+            <span data-system-metrics-status role="status" aria-live="polite"></span>
+        </div>
+        <div class="dashboard-metrics" data-ajax-region="system-dashboard-metrics" tabindex="-1">
             <?php foreach (['organizations'=>'مجموعه‌های فعال','users'=>'کاربران فعال','appointments'=>'نوبت‌های تأییدشده امروز','nominal'=>'ارزش اسمی نوبت‌های امروز (ریال)'] as $key=>$label): ?>
                 <article class="panel"><small><?=esc($label)?></small><strong><?=esc($metrics[$key])?></strong></article>
             <?php endforeach; ?>

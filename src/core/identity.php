@@ -30,11 +30,14 @@ function superadmin(?\Queue\Infrastructure\Database $database = null): array {
     if ((int)$user['must_change_password'] || !(int)$user['is_superadmin']) abort(403, 'دسترسی ندارید.');
     return $user;
 }
-function managingOrgs(int $userId): array {
-    $user = currentUser();
+function managingOrgs(int $userId, ?\\Queue\\Infrastructure\\Database $database = null): array {
+    $user = currentUser($database);
     if (!$user || (int)$user['id'] !== $userId || (int)$user['must_change_password']) return [];
-    if ((int)$user['is_superadmin']) return \Queue\Repository\IdentityRepository::fromCurrentConnection()->allManagedOrganizations();
-    return \Queue\Repository\IdentityRepository::fromCurrentConnection()->assignedOrganizations($userId);
+    $identityRepository = $database !== null
+        ? new \\Queue\\Repository\\IdentityRepository($database)
+        : \\Queue\\Repository\\IdentityRepository::fromCurrentConnection();
+    if ((int)$user['is_superadmin']) return $identityRepository->allManagedOrganizations();
+    return $identityRepository->assignedOrganizations($userId);
 }
 function canManage(int $orgId, ?\Queue\Infrastructure\Database $database = null): bool {
     $user = currentUser($database);

@@ -48,7 +48,7 @@ final class ReportsController implements Controller
             );
         }
         if (($_GET['format'] ?? '') === 'sms-csv') {
-            \\rateLimit('report-export', 20, 600);
+            \rateLimit('report-export', 20, 600);
             (new ReportCsvExportService())->sms(
                 (new SmsReportsRepository($database))->exportRows($org, $from, $to)
             );

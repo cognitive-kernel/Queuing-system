@@ -12,7 +12,7 @@ $GLOBALS['dashboard_user'] = ['id'=>17,'first_name'=>'مشتری','is_superadmin
 function mustDashboard(bool $condition, string $reason): void {
     if (!$condition) throw new RuntimeException('Dashboard contract: ' . $reason);
 }
-function requireUser(?\Queue\\Infrastructure\\Database $database = null): array {
+function requireUser(?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['requireUser'];
     $GLOBALS['dashboard_identity_databases'][] = $database;
     if ($GLOBALS['dashboard_user'] === null) {
@@ -20,12 +20,12 @@ function requireUser(?\Queue\\Infrastructure\\Database $database = null): array 
     }
     return $GLOBALS['dashboard_user'];
 }
-function managingOrgs(int $id, ?\Queue\\Infrastructure\\Database $database = null): array {
+function managingOrgs(int $id, ?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['managingOrgs',$id];
     $GLOBALS['dashboard_identity_databases'][] = $database;
     return [['id'=>9,'name'=>'مجموعه مدیریت‌شده']];
 }
-function operatorOrganizations(int $id, ?\Queue\\Infrastructure\\Database $database = null): array {
+function operatorOrganizations(int $id, ?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['operatorOrganizations',$id];
     $GLOBALS['dashboard_identity_databases'][] = $database;
     return [['id'=>5,'name'=>'پذیرش مجاز']];
@@ -76,7 +76,7 @@ function runDashboard(): array {
 mustDashboard($error===null && $title==='داشبورد','Customer title preserved');
 mustDashboard(AccountTestPdo::$instances===1,'Customer dashboard creates exactly one PDO connection for all reads');
 mustDashboard(count($GLOBALS['dashboard_identity_databases'])===3
-    && $GLOBALS['dashboard_identity_databases'][0] instanceof \\Queue\\Infrastructure\\Database
+    && $GLOBALS['dashboard_identity_databases'][0] instanceof \Queue\Infrastructure\Database
     && $GLOBALS['dashboard_identity_databases'][0] === $GLOBALS['dashboard_identity_databases'][1]
     && $GLOBALS['dashboard_identity_databases'][1] === $GLOBALS['dashboard_identity_databases'][2],
     'Authentication, managed organizations and operator organizations reuse the exact same request Database');

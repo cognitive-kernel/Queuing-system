@@ -1,3 +1,8 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف هفت factory بدون مصرف‌کننده
+- scanner خودکار هفت factory دیگر را بدون call-site واقعی PHP تشخیص داد؛ هر هفت factory حذف و در تست معماری محافظت شدند.
+- constructorهای دارای Database تزریق‌شده حفظ شدند؛ مسیرهای CLI واقعی تغییر نکردند.
+- تست scanner در CI باقی می‌ماند تا factory بلااستفاده جدید وارد main نشود.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: تست خودکار مصرف‌کننده factoryهای دیتابیس
 - تست جدید `tests/unused-db-factory-contracts.php` به PHP CI اضافه شد تا factoryهای بدون call-site واقعی را شناسایی کند.
 - comment و string literal در تشخیص مصرف‌کننده نادیده گرفته می‌شوند؛ factoryهای مورد استفاده واقعی حفظ می‌شوند.

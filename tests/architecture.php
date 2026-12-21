@@ -694,6 +694,19 @@ foreach ([
  'src/Application/Service/SiteAdministrationService.php',
  'src/Application/Service/OrganizationProfileService.php',
  'src/Application/Repository/OrganizationProfileRepository.php',
+ 'src/Application/Repository/AdministrationRepository.php',
+ 'src/Application/Repository/ProviderServicesRepository.php',
+ 'src/Application/Repository/OrganizationBreaksRepository.php',
+ 'src/Application/Repository/ProviderSpecialtiesRepository.php',
+ 'src/Application/Repository/BookableResourcesRepository.php',
+ 'src/Application/Repository/ProvidersRepository.php',
+ 'src/Application/Service/ServiceTypeManagementService.php',
+ 'src/Application/Service/ReceptionAccountManagementService.php',
+ 'src/Application/Service/OrganizationBreakManagementService.php',
+ 'src/Application/Service/ProviderServiceAssignmentService.php',
+ 'src/Application/Repository/SubscriptionRecordsRepository.php',
+ 'src/Application/Service/SubscriptionAdministrationService.php',
+ 'src/Application/Service/BookableResourceManagementService.php',
 ] as $factoryPath) {
  $factorySource=file_get_contents($root.'/'.$factoryPath);
  if (str_contains($factorySource,'fromCurrentConnection')) {

@@ -80,7 +80,7 @@ foreach ($factories as $factory) {
 
 if ($unused !== []) {
     throw new RuntimeException(
-        "Unused fromCurrentConnection factories detected; inject Database/Repository explicitly or add a real call site:\\n- ".
+        "Unused fromCurrentConnection factories detected; inject Database/Repository explicitly or add a real call site:\n- ".
         implode("\n- ", $unused)
     );
 }

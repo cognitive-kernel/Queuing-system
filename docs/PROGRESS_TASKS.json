@@ -427,9 +427,12 @@
           "id": "M14-T03",
           "title": "پذیرش مرورگر و عملیاتی گزارش و داشبورد",
           "weight": 11.2,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 1,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #244",
+            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419 در main ادغام شد. داشبورد مدیرکل اکنون دکمه GET برای تازه‌سازی فقط region با نام system-dashboard-metrics دارد؛ پاسخ با ریشه یکتا و region یکتا اعتبارسنجی می‌شود، redirect رد می‌شود و در خطا DOM قبلی حفظ می‌شود. Playwright در tests/browser/system-dashboard-partial.spec.cjs حفظ document، sidebar، دکمه و DOM نامرتبط، جایگزینی فقط metrics، خطای 503 و رد fragment تکراری را بررسی می‌کند. تست ساختاری tests/ajax-customer.cjs نیز قرارداد و header را enforce می‌کند. Push CI run 50748801074 و PR CI run 50748809855 هر چهار job موفق؛ post-merge main CI run 50749119196 هر چهار job موفق؛ scorecard workflow run 50749119257 موفق. این فقط یک سناریوی refresh در داشبورد مدیرکل است؛ همه صفحات و عملیات M14 و پذیرش سراسری Issue #33 همچنان باز هستند."
+          }
         }
       ]
     },

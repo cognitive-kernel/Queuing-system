@@ -285,9 +285,12 @@
           "id": "M10-T02",
           "title": "تست خودکار، امنیت و صحت داده مالی و تسویه",
           "weight": 15,
-          "progress": 0,
-          "status": "pending",
-          "evidence": null
+          "progress": 1,
+          "status": "in_progress",
+          "evidence": {
+            "reference": "PR #241",
+            "note": "PR #241 با merge SHA b5dfe3d9d4c6420ca2e8faddf90b0594821bc221، audit() را قادر کرد Database درخواست را دریافت کند تا actor lookup و insert ثبت حسابرسی از همان نمونه استفاده کنند؛ fallback برای مصرف‌کنندگان قدیمی حفظ شد. BankStatementImportService و BankStatementDisputeService اکنون Database تزریق‌شده را به requireManage و audit می‌دهند. تست قراردادی tests/audit-database-contracts.php این wiring و حفظ fallback را enforce می‌کند و در PHP CI اجرا می‌شود. Push CI run 50745119366، PR CI run 50745126109 و post-merge main CI run 50745568750 هر چهار job را موفق گذراندند؛ Scorecard workflow run 50745568789 موفق بود. این فقط یک برش کوچک تست/امنیت/اشتراک اتصال در جریان صورت‌حساب است؛ تطبیق زنده با API بانک/PSP، تأیید مستقل بانک، refund واقعی و حسابرسی مستقل همچنان باز هستند."
+          }
         },
         {
           "id": "M10-T03",

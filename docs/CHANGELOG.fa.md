@@ -1,3 +1,14 @@
+## ۲۱ دسامبر ۲۰۲۶ — M10/M16/M15: حسابرسی با Database درخواست (PR #241)
+
+- `audit()` اکنون Database اختیاری دریافت می‌کند و actor lookup و insert حسابرسی را با همان نمونه اجرا می‌کند؛ fallback قبلی برای فراخوانی‌های موجود حفظ شد.
+- guardهای tenant و audit در `BankStatementImportService` و `BankStatementDisputeService` به Database تزریق‌شده متصل شدند.
+- تست قراردادی جدید در PHP CI اضافه شد.
+- Push CI `50745119366`، PR CI `50745126109` و post-merge main CI `50745568750` هر چهار job موفق؛ Scorecard workflow `50745568789` موفق.
+- merge SHA: `b5dfe3d9d4c6420ca2e8faddf90b0594821bc221`.
+- بدون migration/schema و بدون تغییر UI/CSS/JS. این کار تأیید بانکی واقعی یا استرداد API را تکمیل نمی‌کند.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اتصال مشترک مدیریت نوبت (PR #238)
 
 - `ManageBookingsController` یک factory تنبل Database دریافت می‌کند و همان نمونه را به authorization، tenant lookup، read/post handlers و محاسبه slotها می‌دهد.

@@ -1,3 +1,17 @@
+## ۲۱ دسامبر ۲۰۲۶ — M02/M06/M15: اشتراک Database در مدیریت نوبت (PR #238، ادغام‌شده)
+
+- [x] اتصال تنبل Database در `ManageBookingsController` و اشتراک نمونه واحد با authorization، `findOrg`، read/post handlers و `availableSlots`.
+- [x] افزودن Database اختیاری به guardهای reception/finance با حفظ فراخوانی‌های قدیمی.
+- [x] تست‌های قرارداد read/post، معماری، مالکیت ماژول، route و AJAX به‌روز شدند.
+- [x] Push CI `50743536641`، PR CI `50743544133` و post-merge main CI `50743777412` هر چهار job موفق؛ Scorecard workflow `50743777440` موفق.
+- [x] PR #238 با merge SHA `c70c12677ee53a874ba9edd3317639ce300f64cf` در main ادغام شد.
+- [ ] پذیرش کامل M06 شامل رزرو/تغییر وضعیت، تطبیق بانک، رسیدها، اعلان‌ها و UAT نقش‌های پذیرش/مالی باز است.
+- [ ] پذیرش سراسری همه تعاملات بدون full-page reload در Issue #33 باز است.
+- [ ] پذیرش نهایی معماری در Issue #68 باز است.
+- بدون migration/schema و بدون تغییر CSS/JS.
+
+---
+
 ## ۲۱ دسامبر ۲۰۲۶ — M01/M02/M15: اشتراک Database در احراز هویت و مدیریت (PR #236، ادغام‌شده)
 
 - [x] افزودن پارامتر Database اختیاری به `currentUser`، `requireUser`، `superadmin`، `canManage` و `requireManage` با حفظ fallback قبلی.

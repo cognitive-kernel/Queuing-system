@@ -106,7 +106,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/PROGRESS_TASKS.json docs/PROJECT_PROGRESS_SCORECARD.fa.md
+          git add docs/PROGRESS_TASKS.json docs/PROJECT_PROGRESS_SCORECARD.fa.md docs/PROJECT_STATUS_CURRENT.fa.md docs/REMAINING_WORK.fa.md
           if git diff --cached --quiet; then
             echo "Progress registry and scorecard are already current."
             exit 0

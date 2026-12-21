@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const root=path.resolve(__dirname,'..'),{calculate,parseAcceptance,markdown,updateDocument}=require('./progress-dynamic.cjs'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const root=path.resolve(__dirname,'..'),{calculate,parseAcceptance,markdown,summaryMarkdown,updateDocument}=require('./progress-dynamic.cjs'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const baseline=JSON.parse(read('docs/PROGRESS_BASELINE.json')),inventory=JSON.parse(read('docs/M15_FILE_OWNERSHIP.json')),acceptance=read('docs/PROJECT_ACCEPTANCE_EVIDENCE.fa.md'),tasks=JSON.parse(read('docs/PROGRESS_TASKS.json'));
 const original=calculate(baseline,inventory,acceptance,tasks);
 const tinyTasks=JSON.parse(JSON.stringify(tasks)),tiny=tinyTasks.modules[1].tasks[0];tiny.status='in_progress';tiny.progress=1;tiny.evidence={reference:'PR #999',note:'one-percent visibility regression'};
@@ -15,4 +15,8 @@ const invalidTasks=JSON.parse(JSON.stringify(tasks));invalidTasks.modules[0].tas
 const duplicate=acceptance+'\n'+acceptance.split('\n').find(line=>line.startsWith('| AC-001 |'))+'\n';assert.throws(()=>parseAcceptance(duplicate),/Duplicate acceptance/);
 const invalid={...baseline,architecture:{...baseline.architecture,initial_migration_review:1}},overflow=JSON.parse(JSON.stringify(inventory));for(let i=0;i<2;i++)overflow.entries.push({path:'src/services/test-new-review-'+i+'.php',owner:'M07',layer:'legacy-service',state:'migration-review'});assert.throws(()=>calculate(invalid,overflow,acceptance,tasks),/rebaseline/);
 const readme=read('README.md');assert.match(readme,/گزارش پیشرفت پویا\]\(docs\/PROJECT_PROGRESS_SCORECARD\.fa\.md\)/,'README must link to the generated dynamic scorecard');assert.doesNotMatch(readme,/پیشرفت مهندسی \*\*۴۸٫۹۰٪\*\*/,'README must not publish a stale hard-coded progress percentage');
+const summary=summaryMarkdown(original),status=read('docs/PROJECT_STATUS_CURRENT.fa.md'),remaining=read('docs/REMAINING_WORK.fa.md');
+assert.match(summary,/49/,'Summary must include the current calculated score');
+assert.equal(updateDocument(updateDocument(status,summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),updateDocument(status,summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),'Status summary update must be idempotent');
+assert.equal(updateDocument(updateDocument(remaining,summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),updateDocument(remaining,summary,'<!-- DYNAMIC_PROGRESS_SUMMARY_START -->','<!-- DYNAMIC_PROGRESS_SUMMARY_END -->'),'Remaining-work summary update must be idempotent');
 const table=markdown(original),doc=read('docs/PROJECT_PROGRESS_SCORECARD.fa.md');assert.equal(updateDocument(updateDocument(doc,table),table),updateDocument(doc,table),'Report must be idempotent');console.log('Weighted task progress, partial credit, evidence gate, module isolation and document contracts passed');

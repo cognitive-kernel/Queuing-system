@@ -96,8 +96,13 @@ function requireFinance(int $org, ?\Queue\Infrastructure\Database $database = nu
 }
 
 /** Preserve stable auth/OTP entrypoints while ownership moves into M02. */
-function operatorOrganizations(int $user): array {
-    return \Queue\Repository\IdentityRepository::fromCurrentConnection()->operatorOrganizations($user);
+function operatorOrganizations(int $user, ?\Queue\Infrastructure\Database $database = null): array {
+    $current = currentUser($database);
+    if (!$current || (int)$current['id'] !== $user || (int)$current['must_change_password']) return [];
+    $identityRepository = $database !== null
+        ? new \Queue\Repository\IdentityRepository($database)
+        : \Queue\Repository\IdentityRepository::fromCurrentConnection();
+    return $identityRepository->operatorOrganizations($user);
 }
 function otpEnabled(): bool {return (new \Queue\Service\OtpService())->enabled();}
 function sendOtp(string $mobile,string $purpose='register'): void {

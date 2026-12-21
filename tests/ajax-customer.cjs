@@ -98,4 +98,14 @@ assert.match(client,/old\.length!==1\|\|fresh\.length!==1/,'reject missing or du
 assert.match(client,/changes\.push\(\[old\[0\],document\.importNode\(fresh\[0\],true\)\]\)/,'prepare replacements before any mutation');
 assert.match(client,/applyRegions\(validatedRegions\(data\.html,\['customer-bookings'\]\)\)/,'queue refresh uses validated fragment');
 assert.match(client,/applyRegions\(validatedRegions\(next\.html,\['customer-bookings','customer-payments'\]\)\)/,'cancel refresh validates both dependent panels');
-console.log('Customer booking, queue position and cancellation partial navigation contracts passed');
+
+const systemDashboard=read('src/views/system-dashboard.php');
+assert.match(systemDashboard,/id="system-dashboard-workspace"/);
+assert.match(systemDashboard,/data-ajax-region="system-dashboard-metrics"/);
+assert.match(systemDashboard,/data-system-metrics-refresh/);
+assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/function bootSystemDashboard\(root\)/);
+assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/\['dashboard-workspace'\]/);
+assert.match(read('public/assets/modules/dashboard/js/dashboard.js'),/redirect:'error'/);
+assert.match(read('public/index.php'),/'dashboard','book'/);
+
+console.log('Customer and superadmin dashboard partial navigation contracts passed');

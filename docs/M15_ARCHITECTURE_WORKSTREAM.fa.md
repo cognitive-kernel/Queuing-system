@@ -558,3 +558,10 @@
 - تست `tests/queue-display-settings.php` اکنون یک `Database` صریح از همان PDO تست می‌سازد و آن را به سرویس و repository تزریق می‌کند؛ اتصال‌های تست و رفتار tenant/token/transaction حفظ شده‌اند.
 - `tests/architecture.php` بازگشت هر دو factory را منع می‌کند. تست عمومی unused-factory نیز همچنان تمام factoryهای باقی‌مانده را بررسی می‌کند.
 - بدون تغییر schema/migration، منطق صف، UI، CSS یا JS. M15-T01 و M15-T02 فقط پس از CI موفق PR به‌ترتیب به ۲۵٪ و ۱۷٪ می‌رسند؛ پذیرش نهایی M13/M15 و Issue #33/#68 باز می‌ماند.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M10/M14/M15: حذف سه factory دیتابیس مختص تست‌های گزارش
+- جست‌وجوی call-site نشان داد factoryهای `PaymentHistoryRepository`، `PaymentReportsRepository` و `ManualReceiptReportsRepository` فقط در تست‌های گزارش مالی/دریافت دستی استفاده می‌شدند؛ مسیر production از قبل Database تزریق‌شده می‌گیرد.
+- تست‌ها اکنون یک Database مشترک از PDO ایزوله می‌سازند و repositoryها و وابستگی `AppointmentReportsRepository` را صریح تزریق می‌کنند.
+- گارد `tests/architecture.php` بازگشت این سه factory را منع می‌کند. بدون تغییر کوئری، tenant scope، schema/migration یا UI/CSS/JS.
+- M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۶٪ و ۱۸٪ می‌شوند؛ پذیرش مالی و عملیاتی M10/M14 و Issue #33/#68 همچنان باز است.

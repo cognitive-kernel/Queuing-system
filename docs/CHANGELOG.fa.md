@@ -1,3 +1,9 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۲۴ factory بی‌مصرف و افزودن scanner
+- PR #257 چهار، PR #258 سیزده و PR #259 هفت factory اتصال پنهان بدون call-site را حذف کردند.
+- تست `tests/unused-db-factory-contracts.php` به PHP CI اضافه شد؛ در CI تعداد ۱۴ factory باقی‌مانده با call-site واقعی PHP تأیید شدند.
+- هر چهار CI push/PR/post-merge برای هر سه بسته موفق شد؛ progress sync نیز موفق بود.
+- M15-T01=۲۴٪، M15-T02=۱۶٪، M15=۷۰٫۰۵٪ و پیشرفت کل=۴۹٫۷۲۵٪. پذیرش نهایی ماژول‌ها هنوز ۰/۲۱ است.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف هفت factory بدون مصرف‌کننده
 - scanner خودکار هفت factory دیگر را بدون call-site واقعی PHP تشخیص داد؛ هر هفت factory حذف و در تست معماری محافظت شدند.
 - constructorهای دارای Database تزریق‌شده حفظ شدند؛ مسیرهای CLI واقعی تغییر نکردند.

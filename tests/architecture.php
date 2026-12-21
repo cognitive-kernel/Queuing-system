@@ -122,6 +122,20 @@ if(!str_contains($adminController,'superadmin();')
  || !str_contains($adminPostController,"rateLimit('admin',60,3600)")) {
  throw new RuntimeException('Superadmin POST must delegate after role guard and preserve CSRF/rate-limit controls');
 }
+
+$topUpSource=file_get_contents($root.'/src/Application/Controller/TopUpController.php');
+$paymentReturnSource=file_get_contents($root.'/src/Application/Controller/PaymentReturnController.php');
+if(!str_contains($topUpSource,'private readonly \\Closure $databaseFactory')
+ || str_contains($topUpSource,'new \\Queue\\Infrastructure\\Database(')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$topUpSource)
+ || !str_contains($receiptFactory,"'topup' => new TopUpController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")
+ || !str_contains($paymentReturnSource,'private readonly \\Closure $databaseFactory')
+ || str_contains($paymentReturnSource,'new \\Queue\\Infrastructure\\Database(')
+ || preg_match('/fromCurrentConnection\\s*\\(/',$paymentReturnSource)
+ || !str_contains($receiptFactory,"'payment-return' => new PaymentReturnController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+ throw new RuntimeException('Payment top-up and return controllers must receive lazy Database factories from the composition root');
+}
+
 $publicProfileRepo=file_get_contents($root.'/src/Application/Repository/OrganizationProfileRepository.php');
 $publicProfileSvc=file_get_contents($root.'/src/Application/Service/OrganizationProfileService.php');
 if(!str_contains($publicProfileRepo,'WHERE organization_id=?')

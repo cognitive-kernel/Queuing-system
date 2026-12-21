@@ -253,7 +253,7 @@ assert.match(referralRepo,/requireManage\(\$org\)/);
 assert.match(referralRepo,/FOR UPDATE/);
 assert.match(referralSvc,/requireManage\(\$org\)/);
 const manageReferralSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageReferralSource.includes('ReferralPoliciesRepository($this->database)'),'Manage referral policy reads must use the injected database');
+assert.ok(manageReferralSource.includes('ReferralPoliciesRepository($database)'),'Manage referral policy reads must use the injected database');
 assert.doesNotMatch(manageReferralSource,/repositories\/referral-policies\.php/);
 assert.match(managerReadController,/ReferralPoliciesRepository\(\$this->database\)/);
 assert.doesNotMatch(managerReadController,/ReferralPoliciesRepository::fromCurrentConnection/);
@@ -659,7 +659,7 @@ for(const [oldPath,newPath,owner] of [
  assert.equal(byPath.get(newPath)?.layer,'psr4-service','Owned service must be PSR-4');
 }
 const manageEntry=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageEntry.includes('private readonly Database $database') && manageEntry.includes('ManagePostController($this->database)'),'M01 manage route must inject its shared database into POST handler');
+assert.ok(manageEntry.includes('private readonly \\Closure $databaseFactory') && manageEntry.includes('ManagePostController($database)'),'M01 manage route must inject its shared database into POST handler');
 assert.ok(managePostController.includes('private readonly Database $database'),'M01 POST handler must accept the shared database');
 assert.doesNotMatch(managePostController,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 POST handler must not open hidden database connections');
 const scopedManagement=managePostController;

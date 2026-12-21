@@ -45,7 +45,7 @@ jobs:
             const required = ['PHP syntax and isolated contracts', 'Frontend, AJAX and asset contracts', 'MySQL migrations and integration', 'Browser end-to-end'];
             const { data } = await github.rest.checks.listForRef({ owner: context.repo.owner, repo: context.repo.repo, ref: context.payload.pull_request.head.sha, per_page: 100 });
             const failures = required.filter(name => {
-              const matches = data.check_runs.filter(check => check.name === name).sort((a, b) => String(b.completed_at || '').localeCompare(String(a.completed_at || '')));
+              const matches = data.check_runs.filter(check => check.name === name).sort((a, b) => String(b.started_at || '').localeCompare(String(a.started_at || '')));
               return !matches.length || matches[0].status !== 'completed' || matches[0].conclusion !== 'success';
             });
             if (failures.length) core.setFailed('Progress was not synchronized because required CI checks are not green: ' + failures.join(', '));

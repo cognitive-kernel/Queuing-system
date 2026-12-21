@@ -1,35 +1,53 @@
 <?php
 declare(strict_types=1);
 
-$root=dirname(__DIR__);
-$controller=file_get_contents($root.'/src/Application/Controller/AdminController.php');
-$handler=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
-if(!str_contains($controller,'private readonly Database $database')
- || !str_contains($handler,'private readonly Database $database')
- || str_contains($controller,'fromCurrentConnection()')
- || str_contains($handler,'fromCurrentConnection()')
- || str_contains($handler,'\\db()')
- || str_contains($handler,'new \\Queue\\Infrastructure\\Database')){
- throw new RuntimeException('M01 admin GET/POST controllers must reuse the route-injected database');
+$root = dirname(__DIR__);
+$controller = file_get_contents($root . '/src/Application/Controller/AdminController.php');
+$handler = file_get_contents($root . '/src/Application/Controller/AdminPostController.php');
+$factory = file_get_contents($root . '/src/Application/Controller/ControllerFactory.php');
+
+if (!str_contains($controller, 'private readonly \\Closure $databaseFactory')
+    || !str_contains($handler, 'private readonly \\Closure $databaseFactory')
+    || str_contains($controller, 'fromCurrentConnection()')
+    || str_contains($handler, 'fromCurrentConnection()')
+    || str_contains($controller, '\\db()')
+    || str_contains($handler, '\\db()')
+    || str_contains($controller, 'new \\Queue\\Infrastructure\\Database')
+    || str_contains($handler, 'new \\Queue\\Infrastructure\\Database')
+    || !str_contains($factory, "'admin' => new AdminController(static fn() => new \\Queue\\Infrastructure\\Database(\\db()))")) {
+    throw new RuntimeException('M01 admin controllers must receive one lazy Database factory from ControllerFactory');
 }
-if(!str_contains($controller,'superadmin();') || !str_contains($controller,'new AdminPostController($this->database))->handle()')) {
+
+if (!str_contains($controller, 'superadmin();')
+    || !str_contains($controller, 'new AdminPostController(fn (): Database => $this->database()))->handle()')) {
     throw new RuntimeException('Admin controller must authorize superadmin before delegating POST');
 }
-if(str_contains($controller,'checkCsrf()') || str_contains($controller,"rateLimit('admin'")) {
+
+if (str_contains($controller, 'checkCsrf()') || str_contains($controller, "rateLimit('admin'")) {
     throw new RuntimeException('Admin POST guards must be owned by AdminPostController');
 }
-$csrf=strpos($handler,'checkCsrf();');
-$rate=strpos($handler,"rateLimit('admin',60,3600)");
-$dispatch=strpos($handler,"if(\$action==='org')");
-if($csrf===false || $rate===false || $dispatch===false || !($csrf<$rate && $rate<$dispatch)) {
-    throw new RuntimeException('Admin POST must apply CSRF and rate limit before action dispatch');
+
+$auth = strpos($controller, 'superadmin();');
+$controllerDatabase = strpos($controller, '$this->database()');
+$csrf = strpos($handler, 'checkCsrf();');
+$rate = strpos($handler, "rateLimit('admin', 60, 3600)");
+$allowlist = strpos($handler, 'in_array($action,');
+$handlerDatabase = strpos($handler, '$this->database()');
+if ($auth === false || $controllerDatabase === false || $controllerDatabase < $auth
+    || $csrf === false || $rate === false || $allowlist === false || $handlerDatabase === false
+    || !($csrf < $rate && $rate < $allowlist && $allowlist < $handlerDatabase)) {
+    throw new RuntimeException('Admin database creation must follow superadmin, CSRF, rate limit and action validation');
 }
-foreach(['org','manager','subscription_refund','subscription_attach_authority','subscription_retry','subscription_plan','validity','toggle'] as $action) {
-    if(!str_contains($handler,"action==='$action'")) {
-        throw new RuntimeException('Missing admin POST action: '.$action);
+
+foreach (['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'] as $action) {
+    if (!str_contains($handler, "\\$action === '$action'")) {
+        throw new RuntimeException('Missing admin POST action: ' . $action);
     }
 }
-foreach(['createOrganization','createManager','recordRefund','attachAuthority','retryPayment','savePlan','saveValidity','toggleOrganization'] as $operation) {
-    if(!str_contains($handler,$operation)) throw new RuntimeException('Admin operation moved or lost: '.$operation);
+foreach (['createOrganization', 'createManager', 'recordRefund', 'attachAuthority', 'retryPayment', 'savePlan', 'saveValidity', 'toggleOrganization'] as $operation) {
+    if (!str_contains($handler, $operation)) {
+        throw new RuntimeException('Admin operation moved or lost: ' . $operation);
+    }
 }
-echo "Superadmin POST delegation, guard ordering and all mutation actions verified\n";
+
+echo "Superadmin authorization, lazy Database creation, CSRF/rate-limit ordering and all admin mutation actions verified\\n";

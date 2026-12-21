@@ -21,8 +21,8 @@ foreach([
 
 $entry=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageController.php');
 if(!str_contains($source,'private readonly Database $database')
- || !str_contains($entry,'private readonly Database $database')
- || !str_contains($entry,'ManagePostController($this->database)')
+ || !str_contains($entry,'private readonly \\Closure $databaseFactory')
+ || !str_contains($entry,'ManagePostController($database)')
  || str_contains($source,'fromCurrentConnection()')
  || str_contains($source,'\\db()')
  || str_contains($source,'new \\Queue\\Infrastructure\\Database')){

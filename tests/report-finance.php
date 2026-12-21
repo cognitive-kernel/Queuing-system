@@ -9,6 +9,9 @@ function reportCheck(bool $ok, string $message): void
 }
 
 $pdo=db();
+$database=new \Queue\Infrastructure\Database($pdo);
+$paymentReports=new \Queue\Repository\PaymentReportsRepository($database);
+$paymentHistory=new \Queue\Repository\PaymentHistoryRepository($database);
 $suffix=bin2hex(random_bytes(6));
 $orgs=[];
 $users=[];
@@ -43,13 +46,13 @@ try {
         $intents[$name]=(int)$pdo->lastInsertId();
     }
 
-    $summary=\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->summary($orgs['parent'],$date,$date);
+    $summary=$paymentReports->summary($orgs['parent'],$date,$date);
     reportCheck(count($summary)===1 && (int)$summary[0]['id']===$orgs['child']
         && (int)$summary[0]['review_count']===1,'tenant-scoped finance summary');
-    $history=\Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forManager($orgs['parent'],$date,$date);
+    $history=$paymentHistory->forManager($orgs['parent'],$date,$date);
     reportCheck(count($history)===1 && (int)$history[0]['id']===$intents['child'],
         'tenant-scoped manager payment history');
-    $export=\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($orgs['parent'],$date,$date)->fetchAll();
+    $export=$paymentReports->exportRows($orgs['parent'],$date,$date)->fetchAll();
     reportCheck(count($export)===1 && (int)$export[0]['id']===$intents['child'],
         'tenant-scoped complete finance export');
 
@@ -59,9 +62,9 @@ try {
         ['2024-01-01','2025-01-03'],
     ] as [$from,$to]) {
         foreach ([
-            static fn()=>\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->summary($orgs['parent'],$from,$to),
-            static fn()=>\Queue\Repository\PaymentHistoryRepository::fromCurrentConnection()->forManager($orgs['parent'],$from,$to),
-            static fn()=>\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->exportRows($orgs['parent'],$from,$to),
+            static fn()=>$paymentReports->summary($orgs['parent'],$from,$to),
+            static fn()=>$paymentHistory->forManager($orgs['parent'],$from,$to),
+            static fn()=>$paymentReports->exportRows($orgs['parent'],$from,$to),
         ] as $test) {
             $rejected=false;
             try {$test();} catch (RuntimeException $error) {
@@ -72,7 +75,7 @@ try {
     }
 
     $blocked=false;
-    try {\Queue\Repository\PaymentReportsRepository::fromCurrentConnection()->summary($orgs['other'],$date,$date);}
+    try {$paymentReports->summary($orgs['other'],$date,$date);}
     catch(RuntimeException $error) {$blocked=$error->getCode()===403;}
     reportCheck($blocked,'unassigned organization cannot be reported');
     echo "Scoped finance report and date validation checks passed\n";

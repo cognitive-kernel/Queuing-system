@@ -5,7 +5,7 @@ const path = require('node:path');
 const assert = require('node:assert/strict');
 const registryPath = path.join(__dirname, '..', 'docs', 'PROGRESS_TASKS.json');
 const markerPattern = /<!--\s*queue-progress\s*\r?\n([\s\S]*?)\r?\n\s*-->/i;
-const taskPattern = /^(M(?:0[1-9]|1\d|2[01])-T\d{2})\s*=\s*(\d{1,2})$/;
+const taskPattern = /^(M(?:0[1-9]|1\d|2[01])-T\d{2})\s*=\s*(\d{1,3})$/;
 function parseProgressMarker(body) {
   const match = String(body || '').match(markerPattern); if (!match) return [];
   const updates = [], seen = new Set();

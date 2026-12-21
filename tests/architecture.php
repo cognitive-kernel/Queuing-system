@@ -690,6 +690,10 @@ foreach ([
  'src/Application/Repository/ServiceTypesRepository.php',
  'src/Application/Repository/IntegrationsRepository.php',
  'src/Application/Repository/ManagedBookingsRepository.php',
+ 'src/Application/Service/ProviderAbsenceContactService.php',
+ 'src/Application/Service/SiteAdministrationService.php',
+ 'src/Application/Service/OrganizationProfileService.php',
+ 'src/Application/Repository/OrganizationProfileRepository.php',
 ] as $factoryPath) {
  $factorySource=file_get_contents($root.'/'.$factoryPath);
  if (str_contains($factorySource,'fromCurrentConnection')) {

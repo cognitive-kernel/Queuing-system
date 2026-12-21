@@ -767,3 +767,15 @@ $bookingServiceSource=file_get_contents($root.'/src/Application/Service/BookingS
 if (str_contains($bookingServiceSource,'fromCurrentConnection')) {
  throw new RuntimeException('BookingService must not reintroduce an implicit Database factory');
 }
+
+
+// CLI workers compose a single explicit Database and inject owned repositories.
+$bookingSmsWorker=file_get_contents($root.'/bin/send-booking-sms.php');
+$validityWorker=file_get_contents($root.'/bin/refresh-organization-validity.php');
+if (str_contains($bookingSmsWorker,'IntegrationPolicyRepository::fromCurrentConnection()')
+    || !str_contains($bookingSmsWorker,'$integrationPolicyRepository=new \\Queue\\Repository\\IntegrationPolicyRepository($database)')
+    || !str_contains($bookingSmsWorker,'$bookingRepository=new \\Queue\\Repository\\BookingRepository($database)')
+    || str_contains($validityWorker,'OrganizationDirectoryRepository::fromCurrentConnection()')
+    || !str_contains($validityWorker,'new \\Queue\\Repository\\OrganizationDirectoryRepository($database)')) {
+    throw new RuntimeException('CLI workers must explicitly compose and inject their shared Database');
+}

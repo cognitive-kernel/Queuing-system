@@ -3,12 +3,17 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const { parseProgressMarker } = require('./progress-pr-sync.cjs');
 const { calculate } = require('./progress-dynamic.cjs');
 function preview(body, files = {}) {
   const updates = parseProgressMarker(body);
-  const read = (name) => files[name] ?? fs.readFileSync(path.join(root, name), 'utf8');
+  const read = (name) => {
+    if (files[name] !== undefined) return files[name];
+    if (process.env.PROGRESS_BASE_REF) return execFileSync('git', ['show', process.env.PROGRESS_BASE_REF + ':' + name], { cwd: root, encoding: 'utf8' });
+    return fs.readFileSync(path.join(root, name), 'utf8');
+  };
   const current = calculate(
     JSON.parse(read('docs/PROGRESS_BASELINE.json')),
     JSON.parse(read('docs/M15_FILE_OWNERSHIP.json')),

@@ -65,7 +65,7 @@ assert.equal(check('reports','reports-workspace',{org:'2'}),'reports');
 assert.equal(check('reports','admin-workspace'),null);
 assert.equal(check('reports','reports-workspace',{format:'csv'}),null);
 assert.equal(check('reports','reports-workspace',{format:'payments-csv'}),null);
-assert.equal(check('reports','reports-workspace',{format:'manual-receipts-csv'}),null);
+assert.equal(check('reports','reports-workspace',{format:'manual-receipts-csv'}),null);\nassert.equal(check('reports','reports-workspace',{format:'sms-csv'}),null);
 assert.equal(check('reports','reports-workspace',{},'POST'),null);
 assert.equal(check('admin','admin-workspace',{sub_from:'2026-01-01'}),'admin');
 assert.equal(check('admin','reports-workspace'),null);

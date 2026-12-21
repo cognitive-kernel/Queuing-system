@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Queue\Controller;
 
-use Closure;
 use Queue\Http\Request;
 use Queue\Infrastructure\Database;
 
@@ -11,7 +10,7 @@ final class AdminController implements Controller
 {
     private ?Database $database = null;
 
-    public function __construct(private readonly Closure $databaseFactory)
+    public function __construct(private readonly \Closure $databaseFactory)
     {
     }
 

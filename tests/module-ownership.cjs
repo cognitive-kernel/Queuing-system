@@ -126,7 +126,7 @@ const managerController=fs.readFileSync(path.join(root,'src/Application/Controll
 const managerReadController=fs.readFileSync(path.join(root,'src/Application/Controller/ManageBookingsReadController.php'),'utf8');
 assert.ok(managerController.includes('ManageBookingsPostController($database))->handle($org)'),'Manager controller must inject the shared database into its POST handler');
 assert.ok(managerController.includes('ManageBookingsReadController($database))->render($org)') && managerController.includes('private readonly \\Closure $databaseFactory'),'Manager controller must delegate GET rendering to its read handler');
-assert.match(managerController,/\$request->method==='POST'/,'Manager mutations must use request method');
+assert.match(managerController,/\$request->method === 'POST'/,'Manager mutations must use request method');
 assert.ok(managerController.includes('requireManage($org, $database)'),'M06 manager authorization must reuse request database');
 assert.ok(managerController.includes('private readonly \\Closure $databaseFactory'),'M06 manager route must receive a lazy database factory');
 assert.ok(managerReadController.includes('availableSlots($org,$date,$this->database)') && managerReadController.includes('availableSlots($org,$day,$this->database)'),'M06 slot generation must reuse request database');

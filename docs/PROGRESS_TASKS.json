@@ -443,11 +443,11 @@
           "id": "M15-T01",
           "title": "تکمیل مرزبندی و حذف وابستگی‌های Legacy",
           "weight": 18,
-          "progress": 20,
+          "progress": 21,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #247",
-            "note": "PR #247 با merge SHA cf487fc93e4828ce1abd9329fa6d7297ca5c3404 در main ادغام شد. کد جست‌وجو نشان داد SystemDashboardRepository::fromCurrentConnection هیچ call site ندارد؛ factory قدیمی که Database جدید و اتصال پنهان می‌ساخت حذف شد. tests/architecture.php اکنون وجود fromCurrentConnection یا new Database در این repository را منع می‌کند. Push CI run 50750782878 و PR CI run 50750807371 هر چهار job موفق؛ post-merge main CI run 50751093814 هر چهار job موفق؛ scorecard workflow run 50751093865 موفق. این فقط حذف یک factory بلااستفاده در M14 است؛ سایر factoryهای سازگاری و پذیرش نهایی M15 همچنان نیازمند بررسی جداگانه‌اند."
+            "reference": "PR #247 + PR #249",
+            "note": "PR #247 با merge SHA cf487fc93e4828ce1abd9329fa6d7297ca5c3404 یک factory بلااستفاده SystemDashboardRepository::fromCurrentConnection را حذف کرد. PR #249 با merge SHA d470dbe8213243b4af51c71117962fd64ed274ef شش factory بلااستفاده دیگر را از OrganizationLogoService، SmsReportsRepository، TariffsRepository، ServiceTypesRepository، IntegrationsRepository و ManagedBookingsRepository حذف کرد. برای همه شش مورد جست‌وجوی call-site انجام شد و هیچ مصرف‌کننده‌ای یافت نشد؛ DirectoryRepository (CLI) و QueueDisplaysRepository (test) عمداً نگه داشته شدند چون call-site دارند. tests/architecture.php اکنون بازگشت این شش factory را منع می‌کند. PR #249 CI push run 50752232134 هنوز queued است و PR CI run 50752284284 هر چهار job موفق شد؛ post-merge main CI run 50752707867 هنوز queued است. این کار درحال‌انجام است و تا سبز شدن post-merge به verified تبدیل نمی‌شود."
           }
         },
         {

@@ -226,7 +226,7 @@ const bookProfileSource=fs.readFileSync(path.join(root,'src/Application/Controll
 assert.ok(bookProfileSource.includes('new OrganizationProfileService(')&&bookProfileSource.includes('new OrganizationProfileRepository($this->database)'),'Book profile reads must use the injected database');
 assert.ok(!bookProfileSource.includes('fromCurrentConnection()')&&!bookProfileSource.includes('SocialLinksService::connection()')&&!bookProfileSource.includes('\\db()'),'Book controller must not open hidden database connections');
 const manageProfileSource=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
-assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($this->database))'),'Manage profile reads must use the injected database');
+assert.ok(manageProfileSource.includes('OrganizationProfileService(new \\Queue\\Repository\\OrganizationProfileRepository($database))'),'Manage profile reads must use the injected database');
 for(const source of [bookProfileSource,manageProfileSource]) assert.doesNotMatch(source,/services\/organization-profile\.php/);
 assert.ok(fs.readFileSync(path.join(root,'src/Application/Service/OrganizationManagementService.php'),'utf8').includes('OrganizationProfileService(new OrganizationProfileRepository($this->database))'),'Organization profile writes must use injected database');
 

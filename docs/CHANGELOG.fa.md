@@ -1,3 +1,11 @@
+## ۲۱ دسامبر ۲۰۲۶ — M20/M15: اشتراک از Database مشترک درخواست استفاده می‌کند (PR #229)
+
+- `SubscriptionController` و `SubscriptionReturnController` اکنون factory تنبل Database از `ControllerFactory` دریافت می‌کنند.
+- `SubscriptionRecordsRepository` و `SubscriptionService` در مسیر تمدید از همان Database استفاده می‌کنند؛ ساخت اتصال مستقل و تکراری حذف شد.
+- callback پرداخت فقط پس از اعتبارسنجی token و authority اتصال را می‌سازد.
+- تست قراردادی جدید در PHP CI اجرا می‌شود؛ CI push `50729757701` و PR `50729764518` هر چهار job را موفق گذراندند.
+- بدون migration/schema و بدون تغییر UI/CSS/JS. پذیرش واقعی PSP/بانک و refund همچنان باز است.
+
 ## ۲۰ دسامبر ۲۰۲۶ — M02/M15: اتصال تنبل دیتابیس ورود و بازیابی رمز (PR #223، ادغام‌شده)
 
 - AuthController و ResetController factory تنبل Database دریافت می‌کنند؛ repository فقط بعد از challenge، rate limit و اعتبارسنجی ورودی/OTP ساخته می‌شود.

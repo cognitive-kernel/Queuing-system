@@ -181,11 +181,14 @@ assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remai
 assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
-assert.ok(manageDirect.includes('private readonly Database $database'),'M01 manage read handler must accept the shared database');
+assert.ok(manageDirect.includes('private readonly \Closure $databaseFactory'),'M01 manage controller must receive a lazy Database factory');
 assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 manage read handler must not open hidden database connections');
 assert.match(manageDirect,/requireManage\(\$org\)/,'M01 scoped manage role enforced');
-assert.ok(manageDirect.includes('ManagePostController($this->database))->handle($org,$u)'),'M01 POST actions delegate to owned handler');
-assert.ok(manageDirect.includes('QueueDisplaysRepository($this->database)'),'Queue display assignments must use the injected database');
+assert.ok(manageDirect.includes('requireManage($org, $database)') && manageDirect.includes('findOrg($org, $database)'),'M01 authorization and organization lookup reuse the request database');
+const controllerFactory=fs.readFileSync(path.join(root,'src/Application/Controller/ControllerFactory.php'),'utf8');
+assert.ok(controllerFactory.includes("'manage' => new ManageController(static fn() => new \Queue\Infrastructure\Database(\db()))"),'M01 manage controller receives a lazy Database factory');
+assert.ok(manageDirect.includes('ManagePostController($database))->handle($org, $u)'),'M01 POST actions delegate to owned handler with shared database');
+assert.ok(manageDirect.includes('QueueDisplaysRepository($database)'),'Queue display assignments must use the shared database');
 assert.equal(byPath.get('src/Application/Controller/ManagePostController.php')?.owner,'M01','M01 POST handler must be owned by M01');
 
 // M06 CLI manager recovery has one owned, parameterized PSR-4 repository.

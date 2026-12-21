@@ -65,7 +65,7 @@ foreach ($codeByFile as $path => $code) {
 $unused = [];
 foreach ($factories as $factory) {
     $class = preg_quote($factory['class'], '/');
-    $callPattern = '/(?:\\\\?[A-Za-z_][A-Za-z0-9_]*\\\\)*'.$class.'\\s*::\\s*fromCurrentConnection\\s*\\(/';
+    $callPattern = '/\\b'.$class.'\\s*::\\s*fromCurrentConnection\\s*\\(/';
     $used = false;
     foreach ($codeByFile as $code) {
         if (preg_match($callPattern, $code)) {
@@ -74,15 +74,15 @@ foreach ($factories as $factory) {
         }
     }
     if (!$used) {
-        $unused[] = $factory['namespace'].'\\\\'.$factory['class'].' ('.$factory['path'].')';
+        $unused[] = $factory['namespace'].'\\'.$factory['class'].' ('.$factory['path'].')';
     }
 }
 
 if ($unused !== []) {
     throw new RuntimeException(
         "Unused fromCurrentConnection factories detected; inject Database/Repository explicitly or add a real call site:\\n- ".
-        implode("\\n- ", $unused)
+        implode("\n- ", $unused)
     );
 }
 
-echo 'Database factory usage scan passed: '.count($factories)." factory method(s) have explicit PHP call sites.\\n";
+echo 'Database factory usage scan passed: '.count($factories)." factory method(s) have explicit PHP call sites.\n";

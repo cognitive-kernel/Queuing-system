@@ -63,6 +63,14 @@ final class ReportCsvExportService
         ],$rows);
     }
 
+    public function sms(PDOStatement $rows): never
+    {
+        self::stream('sms-report.csv',[
+            'مجموعه','تاریخ نوبت','کد نوبت','نوع رویداد','وضعیت ارسال',
+            'تعداد تلاش','موعد تلاش بعدی UTC','زمان پذیرش سرویس UTC'
+        ],$rows);
+    }
+
     public function manualReceipts(PDOStatement $rows): never
     {
         self::stream('manual-receipts.csv',[

@@ -42,7 +42,7 @@ test('report period filtering replaces only report regions, preserves page, supp
   const u=new URL(route.request().url());
   if(u.searchParams.get('route')!=='reports')return route.continue();
   requests.push({url:u.toString(),header:route.request().headers()['x-queue-partial']||''});
-  if(u.searchParams.has('format'))return route.fulfill({status:200,headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="report.csv"'},body:'a,b\n1,2\n'});
+  if(u.searchParams.has('format')){const filename=u.searchParams.get('format')==='sms-csv'?'sms-report.csv':'report.csv';return route.fulfill({status:200,headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="'+filename+'"'},body:'a,b\n1,2\n'});}
   const from=u.searchParams.get('from')||'initial';
   if(from==='invalid')return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'بازه تاریخ نامعتبر است.'})});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:reportScreen(from,u.searchParams.get('to')||'',from==='initial'?'اول دوره':'گزارش جدید '+from)})});

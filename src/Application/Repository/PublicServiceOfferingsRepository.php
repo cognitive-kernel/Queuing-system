@@ -9,11 +9,6 @@ final class PublicServiceOfferingsRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
-
     /**
      * Public, tenant-scoped service/provider choices for a given schedule date.
      * The booking and payment services repeat all checks inside their transaction:

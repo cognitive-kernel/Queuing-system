@@ -2,8 +2,12 @@
 declare(strict_types=1);
 namespace Queue\Controller;
 
+use Queue\Infrastructure\Database;
+
 final class TopUpController implements Controller
 {
+    public function __construct(private readonly \Closure $databaseFactory) {}
+
     public function render(\Queue\Http\Request $request,string &$title): void
     {
         if($request->method!=='POST')\abort(405,'روش غیرمجاز');
@@ -19,7 +23,8 @@ final class TopUpController implements Controller
         $booking=filter_var($_POST['booking_id']??null,FILTER_VALIDATE_INT,
             ['options'=>['min_range'=>1]]);
         if(!$booking)\abort(422,'شناسه نوبت نامعتبر است.');
-        $db=new \Queue\Infrastructure\Database(\db());
+        $db=($this->databaseFactory)();
+        if(!$db instanceof Database)throw new \LogicException('Invalid request Database factory');
         $topup=new \Queue\Service\PaymentTopUpService(
             $db,new \Queue\Repository\PaymentIntentRepository($db),(new \Queue\Repository\IntegrationPolicyRepository($db))->effective(...)
         );

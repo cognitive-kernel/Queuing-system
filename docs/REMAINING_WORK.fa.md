@@ -1,3 +1,10 @@
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M13/M15: حذف دو factory اتصال پنهان مختص تست
+- جست‌وجوی call-site نشان داد `QueueDisplayManagementService::fromCurrentConnection()` و `QueueDisplaysRepository::fromCurrentConnection()` فقط در تست تنظیمات نمایشگر صف استفاده می‌شدند و مسیر production مصرف‌کننده‌ای نداشتند.
+- تست `tests/queue-display-settings.php` اکنون یک `Database` صریح از همان PDO تست می‌سازد و آن را به سرویس و repository تزریق می‌کند؛ اتصال‌های تست و رفتار tenant/token/transaction حفظ شده‌اند.
+- `tests/architecture.php` بازگشت هر دو factory را منع می‌کند. تست عمومی unused-factory نیز همچنان تمام factoryهای باقی‌مانده را بررسی می‌کند.
+- بدون تغییر schema/migration، منطق صف، UI، CSS یا JS. M15-T01 و M15-T02 فقط پس از CI موفق PR به‌ترتیب به ۲۵٪ و ۱۷٪ می‌رسند؛ پذیرش نهایی M13/M15 و Issue #33/#68 باز می‌ماند.
 ## وضعیت جاری — ۲۱ دسامبر ۲۰۲۶، پس از PR #259
 - پیشرفت مهندسی: **۴۹٫۷۲۵٪**؛ باقی‌مانده **۵۰٫۲۷۵٪**؛ M15 **۷۰٫۰۵٪**؛ پذیرش نهایی **۰/۲۱ ماژول**.
 - PRهای #257، #258 و #259 در main ادغام شده‌اند؛ هر چهار CI در push، PR و post-merge main برای هر سه بسته موفق شدند.

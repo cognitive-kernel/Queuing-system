@@ -8,8 +8,7 @@ use Queue\Infrastructure\Database;
 /** M05: authenticated customer's recent bookings and queue position reads. */
 final class CustomerBookingsRepository {
  public function __construct(private readonly Database $database) {}
- public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
- public function forCustomer(int $customerId): array {
+  public function forCustomer(int $customerId): array {
   return $this->database->query('SELECT b.*,s.slot_date,s.start_time,o.name FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN organizations o ON o.id=s.organization_id WHERE b.customer_id=? ORDER BY s.slot_date DESC,s.start_time DESC LIMIT 100',[$customerId])->fetchAll();
  }
  /** Position is scoped by customer, organization and provider (NULL-safe). */

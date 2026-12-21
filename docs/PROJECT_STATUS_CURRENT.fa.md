@@ -1,3 +1,17 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #241
+
+## تغییر کد ادغام‌شده: audit درخواست‌محور در تطبیق صورت‌حساب (M10/M16/M15)
+- PR #241 با merge SHA `b5dfe3d9d4c6420ca2e8faddf90b0594821bc221` در `main` ادغام شد.
+- تابع `audit()` اکنون Database اختیاری درخواست را می‌پذیرد؛ actor lookup و درج رویداد از همان نمونه انجام می‌شود و fallback قدیمی برای سایر فراخوانی‌ها حفظ شده است.
+- `BankStatementImportService` و `BankStatementDisputeService` همان Database را به `requireManage` و `audit` می‌دهند.
+- تست `tests/audit-database-contracts.php` این قرارداد و fallback را enforce می‌کند و به PHP CI اضافه شده است.
+- Push CI run `50745119366`، PR CI run `50745126109` و post-merge main CI run `50745568750` هر چهار job را موفق گذراندند؛ Scorecard workflow run `50745568789` نیز موفق بود.
+- فقط `M10-T02` از ۰٪ به ۱٪ رسید؛ این امتیاز محدود به تست قرارداد و اشتراک Database در حسابرسی صورت‌حساب است.
+- این تغییر تأیید بانکی واقعی ایجاد نمی‌کند. CSV همچنان سند بارگذاری‌شده توسط اپراتور است؛ API بانک/PSP، تطبیق زنده، استرداد واقعی و ممیزی مستقل همچنان باز هستند.
+- بدون migration/schema و بدون تغییر UI/CSS/JS؛ قرارداد no-full-reload و ساختار assets تغییر نکردند.
+
+---
+
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، پس از PR #238
 
 ## تغییر کد ادغام‌شده

@@ -12,7 +12,7 @@ function displayReject(callable $fn,int $code,string $label): void
     throw new RuntimeException($label);
 }
 
-$pdo=db();$displayService=\Queue\Service\QueueDisplayManagementService::fromCurrentConnection();$suffix=bin2hex(random_bytes(6));$oldSession=$_SESSION??[];
+$pdo=db();$displayDatabase=new \Queue\Infrastructure\Database($pdo);$displayService=new \Queue\Service\QueueDisplayManagementService($displayDatabase);$displayRepository=new \Queue\Repository\QueueDisplaysRepository($displayDatabase);$suffix=bin2hex(random_bytes(6));$oldSession=$_SESSION??[];
 $orgs=[];$providers=[];$user=0;
 try{
     foreach(['mine','other'] as $name){
@@ -47,8 +47,8 @@ try{
         &&(int)$updated['refresh_seconds']===7&&(int)$updated['slide_seconds']===16
         &&(int)$updated['announcement_seconds']===12,'display timing and mode persisted');
     displayCheck($updated['token_hash']===$hashBefore,'edit keeps the original display token');
-    displayCheck(\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($orgs['mine'])[$id]===$edit['providers'] ||
-        array_map('intval',\Queue\Repository\QueueDisplaysRepository::fromCurrentConnection()->providerAssignments($orgs['mine'])[$id])===[$providers['mine']],
+    displayCheck($displayRepository->providerAssignments($orgs['mine'])[$id]===$edit['providers'] ||
+        array_map('intval',$displayRepository->providerAssignments($orgs['mine'])[$id])===[$providers['mine']],
         'edited provider still assigned');
 
     $snapshot=new Queue\Repository\DisplayRepository(new Queue\Infrastructure\Database($pdo));

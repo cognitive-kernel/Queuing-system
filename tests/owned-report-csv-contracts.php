@@ -44,4 +44,17 @@ $owned=file_get_contents(dirname(__DIR__).'/src/Application/Service/ReportCsvExp
 checkCsvOwned(str_contains($owned,'while($row=$rows->fetch(PDO::FETCH_NUM))'),
     'stream report rows until exhausted, not a loaded UI page');
 checkCsvOwned(str_contains($owned,'Cache-Control: no-store'),'CSV must avoid client-side cache');
+checkCsvOwned(str_contains($owned,'function sms(PDOStatement $rows)'),'SMS report has a streaming CSV response');
+checkCsvOwned(str_contains($owned,"'sms-report.csv'"),'SMS export has a stable download filename');
+checkCsvOwned(str_contains($owned,"'وضعیت ارسال'"),'SMS export labels delivery status');
+checkCsvOwned(str_contains($owned,"'زمان پذیرش سرویس UTC'"),'SMS export distinguishes provider acceptance from handset delivery');
+$smsRepository=file_get_contents(dirname(__DIR__).'/src/Application/Repository/SmsReportsRepository.php');
+checkCsvOwned(str_contains($smsRepository,'function exportRows('),'SMS export query exists');
+checkCsvOwned(str_contains($smsRepository,'->scope($org)'),'SMS export uses the canonical tenant scope');
+checkCsvOwned(str_contains($smsRepository,'n.event_type,n.status,n.attempts'),'SMS export includes event and delivery state');
+checkCsvOwned(!str_contains($smsRepository,'n.mobile')&&!str_contains($smsRepository,'n.message'),'SMS export does not disclose phone numbers or message contents');
+$reportsController=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ReportsController.php');
+checkCsvOwned(str_contains($reportsController,"'sms-csv'"),'controller exposes an explicit SMS download route');
+$smsView=file_get_contents(dirname(__DIR__).'/src/views/partials/sms-report.php');
+checkCsvOwned(str_contains($smsView,"format'=>'sms-csv'"),'SMS report links to its full CSV export');
 echo "M14 CSV formula guard, unicode, multi-line, streaming contracts passed\n";

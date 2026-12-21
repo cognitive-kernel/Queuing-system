@@ -47,6 +47,12 @@ final class ReportsController implements Controller
                 (new PaymentReportsRepository($database))->exportRows($org, $from, $to)
             );
         }
+        if (($_GET['format'] ?? '') === 'sms-csv') {
+            \rateLimit('report-export', 20, 600);
+            (new ReportCsvExportService())->sms(
+                (new SmsReportsRepository($database))->exportRows($org, $from, $to)
+            );
+        }
         if (($_GET['format'] ?? '') === 'manual-receipts-csv') {
             \rateLimit('report-export', 20, 600);
             $manualReports = new ManualReceiptReportsRepository($database, $appointmentReports);

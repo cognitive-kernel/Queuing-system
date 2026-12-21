@@ -13,7 +13,7 @@ function reportScreen(from,to,label){
    <input name="from" value="${from}">
    <input name="to" value="${to}">
    <button class="btn" data-focus-key="report-submit">نمایش گزارش</button>
-   <a id="download-report" href="/?route=reports&org=2&format=csv">دانلود CSV</a>
+   <a id="download-report" href="/?route=reports&org=2&format=csv">دانلود CSV</a>\n   <a id="download-sms-report" href="/?route=reports&org=2&format=sms-csv">دانلود گزارش پیامک</a>
   </form>
  </div>
  <section data-ajax-region="report-results" id="report-results">${label}</section>
@@ -42,7 +42,7 @@ test('report period filtering replaces only report regions, preserves page, supp
   const u=new URL(route.request().url());
   if(u.searchParams.get('route')!=='reports')return route.continue();
   requests.push({url:u.toString(),header:route.request().headers()['x-queue-partial']||''});
-  if(u.searchParams.has('format'))return route.fulfill({status:200,headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="report.csv"'},body:'a,b\n1,2\n'});
+  if(u.searchParams.has('format')){const filename=u.searchParams.get('format')==='sms-csv'?'sms-report.csv':'report.csv';return route.fulfill({status:200,headers:{'Content-Type':'text/csv','Content-Disposition':'attachment; filename="'+filename+'"'},body:'a,b\n1,2\n'});}
   const from=u.searchParams.get('from')||'initial';
   if(from==='invalid')return route.fulfill({status:422,contentType:'application/json',body:JSON.stringify({error:'بازه تاریخ نامعتبر است.'})});
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:reportScreen(from,u.searchParams.get('to')||'',from==='initial'?'اول دوره':'گزارش جدید '+from)})});
@@ -65,6 +65,11 @@ test('report period filtering replaces only report regions, preserves page, supp
  await page.locator('#download-report').click();
  expect((await download).suggestedFilename()).toBe('report.csv');
  expect(requests.at(-1).header).toBe('','CSV bypasses AJAX');
+ const smsDownload=page.waitForEvent('download');
+ await page.locator('#download-sms-report').click();
+ expect((await smsDownload).suggestedFilename()).toBe('sms-report.csv');
+ expect(requests.at(-1).url).toContain('format=sms-csv');
+ expect(requests.at(-1).header).toBe('','SMS CSV is an explicit download, not a partial request');
  await page.goBack({waitUntil:'domcontentloaded'}).catch(()=>{});
  // Browser back may be handled by the history API without document navigation.
  await expect(page.locator('#report-results')).toHaveText('اول دوره');

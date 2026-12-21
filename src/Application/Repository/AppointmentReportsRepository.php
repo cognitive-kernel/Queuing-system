@@ -10,11 +10,6 @@ final class AppointmentReportsRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        $database=new Database(\db());
-        return new self($database);
-    }
 
 /** Validate reporting tenant scope before any report query. */
 public function scope(int $org): array

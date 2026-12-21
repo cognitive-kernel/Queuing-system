@@ -1,3 +1,18 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف هفت factory شناسایی‌شده توسط scanner
+- [x] حذف factoryهای بدون call-site از IntegrationSettingsService، ChildIntegrationPolicyService، ProviderSpecialtyManagementService، ReferralPoliciesRepository، CustomerAccountRepository، AppointmentReportsRepository و DirectoryRepository.
+- [x] حفظ constructorها و Database injection؛ فقط اتصال پنهان حذف شد.
+- [x] افزودن هفت مسیر به guard معماری.
+- [ ] اجرای مجدد CI چهارگانه PR برای تأیید scanner عمومی و post-merge main.
+- [ ] اگر scanner factory بلااستفاده دیگری نشان دهد، قبل از ادغام باید حذف شود یا call-site واقعی آن مستند شود.
+- [ ] تکمیل مرزهای معماری، source splitting، PSR-4/PSR-12 و پذیرش امنیتی/مرورگر M15؛ Issue #68 باز است.
+
+## ۲۱ دسامبر ۲۰۲۶ — M15: الزام CI برای مصرف واقعی factoryهای Database
+- [x] تست `tests/unused-db-factory-contracts.php` اضافه شد؛ تمام factoryهای `fromCurrentConnection()` در `src/Application` باید call-site واقعی در PHP داشته باشند.
+- [x] comment و string literal از تحلیل حذف می‌شود تا اشاره متنی، مصرف‌کننده محسوب نشود.
+- [x] تست در PHP CI اجرا می‌شود و بازگشت factoryهای بی‌مصرف را متوقف می‌کند.
+- [ ] اجرای CI چهارگانه PR و post-merge main و رفع مواردی که scanner به‌درستی بلااستفاده تشخیص می‌دهد.
+- [ ] تکمیل مرزهای معماری، source splitting، PSR-4/PSR-12 و پذیرش امنیتی/مرورگر M15؛ Issue #68 باز است.
+
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۱۳ factory اتصال بدون مصرف‌کننده (بسته دوم)
 - [x] حذف factoryهای بدون call-site از ۱۳ repository/service: Administration، ProviderServices، OrganizationBreaks، ProviderSpecialties، BookableResources، Providers، ServiceTypeManagement، ReceptionAccountManagement، OrganizationBreakManagement، ProviderServiceAssignment، SubscriptionRecords، SubscriptionAdministration و BookableResourceManagement.
 - [x] constructorها و تزریق Database حفظ شدند؛ فقط مسیر ساخت اتصال پنهان حذف شد.

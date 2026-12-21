@@ -1,3 +1,19 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، رفع موارد کشف‌شده توسط factory scanner
+
+- تست جدید هفت factory بلااستفاده دیگر را شناسایی کرد؛ آن‌ها از IntegrationSettingsService، ChildIntegrationPolicyService، ProviderSpecialtyManagementService، ReferralPoliciesRepository، CustomerAccountRepository، AppointmentReportsRepository و DirectoryRepository حذف شدند.
+- تمام constructorها و مصرف‌کنندگان دارای dependency injection حفظ شدند. `DirectoryRepository` مسیر CLI واقعی نداشت؛ اسکریپت CLI از `OrganizationDirectoryRepository` استفاده می‌کند.
+- تست معماری از بازگشت این هفت مورد جلوگیری می‌کند؛ scanner عمومی نیز call-siteهای PHP را با حذف comment و string literal بررسی می‌کند.
+- CI باید scanner را روی آخرین SHA اجرا کند؛ در صورت کشف factory بدون call-site دیگر، merge مجاز نیست.
+
+---
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، کنترل خودکار factoryهای دیتابیس
+
+- تست `tests/unused-db-factory-contracts.php` به PHP CI اضافه شد و factoryهای ایستای `fromCurrentConnection()` را در کلاس‌های Application با call-siteهای واقعی PHP تطبیق می‌دهد.
+- commentها و literal stringها در شمارش مصرف‌کننده حذف می‌شوند؛ بنابراین test assertion یا مستندات، factory بلااستفاده را به‌اشتباه معتبر نمی‌کنند.
+- هدف: جلوگیری از بازگشت اتصال پنهان بدون حذف factoryهای مورد استفاده واقعی در CLI، تست و مسیرهای تولید.
+- این تست پس از merge باید با تمام چهار job CI سبز شود. M15 هنوز پذیرش نهایی نشده است.
+
+---
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، M15 بسته دوم
 
 ## تغییر کد در شاخه بررسی

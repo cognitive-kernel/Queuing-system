@@ -707,6 +707,13 @@ foreach ([
  'src/Application/Repository/SubscriptionRecordsRepository.php',
  'src/Application/Service/SubscriptionAdministrationService.php',
  'src/Application/Service/BookableResourceManagementService.php',
+ 'src/Application/Service/IntegrationSettingsService.php',
+ 'src/Application/Service/ChildIntegrationPolicyService.php',
+ 'src/Application/Service/ProviderSpecialtyManagementService.php',
+ 'src/Application/Repository/ReferralPoliciesRepository.php',
+ 'src/Application/Repository/CustomerAccountRepository.php',
+ 'src/Application/Repository/AppointmentReportsRepository.php',
+ 'src/Application/Repository/DirectoryRepository.php',
 ] as $factoryPath) {
  $factorySource=file_get_contents($root.'/'.$factoryPath);
  if (str_contains($factorySource,'fromCurrentConnection')) {

@@ -5,9 +5,6 @@ use Queue\Infrastructure\Database;
 final class ReferralPoliciesRepository {
     public function __construct(private readonly Database $database) {}
     /** Centralize the legacy database helper outside HTTP controllers. */
-    public static function fromCurrentConnection(): self {
-        return new self(new Database(\db()));
-    }
     public function policy(int $org): array {
         \requireManage($org);
         return $this->database->query('SELECT enabled,allow_single,allow_group,allow_direct,allow_consent FROM organization_referral_policies WHERE organization_id=?',[$org])->fetch() ?: array_fill_keys(['enabled','allow_single','allow_group','allow_direct','allow_consent'],0);

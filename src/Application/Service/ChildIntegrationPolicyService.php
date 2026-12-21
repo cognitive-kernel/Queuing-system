@@ -14,11 +14,6 @@ final class ChildIntegrationPolicyService
         private readonly IntegrationPolicyRepository $repository
     ) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        $database=new Database(\db());
-        return new self($database,new IntegrationPolicyRepository($database));
-    }
 
     public function save(int $org,array $input): void
     {

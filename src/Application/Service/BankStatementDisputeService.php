@@ -17,7 +17,7 @@ final class BankStatementDisputeService
     /** @return array{dispute_id:int,decision:string,receipt_id:int|null} */
     public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence): array
     {
-        $manager=\requireManage($org);
+        $manager=\requireManage($org,$this->db);
         $reason=trim($reason);
         $evidence=trim($evidence);
         if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link'],true)
@@ -98,7 +98,7 @@ final class BankStatementDisputeService
             \audit('reception.statement_dispute',$org,[
                 'statement_line_id'=>$lineId,'decision'=>$decision,'decision_id'=>$id,
                 'receipt_id'=>$receiptId
-            ]);
+            ],$this->db);
             $pdo->commit();
             return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId];
         } catch(Throwable $e){
@@ -110,7 +110,7 @@ final class BankStatementDisputeService
     /** @return array<int,array<string,mixed>> */
     public function queue(int $org,int $limit=100): array
     {
-        \requireManage($org);
+        \requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         return $this->db->query(
             "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,

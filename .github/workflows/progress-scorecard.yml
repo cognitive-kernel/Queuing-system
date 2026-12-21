@@ -5,20 +5,28 @@ on:
     branches: [main]
     paths-ignore:
       - docs/PROJECT_PROGRESS_SCORECARD.fa.md
+  pull_request:
+    types: [closed]
   workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
+
+concurrency:
+  group: progress-scorecard-main
+  cancel-in-progress: false
 
 jobs:
   refresh-scorecard:
-    name: Recalculate progress from tracked evidence
-    if: github.actor != 'github-actions[bot]'
+    name: Recalculate progress from merged evidence
+    if: github.actor != 'github-actions[bot]' && (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: read
     steps:
-      - name: Checkout main
+      - name: Checkout latest main
         uses: actions/checkout@v4
         with:
           ref: main
@@ -27,21 +35,31 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate progress calculation
-        run: node tests/progress-dynamic.test.cjs
+      - name: Sync progress from merged PR metadata
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          MERGE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+        run: node tests/progress-pr-sync.cjs --write
+      - name: Validate progress calculation and PR synchronization
+        run: |
+          node tests/progress-dynamic.test.cjs
+          node tests/progress-pr-sync.test.cjs
       - name: Regenerate scorecard
         run: |
           node tests/progress-dynamic.cjs --write-docs
           node tests/progress-dynamic.cjs --check-docs
           node tests/progress-dynamic.cjs --json
-      - name: Publish changed scorecard
+      - name: Publish changed progress registry and scorecard
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/PROJECT_PROGRESS_SCORECARD.fa.md
+          git add docs/PROGRESS_TASKS.json docs/PROJECT_PROGRESS_SCORECARD.fa.md
           if git diff --cached --quiet; then
-            echo "Progress scorecard is already current."
+            echo "Progress registry and scorecard are already current."
             exit 0
           fi
-          git commit -m "docs: refresh generated project progress scorecard"
+          git commit -m "docs: sync merged PR progress evidence"
           git push origin HEAD:main

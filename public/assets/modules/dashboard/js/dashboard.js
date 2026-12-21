@@ -1,6 +1,57 @@
 (function(){
 'use strict';
+function bootSystemDashboard(root){
+ const button=root.querySelector('[data-system-metrics-refresh]');
+ const status=root.querySelector('[data-system-metrics-status]');
+ const region=root.querySelectorAll('[data-ajax-region="system-dashboard-metrics"]');
+ if(!button||!status||region.length!==1)return;
+ let busy=false;
+ button.addEventListener('click',async event=>{
+  event.preventDefault();
+  if(busy)return;
+  busy=true;
+  const wasDisabled=button.disabled;
+  button.disabled=true;
+  status.textContent='در حال دریافت آمار سامانه…';
+  try{
+   const url=new URL(location.href);
+   if(url.origin!==location.origin)throw new Error('آدرس داشبورد نامعتبر است.');
+   url.searchParams.set('route','dashboard');
+   url.searchParams.delete('org');
+   const response=await fetch(url,{
+    method:'GET',credentials:'same-origin',redirect:'error',cache:'no-store',
+    headers:{'X-Queue-Partial':'dashboard-workspace','Accept':'application/json'}
+   });
+   if(!(response.headers.get('content-type')||'').includes('application/json'))
+    throw new Error('پاسخ سرور نامعتبر است.');
+   const data=await response.json();
+   if(!response.ok||data.error||typeof data.html!=='string')
+    throw new Error(data.error||'آمار سامانه دریافت نشد.');
+   const doc=new DOMParser().parseFromString(data.html,'text/html');
+   const roots=doc.querySelectorAll('#system-dashboard-workspace');
+   if(roots.length!==1)throw new Error('ساختار داشبورد در پاسخ سرور معتبر نیست.');
+   const fresh=roots[0].querySelectorAll('[data-ajax-region="system-dashboard-metrics"]');
+   const current=root.querySelectorAll('[data-ajax-region="system-dashboard-metrics"]');
+   if(fresh.length!==1||current.length!==1)
+    throw new Error('ناحیه آمار در پاسخ سرور ناقص یا تکراری است.');
+   const replacement=document.importNode(fresh[0],true);
+   const scrollX=window.scrollX,scrollY=window.scrollY;
+   current[0].replaceWith(replacement);
+   window.scrollTo(scrollX,scrollY);
+   replacement.focus({preventScroll:true});
+   status.textContent='آمار سامانه به‌روزرسانی شد.';
+  }catch(error){
+   status.textContent=error.message||'خطا در دریافت آمار سامانه.';
+   status.className='error';
+  }finally{
+   button.disabled=wasDisabled;
+   busy=false;
+  }
+ });
+}
 function boot(){
+ const systemRoot=document.getElementById('system-dashboard-workspace');
+ if(systemRoot){bootSystemDashboard(systemRoot);return;}
  const root=document.getElementById('dashboard-workspace');
  if(!root)return;
  const status=document.createElement('p');

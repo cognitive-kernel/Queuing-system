@@ -10,11 +10,6 @@ final class ProviderManagementService
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
-
 private function providerText(array $input,string $key,int $max,bool $required=false): string {
     $v=$input[$key]??'';
     if(!is_string($v)||mb_strlen(trim($v))>$max||($required&&trim($v)===''))\abort(422,'مشخصات ارائه‌دهنده نامعتبر است.');

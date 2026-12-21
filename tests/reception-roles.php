@@ -9,7 +9,8 @@ function operatorAssert(bool $ok,string $label): void
 }
 
 $pdo=db();
-$roles=\Queue\Service\ReceptionOperatorRoleService::fromCurrentConnection();
+$database=new \Queue\Infrastructure\Database($pdo);
+$roles=new \Queue\Service\ReceptionOperatorRoleService($database);
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
 $orgs=[];

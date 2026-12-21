@@ -27,7 +27,7 @@ final class ManageBookingsController implements Controller
         \requireManage($org, $database);
         \findOrg($org, $database);
 
-        if($request->method==='POST'){
+        if ($request->method === 'POST') {
             (new ManageBookingsPostController($database))->handle($org);
         }
 

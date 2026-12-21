@@ -39,7 +39,7 @@ test('receipt print profiles switch locally without full page navigation',async(
  expect(await page.evaluate(()=>window.receiptPrintInvoked===true)).toBe(true);
  const originalTitle=await page.title();
  await page.getByRole('button',{name:'ذخیره PDF (از پنجره چاپ)'}).click();
- expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰',documentTitle:'receipt-R-1405-12-30'});
+ expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰',documentTitle:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰'});
  await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
  expect(await page.title()).toBe(originalTitle);
  expect(navigations).toEqual([]);

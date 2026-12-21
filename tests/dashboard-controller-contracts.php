@@ -7,23 +7,27 @@ require dirname(__DIR__) . '/src/autoload.php';
 require __DIR__.'/support-account-pdo.php';
 
 $GLOBALS['dashboard_calls'] = [];
+$GLOBALS['dashboard_identity_databases'] = [];
 $GLOBALS['dashboard_user'] = ['id'=>17,'first_name'=>'مشتری','is_superadmin'=>0];
 function mustDashboard(bool $condition, string $reason): void {
     if (!$condition) throw new RuntimeException('Dashboard contract: ' . $reason);
 }
-function requireUser(): array {
+function requireUser(?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['requireUser'];
+    $GLOBALS['dashboard_identity_databases'][] = $database;
     if ($GLOBALS['dashboard_user'] === null) {
         throw new RuntimeException('authentication-required',401);
     }
     return $GLOBALS['dashboard_user'];
 }
-function managingOrgs(int $id): array {
+function managingOrgs(int $id, ?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['managingOrgs',$id];
+    $GLOBALS['dashboard_identity_databases'][] = $database;
     return [['id'=>9,'name'=>'مجموعه مدیریت‌شده']];
 }
-function operatorOrganizations(int $id): array {
+function operatorOrganizations(int $id, ?\Queue\Infrastructure\Database $database = null): array {
     $GLOBALS['dashboard_calls'][] = ['operatorOrganizations',$id];
+    $GLOBALS['dashboard_identity_databases'][] = $database;
     return [['id'=>5,'name'=>'پذیرش مجاز']];
 }
 function superadmin(): array {
@@ -52,6 +56,7 @@ function esc(mixed $value): string {
 function csrfField(): string { return '<input name="csrf" value="stub">'; }
 function runDashboard(): array {
     $GLOBALS['dashboard_calls'] = [];
+    $GLOBALS['dashboard_identity_databases'] = [];
     $title='شروع';
     $error=null;
     ob_start();
@@ -70,6 +75,11 @@ function runDashboard(): array {
 [$error,$html,$title,$calls]=runDashboard();
 mustDashboard($error===null && $title==='داشبورد','Customer title preserved');
 mustDashboard(AccountTestPdo::$instances===1,'Customer dashboard creates exactly one PDO connection for all reads');
+mustDashboard(count($GLOBALS['dashboard_identity_databases'])===3
+    && $GLOBALS['dashboard_identity_databases'][0] instanceof \Queue\Infrastructure\Database
+    && $GLOBALS['dashboard_identity_databases'][0] === $GLOBALS['dashboard_identity_databases'][1]
+    && $GLOBALS['dashboard_identity_databases'][1] === $GLOBALS['dashboard_identity_databases'][2],
+    'Authentication, managed organizations and operator organizations reuse the exact same request Database');
 mustDashboard(str_contains($html,'id="dashboard-workspace"')
     && str_contains($html,'data-ajax-region="customer-bookings"')
     && str_contains($html,'data-ajax-region="customer-payments"'),
@@ -100,6 +110,10 @@ $GLOBALS['dashboard_user']=['id'=>1,'first_name'=>'مدیرکل','is_superadmin'
 [$error,$html,$title,$calls]=runDashboard();
 mustDashboard($error===null && $title==='داشبورد','Superadmin title preserved');
 mustDashboard(AccountTestPdo::$instances===2,'Superadmin dashboard creates exactly one PDO connection for all reads');
+mustDashboard(count($GLOBALS['dashboard_identity_databases'])===3
+    && $GLOBALS['dashboard_identity_databases'][0] === $GLOBALS['dashboard_identity_databases'][1]
+    && $GLOBALS['dashboard_identity_databases'][1] === $GLOBALS['dashboard_identity_databases'][2],
+    'Superadmin identity and organization reads reuse the exact same request Database');
 mustDashboard(str_contains($html,'class="system-dashboard"')
     && str_contains($html,'مدیرکل')
     && str_contains($html,'مدیریت کاربران'),

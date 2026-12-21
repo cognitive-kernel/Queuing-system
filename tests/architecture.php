@@ -779,3 +779,24 @@ if (str_contains($bookingSmsWorker,'IntegrationPolicyRepository::fromCurrentConn
     || !str_contains($validityWorker,'new \\Queue\\Repository\\OrganizationDirectoryRepository($database)')) {
     throw new RuntimeException('CLI workers must explicitly compose and inject their shared Database');
 }
+
+
+// Dashboard identity and organization reads must share its composed request Database.
+$dashboardControllerSource=file_get_contents($root.'/src/Application/Controller/DashboardController.php');
+foreach ([
+    '\\requireUser($this->database)',
+    '\\managingOrgs((int) $u[\'id\'], $this->database)',
+    '\\operatorOrganizations((int) $u[\'id\'], $this->database)',
+] as $requiredCall) {
+    if (!str_contains($dashboardControllerSource,$requiredCall)) {
+        throw new RuntimeException('Dashboard must reuse the request Database for identity/organization reads: '.$requiredCall);
+    }
+}
+
+$identityHelpersSource=file_get_contents($root.'/src/core/identity.php');
+if (!str_contains($identityHelpersSource,'function managingOrgs(int $userId, ?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($identityHelpersSource,'function operatorOrganizations(int $user, ?\\Queue\\Infrastructure\\Database $database = null)')
+    || !str_contains($identityHelpersSource,'$user = currentUser($database);')
+    || !str_contains($identityHelpersSource,'new \\Queue\\Repository\\IdentityRepository($database)')) {
+    throw new RuntimeException('Identity organization helpers must accept and reuse the request Database');
+}

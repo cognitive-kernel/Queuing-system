@@ -181,7 +181,7 @@ assert.match(adminPost,/->attachAuthority\(/,'Admin payment authority flow remai
 assert.match(adminPost,/->retryPayment\(/,'Admin payment retry remains guarded');
 const manageDirect=fs.readFileSync(path.join(root,'src/Application/Controller/ManageController.php'),'utf8');
 const managePostController=fs.readFileSync(path.join(root,'src/Application/Controller/ManagePostController.php'),'utf8');
-assert.ok(manageDirect.includes('private readonly \Closure $databaseFactory'),'M01 manage controller must receive a lazy Database factory');
+assert.ok(manageDirect.includes('private readonly \\Closure $databaseFactory'),'M01 manage controller must receive a lazy Database factory');
 assert.doesNotMatch(manageDirect,/fromCurrentConnection\(\)|\\\\db\(\)|new \\Queue\\Infrastructure\\Database/,'M01 manage read handler must not open hidden database connections');
 assert.match(manageDirect,/requireManage\(\$org,\s*\$database\)/,'M01 scoped manage role uses the shared request database');
 assert.ok(manageDirect.includes('requireManage($org, $database)') && manageDirect.includes('findOrg($org, $database)'),'M01 authorization and organization lookup reuse the request database');

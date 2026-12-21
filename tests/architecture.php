@@ -116,11 +116,26 @@ foreach (['admin','manage'] as $name) {
 }
 $adminPostController=file_get_contents($root.'/src/Application/Controller/AdminPostController.php');
 $adminController=file_get_contents($root.'/src/Application/Controller/AdminController.php');
-if(!str_contains($adminController,'superadmin();')
- || !str_contains($adminController,'new AdminPostController($this->database))->handle()')
+if(!str_contains($adminController,'private readonly \Closure $databaseFactory')
+ || !str_contains($adminController,'superadmin();')
+ || !str_contains($adminController,'new AdminPostController(fn (): Database => $this->database()))->handle()')
+ || !str_contains($receiptFactory,"'admin' => new AdminController(static fn() => new \Queue\Infrastructure\Database(\db()))")
+ || !str_contains($adminPostController,'private readonly \Closure $databaseFactory')
  || !str_contains($adminPostController,'checkCsrf();')
- || !str_contains($adminPostController,"rateLimit('admin',60,3600)")) {
- throw new RuntimeException('Superadmin POST must delegate after role guard and preserve CSRF/rate-limit controls');
+ || !str_contains($adminPostController,"rateLimit('admin', 60, 3600)")
+ || !str_contains($adminPostController,"in_array(\$action, ['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'], true)")) {
+ throw new RuntimeException('Admin controller must lazily create one Database only after superadmin, CSRF, rate-limit and action validation');
+}
+$adminGuardPosition=strpos($adminController,'superadmin();');
+$adminDatabasePosition=strpos($adminController,'$this->database()');
+$adminPostCsrfPosition=strpos($adminPostController,'checkCsrf();');
+$adminPostRatePosition=strpos($adminPostController,"rateLimit('admin', 60, 3600)");
+$adminPostAllowlistPosition=strpos($adminPostController,'in_array($action,');
+$adminPostDatabasePosition=strpos($adminPostController,'$this->database()');
+if($adminGuardPosition===false || $adminDatabasePosition===false || $adminDatabasePosition<$adminGuardPosition
+ || $adminPostCsrfPosition===false || $adminPostRatePosition<$adminPostCsrfPosition
+ || $adminPostAllowlistPosition<$adminPostRatePosition || $adminPostDatabasePosition<$adminPostAllowlistPosition) {
+ throw new RuntimeException('Admin database creation order regressed ahead of authorization, CSRF, rate limit or action validation');
 }
 
 $topUpSource=file_get_contents($root.'/src/Application/Controller/TopUpController.php');

@@ -40,7 +40,7 @@ if ($auth === false || $controllerDatabase === false || $controllerDatabase < $a
 }
 
 foreach (['org', 'manager', 'subscription_refund', 'subscription_attach_authority', 'subscription_retry', 'subscription_plan', 'validity', 'toggle'] as $action) {
-    if (!str_contains($handler, "\\$action === '$action'")) {
+    if (!str_contains($handler, '$action === \'' . $action . '\'')) {
         throw new RuntimeException('Missing admin POST action: ' . $action);
     }
 }
@@ -50,4 +50,4 @@ foreach (['createOrganization', 'createManager', 'recordRefund', 'attachAuthorit
     }
 }
 
-echo "Superadmin authorization, lazy Database creation, CSRF/rate-limit ordering and all admin mutation actions verified\\n";
+echo "Superadmin authorization, lazy Database creation, CSRF/rate-limit ordering and all admin mutation actions verified\n";

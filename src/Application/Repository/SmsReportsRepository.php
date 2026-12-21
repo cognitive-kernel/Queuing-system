@@ -11,11 +11,6 @@ final class SmsReportsRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
-
     public function forPeriod(int $org,string $from,string $to): array
     {
         [$scope,$args]=(new AppointmentReportsRepository($this->database))->scope($org);

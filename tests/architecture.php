@@ -680,3 +680,19 @@ foreach ([
     }
 }
 echo "Architecture checks passed\n";
+
+
+// Compatibility factories without any call sites are removed rather than retained as hidden DB entry points.
+foreach ([
+ 'src/Application/Service/OrganizationLogoService.php',
+ 'src/Application/Repository/SmsReportsRepository.php',
+ 'src/Application/Repository/TariffsRepository.php',
+ 'src/Application/Repository/ServiceTypesRepository.php',
+ 'src/Application/Repository/IntegrationsRepository.php',
+ 'src/Application/Repository/ManagedBookingsRepository.php',
+] as $factoryPath) {
+ $factorySource=file_get_contents($root.'/'.$factoryPath);
+ if (str_contains($factorySource,'fromCurrentConnection')) {
+  throw new RuntimeException('Unused implicit Database factory reintroduced: '.$factoryPath);
+ }
+}

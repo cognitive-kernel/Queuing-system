@@ -11,7 +11,6 @@ use Throwable;
 /** M19: historical tariff versions and bounded organization tariff management. */
 final class TariffsRepository {
  public function __construct(private readonly Database $database) {}
- public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
  public function applicable(int $org,string $date): array {
   return $this->database->query('SELECT * FROM organization_tariffs WHERE organization_id=? AND valid_from<=? AND valid_to>=? ORDER BY id DESC',[$org,$date,$date])->fetchAll();
  }

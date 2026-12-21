@@ -405,22 +405,22 @@
           "id": "M14-T01",
           "title": "تکمیل قابلیت‌های باقیمانده گزارش و داشبورد",
           "weight": 28,
-          "progress": 2,
+          "progress": 3,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #244",
-            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تکمیل عملیات تازه‌سازی آمار داشبورد مدیرکل؛ تست مرورگر و CI چهارگانه PR و main موفق (run 50749119196)."
+            "reference": "PR #270 (https://github.com/cognitive-kernel/Queuing-system/pull/270)",
+            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تکمیل عملیات تازه‌سازی آمار داشبورد مدیرکل؛ تست مرورگر و CI چهارگانه PR و main موفق (run 50749119196). Progress automatically synchronized after merge 67f6acc5b6bc417ca267c6aff57bf9bf619786fa."
           }
         },
         {
           "id": "M14-T02",
           "title": "تست خودکار، امنیت و صحت داده گزارش و داشبورد",
           "weight": 16.8,
-          "progress": 3,
+          "progress": 4,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #244",
-            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تست partial GET، حفظ DOM و خطاهای 503/fragment تکراری؛ CI چهارگانه PR و main موفق (run 50749119196)."
+            "reference": "PR #270 (https://github.com/cognitive-kernel/Queuing-system/pull/270)",
+            "note": "PR #244 با merge SHA fafad2e52a10d72562c8ad82e632c759dcfad419؛ تست partial GET، حفظ DOM و خطاهای 503/fragment تکراری؛ CI چهارگانه PR و main موفق (run 50749119196). Progress automatically synchronized after merge 67f6acc5b6bc417ca267c6aff57bf9bf619786fa."
           }
         },
         {

@@ -8,7 +8,9 @@ if(($argv[1]??'')==='worker'){
      $request = new \Queue\Domain\BookingRequest(
          (int)$slot['organization_id'], $user, $slot['slot_date'], substr($slot['start_time'],0,5)
      );
-     \Queue\Service\BookingService::fromCurrentConnection()->create($request);
+     $database=new \Queue\Infrastructure\Database(db());
+     $service=new \Queue\Service\BookingService($database,new \Queue\Repository\BookingRepository($database),\availableSlots(...),\audit(...));
+     $service->create($request);
  }
  catch(RuntimeException $e){if($e->getCode()!==409)throw $e;}
  exit;

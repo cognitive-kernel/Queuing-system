@@ -572,3 +572,10 @@
 - تست‌های موقعیت صف مشتری، رزرو خدمت، هشدار غیبت و نقش پذیرش اکنون Database مشترک را صریح می‌سازند و به سرویس‌ها/repositoryها تزریق می‌کنند؛ رفتار تراکنش، tenant، ظرفیت و مجوز تغییر نکرده است.
 - `tests/architecture.php` بازگشت این پنج factory را منع می‌کند. بدون تغییر schema/migration یا UI/CSS/JS.
 - M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۷٪ و ۱۹٪ می‌شوند؛ پذیرش عملیاتی M04/M05/M09/M12 و Issue #33/#68 همچنان باز است.
+
+
+## ۲۱ دسامبر ۲۰۲۶ — M05/M15: حذف factory تست هم‌زمانی رزرو
+- `BookingService::fromCurrentConnection()` فقط در worker تست هم‌زمانی مصرف می‌شد؛ مسیر رزرو production از قبل Database و repository را صریح تزریق می‌کند.
+- workerهای `tests/concurrency.php` اکنون Database، BookingRepository، availability و audit را به‌صورت صریح می‌سازند؛ آزمون رقابت ظرفیت و invariant رزرو تغییر نکرده است.
+- گارد معماری بازگشت factory را منع می‌کند. بدون migration/schema یا تغییر UI/CSS/JS.
+- M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۸٪ و ۲۰٪ می‌شوند؛ پذیرش عملیاتی M05 و Issue #33/#68 همچنان باز است.

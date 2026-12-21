@@ -760,3 +760,10 @@ foreach ([
   throw new RuntimeException('Test-only implicit Database factory reintroduced: '.$factoryPath);
  }
 }
+
+
+// BookingService concurrency workers must receive an explicit Database.
+$bookingServiceSource=file_get_contents($root.'/src/Application/Service/BookingService.php');
+if (str_contains($bookingServiceSource,'fromCurrentConnection')) {
+ throw new RuntimeException('BookingService must not reintroduce an implicit Database factory');
+}

@@ -11,12 +11,6 @@ use Queue\Repository\BookingRepository;
 
 final class BookingService
 {
-    public static function fromCurrentConnection(): self
-    {
-        $database = new Database(\db());
-        return new self($database, new BookingRepository($database), \availableSlots(...), \audit(...));
-    }
-
     public function __construct(
         private readonly Database $database,
         private readonly BookingRepository $repository,

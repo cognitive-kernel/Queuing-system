@@ -167,7 +167,7 @@ for(const [name,role] of [['admin','superadmin'],['manage','requireManage']]){
 }
 const adminDirect=fs.readFileSync(path.join(root,'src/Application/Controller/AdminController.php'),'utf8');
 const adminPost=fs.readFileSync(path.join(root,'src/Application/Controller/AdminPostController.php'),'utf8');
-assert.ok(adminDirect.indexOf('superadmin();')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
+assert.ok(adminDirect.indexOf('superadmin($this->database())')<adminDirect.indexOf("if($request->method==='POST')"),'superadmin role before writes');
 assert.ok(adminDirect.includes('new AdminPostController(fn (): Database => $this->database()))->handle()'),'Admin POST delegates to dedicated handler');
 assert.ok(adminDirect.includes('private readonly \\Closure $databaseFactory') && !adminDirect.includes('fromCurrentConnection()') && !adminDirect.includes('\\db()'),'Admin GET must use the injected database without hidden factories');
 assert.ok(adminPost.includes('private readonly \\Closure $databaseFactory') && !adminPost.includes('fromCurrentConnection()') && !adminPost.includes('\\db()'),'Admin POST must use the injected database without hidden factories');

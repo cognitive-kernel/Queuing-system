@@ -14,10 +14,10 @@ final class SubscriptionController implements Controller
 
     public function render(\Queue\Http\Request $request,string &$title): void
     {
-        $u=\requireUser();
         $title='تمدید اشتراک';
         $database=($this->databaseFactory)();
         if(!$database instanceof Database)throw new \LogicException('Invalid request Database factory');
+        $u=\requireUser($database);
         $subscriptionRecords=new SubscriptionRecordsRepository($database);
         $companies=$subscriptionRecords->companies((int)$u['id']);
         $org=(int)($_GET['org']??0);$company=null;

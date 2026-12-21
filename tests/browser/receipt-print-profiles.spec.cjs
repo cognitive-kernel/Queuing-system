@@ -35,7 +35,7 @@ test('receipt print profiles switch locally without full page navigation',async(
    document.querySelector('#outside')===window.receiptOutside)).toBe(true);
   expect(page.url()).toBe(initialUrl);
  }
- await page.getByRole('button',{name:'چاپ'}).click();
+ await page.getByRole('button',{name:'چاپ',exact:true}).click();
  expect(await page.evaluate(()=>window.receiptPrintInvoked===true)).toBe(true);
  const originalTitle=await page.title();
  await page.getByRole('button',{name:'ذخیره PDF (از پنجره چاپ)'}).click();

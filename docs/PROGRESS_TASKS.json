@@ -309,11 +309,11 @@
           "id": "M11-T01",
           "title": "تکمیل قابلیت‌های باقیمانده رسید و چاپ",
           "weight": 28,
-          "progress": 10,
+          "progress": 11,
           "status": "in_progress",
           "evidence": {
-            "reference": "PR #194 + PR #196",
-            "note": "PR #194 لینک اعتبارسنجی عمومی HMAC-SHA256 را اضافه کرد. PR #196 کد QR همین URL امضاشده را به‌صورت محلی با qrcode-generator تحت مجوز MIT تولید می‌کند؛ هیچ سرویس بیرونی URL امضاشده را دریافت نمی‌کند. تست مرورگر تولید SVG و حفظ چاپ بدون ناوبری را بررسی می‌کند. CI شاخه push run 50608561252 و PR run 50608565832 هر چهار job را موفق گذراندند و Browser E2E شامل 81/81 تست موفق بود. PDF دانلودی فارسی و پذیرش چاپگر واقعی هنوز باقی‌اند."
+            "reference": "PR #272 (https://github.com/cognitive-kernel/Queuing-system/pull/272)",
+            "note": "PR #194 لینک اعتبارسنجی عمومی HMAC-SHA256 را اضافه کرد. PR #196 کد QR همین URL امضاشده را به‌صورت محلی با qrcode-generator تحت مجوز MIT تولید می‌کند؛ هیچ سرویس بیرونی URL امضاشده را دریافت نمی‌کند. تست مرورگر تولید SVG و حفظ چاپ بدون ناوبری را بررسی می‌کند. CI شاخه push run 50608561252 و PR run 50608565832 هر چهار job را موفق گذراندند و Browser E2E شامل 81/81 تست موفق بود. PDF دانلودی فارسی و پذیرش چاپگر واقعی هنوز باقی‌اند. Progress automatically synchronized after merge a898f489aa536f34b69ba70c86645a9de809157c."
           }
         },
         {

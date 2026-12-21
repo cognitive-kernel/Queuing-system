@@ -8,7 +8,6 @@ use Queue\Infrastructure\Database;
 /** M01: privileged administration writes, orchestrated by administration service. */
 final class AdministrationRepository {
  public function __construct(private readonly Database $database) {}
- public static function fromCurrentConnection(): self {return new self(new Database(\db()));}
  public function isRootOrganization(int $id): bool {
   \superadmin();
   return (bool)$this->database->query('SELECT 1 FROM organizations WHERE id=? AND parent_id IS NULL FOR UPDATE',[$id])->fetchColumn();

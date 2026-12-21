@@ -1,3 +1,11 @@
+## ۲۱ دسامبر ۲۰۲۶ — M15: حذف ۱۳ factory اتصال بلااستفاده (بسته دوم)
+- جست‌وجوی سراسری برای نام دقیق `Class::fromCurrentConnection()` در شاخه main هیچ call-siteای برای ۱۳ factory زیر نشان نداد: `AdministrationRepository`، `ProviderServicesRepository`، `OrganizationBreaksRepository`، `ProviderSpecialtiesRepository`، `BookableResourcesRepository`، `ProvidersRepository`، `ServiceTypeManagementService`، `ReceptionAccountManagementService`، `OrganizationBreakManagementService`، `ProviderServiceAssignmentService`، `SubscriptionRecordsRepository`، `SubscriptionAdministrationService` و `BookableResourceManagementService`.
+- فقط factoryهای ایستا حذف شدند؛ constructorها و dependency injection حفظ شده‌اند. importهای `Database` به‌دلیل استفاده در constructor نگه داشته شدند.
+- `tests/architecture.php` برای منع بازگشت این ۱۳ factory گسترش یافت. تست‌های رفتاری موجود همچنان مسیرهای واقعی ماژول‌ها را اجرا می‌کنند.
+- factoryهای دارای مصرف‌کننده واقعی در CLI/test حفظ شدند؛ حذف این بسته فقط به موارد بدون call-site محدود است.
+- درصد M15-T01 فقط پس از merge و CI سبز از ۲۲٪ به ۲۳٪ ثبت می‌شود؛ پذیرش نهایی M15 همچنان باز است.
+
+---
 ## ۲۱ دسامبر ۲۰۲۶ — M15: حذف چهار factory اتصال بلااستفاده
 - پس از جست‌وجوی سراسری call-site در شاخه main، factoryهای `ProviderAbsenceContactService::fromCurrentConnection()`، `SiteAdministrationService::fromCurrentConnection()` و `OrganizationProfileService::fromCurrentConnection()` هیچ مصرف‌کننده‌ای نداشتند.
 - `OrganizationProfileRepository::fromCurrentConnection()` تنها از factory بلااستفاده سرویس پروفایل فراخوانی می‌شد؛ هر دو حذف شدند. controllerها و سرویس‌های واقعی از قبل Database/Repository تزریق‌شده می‌گیرند.

@@ -1,3 +1,16 @@
+# به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، M15 بسته دوم
+
+## تغییر کد در شاخه بررسی
+- ۱۳ factory ایستای `fromCurrentConnection()` که هیچ call-site مستقیمی نداشتند حذف شدند: AdministrationRepository، ProviderServicesRepository، OrganizationBreaksRepository، ProviderSpecialtiesRepository، BookableResourcesRepository، ProvidersRepository، ServiceTypeManagementService، ReceptionAccountManagementService، OrganizationBreakManagementService، ProviderServiceAssignmentService، SubscriptionRecordsRepository، SubscriptionAdministrationService و BookableResourceManagementService.
+- constructorهای دریافت‌کننده Database و تمام مصرف‌کنندگان واقعی بدون تغییر باقی ماندند؛ importهای لازم برای type-hintها حذف نشدند.
+- `tests/architecture.php` از بازگشت این ۱۳ factory جلوگیری می‌کند.
+- هیچ migration/schema یا تغییر UI/CSS/JS انجام نشد. قرارداد عدم full-page reload و ساختار assets بدون تغییرند.
+- PR باید چهار CI اصلی را سبز کند و post-merge main جداگانه بررسی شود؛ marker پیشرفت `M15-T01=23` فقط پس از merge با CI سبز ثبت می‌شود.
+
+## محدودیت اندازه‌گیری پیشرفت
+- workflow درصد را بعد از merge از declaration مشخص‌شده در PR ثبت می‌کند. ثبت و تولید scorecard خودکار است؛ تعیین مقدار پیشرفت همچنان نیازمند task declaration مستند است و از روی تعداد فایل/خطوط کد حدس زده نمی‌شود.
+
+---
 # به‌روزرسانی وضعیت — ۲۱ دسامبر ۲۰۲۶، بازبینی تکمیلی M15
 
 ## تغییر کد در شاخه بررسی

@@ -10,10 +10,6 @@ final class OrganizationBreaksRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
     public function effective(int $org,string $date): array
     {

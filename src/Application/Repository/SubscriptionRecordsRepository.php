@@ -10,10 +10,6 @@ final class SubscriptionRecordsRepository
 {
     public function __construct(private readonly Database $database) {}
 
-    public static function fromCurrentConnection(): self
-    {
-        return new self(new Database(\db()));
-    }
 
 public function companies(int $user): array {
     return $this->database->query("SELECT o.id,o.name,o.valid_from,o.valid_until,o.manual_enabled,o.is_active FROM organizations o JOIN organization_users u ON u.organization_id=o.id WHERE o.parent_id IS NULL AND u.user_id=? AND u.role='manager' ORDER BY o.name",[$user])->fetchAll();

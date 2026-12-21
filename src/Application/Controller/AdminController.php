@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Controller;
+namespace Queue\Controller;
 
 use Closure;
-use Queue\\Http\\Request;
-use Queue\\Infrastructure\\Database;
+use Queue\Http\Request;
+use Queue\Infrastructure\Database;
 
 final class AdminController implements Controller
 {
@@ -35,7 +35,7 @@ final class AdminController implements Controller
                 abort(404, 'رسید یافت نشد.');
             }
 
-            $refund = ($subscriptionRecords ??= new \\Queue\\Repository\\SubscriptionRecordsRepository($this->database()))->refundReceipt($id, 0);
+            $refund = ($subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database()))->refundReceipt($id, 0);
             $receiptBack = route('admin', ['receipt' => $refund['payment_id']]);
             $title = 'رسید استرداد اشتراک';
             require dirname(__DIR__, 2) . '/views/partials/subscription-refund-receipt.php';
@@ -48,7 +48,7 @@ final class AdminController implements Controller
                 abort(404, 'رسید یافت نشد.');
             }
 
-            $subscriptionRecords ??= new \\Queue\\Repository\\SubscriptionRecordsRepository($this->database());
+            $subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($this->database());
             $receipt = $subscriptionRecords->receipt($id, 0);
             $refundReceipts = $subscriptionRecords->refundReceipts($id, 0);
             $refundRoute = 'admin';
@@ -59,10 +59,10 @@ final class AdminController implements Controller
             return;
         }
 
-        $subscriptionPeriod = \\Queue\\Domain\\SubscriptionPeriod::fromInput($_GET);
+        $subscriptionPeriod = \Queue\Domain\SubscriptionPeriod::fromInput($_GET);
         if ($request->method === 'GET' && in_array($_GET['export'] ?? '', ['subscriptions', 'subscription-refunds'], true)) {
             rateLimit('subscription-export', 10, 600);
-            ($subscriptionAdmin ??= new \\Queue\\Service\\SubscriptionAdministrationService($this->database()))->exportPayments($_GET['export'] === 'subscription-refunds', $subscriptionPeriod);
+            ($subscriptionAdmin ??= new \Queue\Service\SubscriptionAdministrationService($this->database()))->exportPayments($_GET['export'] === 'subscription-refunds', $subscriptionPeriod);
         }
 
         if ($request->method === 'POST') {
@@ -71,8 +71,8 @@ final class AdminController implements Controller
         }
 
         $database = $this->database();
-        $orgs = (new \\Queue\\Repository\\OrganizationDirectoryRepository($database))->adminOrganizations();
-        $subscriptionRecords ??= new \\Queue\\Repository\\SubscriptionRecordsRepository($database);
+        $orgs = (new \Queue\Repository\OrganizationDirectoryRepository($database))->adminOrganizations();
+        $subscriptionRecords ??= new \Queue\Repository\SubscriptionRecordsRepository($database);
         $subscriptionPlans = $subscriptionRecords->plans();
         $subscriptionRevenue = $subscriptionRecords->revenue($subscriptionPeriod);
         $subscriptionAdminHistory = $subscriptionRecords->adminHistory($subscriptionPeriod);

@@ -1,5 +1,12 @@
 
 
+## ۲۱ دسامبر ۲۰۲۶ — M04/M05/M06/M09/M12/M15: حذف پنج factory مختص تست
+- پنج factory از `CustomerBookingsRepository`، `PublicServiceOfferingsRepository`، `ProviderManagementService`، `ReceptionOperatorRoleService` و `BookingMutationService` حذف شدند؛ جست‌وجوی call-site نشان داد مصرف آن‌ها فقط در تست‌های integration بوده است.
+- تست‌های موقعیت صف مشتری، رزرو خدمت، هشدار غیبت و نقش پذیرش اکنون Database مشترک را صریح می‌سازند و به سرویس‌ها/repositoryها تزریق می‌کنند؛ رفتار تراکنش، tenant، ظرفیت و مجوز تغییر نکرده است.
+- `tests/architecture.php` بازگشت این پنج factory را منع می‌کند. بدون تغییر schema/migration یا UI/CSS/JS.
+- M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۷٪ و ۱۹٪ می‌شوند؛ پذیرش عملیاتی M04/M05/M09/M12 و Issue #33/#68 همچنان باز است.
+
+
 ## ۲۱ دسامبر ۲۰۲۶ — M10/M14/M15: حذف سه factory دیتابیس مختص تست‌های گزارش
 - جست‌وجوی call-site نشان داد factoryهای `PaymentHistoryRepository`، `PaymentReportsRepository` و `ManualReceiptReportsRepository` فقط در تست‌های گزارش مالی/دریافت دستی استفاده می‌شدند؛ مسیر production از قبل Database تزریق‌شده می‌گیرد.
 - تست‌ها اکنون یک Database مشترک از PDO ایزوله می‌سازند و repositoryها و وابستگی `AppointmentReportsRepository` را صریح تزریق می‌کنند.

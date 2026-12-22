@@ -862,6 +862,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/CrossUnitProviderSelector.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/CustomerTopUpPresentationService.php",
       "owner": "M08",
       "layer": "psr4-service",

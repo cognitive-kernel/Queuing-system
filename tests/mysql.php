@@ -63,4 +63,17 @@ try {
  verify(availableSlots($child,$date)===[],'holiday override');
  query('UPDATE organizations SET is_active=0 WHERE id=?',[$a]);
  verify(availableSlots($child,date('Y-m-d',strtotime('+9 days')))===[],'inactive parent');
+
+ verify((int)query(
+     "SELECT COUNT(*) FROM information_schema.columns
+      WHERE table_schema=DATABASE() AND table_name='booking_cross_unit_transfer_history'
+        AND column_name IN (
+          'transfer_reference','source_organization_id','destination_organization_id',
+          'source_slot_id','destination_slot_id','source_fee_irr','destination_fee_irr',
+          'tariff_difference_irr','verified_paid_irr','top_up_required_irr',
+          'refund_required_irr','service_match_method','provider_selection_method',
+          'resource_selection_method','changed_by'
+        )"
+ )->fetchColumn()===15,'cross-unit transfer migration records operational and financial snapshots');
+
 } finally {db()->rollBack();}

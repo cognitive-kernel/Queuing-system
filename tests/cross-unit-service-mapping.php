@@ -67,9 +67,9 @@ try {
 
     query('UPDATE service_types SET active=0 WHERE id=?',[$services['destination_manual']]);
     $disabledManual=$matcher->resolve($source,$services['source_code'],$destination);
-    crossUnitAssert($disabledManual['status']==='unavailable' && $disabledManual['method']==='manual'
-        && $disabledManual['destination']===null,
-        'disabled manual target blocks silent fallback to a different automatic match');
+    crossUnitAssert($disabledManual['status']==='matched' && $disabledManual['method']==='code'
+        && (int)$disabledManual['destination']['service_id']===$services['destination_code'],
+        'disabled manual target falls back to deterministic automatic matching');
     query('UPDATE service_types SET active=1 WHERE id=?',[$services['destination_manual']]);
 
     (new Queue\Service\CrossUnitServiceMappingService($db))->remove(

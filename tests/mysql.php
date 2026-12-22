@@ -77,6 +77,8 @@ try {
  )->fetchColumn()===15,'cross-unit transfer migration records operational and financial snapshots');
 
 
+ // Commit the isolated setup transaction before exercising services that own transactions.
+ db()->commit();
  // Exercise a complete cross-unit transfer with both tariff directions.
  query('UPDATE organizations SET is_active=1 WHERE id=?',[$a]);
  query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$b]);
@@ -140,4 +142,4 @@ try {
  verify((int)$refund['organization_id']===$child&&(int)$refund['amount_irr']===3000&&$refund['reason']==='cross_unit_tariff_difference'&&$refund['status']==='awaiting_bank_details','lower tariff refund remains owned by source payment unit');
  verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?)',[$bookingIds[0],$bookingIds[1]])->fetchColumn()===2,'each completed transfer has immutable audit snapshot');
 
-} finally {db()->rollBack();}
+} finally {if(db()->inTransaction())db()->rollBack();}

@@ -112,6 +112,18 @@ final class ReceptionService
             $fee,$discount,(int)$payment['online_irr'],$manual,(int)$payment['refunded_irr']
         );
         $balance['pending_manual_irr']=$ledger['pending_irr'];
+        // A refund independently confirmed outside the system may belong to a
+        // payment still in review. Expose the refund ledger total for receipt
+        // availability without counting that payment as settled revenue.
+        $balance['refund_recorded_irr']=(int)$this->db->query(
+            "SELECT COALESCE(SUM(r.amount_irr),0)
+             FROM booking_payment_refunds r
+             JOIN booking_payment_intents p ON p.id=r.payment_id
+             WHERE p.booking_id=? AND p.paid_at IS NOT NULL
+               AND p.provider_reference IS NOT NULL
+               AND p.status IN ('paid','refunded','review')",
+            [$booking]
+        )->fetchColumn();
         return $balance;
     }
 

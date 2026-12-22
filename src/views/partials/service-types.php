@@ -14,3 +14,44 @@
 <button name="action" value="service_edit">ذخیره</button></form>
 <form method="post"><?=csrfField()?><input type="hidden" name="service_id" value="<?=esc($service['id'])?>"><button name="action" value="<?=$service['active']?'service_disable':'service_enable'?>"><?=$service['active']?'غیرفعال‌سازی':'فعال‌سازی'?></button></form></details><?php endforeach;?>
 </section>
+
+<?php if (!empty($crossUnitServiceTargets)): ?>
+<section class="panel" data-cross-unit-service-mappings>
+<h3>تطبیق خدمات با واحدهای دیگر</h3>
+<p>سیستم ابتدا کد خدمت و سپس نام خدمت را خودکار تطبیق می‌دهد. فقط در صورت نیاز، تطبیق دستی را ثبت کنید؛ حذف آن، تطبیق خودکار را دوباره فعال می‌کند.</p>
+<?php foreach($serviceTypes as $sourceService): ?>
+<details>
+<summary><?=esc($sourceService['name'])?><?=!empty($sourceService['service_code'])?' — '.esc($sourceService['service_code']):''?></summary>
+<?php foreach($crossUnitServiceTargets as $targetOrganization): ?>
+<?php
+$existingMapping=null;
+foreach($crossUnitServiceMappings as $candidateMapping){
+ if((int)$candidateMapping['source_service_id']===(int)$sourceService['id']
+  && (int)$candidateMapping['destination_organization_id']===(int)$targetOrganization['organization_id']){
+  $existingMapping=$candidateMapping;break;
+ }
+}
+?>
+<form method="post" class="inline-form">
+<?=csrfField()?>
+<input type="hidden" name="service_id" value="<?=esc($sourceService['id'])?>">
+<input type="hidden" name="destination_organization_id" value="<?=esc($targetOrganization['organization_id'])?>">
+<label><?=esc($targetOrganization['organization_name'])?>
+<select name="destination_service_id" required>
+<option value="">تطبیق خودکار</option>
+<?php foreach($targetOrganization['services'] as $targetService): ?>
+<option value="<?=esc($targetService['service_id'])?>" <?=($existingMapping && (int)$existingMapping['destination_service_id']===(int)$targetService['service_id'])?'selected':''?>><?=esc($targetService['service_name'])?><?=!empty($targetService['service_code'])?' — '.esc($targetService['service_code']):''?></option>
+<?php endforeach; ?>
+</select>
+</label>
+<button name="action" value="cross_unit_service_mapping_save" <?=empty($targetOrganization['services'])?'disabled':''?>>ذخیره تطبیق دستی</button>
+<?php if($existingMapping): ?>
+<button class="btn secondary" name="action" value="cross_unit_service_mapping_remove" formnovalidate>حذف تطبیق دستی</button>
+<?php endif; ?>
+</form>
+<?php endforeach; ?>
+</details>
+<?php endforeach; ?>
+</section>
+<?php endif; ?>
+

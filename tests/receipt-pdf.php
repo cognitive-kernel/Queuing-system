@@ -2,7 +2,7 @@
 declare(strict_types=1);
 $root=dirname(__DIR__);
 require $root.'/src/autoload.php';
-$service=new \\Queue\\Service\\ReceiptPdfService();
+$service=new \Queue\Service\ReceiptPdfService();
 $receipt=[
  'receipt_number'=>str_repeat('a',32),
  'receipt_type'=>'payment',

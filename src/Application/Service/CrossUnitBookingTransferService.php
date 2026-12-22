@@ -409,7 +409,7 @@ final class CrossUnitBookingTransferService
                     );
                 } catch (Throwable $error) {
                     if ($requestedDate !== null && $requestedTime !== null
-                        || !$error instanceof \\RuntimeException
+                        || !($error instanceof \RuntimeException)
                         || $error->getCode() !== 409) {
                         throw $error;
                     }

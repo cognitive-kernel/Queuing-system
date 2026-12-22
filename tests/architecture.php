@@ -801,6 +801,18 @@ if (!str_contains($identityHelpersSource,'function managingOrgs(int $userId, ?\\
     throw new RuntimeException('Identity organization helpers must accept and reuse the request Database');
 }
 
+$issuedReceiptService=file_get_contents($root.'/src/Application/Service/IssuedReceiptService.php');
+$receiptPdfService=file_get_contents($root.'/src/Application/Service/ReceiptPdfService.php');
+$receptionView=file_get_contents($root.'/src/views/partials/reception.php');
+if(!str_contains($issuedReceiptService,"'booking','payment','settlement','refund'")
+ || !str_contains($issuedReceiptService,"'refund_total_irr'")
+ || !str_contains($issuedReceiptService,"'external_reference'")
+ || !str_contains($receiptPdfService,"'refund' => 'استرداد تأییدشده'")
+ || !str_contains($receiptPdfService,'جزئیات استردادهای ثبت‌شده')
+ || !str_contains($receptionView,"$"."balance['refunded_irr']??0")
+ || !str_contains($receptionView,'value="refund"')) {
+ throw new RuntimeException('M11 confirmed refund receipt, immutable evidence and conditional issuance contract failed');
+}
 $receiptPdfService=file_get_contents($root.'/src/Application/Service/ReceiptPdfService.php');
 $receiptControllerPdf=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
 $receiptViewPdf=file_get_contents($root.'/src/views/receipt.php');

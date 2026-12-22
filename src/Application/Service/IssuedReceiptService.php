@@ -76,12 +76,18 @@ final class IssuedReceiptService
                 [$booking]
             )->fetchAll();
             $refundTotal=0;
+            $refundByPayment=[];
             foreach($refundRows as $refundRow){
                 $amount=(int)$refundRow['amount_irr'];
+                $paymentId=(int)$refundRow['payment_id'];
                 if($amount<1 || $refundTotal>PHP_INT_MAX-$amount){
                     \abort(409,'دفتر استرداد معتبر نیست.');
                 }
                 $refundTotal+=$amount;
+                $refundByPayment[$paymentId]=($refundByPayment[$paymentId]??0)+$amount;
+                if($refundByPayment[$paymentId]>(int)$refundRow['payable_irr']){
+                    \abort(409,'مجموع استرداد از مبلغ پرداخت تأییدشده بیشتر است.');
+                }
             }
             if($refundTotal!==(int)$paid['refunded']){
                 \abort(409,'جمع دفتر استرداد با مانده مالی نوبت همخوانی ندارد.');

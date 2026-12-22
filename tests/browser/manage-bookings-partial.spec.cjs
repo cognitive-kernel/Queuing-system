@@ -66,6 +66,9 @@ test('cross-unit transfer replaces only booking-dependent regions without a full
  });
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  await page.getByRole('button',{name:'انتقال خودکار'}).click();
+ expect(requests).toHaveLength(1);
+ expect(requests[0].body).toContain('action=transfer_cross_unit');
+ await expect(page.locator('[role="status"]')).toContainText('انتقال نوبت ثبت شد.');
  await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('جدید');

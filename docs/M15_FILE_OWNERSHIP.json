@@ -568,6 +568,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Repository/CrossUnitServiceMappingRepository.php",
+      "owner": "M04",
+      "layer": "psr4-repository",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Repository/CustomerAccountRepository.php",
       "owner": "M02",
       "layer": "psr4-repository",

@@ -213,7 +213,7 @@ function boot(){
    return;
   }
   if(method==='POST'&&!(
-   ['move','cancel','assign_provider','refer_group','statement_import',
+   ['move','cancel','assign_provider','refer_group','transfer_cross_unit','statement_import',
     'statement_dispute','manual_receipt_review','receipt_correction',
     'operator_role','issue_receipt','discount_policy','discount_decision',
     'retry_sms'].includes(action) ||

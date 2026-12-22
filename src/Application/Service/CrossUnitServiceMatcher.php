@@ -45,12 +45,12 @@ final class CrossUnitServiceMatcher
                AND m.destination_organization_id=?',
             [$sourceOrganization, $sourceService, $destinationOrganization]
         )->fetch();
-        if ($manual) {
-            if (!(int)($manual['active'] ?? 0)) {
-                return ['status'=>'unavailable','method'=>'manual','source'=>$source,'destination'=>null];
-            }
+        if ($manual && (int)($manual['active'] ?? 0)) {
             return ['status'=>'matched','method'=>'manual','source'=>$source,'destination'=>$manual];
         }
+        // A disabled manual target must not disable automatic matching for
+        // the customer. Continue with the same deterministic code/name rules;
+        // ambiguous matches still require an administrator decision.
 
         if (is_string($source['service_code']) && trim($source['service_code']) !== '') {
             $byCode = $this->database->query(

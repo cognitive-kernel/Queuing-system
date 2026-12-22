@@ -146,8 +146,12 @@ final class BookingMutationService
                     $this->database->query(
                         "INSERT INTO booking_refund_obligations
                          (payment_id,booking_id,organization_id,amount_irr,reason,status)
-                         VALUES(?,?,?,?,'booking_cancellation','awaiting_bank_details')",
-                        [(int)$payment['id'],$id,$org,$remaining]
+                         VALUES(?,?,?,?,'booking_cancellation',
+                           IF(EXISTS(
+                             SELECT 1 FROM customer_refund_bank_accounts
+                             WHERE customer_id=? AND organization_id=?
+                           ),'ready_for_payment','awaiting_bank_details'))",
+                        [(int)$payment['id'],$id,$org,$remaining,(int)$payment['customer_id'],$org]
                     );
                 }
             }

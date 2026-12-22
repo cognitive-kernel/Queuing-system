@@ -95,7 +95,7 @@ must($error === null && $title === 'امنیت حساب', 'Account GET retains t
 must(str_contains($html, 'id="account-workspace"')
     && str_contains($html, 'data-ajax-region="account-security"')
     && !str_contains($html, '<html'), 'Account GET returns a scoped body fragment');
-must($events === ['user'] && $sql === [], 'Account GET does not change password');
+must($events === ['user'] && count($sql) === 1\n    && str_starts_with($sql[0][0], 'SELECT DISTINCT o.organization_id')\n    && str_contains($sql[0][0], 'booking_refund_obligations'),\n    'Account GET only reads pending refund destinations and does not change password');
 
 [$error, , , $events, $sql] = visit('account', 'POST', [
     'old' => 'wrong-password', 'new' => 'very-strong-new-password',

@@ -114,24 +114,36 @@ try {
         [$paymentId,10000,'refund-partial-'.$suffix,'استرداد جزئی تأییدشده']);
     query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
         [$paymentId,5000,'refund-final-'.$suffix,'تکمیل استرداد تأییدشده']);
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,?,'zarinpal',?,10000,100,10000,'review',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$orgs['mine'],$users['customer'],$slots['mine'],$bookings['mine'],$orgs['mine'],'receipt-review-refund-fixture','receipt-review-ref-'.$suffix]);
+    $reviewPaymentId=(int)$pdo->lastInsertId();
+    $paymentIds[]=$reviewPaymentId;
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$reviewPaymentId,4000,'refund-review-'.$suffix,'استرداد بیرونی پرداخت در انتظار تطبیق']);
+    $receptionBalance=(new \\Queue\\Service\\ReceptionService(new \\Queue\\Infrastructure\\Database($pdo)))->balance($bookings['mine'],60000);
+    receiptAssert($receptionBalance['refunded_irr']===15000 && $receptionBalance['refund_recorded_irr']===19000,
+        'review payment refund is available for receipt without being counted as settled revenue');
     $refundNumber=$service->issue($orgs['mine'],$bookings['mine'],'refund',$users['manager']);
     $numbers[]=$refundNumber;
     $refundReceipt=$service->readForManager($orgs['mine'],$refundNumber);
     receiptAssert($refundReceipt['receipt_type']==='refund'
-        && (int)$refundReceipt['snapshot']['refund_total_irr']===15000
-        && (int)$refundReceipt['snapshot']['refund_count']===2
-        && count($refundReceipt['snapshot']['refunds'])===2
+        && (int)$refundReceipt['snapshot']['refund_total_irr']===19000
+        && (int)$refundReceipt['snapshot']['refund_count']===3
+        && count($refundReceipt['snapshot']['refunds'])===3
         && $refundReceipt['snapshot']['refunds'][0]['external_reference']==='refund-partial-'.$suffix,
         'refund receipt preserves every confirmed external refund and its evidence in an immutable snapshot');
     $refundPublic=$service->verifyPublic($refundNumber,$service->verificationSignature($refundNumber));
-    receiptAssert($refundPublic['amounts']['refund_total_irr']===15000
-        && $refundPublic['amounts']['refund_count']===2,
+    receiptAssert($refundPublic['amounts']['refund_total_irr']===19000
+        && $refundPublic['amounts']['refund_count']===3,
         'public refund verification exposes only aggregate refund facts');
     query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
         [$paymentId,1000,'refund-later-'.$suffix,'بعد از صدور رسید']);
     $oldRefund=$service->readForManager($orgs['mine'],$refundNumber);
     receiptAssert((int)$oldRefund['snapshot']['refund_total_irr']===15000
-        && count($oldRefund['snapshot']['refunds'])===2,
+        && count($oldRefund['snapshot']['refunds'])===3,
         'refund receipt remains unchanged after a later refund ledger entry');
     receiptAssert(count($service->listForManager($orgs['mine'],$bookings['mine']))===2,
         'booking and refund receipts appear together in unit history');

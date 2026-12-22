@@ -809,7 +809,7 @@ if(!str_contains($issuedReceiptService,"'booking','payment','settlement','refund
  || !str_contains($issuedReceiptService,"'external_reference'")
  || !str_contains($receiptPdfService,"'refund' => 'استرداد تأییدشده'")
  || !str_contains($receiptPdfService,'جزئیات استردادهای ثبت‌شده')
- || !str_contains($receptionView,"$"."balance['refunded_irr']??0")
+ || !str_contains($receptionView,"\$balance['refunded_irr']??0")
  || !str_contains($receptionView,'value="refund"')) {
  throw new RuntimeException('M11 confirmed refund receipt, immutable evidence and conditional issuance contract failed');
 }

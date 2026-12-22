@@ -119,8 +119,8 @@ try {
      );
      $paymentIds[]=(int)db()->lastInsertId();
  }
- $transferDb=new \\Queue\\Infrastructure\\Database(db());
- $transferService=new \\Queue\\Service\\CrossUnitBookingTransferService(
+ $transferDb=new \Queue\Infrastructure\\Database(db());
+ $transferService=new \Queue\Service\\CrossUnitBookingTransferService(
      $transferDb,
      static fn(int $organization,string $day):array=>availableSlots($organization,$day,$transferDb),
      static function(string $action,int $organization,array $payload):void {}

@@ -37,7 +37,7 @@ final class OwnedManageStatement extends PDOStatement {
     public function fetchColumn(int $column=0): mixed {
         if(str_starts_with($this->sql,'SELECT parent_id FROM organizations'))return $this->pdo->orgExists?$this->pdo->parent:false;
         if(str_starts_with($this->sql,'SELECT id FROM organizations'))return $this->pdo->orgExists?7:false;
-        if(str_starts_with($this->sql,'SELECT id FROM service_types WHERE organization_id='))return $this->pdo->duplicate?17:false;
+        if(str_contains($this->sql,'organization_id=? AND (name=?'))return $this->pdo->duplicate?17:false;
         if(str_starts_with($this->sql,'SELECT id FROM service_types'))return $this->pdo->serviceExists?17:false;
         if(str_starts_with($this->sql,'SELECT id FROM organization_breaks'))return $this->pdo->breakExists?21:false;
         return false;

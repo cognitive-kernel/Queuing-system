@@ -42,7 +42,7 @@ function boot(){
   if((form.getAttribute('method')||'get').toLowerCase()==='get'){
    return data.has('reception_date')?['reception']:['date-filter','calendar','bookings','group-referral'];
   }
-  if(['move','cancel','assign_provider','refer_group'].includes(action)){
+  if(['move','cancel','assign_provider','refer_group','transfer_cross_unit'].includes(action)){
    return ['calendar','bookings','group-referral','reception','notifications'];
   }
   if(action==='statement_import')return ['bank-statements','statement-disputes'];

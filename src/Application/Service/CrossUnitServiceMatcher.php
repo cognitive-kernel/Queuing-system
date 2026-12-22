@@ -31,9 +31,9 @@ final class CrossUnitServiceMatcher
             \abort(404, 'خدمت مبدأ یافت نشد.');
         }
 
-        // A saved manual choice is authoritative. If its destination service
-        // was disabled, report it as unavailable instead of silently choosing
-        // a different automatically matched service.
+        // A saved manual choice is authoritative while its destination is
+        // active. A disabled or stale target falls through to deterministic
+        // automatic matching so stale configuration does not block customers.
         $manual = $this->database->query(
             'SELECT m.id AS mapping_id,d.id AS service_id,d.name,d.service_code,
                     d.duration_minutes,d.fee_irr,d.active

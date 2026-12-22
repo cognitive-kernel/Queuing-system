@@ -11,7 +11,7 @@ final class SettlementBalance
         }
         $net=$fee-$discount;
         $received=$online-$refund+$manual;
-        return ['fee_irr'=>$fee,'discount_irr'=>$discount,'net_fee_irr'=>$net,'received_irr'=>$received,
+        return ['fee_irr'=>$fee,'discount_irr'=>$discount,'net_fee_irr'=>$net,'received_irr'=>$received,'refunded_irr'=>$refund,
             'balance_irr'=>max(0,$net-$received),'overpayment_irr'=>max(0,$received-$net)];
     }
 }

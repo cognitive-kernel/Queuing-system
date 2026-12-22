@@ -123,7 +123,7 @@ try {
     $paymentIds[]=$reviewPaymentId;
     query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
         [$reviewPaymentId,4000,'refund-review-'.$suffix,'استرداد بیرونی پرداخت در انتظار تطبیق']);
-    $receptionBalance=(new \Queue\\Service\\ReceptionService(new \Queue\\Infrastructure\\Database($pdo)))->balance($bookings['mine'],60000);
+    $receptionBalance=(new \Queue\Service\ReceptionService(new \Queue\Infrastructure\Database($pdo)))->balance($bookings['mine'],60000);
     receiptAssert($receptionBalance['refunded_irr']===15000 && $receptionBalance['refund_recorded_irr']===19000,
         'review payment refund is available for receipt without being counted as settled revenue');
     $refundNumber=$service->issue($orgs['mine'],$bookings['mine'],'refund',$users['manager']);

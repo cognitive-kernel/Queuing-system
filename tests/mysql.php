@@ -79,6 +79,12 @@ try {
 
  // Commit the isolated setup transaction before exercising services that own transactions.
  db()->commit();
+ $transferDb=new QueueInfrastructureDatabase(db());
+ $transferDb->connection()->exec('DROP TABLE booking_cross_unit_transfer_history');
+ $transferMigration=file_get_contents(dirname(__DIR__).'/database/migrations/060_cross_unit_booking_transfer_history.sql');
+ if(!is_string($transferMigration)||$transferMigration==='')throw new RuntimeException('cross-unit transfer migration file is missing');
+ $transferDb->connection()->exec($transferMigration);
+ verify((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_cross_unit_transfer_history'")->fetchColumn()===1,'versioned cross-unit transfer migration applies cleanly');
  // Exercise a complete cross-unit transfer with both tariff directions.
  query('UPDATE organizations SET is_active=1 WHERE id=?',[$a]);
  query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$b]);

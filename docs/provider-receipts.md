@@ -25,7 +25,7 @@ Migration 018 داده‌های ارائه‌دهنده، تاریخچه append-
 
 ## وابستگی و نصب
 
-Composer باید در محیط اجرا نصب باشد و دستور `composer install --no-interaction --prefer-dist` پس از دریافت کد اجرا شود. کتابخانه mPDF از `composer.json` دریافت می‌شود؛ فایل‌های موقت PDF خارج از web root نگهداری می‌شوند.
+Composer باید در محیط اجرا نصب باشد و دستور `composer install --no-interaction --prefer-dist` پس از دریافت کد اجرا شود. کتابخانه‌های mPDF و مولد QR آن از `composer.json` دریافت می‌شوند؛ فایل‌های موقت PDF خارج از web root نگهداری می‌شوند.
 
 ## تست‌های مرجع
 

@@ -60,9 +60,23 @@ final class RefundObligationSettlementService
         $proofPath = $projectRoot.'/'.$proofReference;
         $proofDirectory = realpath($projectRoot.'/var/private/refund-proofs/'.$org);
         $resolvedProof = realpath($proofPath);
+        $proofMime = false;
+        if ($resolvedProof !== false && is_file($resolvedProof)) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            $proofMime = $finfo === false ? false : finfo_file($finfo, $resolvedProof);
+            if ($finfo !== false) {
+                finfo_close($finfo);
+            }
+        }
+        $expectedMime = match ($proofMatch[2]) {
+            'pdf' => 'application/pdf',
+            'jpg' => 'image/jpeg',
+            'png' => 'image/png',
+        };
         if ($proofDirectory === false || $resolvedProof === false
             || !str_starts_with($resolvedProof, $proofDirectory.DIRECTORY_SEPARATOR)
             || !is_file($resolvedProof)
+            || $proofMime !== $expectedMime
             || !hash_equals($proofMatch[1], (string)hash_file('sha256', $resolvedProof))) {
             \abort(422, 'فایل مدرک استرداد وجود ندارد یا اعتبار آن تأیید نشد.');
         }

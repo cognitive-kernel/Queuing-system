@@ -46,7 +46,7 @@ final class ManageBookingsReadController
          $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService($this->database))->pending($org);
          $statementLines=(new \Queue\Service\BankStatementImportService($this->database))->lines($org);
          $statementDisputes=(new \Queue\Service\BankStatementDisputeService($this->database))->queue($org);
-         $refundObligations=(new \\Queue\\Service\\RefundObligationSettlementService($this->database))->queue($org);
+         $refundObligations=(new \Queue\Service\RefundObligationSettlementService($this->database))->queue($org);
          $receiptService=new \Queue\Service\IssuedReceiptService($this->database);
          $receptionService=new \Queue\Service\ReceptionService($this->database);
          foreach($receptionRows as &$entry){

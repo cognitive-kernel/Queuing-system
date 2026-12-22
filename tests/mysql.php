@@ -76,4 +76,68 @@ try {
         )"
  )->fetchColumn()===15,'cross-unit transfer migration records operational and financial snapshots');
 
+
+ // Exercise a complete cross-unit transfer with both tariff directions.
+ query('UPDATE organizations SET is_active=1 WHERE id=?',[$a]);
+ query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$b]);
+ $transferDate=date('Y-m-d',strtotime('+3 days'));
+ $transferWeekday=weekday($transferDate);
+ query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$b,$transferWeekday,'09:00','11:00',30,2,12000]);
+ query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',[$child,'Transfer source','TRANSFER-TEST',30,10000]);
+ $sourceService=(int)db()->lastInsertId();
+ query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',[$b,'Transfer destination','TRANSFER-TEST',30,12000]);
+ $destinationService=(int)db()->lastInsertId();
+ query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$child,'Source provider','Specialist','Source']);
+ $sourceProvider=(int)db()->lastInsertId();
+ query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$b,'Destination provider','Specialist','Destination']);
+ $destinationProvider=(int)db()->lastInsertId();
+ query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr) VALUES(?,?,?)',[$sourceProvider,$sourceService,10000]);
+ query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr) VALUES(?,?,?)',[$destinationProvider,$destinationService,12000]);
+ query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$destinationProvider,$transferWeekday,'09:00','11:00',1]);
+ $sourceSlotIds=[];
+ $bookingIds=[];
+ $paymentIds=[];
+ foreach([10000,15000] as $index=>$sourceFee){
+     $sourceStart=$index===0?'08:00':'08:30';
+     query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferDate,$sourceStart,$index===0?'08:30':'09:00',1,1,$sourceFee]);
+     $sourceSlot=(int)db()->lastInsertId();
+     $sourceSlotIds[]=$sourceSlot;
+     $reference=strtoupper(bin2hex(random_bytes(8)));
+     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,service_id,provider_id,reference_code) VALUES(?,?,?,?,?,?)',[$sourceSlot,$u,$sourceFee,$sourceService,$sourceProvider,$reference]);
+     $booking=(int)db()->lastInsertId();
+     $bookingIds[]=$booking;
+     $token=bin2hex(random_bytes(32));
+     $bankReference='transfer-bank-'.$index;
+     query(
+         "INSERT INTO booking_payment_intents
+          (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,
+           provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,status,
+           capacity_reserved,expires_at,provider_reference,paid_at)
+          VALUES(?,?,?,?,?,?,'zarinpal','test-snapshot',?,100,?,'paid',0,
+                 DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE),?,UTC_TIMESTAMP())",
+         [$token,$child,$u,$sourceSlot,$booking,$child,$sourceFee,$sourceFee,$bankReference]
+     );
+     $paymentIds[]=(int)db()->lastInsertId();
+ }
+ $transferDb=new \\Queue\\Infrastructure\\Database(db());
+ $transferService=new \\Queue\\Service\\CrossUnitBookingTransferService(
+     $transferDb,
+     static fn(int $organization,string $day):array=>availableSlots($organization,$day,$transferDb),
+     static function(string $action,int $organization,array $payload):void {}
+ );
+ $higher=$transferService->transfer($child,$bookingIds[0],$b);
+ verify($higher['service_match_method']==='code'&&$higher['provider_selection_method']==='automatic','cross-unit service and provider matching are automatic');
+ verify($higher['destination_fee_irr']===12000&&$higher['top_up_required_irr']===2000&&$higher['refund_required_irr']===0,'higher destination tariff creates exact top-up balance');
+ verify($higher['destination_time']==='09:00','automatic transfer selects the earliest eligible destination slot');
+ $lower=$transferService->transfer($child,$bookingIds[1],$b);
+ verify($lower['destination_fee_irr']===12000&&$lower['top_up_required_irr']===0&&$lower['refund_required_irr']===3000,'lower destination tariff creates exact refund obligation');
+ verify($lower['destination_time']==='09:30','automatic selection skips provider capacity already consumed');
+ $financialOwnership=query('SELECT organization_id,slot_id FROM booking_payment_intents WHERE id=?',[$paymentIds[0]])->fetch();
+ verify((int)$financialOwnership['organization_id']===$child&&(int)$financialOwnership['slot_id']===$sourceSlotIds[0],'original bank payment ownership and source slot snapshot remain unchanged');
+ $moved=query('SELECT b.slot_id,b.service_id,b.provider_id,b.fee_irr,s.organization_id FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$bookingIds[0]])->fetch();
+ verify((int)$moved['organization_id']===$b&&(int)$moved['service_id']===$destinationService&&(int)$moved['provider_id']===$destinationProvider&&(int)$moved['fee_irr']===12000,'booking is atomically attached to destination service, provider and tariff');
+ $refund=query('SELECT organization_id,amount_irr,reason,status FROM booking_refund_obligations WHERE booking_id=?',[$bookingIds[1]])->fetch();
+ verify((int)$refund['organization_id']===$child&&(int)$refund['amount_irr']===3000&&$refund['reason']==='cross_unit_tariff_difference'&&$refund['status']==='awaiting_bank_details','lower tariff refund remains owned by source payment unit');
+ verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?)',[$bookingIds[0],$bookingIds[1]])->fetchColumn()===2,'each completed transfer has immutable audit snapshot');
+
 } finally {db()->rollBack();}

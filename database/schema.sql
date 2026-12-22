@@ -747,10 +747,13 @@ CREATE TABLE service_types (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  organization_id BIGINT UNSIGNED NOT NULL,
  name VARCHAR(150) NOT NULL,
+ service_code VARCHAR(64) NULL,
  duration_minutes SMALLINT UNSIGNED NOT NULL,
  fee_irr BIGINT UNSIGNED NOT NULL,
  active TINYINT(1) NOT NULL DEFAULT 1,
  UNIQUE KEY uq_service_name(organization_id,name),
+ UNIQUE KEY uq_service_code(organization_id,service_code),
+ UNIQUE KEY uq_service_scoped(organization_id,id),
  FOREIGN KEY(organization_id) REFERENCES organizations(id),
  CHECK(duration_minutes BETWEEN 5 AND 240),
  CHECK(fee_irr<=1000000000000)
@@ -766,6 +769,26 @@ CREATE TABLE provider_services (
  FOREIGN KEY(service_id) REFERENCES service_types(id),
  CHECK(fee_override_irr<=1000000000000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE organization_service_mappings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ source_organization_id BIGINT UNSIGNED NOT NULL,
+ source_service_id BIGINT UNSIGNED NOT NULL,
+ destination_organization_id BIGINT UNSIGNED NOT NULL,
+ destination_service_id BIGINT UNSIGNED NOT NULL,
+ mapping_method ENUM('manual') NOT NULL DEFAULT 'manual',
+ created_by BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_org_service_mapping(source_organization_id,source_service_id,destination_organization_id),
+ KEY idx_destination_service_mapping(destination_organization_id,destination_service_id),
+ FOREIGN KEY(source_organization_id,source_service_id) REFERENCES service_types(organization_id,id),
+ FOREIGN KEY(destination_organization_id,destination_service_id) REFERENCES service_types(organization_id,id),
+ FOREIGN KEY(source_organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(destination_organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(created_by) REFERENCES users(id),
+ CHECK(source_organization_id<>destination_organization_id)
+) ENGINE=InnoDB;
 
 -- M04/M05: optional shared rooms, chairs, machines and bays per business unit.
 CREATE TABLE bookable_resources (

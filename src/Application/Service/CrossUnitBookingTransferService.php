@@ -254,6 +254,7 @@ final class CrossUnitBookingTransferService
             if ($refundRequired > 0) {
                 $remaining = $refundRequired;
                 foreach ($payments as $payment) {
+                    $paymentOrganization = (int)$payment['organization_id'];
                     if ($remaining < 1) {
                         break;
                     }

@@ -96,6 +96,8 @@ final class ManageBookingsPostController
                    $directory=$root.'/var/private/refund-proofs/'.$org;
                    if(!is_dir($directory) && !mkdir($directory,0700,true) && !is_dir($directory))
                     \abort(500,'مسیر امن نگهداری مدرک ایجاد نشد.');
+                   if(!chmod($directory,0700))
+                    \abort(500,'دسترسی امن پوشه مدرک قابل تنظیم نیست.');
                    $relative='var/private/refund-proofs/'.$org.'/'.$hash.'.'.$extension;
                    $target=$root.'/'.$relative;
                    $created=false;
@@ -103,7 +105,10 @@ final class ManageBookingsPostController
                     if(!is_file($target)) {
                      if(!move_uploaded_file((string)$upload['tmp_name'],$target))
                       \abort(500,'ذخیره امن مدرک استرداد ناموفق بود.');
-                     chmod($target,0600);
+                     if(!chmod($target,0600)) {
+                      unlink($target);
+                      \abort(500,'دسترسی امن فایل مدرک قابل تنظیم نیست.');
+                     }
                      $created=true;
                     }
                     (new \Queue\Service\RefundObligationSettlementService($this->database))->recordPaid(

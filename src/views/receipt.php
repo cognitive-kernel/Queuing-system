@@ -30,6 +30,6 @@ $labels=['fee_irr'=>'هزینه خدمت','discount_irr'=>'تخفیف','net_fee_
 <option value="a5">A5</option>
 </select>
 <button class="btn" type="button" data-receipt-print>چاپ</button>
-<button class="btn" type="button" data-receipt-pdf>ذخیره PDF (از پنجره چاپ)</button>
+<a class="btn" data-receipt-pdf-download href="<?=esc(route('receipt',['org'=>$org,'number'=>$receipt['receipt_number'],'format'=>'pdf','paper'=>'a4']))?>">دانلود PDF فارسی</a>
 </div>
 </article>

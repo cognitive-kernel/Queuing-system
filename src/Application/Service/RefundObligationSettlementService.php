@@ -107,17 +107,20 @@ final class RefundObligationSettlementService
                     'تعهد استرداد شماره '.$obligationId.'؛ '.$obligation['reason'],
                 ]
             );
-            $this->db->query(
+            if ($this->db->query(
                 "UPDATE booking_refund_obligations
                  SET status='paid',external_reference=?,proof_reference=?,paid_at=UTC_TIMESTAMP()
                  WHERE id=? AND organization_id=? AND status='ready_for_payment'",
                 [$externalReference, $proofReference, $obligationId, $org]
-            );
-            if ($this->db->query(
+            )->rowCount() !== 1) {
+                \\abort(409, 'وضعیت تعهد استرداد تغییر کرده است؛ فهرست را تازه‌سازی کنید.');
+            }
+            $totalRefunded = (int)$this->db->query(
                 'SELECT COALESCE(SUM(amount_irr),0)
                  FROM booking_payment_refunds WHERE payment_id=?',
                 [(int)$obligation['payment_id']]
-            )->fetchColumn() === (string)(int)$obligation['payable_irr']) {
+            )->fetchColumn();
+            if ($totalRefunded === (int)$obligation['payable_irr']) {
                 $this->db->query(
                     "UPDATE booking_payment_intents SET status='refunded'
                      WHERE id=? AND status IN ('paid','review')",

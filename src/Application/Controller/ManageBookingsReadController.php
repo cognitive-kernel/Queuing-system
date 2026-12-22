@@ -31,7 +31,7 @@ final class ManageBookingsReadController
              ? (new \Queue\Repository\CrossUnitServiceMappingRepository($this->database))
                  ->destinationOptions(\managingOrgs((int)$current['id'],$this->database),$org)
              : [];
-
+         $transferDestinationOptions=array_values(array_filter($transferDestinationOptions,static fn(array $option):bool=>!empty($option['services'])));
 
          $referralPolicy=(new \Queue\Repository\ReferralPoliciesRepository($this->database))->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository($this->database))->forOrganization($org);

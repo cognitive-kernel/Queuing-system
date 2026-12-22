@@ -5,7 +5,8 @@
     "php": ">=8.3",
     "ext-pdo": "*",
     "ext-mbstring": "*",
-    "ext-fileinfo": "*"
+    "ext-fileinfo": "*",
+    "mpdf/mpdf": "^8.2"
   },
   "autoload": {
     "psr-4": {

@@ -133,7 +133,7 @@ final class BookingMutationService
                     $pendingObligations = (int)$this->database->query(
                         "SELECT COALESCE(SUM(amount_irr),0)
                          FROM booking_refund_obligations
-                         WHERE payment_id=? AND status IN ('awaiting_bank_details','ready_for_payment') FOR UPDATE",
+                         WHERE payment_id=? AND status IN ('awaiting_bank_details','ready_for_payment')",
                         [(int)$payment['id']]
                     )->fetchColumn();
                     $remaining = (int)$payment['payable_irr'] - $alreadyRefunded - $pendingObligations;

@@ -4,3 +4,4 @@
 !/public/uploads/.htaccess
 !/public/uploads/.gitkeep
 /.phpunit.cache/
+/var/private/

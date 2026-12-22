@@ -390,7 +390,7 @@ final class CrossUnitBookingTransferService
                     || !isset($slot['capacity'], $slot['price_irr'])
                     || !\validTime($end)
                     || !\validTime($start)
-                    || \toSeconds($end) - \toSeconds($start) !== $duration) {
+                    || \intdiv(\toSeconds($end) - \toSeconds($start),60) !== $duration) {
                     continue;
                 }
                 if (new DateTimeImmutable($date.' '.$start, new DateTimeZone('Asia/Tehran')) <= $now) {

@@ -20,6 +20,8 @@ $slot = 0;
 $booking = 0;
 $payment = 0;
 $obligation = 0;
+$proofPath = '';
+$proofDirectory = '';
 $previousSession = $_SESSION ?? [];
 
 try {
@@ -79,12 +81,23 @@ try {
     }
     refundObligationAssert($missingProofRejected, 'missing refund evidence is rejected');
 
-    $service->recordPaid($org, $obligation, 'external-'.$suffix, 'bank-statement-row-'.$suffix);
+    $proofDirectory = dirname(__DIR__).'/var/private/refund-proofs/'.$org;
+    if (!is_dir($proofDirectory) && !mkdir($proofDirectory, 0700, true) && !is_dir($proofDirectory)) {
+        throw new RuntimeException('cannot create private proof fixture directory');
+    }
+    $proofBytes = 'independent-bank-proof-fixture-'.$suffix;
+    $proofHash = hash('sha256', $proofBytes);
+    $proofPath = $proofDirectory.'/'.$proofHash.'.pdf';
+    if (file_put_contents($proofPath, $proofBytes) === false) {
+        throw new RuntimeException('cannot create private proof fixture');
+    }
+    $proofRelative = 'var/private/refund-proofs/'.$org.'/'.$proofHash.'.pdf';
+    $service->recordPaid($org, $obligation, 'external-'.$suffix, $proofRelative);
     $row = query('SELECT status,external_reference,proof_reference,paid_at
                   FROM booking_refund_obligations WHERE id=?', [$obligation])->fetch();
     refundObligationAssert($row['status'] === 'paid'
         && $row['external_reference'] === 'external-'.$suffix
-        && $row['proof_reference'] === 'bank-statement-row-'.$suffix
+        && $row['proof_reference'] === $proofRelative
         && $row['paid_at'] !== null, 'obligation becomes paid only with external and proof references');
     refundObligationAssert((int)query(
         'SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?', [$payment]
@@ -94,7 +107,7 @@ try {
 
     $duplicateRejected = false;
     try {
-        $service->recordPaid($org, $obligation, 'external-duplicate-'.$suffix, 'bank-statement-row-2');
+        $service->recordPaid($org, $obligation, 'external-duplicate-'.$suffix, $proofRelative);
     } catch (RuntimeException $error) {
         $duplicateRejected = $error->getCode() === 409;
     }
@@ -106,6 +119,9 @@ try {
     echo "Refund obligation settlement checks passed\n";
 } finally {
     $_SESSION = $previousSession;
+    if ($proofPath !== '' && is_file($proofPath)) unlink($proofPath);
+    if ($proofDirectory !== '' && is_dir($proofDirectory)) rmdir($proofDirectory);
+    if ($proofDirectory !== '' && is_dir(dirname($proofDirectory))) rmdir(dirname($proofDirectory));
     if ($obligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$obligation]);
     if ($payment) query('DELETE FROM booking_payment_refunds WHERE payment_id=?', [$payment]);
     if ($payment) query('DELETE FROM booking_payment_intents WHERE id=?', [$payment]);

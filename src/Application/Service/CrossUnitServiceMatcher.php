@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\Service;
+namespace Queue\\Service;
 
-use Queue\Infrastructure\Database;
+use Queue\\Infrastructure\\Database;
 
 /**
  * Resolves a source service in another unit.
@@ -18,7 +18,7 @@ final class CrossUnitServiceMatcher
     {
         if ($sourceOrganization < 1 || $sourceService < 1 || $destinationOrganization < 1
             || $sourceOrganization === $destinationOrganization) {
-            \abort(422, 'واحد یا خدمت مقصد نامعتبر است.');
+            \\abort(422, 'واحد یا خدمت مقصد نامعتبر است.');
         }
 
         $source = $this->database->query(
@@ -28,22 +28,27 @@ final class CrossUnitServiceMatcher
             [$sourceService, $sourceOrganization]
         )->fetch();
         if (!$source) {
-            \abort(404, 'خدمت مبدأ یافت نشد.');
+            \\abort(404, 'خدمت مبدأ یافت نشد.');
         }
 
+        // A saved manual choice is authoritative. If its destination service
+        // was disabled, report it as unavailable instead of silently choosing
+        // a different automatically matched service.
         $manual = $this->database->query(
-            'SELECT d.id AS service_id,d.name,d.service_code,d.duration_minutes,d.fee_irr,
-                    m.id AS mapping_id,\'manual\' AS match_method
+            'SELECT m.id AS mapping_id,d.id AS service_id,d.name,d.service_code,
+                    d.duration_minutes,d.fee_irr,d.active
              FROM organization_service_mappings m
-             JOIN service_types d
+             LEFT JOIN service_types d
                ON d.id=m.destination_service_id
               AND d.organization_id=m.destination_organization_id
-              AND d.active=1
              WHERE m.source_organization_id=? AND m.source_service_id=?
                AND m.destination_organization_id=?',
             [$sourceOrganization, $sourceService, $destinationOrganization]
         )->fetch();
         if ($manual) {
+            if (!(int)($manual['active'] ?? 0)) {
+                return ['status'=>'unavailable','method'=>'manual','source'=>$source,'destination'=>null];
+            }
             return ['status'=>'matched','method'=>'manual','source'=>$source,'destination'=>$manual];
         }
 
@@ -87,7 +92,7 @@ final class CrossUnitServiceMatcher
     private static function normalizeName(string $name): string
     {
         $name = strtr(trim($name), ['ي'=>'ی','ك'=>'ک']);
-        $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
+        $name = preg_replace('/\\s+/u', ' ', $name) ?? $name;
         return mb_strtolower($name, 'UTF-8');
     }
 }

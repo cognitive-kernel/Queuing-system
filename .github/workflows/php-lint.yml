@@ -206,6 +206,13 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/055_statement_disputes.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions'")
           test "$actual" = "1"
+      - name: Validate cross-unit service mapping migration 057 on legacy catalog data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade < database/migrations/057_cross_unit_service_mapping.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "INSERT INTO organization_service_mappings(source_organization_id,source_service_id,destination_organization_id,destination_service_id,created_by) VALUES(1,1,2,2,1)"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM organization_service_mappings),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='service_types' AND column_name='service_code'),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='service_types' AND index_name='uq_service_scoped'))")
+          test "$actual" = "1:1:1"
       - run: php tests/statement-disputes.php
       - name: Validate operator role migration 050 on existing schema
         run: |
@@ -250,6 +257,7 @@ jobs:
       - run: php tests/service-flow.php
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - run: php tests/cross-unit-service-mapping.php
       - run: php tests/payment-topup.php
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef

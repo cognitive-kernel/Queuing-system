@@ -12,6 +12,7 @@ final class AccountController implements Controller
     {
         $u = \requireUser();
         $title = 'امنیت حساب';
+        $database = ($this->databaseFactory)();
 
         if ($request->method === 'POST') {
             \checkCsrf();
@@ -39,6 +40,8 @@ final class AccountController implements Controller
             \redirect(\route('account'));
         }
 
+        $refundBankOrganizations = (new \\Queue\\Service\\CustomerRefundDetailsService($database))
+            ->pendingOrganizations((int)$u['id']);
         require dirname(__DIR__, 2) . '/views/account.php';
     }
 }

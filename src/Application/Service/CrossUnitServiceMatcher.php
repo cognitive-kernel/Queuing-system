@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 
 /**
  * Resolves a source service in another unit.
@@ -18,7 +18,7 @@ final class CrossUnitServiceMatcher
     {
         if ($sourceOrganization < 1 || $sourceService < 1 || $destinationOrganization < 1
             || $sourceOrganization === $destinationOrganization) {
-            \\abort(422, 'واحد یا خدمت مقصد نامعتبر است.');
+            \abort(422, 'واحد یا خدمت مقصد نامعتبر است.');
         }
 
         $source = $this->database->query(
@@ -28,7 +28,7 @@ final class CrossUnitServiceMatcher
             [$sourceService, $sourceOrganization]
         )->fetch();
         if (!$source) {
-            \\abort(404, 'خدمت مبدأ یافت نشد.');
+            \abort(404, 'خدمت مبدأ یافت نشد.');
         }
 
         // A saved manual choice is authoritative. If its destination service
@@ -92,7 +92,7 @@ final class CrossUnitServiceMatcher
     private static function normalizeName(string $name): string
     {
         $name = strtr(trim($name), ['ي'=>'ی','ك'=>'ک']);
-        $name = preg_replace('/\\s+/u', ' ', $name) ?? $name;
+        $name = preg_replace('/\s+/u', ' ', $name) ?? $name;
         return mb_strtolower($name, 'UTF-8');
     }
 }

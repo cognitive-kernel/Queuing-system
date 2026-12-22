@@ -132,7 +132,7 @@ final class BookingMutationService
                     )->fetchColumn();
                     $remaining = (int)$payment['payable_irr'] - $alreadyRefunded;
                     if ($remaining < 0) {
-                        \\abort(409, 'مجموع استردادهای ثبت‌شده از مبلغ پرداخت بیشتر است.');
+                        \abort(409, 'مجموع استردادهای ثبت‌شده از مبلغ پرداخت بیشتر است.');
                     }
                     if ($remaining === 0) {
                         continue;
@@ -142,7 +142,7 @@ final class BookingMutationService
                         [(int)$payment['id']]
                     )->fetchColumn();
                     if ($existingObligation !== false) {
-                        \\abort(409, 'برای این پرداخت تعهد استرداد قبلی وجود دارد؛ ابتدا وضعیت مالی آن بررسی شود.');
+                        \abort(409, 'برای این پرداخت تعهد استرداد قبلی وجود دارد؛ ابتدا وضعیت مالی آن بررسی شود.');
                     }
                     $this->database->query(
                         "INSERT INTO booking_refund_obligations

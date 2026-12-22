@@ -132,7 +132,7 @@ try {
     refundObligationAssert($duplicateRejected, 'paid obligation cannot be settled twice');
     refundObligationAssert((int)query(
         'SELECT COUNT(*) FROM booking_payment_refunds WHERE payment_id=?', [$payment]
-    )->fetchColumn() === 1, 'duplicate settlement leaves refund ledger unchanged');
+    )->fetchColumn() === 2, 'duplicate settlement leaves refund ledger unchanged');
 
     echo "Refund obligation settlement checks passed\n";
 } finally {

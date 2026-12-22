@@ -16,6 +16,7 @@ $users=[];
 $slots=[];
 $bookings=[];
 $numbers=[];
+$paymentIds=[];
 try {
     foreach(['mine','other'] as $label){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Receipt '.$label,'receipt-'.$label.'-'.$suffix]);
@@ -93,6 +94,48 @@ try {
     catch(RuntimeException $exception){$blocked=$exception->getCode()===409;}
     receiptAssert($blocked,'settlement receipt requires zero balance');
 
+    $blocked=false;
+    try{$service->issue($orgs['mine'],$bookings['other'],'refund',$users['manager']);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===404;}
+    receiptAssert($blocked,'refund receipt cannot cross the organization boundary');
+    $blocked=false;
+    try{$service->issue($orgs['mine'],$bookings['mine'],'refund',$users['manager']);}
+    catch(RuntimeException $exception){$blocked=$exception->getCode()===409;}
+    receiptAssert($blocked,'refund receipt requires a confirmed external refund entry');
+
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,?,'zarinpal',?,50000,100,50000,'paid',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)),$orgs['mine'],$users['customer'],$slots['mine'],$bookings['mine'],$orgs['mine'],'receipt-refund-fixture','receipt-payment-ref-'.$suffix]);
+    $paymentId=(int)$pdo->lastInsertId();
+    $paymentIds[]=$paymentId;
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$paymentId,10000,'refund-partial-'.$suffix,'استرداد جزئی تأییدشده']);
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$paymentId,5000,'refund-final-'.$suffix,'تکمیل استرداد تأییدشده']);
+    $refundNumber=$service->issue($orgs['mine'],$bookings['mine'],'refund',$users['manager']);
+    $numbers[]=$refundNumber;
+    $refundReceipt=$service->readForManager($orgs['mine'],$refundNumber);
+    receiptAssert($refundReceipt['receipt_type']==='refund'
+        && (int)$refundReceipt['snapshot']['refund_total_irr']===15000
+        && (int)$refundReceipt['snapshot']['refund_count']===2
+        && count($refundReceipt['snapshot']['refunds'])===2
+        && $refundReceipt['snapshot']['refunds'][0]['external_reference']==='refund-partial-'.$suffix,
+        'refund receipt preserves every confirmed external refund and its evidence in an immutable snapshot');
+    $refundPublic=$service->verifyPublic($refundNumber,$service->verificationSignature($refundNumber));
+    receiptAssert($refundPublic['amounts']['refund_total_irr']===15000
+        && $refundPublic['amounts']['refund_count']===2,
+        'public refund verification exposes only aggregate refund facts');
+    query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
+        [$paymentId,1000,'refund-later-'.$suffix,'بعد از صدور رسید']);
+    $oldRefund=$service->readForManager($orgs['mine'],$refundNumber);
+    receiptAssert((int)$oldRefund['snapshot']['refund_total_irr']===15000
+        && count($oldRefund['snapshot']['refunds'])===2,
+        'refund receipt remains unchanged after a later refund ledger entry');
+    receiptAssert(count($service->listForManager($orgs['mine'],$bookings['mine']))===2,
+        'booking and refund receipts appear together in unit history');
+
     $failedNumber=null;
     $failingService=new \Queue\Service\IssuedReceiptService(
         new \Queue\Infrastructure\Database($pdo),
@@ -115,6 +158,10 @@ try {
 } finally {
     $_SESSION=$previousSession;
     foreach($numbers as $number)query('DELETE FROM issued_receipts WHERE receipt_number=?',[$number]);
+    foreach($paymentIds as $paymentId){
+        query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$paymentId]);
+        query('DELETE FROM booking_payment_intents WHERE id=?',[$paymentId]);
+    }
     foreach($bookings as $id)query('DELETE FROM bookings WHERE id=?',[$id]);
     foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
     foreach($orgs as $id)query('DELETE FROM audit_logs WHERE organization_id=?',[$id]);

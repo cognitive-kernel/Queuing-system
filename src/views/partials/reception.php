@@ -39,7 +39,7 @@
 <select name="receipt_type">
 <option value="booking">رزرو نوبت</option>
 <?php if($balance['received_irr']>0):?><option value="payment">دریافت ثبت‌شده</option><?php endif;?>
-<?php if(($balance['refunded_irr']??0)>0):?><option value="refund">استرداد تأییدشده</option><?php endif;?>
+<?php if(($balance['refund_recorded_irr']??0)>0):?><option value="refund">استرداد تأییدشده</option><?php endif;?>
 <?php if($balance['balance_irr']===0 && $balance['overpayment_irr']===0):?><option value="settlement">تسویه کامل</option><?php endif;?>
 </select></label>
 <button class="btn secondary">صدور رسید با اطلاعات ثابت</button>

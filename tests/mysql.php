@@ -79,7 +79,7 @@ try {
 
  // Commit the isolated setup transaction before exercising services that own transactions.
  db()->commit();
- $transferDb=new QueueInfrastructureDatabase(db());
+ $transferDb=new \Queue\Infrastructure\Database(db());
  $transferDb->connection()->exec('DROP TABLE booking_cross_unit_transfer_history');
  $transferMigration=file_get_contents(dirname(__DIR__).'/database/migrations/060_cross_unit_booking_transfer_history.sql');
  if(!is_string($transferMigration)||$transferMigration==='')throw new RuntimeException('cross-unit transfer migration file is missing');

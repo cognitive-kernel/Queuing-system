@@ -130,19 +130,18 @@ final class BookingMutationService
                         'SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?',
                         [(int)$payment['id']]
                     )->fetchColumn();
-                    $remaining = (int)$payment['payable_irr'] - $alreadyRefunded;
+                    $pendingObligations = (int)$this->database->query(
+                        "SELECT COALESCE(SUM(amount_irr),0)
+                         FROM booking_refund_obligations
+                         WHERE payment_id=? AND status IN ('awaiting_bank_details','ready_for_payment') FOR UPDATE",
+                        [(int)$payment['id']]
+                    )->fetchColumn();
+                    $remaining = (int)$payment['payable_irr'] - $alreadyRefunded - $pendingObligations;
                     if ($remaining < 0) {
-                        \abort(409, 'مجموع استردادهای ثبت‌شده از مبلغ پرداخت بیشتر است.');
+                        \abort(409, 'مجموع استردادهای ثبت‌شده و در انتظار از مبلغ پرداخت بیشتر است.');
                     }
                     if ($remaining === 0) {
                         continue;
-                    }
-                    $existingObligation = $this->database->query(
-                        'SELECT id FROM booking_refund_obligations WHERE payment_id=? FOR UPDATE',
-                        [(int)$payment['id']]
-                    )->fetchColumn();
-                    if ($existingObligation !== false) {
-                        \abort(409, 'برای این پرداخت تعهد استرداد قبلی وجود دارد؛ ابتدا وضعیت مالی آن بررسی شود.');
                     }
                     $this->database->query(
                         "INSERT INTO booking_refund_obligations

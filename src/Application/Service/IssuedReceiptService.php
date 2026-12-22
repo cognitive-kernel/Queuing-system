@@ -20,7 +20,7 @@ final class IssuedReceiptService
 
     public function issue(int $org, int $booking, string $type, int $actor): string
     {
-        if (!in_array($type, ['booking','payment','settlement'], true)) {
+        if (!in_array($type, ['booking','payment','settlement','refund'], true)) {
             \abort(422, 'نوع رسید نامعتبر است.');
         }
         $pdo=$this->db->connection();
@@ -64,6 +64,31 @@ final class IssuedReceiptService
             $fee=$this->db->query('SELECT service_fee_irr FROM booking_receptions WHERE booking_id=?',[$booking])->fetchColumn();
             $fee=$fee===false?(int)$b['fee_irr']:(int)$fee;
             $balance=SettlementBalance::calculate($fee,$discount,(int)$paid['collected'],$manual,(int)$paid['refunded']);
+            $refundRows=$this->db->query(
+                "SELECT r.id,r.amount_irr,r.external_reference,r.reason,r.recorded_at,
+                        i.id AS payment_id,i.provider_reference,i.payable_irr
+                 FROM booking_payment_refunds r
+                 JOIN booking_payment_intents i ON i.id=r.payment_id
+                 WHERE i.booking_id=? AND i.paid_at IS NOT NULL
+                   AND i.provider_reference IS NOT NULL
+                   AND i.status IN ('paid','refunded')
+                 ORDER BY r.recorded_at,r.id FOR UPDATE",
+                [$booking]
+            )->fetchAll();
+            $refundTotal=0;
+            foreach($refundRows as $refundRow){
+                $amount=(int)$refundRow['amount_irr'];
+                if($amount<1 || $refundTotal>PHP_INT_MAX-$amount){
+                    \\abort(409,'دفتر استرداد معتبر نیست.');
+                }
+                $refundTotal+=$amount;
+            }
+            if($refundTotal!==(int)$paid['refunded']){
+                \\abort(409,'جمع دفتر استرداد با مانده مالی نوبت همخوانی ندارد.');
+            }
+            if($type==='refund' && $refundTotal<1){
+                \\abort(409,'برای این نوبت استرداد تأییدشده‌ای ثبت نشده است.');
+            }
             if ($type==='payment' && $balance['received_irr']<=0) \abort(409,'دریافت تاییدشده برای صدور رسید وجود ندارد.');
             if ($type==='settlement' && $ledger['pending_irr']>0) \abort(409,'دریافت در انتظار بررسی مالی است.');
             if ($type==='settlement' && ($balance['balance_irr']>0 || $balance['overpayment_irr']>0)) {
@@ -87,6 +112,16 @@ final class IssuedReceiptService
                 'appointment_start'=>$b['start_time'],
                 'appointment_end'=>$b['end_time'],
                 'amounts'=>$balance,
+                'refund_total_irr'=>$refundTotal,
+                'refund_count'=>count($refundRows),
+                'refunds'=>$type==='refund' ? array_map(static fn(array $row): array => [
+                    'payment_id'=>(int)$row['payment_id'],
+                    'payment_reference'=>(string)$row['provider_reference'],
+                    'amount_irr'=>(int)$row['amount_irr'],
+                    'external_reference'=>(string)$row['external_reference'],
+                    'reason'=>(string)$row['reason'],
+                    'recorded_at'=>(string)$row['recorded_at'],
+                ],$refundRows) : [],
                 'pending_manual_irr'=>$ledger['pending_irr'],
                 'manual_review_is_bank_verification'=>false,
                 'issued_at_utc'=>gmdate('Y-m-d H:i:s'),
@@ -158,6 +193,8 @@ final class IssuedReceiptService
                 'fee_irr' => (int)($amounts['fee_irr'] ?? 0),
                 'net_fee_irr' => (int)($amounts['net_fee_irr'] ?? 0),
                 'received_irr' => (int)($amounts['received_irr'] ?? 0),
+                'refund_total_irr' => (int)($snapshot['refund_total_irr'] ?? 0),
+                'refund_count' => (int)($snapshot['refund_count'] ?? 0),
             ],
             'manual_review_is_bank_verification' => false,
         ];

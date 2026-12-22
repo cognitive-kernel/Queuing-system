@@ -20,6 +20,8 @@ $slot = 0;
 $booking = 0;
 $payment = 0;
 $obligation = 0;
+$secondObligation = 0;
+$secondProofPath = '';
 $proofPath = '';
 $proofDirectory = '';
 $previousSession = $_SESSION ?? [];
@@ -67,10 +69,15 @@ try {
         VALUES(?,?,?,40000,'booking_cancellation','ready_for_payment')",
         [$payment, $booking, $org]);
     $obligation = (int)$pdo->lastInsertId();
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status)
+        VALUES(?,?,?,60000,'cross_unit_tariff_difference','ready_for_payment')",
+        [$payment, $booking, $org]);
+    $secondObligation = (int)$pdo->lastInsertId();
 
     $service = new \Queue\Service\RefundObligationSettlementService($db);
     $queue = $service->queue($org);
-    refundObligationAssert(count($queue) === 1 && (int)$queue[0]['id'] === $obligation,
+    refundObligationAssert(count($queue) === 2 && (int)$queue[0]['id'] === $obligation && (int)$queue[1]['id'] === $secondObligation,
         'finance queue is tenant-scoped and returns pending obligation');
 
     $missingProofRejected = false;
@@ -105,6 +112,17 @@ try {
     refundObligationAssert(query('SELECT status FROM booking_payment_intents WHERE id=?', [$payment])->fetchColumn() === 'paid',
         'partial external refund does not falsely mark the payment fully refunded');
 
+    $secondProofBytes = "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF\nsecond-".$suffix;
+    $secondProofHash = hash('sha256', $secondProofBytes);
+    $secondProofPath = $proofDirectory.'/'.$secondProofHash.'.pdf';
+    if (file_put_contents($secondProofPath, $secondProofBytes) === false) {
+        throw new RuntimeException('cannot create second private proof fixture');
+    }
+    $secondProofRelative = 'var/private/refund-proofs/'.$org.'/'.$secondProofHash.'.pdf';
+    $service->recordPaid($org, $secondObligation, 'external-second-'.$suffix, $secondProofRelative);
+    refundObligationAssert(query('SELECT status FROM booking_payment_intents WHERE id=?', [$payment])->fetchColumn() === 'refunded',
+        'payment becomes refunded only after all separate obligations are settled');
+
     $duplicateRejected = false;
     try {
         $service->recordPaid($org, $obligation, 'external-duplicate-'.$suffix, $proofRelative);
@@ -120,9 +138,11 @@ try {
 } finally {
     $_SESSION = $previousSession;
     if ($proofPath !== '' && is_file($proofPath)) unlink($proofPath);
+    if ($secondProofPath !== '' && is_file($secondProofPath)) unlink($secondProofPath);
     if ($proofDirectory !== '' && is_dir($proofDirectory)) rmdir($proofDirectory);
     if ($proofDirectory !== '' && is_dir(dirname($proofDirectory))) rmdir(dirname($proofDirectory));
     if ($obligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$obligation]);
+    if ($secondObligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$secondObligation]);
     if ($payment) query('DELETE FROM booking_payment_refunds WHERE payment_id=?', [$payment]);
     if ($payment) query('DELETE FROM booking_payment_intents WHERE id=?', [$payment]);
     if ($booking) query('DELETE FROM bookings WHERE id=?', [$booking]);

@@ -6,7 +6,8 @@
     "ext-pdo": "*",
     "ext-mbstring": "*",
     "ext-fileinfo": "*",
-    "mpdf/mpdf": "^8.2"
+    "mpdf/mpdf": "^8.2",
+    "mpdf/qrcode": "^1.2.2"
   },
   "autoload": {
     "psr-4": {

@@ -26,6 +26,13 @@ final class ManageBookingsReadController
          $rows=(new \Queue\Repository\ManagedBookingsRepository($this->database))->forOrganization($org);
          $providers=(new \Queue\Repository\ProvidersRepository($this->database))->managedProviders($org);
 
+         $current=\currentUser($this->database);
+         $transferDestinationOptions=$current
+             ? (new \Queue\Repository\CrossUnitServiceMappingRepository($this->database))
+                 ->destinationOptions(\managingOrgs((int)$current['id'],$this->database),$org)
+             : [];
+
+
          $referralPolicy=(new \Queue\Repository\ReferralPoliciesRepository($this->database))->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository($this->database))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));

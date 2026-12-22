@@ -68,6 +68,17 @@ final class ManageBookingsPostController
                    \flash('ok','دسترسی عملیاتی به‌روزرسانی شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
+                  if ($action==='refund_obligation_paid') {
+                   \\requireFinance($org,$this->database);
+                   \\checkCsrf();
+                   $obligation=filter_var($_POST['obligation_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   if(!$obligation) \\abort(422,'شناسه تعهد استرداد نامعتبر است.');
+                   (new \\Queue\\Service\\RefundObligationSettlementService($this->database))->recordPaid(
+                       $org,(int)$obligation,(string)($_POST['external_reference']??''),(string)($_POST['proof_reference']??'')
+                   );
+                   \\flash('ok','استرداد خارجی با ثبت شناسه انتقال و مدرک آن ثبت شد.');
+                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                  }
                   if ($action==='statement_dispute') {
                    \checkCsrf();
                    $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);

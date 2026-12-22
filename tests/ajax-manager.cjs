@@ -82,4 +82,5 @@ for(const action of ['reception_mark_missed','reception_requeue_missed']){
 }
 assert.ok(managerReception.includes("$entry['queue_status']==='called'):?><button class=\"btn\" name=\"action\" value=\"reception_serve\""),'manager only offers service after call');
 assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'reception'"),'manager partial refresh remains scoped to reception');
+assert.match(js,/\['move','cancel','assign_provider','refer_group','transfer_cross_unit'\]\.includes\(action\)/,'cross-unit transfer refreshes its declared local regions');
 console.log('AJAX manager, reception state and no-reload contracts passed');

@@ -5,6 +5,9 @@
 <div class="panel">
 <p>نوبت <?=esc($refund['reference_code'])?> | مشتری: <?=esc(trim($refund['first_name'].' '.$refund['last_name']))?> | مبلغ: <?=number_format((int)$refund['amount_irr'])?> ریال</p>
 <p>وضعیت: <?=esc(match($refund['status']){'awaiting_bank_details'=>'در انتظار اطلاعات بانکی مشتری','ready_for_payment'=>'آماده استرداد بانکی','paid'=>'استرداد انجام و ثبت شده','cancelled'=>'لغوشده',default=>'نامشخص'})?></p>
+<?php if($refund['refund_iban']):?>
+<p>شبای ثبت‌شده مشتری: <bdi dir="ltr"><?=esc($refund['refund_iban'])?></bdi></p>
+<?php endif;?>
 <?php if($refund['status']==='ready_for_payment'):?>
 <form method="post" enctype="multipart/form-data" class="inline-form">
 <?=csrfField()?>

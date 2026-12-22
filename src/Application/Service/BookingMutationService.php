@@ -118,7 +118,7 @@ final class BookingMutationService
             // records money owed only; it never claims an external transfer.
             if ($action === 'cancel') {
                 $paymentsToRefund = $this->database->query(
-                    "SELECT id,payable_irr,status,paid_at,provider_reference
+                    "SELECT id,customer_id,payable_irr,status,paid_at,provider_reference
                      FROM booking_payment_intents
                      WHERE booking_id=?
                        AND (status='paid' OR (status='review' AND paid_at IS NOT NULL AND provider_reference IS NOT NULL))

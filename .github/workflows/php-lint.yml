@@ -213,6 +213,13 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "INSERT INTO organization_service_mappings(source_organization_id,source_service_id,destination_organization_id,destination_service_id,created_by) VALUES(1,1,2,2,1)"
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM organization_service_mappings),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='service_types' AND column_name='service_code'),':',(SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='service_types' AND index_name='uq_service_scoped'))")
           test "$actual" = "1:1:1"
+      - name: Validate migration 058 on legacy payment data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/058_refund_obligations_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade < database/migrations/058_booking_refund_obligations.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade -e "INSERT INTO booking_refund_obligations(payment_id,booking_id,organization_id,amount_irr,reason) VALUES(1,1,1,250000,'booking_cancellation')"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade -e "SELECT CONCAT(COUNT(*),':',SUM(status='awaiting_bank_details'),':',SUM(paid_at IS NULL)) FROM booking_refund_obligations")
+          test "$actual" = "1:1:1"
       - run: php tests/statement-disputes.php
       - name: Validate operator role migration 050 on existing schema
         run: |

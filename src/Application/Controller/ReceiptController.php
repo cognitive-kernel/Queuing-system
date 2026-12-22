@@ -22,7 +22,7 @@ final class ReceiptController implements Controller
         ]);
         if (($_GET['format'] ?? '') === 'pdf') {
             $paper=(string)($_GET['paper']??'a4');
-            $pdf=(new \\Queue\\Service\\ReceiptPdfService())->render($receipt,$verificationUrl,$paper);
+            $pdf=(new \Queue\Service\ReceiptPdfService())->render($receipt,$verificationUrl,$paper);
             while (ob_get_level()>0) ob_end_clean();
             header('Content-Type: application/pdf');
             header('Content-Disposition: attachment; filename="receipt-'.$receipt['receipt_number'].'.pdf"');

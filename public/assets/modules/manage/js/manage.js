@@ -65,6 +65,8 @@ const actionRegions={
  resource_absence_delete:['bookable-resources'],
  resource_opening_add:['bookable-resources'],
  resource_opening_delete:['bookable-resources'],
+ cross_unit_service_mapping_save:['service-types'],
+ cross_unit_service_mapping_remove:['service-types'],
  referral_policy_save:['referral-policy'],
  display_create:['queue-displays'],
  display_edit:['queue-displays'],

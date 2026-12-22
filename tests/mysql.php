@@ -107,7 +107,7 @@ try {
  $sourceSlotIds=[];
  $bookingIds=[];
  $paymentIds=[];
- foreach([10000,15000] as $index=>$sourceFee){
+ foreach([10000,15000,10000] as $index=>$sourceFee){
      $sourceStart=$index===0?'08:00':'08:30';
      query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferDate,$sourceStart,$index===0?'08:30':'09:00',1,1,$sourceFee]);
      $sourceSlot=(int)db()->lastInsertId();
@@ -117,6 +117,7 @@ try {
      $booking=(int)db()->lastInsertId();
      $bookingIds[]=$booking;
      $token=bin2hex(random_bytes(32));
+     $paidAmount=$index===2?5000:$sourceFee;
      $bankReference='transfer-bank-'.$index;
      query(
          "INSERT INTO booking_payment_intents
@@ -125,7 +126,7 @@ try {
            capacity_reserved,expires_at,provider_reference,paid_at)
           VALUES(?,?,?,?,?,?,'zarinpal','test-snapshot',?,100,?,'paid',0,
                  DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE),?,UTC_TIMESTAMP())",
-         [$token,$child,$u,$sourceSlot,$booking,$child,$sourceFee,$sourceFee,$bankReference]
+         [$token,$child,$u,$sourceSlot,$booking,$child,$paidAmount,$paidAmount,$bankReference]
      );
      $paymentIds[]=(int)db()->lastInsertId();
  }
@@ -147,6 +148,10 @@ try {
  $lower=$transferService->transfer($child,$bookingIds[1],$b);
  verify($lower['destination_fee_irr']===12000&&$lower['top_up_required_irr']===0&&$lower['refund_required_irr']===3000,'lower destination tariff creates exact refund obligation');
  verify($lower['destination_time']==='09:30','automatic selection skips provider capacity already consumed');
+ $partial=$transferService->transfer($child,$bookingIds[2],$b);
+ verify($partial['top_up_required_irr']===7000&&$partial['refund_required_irr']===0,'top-up includes unpaid source balance plus destination tariff difference');
+ verify($partial['destination_time']==='10:00','automatic selection continues to the next provider-capacity slot');
+
 
  $back=$transferService->transfer($b,$bookingIds[0],$child);
  verify($back['top_up_required_irr']===0&&$back['refund_required_irr']===0,'repeat transfer reuses original payment ownership without duplicating a charge or refund');
@@ -156,6 +161,6 @@ try {
  verify((int)$moved['organization_id']===$child&&(int)$moved['service_id']===$sourceService&&(int)$moved['provider_id']===$sourceProvider&&(int)$moved['fee_irr']===10000,'repeated transfer returns booking to the selected unit without changing original payment ownership');
  $refund=query('SELECT organization_id,amount_irr,reason,status FROM booking_refund_obligations WHERE booking_id=?',[$bookingIds[1]])->fetch();
  verify((int)$refund['organization_id']===$child&&(int)$refund['amount_irr']===3000&&$refund['reason']==='cross_unit_tariff_difference'&&$refund['status']==='awaiting_bank_details','lower tariff refund remains owned by source payment unit');
- verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?)',[$bookingIds[0],$bookingIds[1]])->fetchColumn()===3,'each completed transfer has immutable audit snapshot');
+ verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?,?)',[$bookingIds[0],$bookingIds[1],$bookingIds[2]])->fetchColumn()===4,'each completed transfer has immutable audit snapshot');
 
 } finally {if(db()->inTransaction())db()->rollBack();}

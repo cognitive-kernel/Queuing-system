@@ -66,17 +66,18 @@ final class IssuedReceiptService
             $balance=SettlementBalance::calculate($fee,$discount,(int)$paid['collected'],$manual,(int)$paid['refunded']);
             $refundRows=$this->db->query(
                 "SELECT r.id,r.amount_irr,r.external_reference,r.reason,r.recorded_at,
-                        i.id AS payment_id,i.provider_reference,i.payable_irr
+                        i.id AS payment_id,i.provider_reference,i.payable_irr,i.status AS payment_status
                  FROM booking_payment_refunds r
                  JOIN booking_payment_intents i ON i.id=r.payment_id
                  WHERE i.booking_id=? AND i.paid_at IS NOT NULL
                    AND i.provider_reference IS NOT NULL
-                   AND i.status IN ('paid','refunded')
+                   AND i.status IN ('paid','refunded','review')
                  ORDER BY r.recorded_at,r.id FOR UPDATE",
                 [$booking]
             )->fetchAll();
             $refundTotal=0;
             $refundByPayment=[];
+            $recognizedRefundTotal=0;
             foreach($refundRows as $refundRow){
                 $amount=(int)$refundRow['amount_irr'];
                 $paymentId=(int)$refundRow['payment_id'];
@@ -85,11 +86,12 @@ final class IssuedReceiptService
                 }
                 $refundTotal+=$amount;
                 $refundByPayment[$paymentId]=($refundByPayment[$paymentId]??0)+$amount;
+                if(in_array($refundRow['payment_status'],['paid','refunded'],true)) $recognizedRefundTotal+=$amount;
                 if($refundByPayment[$paymentId]>(int)$refundRow['payable_irr']){
                     \abort(409,'مجموع استرداد از مبلغ پرداخت تأییدشده بیشتر است.');
                 }
             }
-            if($refundTotal!==(int)$paid['refunded']){
+            if($recognizedRefundTotal!==(int)$paid['refunded']){
                 \abort(409,'جمع دفتر استرداد با مانده مالی نوبت همخوانی ندارد.');
             }
             if($type==='refund' && $refundTotal<1){

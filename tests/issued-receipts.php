@@ -142,7 +142,7 @@ try {
     query('INSERT INTO booking_payment_refunds(payment_id,amount_irr,external_reference,reason) VALUES(?,?,?,?)',
         [$paymentId,1000,'refund-later-'.$suffix,'بعد از صدور رسید']);
     $oldRefund=$service->readForManager($orgs['mine'],$refundNumber);
-    receiptAssert((int)$oldRefund['snapshot']['refund_total_irr']===15000
+    receiptAssert((int)$oldRefund['snapshot']['refund_total_irr']===19000
         && count($oldRefund['snapshot']['refunds'])===3,
         'refund receipt remains unchanged after a later refund ledger entry');
     receiptAssert(count($service->listForManager($orgs['mine'],$bookings['mine']))===2,

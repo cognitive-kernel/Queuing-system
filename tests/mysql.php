@@ -130,7 +130,7 @@ try {
  $availableDestinationSlots=availableSlots($b,$transferDate,$transferDb);
  verify(count($availableDestinationSlots)>0,'destination unit exposes scheduled slots to the shared availability service');
  $firstDestinationSlot=$availableDestinationSlots[0];
- verify((new \\Queue\\Repository\\ProviderAvailabilityRepository($transferDb))->available(
+ verify((new \Queue\Repository\ProviderAvailabilityRepository($transferDb))->available(
      $destinationProvider,0,$transferDate,$firstDestinationSlot['start'],$firstDestinationSlot['end']
  ),'destination provider schedule exposes at least one free slot');
  $higher=$transferService->transfer($child,$bookingIds[0],$b);

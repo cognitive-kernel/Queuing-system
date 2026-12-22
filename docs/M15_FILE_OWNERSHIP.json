@@ -868,6 +868,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/CustomerRefundDetailsService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/CustomerTopUpPresentationService.php",
       "owner": "M08",
       "layer": "psr4-service",

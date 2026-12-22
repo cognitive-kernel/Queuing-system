@@ -31,7 +31,12 @@ final class ReceiptPdfService
             throw new InvalidArgumentException('تصویر ثابت رسید معتبر نیست.');
         }
         $amounts = $snapshot['amounts'];
-        $labels = [
+        $labels = ($receipt['receipt_type'] ?? '') === 'refund' ? [
+            'fee_irr' => 'هزینه خدمت',
+            'refund_total_irr' => 'مجموع استرداد تأییدشده',
+            'refund_count' => 'تعداد تراکنش استرداد',
+            'received_irr' => 'دریافتی خالص پس از استرداد',
+        ] : [
             'fee_irr' => 'هزینه خدمت',
             'discount_irr' => 'تخفیف',
             'net_fee_irr' => 'خالص هزینه',
@@ -39,10 +44,24 @@ final class ReceiptPdfService
             'balance_irr' => 'مانده',
             'overpayment_irr' => 'اضافه دریافت',
         ];
-        $type = ['booking' => 'رزرو', 'payment' => 'دریافت', 'settlement' => 'تسویه'][$receipt['receipt_type'] ?? ''] ?? 'رسید';
+        $type = ['booking' => 'رزرو', 'payment' => 'دریافت', 'settlement' => 'تسویه', 'refund' => 'استرداد تأییدشده'][$receipt['receipt_type'] ?? ''] ?? 'رسید';
         $rows = '';
         foreach ($labels as $key => $label) {
             $rows .= '<tr><th>'.$this->escape($label).'</th><td>'.number_format((int)($amounts[$key] ?? 0)).' ریال</td></tr>';
+        }
+        $refundDetails='';
+        if (($receipt['receipt_type'] ?? '') === 'refund') {
+            $refundDetails='<h2>جزئیات استردادهای ثبت‌شده</h2><table><thead><tr><th>شناسه پرداخت</th><th>مرجع پرداخت</th><th>مبلغ</th><th>مرجع استرداد</th><th>علت</th><th>زمان ثبت</th></tr></thead><tbody>';
+            foreach (($snapshot['refunds'] ?? []) as $refund) {
+                if (!is_array($refund)) continue;
+                $refundDetails.='<tr><td>'.$this->escape((string)($refund['payment_id']??'')).'</td>'
+                    .'<td>'.$this->escape((string)($refund['payment_reference']??'')).'</td>'
+                    .'<td>'.number_format((int)($refund['amount_irr']??0)).' ریال</td>'
+                    .'<td>'.$this->escape((string)($refund['external_reference']??'')).'</td>'
+                    .'<td>'.$this->escape((string)($refund['reason']??'')).'</td>'
+                    .'<td>'.$this->escape((string)($refund['recorded_at']??'')).'</td></tr>';
+            }
+            $refundDetails.='</tbody></table>';
         }
         [$format, $margin] = $formats[$paper];
         $temporaryDirectory = sys_get_temp_dir().'/queue-receipt-pdf';
@@ -84,7 +103,7 @@ final class ReceiptPdfService
           <p>کد نوبت: '.$this->escape((string)($snapshot['booking_reference'] ?? '')).'</p>
           <p>تاریخ نوبت: '.$this->escape((string)($snapshot['appointment_date'] ?? '')).' — '.$this->escape((string)($snapshot['appointment_start'] ?? '')).'</p>
         </div>
-        <table><tbody>'.$rows.'</tbody></table>
+        <table><tbody>'.$rows.'</tbody></table>'.$refundDetails.'
         <p class="note">این سند بر اساس تصویر ثابت رسید در زمان صدور تولید شده است. دریافت دستی یا تطبیق فایل، تأیید مستقل بانک نیست.</p>
         <div class="verify">اعتبارسنجی اصالت رسید<br>'.$this->escape($verificationUrl).'<br>
           <barcode code="'.$this->escape($verificationUrl).'" type="QR" size="1.0" error="M" />

@@ -69,15 +69,52 @@ final class ManageBookingsPostController
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='refund_obligation_paid') {
-                   \\requireFinance($org,$this->database);
-                   \\checkCsrf();
+                   \requireFinance($org,$this->database);
+                   \checkCsrf();
                    $obligation=filter_var($_POST['obligation_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-                   if(!$obligation) \\abort(422,'شناسه تعهد استرداد نامعتبر است.');
-                   (new \\Queue\\Service\\RefundObligationSettlementService($this->database))->recordPaid(
-                       $org,(int)$obligation,(string)($_POST['external_reference']??''),(string)($_POST['proof_reference']??'')
-                   );
-                   \\flash('ok','استرداد خارجی با ثبت شناسه انتقال و مدرک آن ثبت شد.');
-                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                   if(!$obligation) \abort(422,'شناسه تعهد استرداد نامعتبر است.');
+                   $upload=$_FILES['refund_proof']??null;
+                   if(!is_array($upload) || (int)($upload['error']??-1)!==UPLOAD_ERR_OK
+                       || !is_uploaded_file((string)($upload['tmp_name']??''))
+                       || (int)($upload['size']??0)<1 || (int)($upload['size']??0)>5242880) {
+                    \abort(422,'فایل مدرک بانکی معتبر تا سقف پنج مگابایت انتخاب کنید.');
+                   }
+                   $finfo=finfo_open(FILEINFO_MIME_TYPE);
+                   $mime=$finfo===false?false:finfo_file($finfo,(string)$upload['tmp_name']);
+                   if($finfo!==false) finfo_close($finfo);
+                   $extension=match($mime){
+                    'application/pdf'=>'pdf',
+                    'image/jpeg'=>'jpg',
+                    'image/png'=>'png',
+                    default=>null
+                   };
+                   if($extension===null) \abort(422,'فرمت مدرک باید PDF، JPG یا PNG باشد.');
+                   $hash=hash_file('sha256',(string)$upload['tmp_name']);
+                   if(!is_string($hash) || !preg_match('/^[a-f0-9]{64}$/D',$hash))
+                    \abort(422,'خواندن فایل مدرک بانکی ناموفق بود.');
+                   $root=dirname(__DIR__,3);
+                   $directory=$root.'/var/private/refund-proofs/'.$org;
+                   if(!is_dir($directory) && !mkdir($directory,0700,true) && !is_dir($directory))
+                    \abort(500,'مسیر امن نگهداری مدرک ایجاد نشد.');
+                   $relative='var/private/refund-proofs/'.$org.'/'.$hash.'.'.$extension;
+                   $target=$root.'/'.$relative;
+                   $created=false;
+                   try {
+                    if(!is_file($target)) {
+                     if(!move_uploaded_file((string)$upload['tmp_name'],$target))
+                      \abort(500,'ذخیره امن مدرک استرداد ناموفق بود.');
+                     chmod($target,0600);
+                     $created=true;
+                    }
+                    (new \Queue\Service\RefundObligationSettlementService($this->database))->recordPaid(
+                     $org,(int)$obligation,(string)($_POST['external_reference']??''),$relative
+                    );
+                   } catch (\Throwable $error) {
+                    if($created && is_file($target)) unlink($target);
+                    throw $error;
+                   }
+                   \flash('ok','استرداد خارجی با ثبت شناسه انتقال و فایل مدرک آن ثبت شد.');
+                   \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='statement_dispute') {
                    \checkCsrf();

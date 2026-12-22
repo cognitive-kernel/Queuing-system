@@ -850,6 +850,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/CrossUnitProviderSelector.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/CrossUnitServiceMappingService.php",
       "owner": "M06",
       "layer": "psr4-service",
@@ -857,12 +863,6 @@
     },
     {
       "path": "src/Application/Service/CrossUnitServiceMatcher.php",
-      "owner": "M06",
-      "layer": "psr4-service",
-      "state": "namespaced"
-    },
-    {
-      "path": "src/Application/Service/CrossUnitProviderSelector.php",
       "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1032,6 +1032,12 @@
     {
       "path": "src/Application/Service/ReferralPolicyService.php",
       "owner": "M21",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/RefundObligationSettlementService.php",
+      "owner": "M10",
       "layer": "psr4-service",
       "state": "namespaced"
     },
@@ -1416,6 +1422,12 @@
     {
       "path": "src/views/partials/referral-policy.php",
       "owner": "M21",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/refund-obligations.php",
+      "owner": "M10",
       "layer": "view",
       "state": "supported"
     },

@@ -20,18 +20,34 @@ final class RefundObligationSettlementService
     {
         \requireFinance($org, $this->db);
         $limit = max(1, min(250, $limit));
-        return $this->db->query(
+        $rows = $this->db->query(
             "SELECT o.id,o.booking_id,o.payment_id,o.amount_irr,o.reason,o.status,
-                    o.created_at,b.reference_code,u.first_name,u.last_name
+                    o.created_at,b.reference_code,u.first_name,u.last_name,cba.encrypted_iban
              FROM booking_refund_obligations o
              JOIN bookings b ON b.id=o.booking_id
              JOIN users u ON u.id=b.customer_id
+             LEFT JOIN customer_refund_bank_accounts cba
+               ON cba.customer_id=b.customer_id AND cba.organization_id=o.organization_id
              WHERE o.organization_id=?
              ORDER BY FIELD(o.status,'ready_for_payment','awaiting_bank_details','paid','cancelled'),
                       o.created_at,o.id
              LIMIT ".$limit,
             [$org]
         )->fetchAll();
+        foreach ($rows as &$row) {
+            $row['refund_iban'] = $row['encrypted_iban'] === null
+                ? null
+                : \\Queue\\Security\\IntegrationSecret::decrypt(
+                    (string)$row['encrypted_iban'],
+                    $org,
+                    'customer-refund-iban:'.(int)$this->db->query(
+                        'SELECT customer_id FROM bookings WHERE id=?', [(int)$row['booking_id']]
+                    )->fetchColumn()
+                );
+            unset($row['encrypted_iban']);
+        }
+        unset($row);
+        return $rows;
     }
 
     /**

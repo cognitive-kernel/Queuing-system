@@ -13,7 +13,7 @@ CREATE TABLE booking_refund_obligations (
     paid_at DATETIME NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    UNIQUE KEY uq_refund_obligation_payment (payment_id),
+    KEY idx_refund_obligation_payment (payment_id,status),
     KEY idx_refund_obligation_queue (organization_id,status,created_at),
     CONSTRAINT fk_refund_obligation_payment
         FOREIGN KEY (payment_id) REFERENCES booking_payment_intents(id),

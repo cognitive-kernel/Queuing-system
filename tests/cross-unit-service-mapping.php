@@ -20,7 +20,7 @@ try {
         ['xfer-'.$suffix,'0912'.substr($suffix,0,7),'Transfer','Manager',password_hash($suffix,PASSWORD_DEFAULT)]);
     $user=(int)$pdo->lastInsertId();
     foreach($organizations as $org){
-        query('INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,\'manager\')',[$user,$org]);
+        query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$user,$org]);
     }
     $_SESSION=['user_id'=>$user,'last_activity'=>time(),
         'password_fingerprint'=>passwordFingerprint((string)query('SELECT password_hash FROM users WHERE id=?',[$user])->fetchColumn())];
@@ -47,8 +47,8 @@ try {
         [$destination,'کاشت ناخن',30,350000]);
     $services['destination_ambiguous']=(int)$pdo->lastInsertId();
 
-    $db=new Queue\\Infrastructure\\Database($pdo);
-    $matcher=new Queue\\Service\\CrossUnitServiceMatcher($db);
+    $db=new Queue\Infrastructure\Database($pdo);
+    $matcher=new Queue\Service\CrossUnitServiceMatcher($db);
     $code=$matcher->resolve($source,$services['source_code'],$destination);
     crossUnitAssert($code['status']==='matched' && $code['method']==='code'
         && (int)$code['destination']['service_id']===$services['destination_code']
@@ -57,7 +57,7 @@ try {
     $name=$matcher->resolve($source,$services['source_name'],$destination);
     crossUnitAssert($name['status']==='ambiguous','normalized duplicate names are not guessed');
 
-    (new Queue\\Service\\CrossUnitServiceMappingService($db))->save(
+    (new Queue\Service\CrossUnitServiceMappingService($db))->save(
         $source,$services['source_code'],$destination,$services['destination_manual']
     );
     $manual=$matcher->resolve($source,$services['source_code'],$destination);
@@ -72,7 +72,7 @@ try {
         'disabled manual target blocks silent fallback to a different automatic match');
     query('UPDATE service_types SET active=1 WHERE id=?',[$services['destination_manual']]);
 
-    (new Queue\\Service\\CrossUnitServiceMappingService($db))->remove(
+    (new Queue\Service\CrossUnitServiceMappingService($db))->remove(
         $source,$services['source_code'],$destination
     );
     $automaticAgain=$matcher->resolve($source,$services['source_code'],$destination);
@@ -80,7 +80,7 @@ try {
         && (int)$automaticAgain['destination']['service_id']===$services['destination_code'],
         'removing manual mapping restores automatic matching');
 
-    echo "P0-04 automatic code/name matching and manual override passed\\n";
+    echo "P0-04 automatic code/name matching and manual override passed\n";
 } finally {
     if($organizations){
         foreach($organizations as $org){

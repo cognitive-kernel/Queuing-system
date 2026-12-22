@@ -79,15 +79,15 @@ final class IssuedReceiptService
             foreach($refundRows as $refundRow){
                 $amount=(int)$refundRow['amount_irr'];
                 if($amount<1 || $refundTotal>PHP_INT_MAX-$amount){
-                    \\abort(409,'دفتر استرداد معتبر نیست.');
+                    \abort(409,'دفتر استرداد معتبر نیست.');
                 }
                 $refundTotal+=$amount;
             }
             if($refundTotal!==(int)$paid['refunded']){
-                \\abort(409,'جمع دفتر استرداد با مانده مالی نوبت همخوانی ندارد.');
+                \abort(409,'جمع دفتر استرداد با مانده مالی نوبت همخوانی ندارد.');
             }
             if($type==='refund' && $refundTotal<1){
-                \\abort(409,'برای این نوبت استرداد تأییدشده‌ای ثبت نشده است.');
+                \abort(409,'برای این نوبت استرداد تأییدشده‌ای ثبت نشده است.');
             }
             if ($type==='payment' && $balance['received_irr']<=0) \abort(409,'دریافت تاییدشده برای صدور رسید وجود ندارد.');
             if ($type==='settlement' && $ledger['pending_irr']>0) \abort(409,'دریافت در انتظار بررسی مالی است.');

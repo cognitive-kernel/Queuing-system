@@ -16,7 +16,8 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
-          extensions: pdo_mysql, mbstring
+          extensions: pdo_mysql, mbstring, gd
+      - run: composer install --no-interaction --prefer-dist
       - run: find src public bin tests -name '*.php' -print0 | xargs -0 -n1 php -l
       - run: php tests/core.php
       - run: php tests/otp.php
@@ -61,6 +62,7 @@ jobs:
       - run: php tests/book-controller-contracts.php
       - run: php tests/owned-report-csv-contracts.php
       - run: php tests/architecture.php
+      - run: php tests/receipt-pdf.php
       - run: php tests/unused-db-factory-contracts.php
       - run: php tests/audit-database-contracts.php
       - run: php tests/psr4-namespace-contracts.php

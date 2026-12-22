@@ -44,6 +44,7 @@ const panels={
  'src/views/partials/reception-accounts.php':'reception-accounts',
  'src/views/partials/bank-statement-import.php':'bank-statements',
  'src/views/partials/statement-disputes.php':'statement-disputes',
+ 'src/views/partials/refund-obligations.php':'refund-obligations',
  'src/views/partials/manual-receipt-reviews.php':'manual-reviews',
  'src/views/partials/manual-receipt-corrections.php':'manual-corrections',
  'src/views/partials/reception.php':'reception',

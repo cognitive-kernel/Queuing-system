@@ -69,7 +69,7 @@ $pdo=new OwnedManagePDO();
 $db=new \Queue\Infrastructure\Database($pdo);
 $services=new \Queue\Service\ServiceTypeManagementService($db);
 $breaks=new \Queue\Service\OrganizationBreakManagementService($db);
-$serviceInput=['name'=>' Consultation ','duration_minutes'=>'30','fee_irr'=>'150000'];
+$serviceInput=['name'=>' Consultation ','service_code'=>' srv-001 ','duration_minutes'=>'30','fee_irr'=>'150000'];
 $breakInput=['title'=>' Lunch ','mode'=>'weekly','weekday'=>'2','start_time'=>'12:00','end_time'=>'12:30'];
 $GLOBALS['ownedManageAllowed']=false;
 foreach([
@@ -84,15 +84,15 @@ $GLOBALS['ownedManageAllowed']=true;
 $services->execute(7,'service_create',$serviceInput);
 checkOwnedManage(count($pdo->calls)===3 && $pdo->events===['begin','commit'],'service create query count and transaction');
 checkOwnedManage($pdo->calls[0]->params===[7] && str_contains($pdo->calls[0]->sql,'FOR UPDATE'),'service tenant lock');
-checkOwnedManage($pdo->calls[1]->params===[7,'Consultation',0],'scoped uniqueness');
-checkOwnedManage($pdo->calls[2]->params===[7,'Consultation',30,150000],'scoped insert values');
+checkOwnedManage($pdo->calls[1]->params===[7,'Consultation','SRV-001','SRV-001',0],'scoped uniqueness');
+checkOwnedManage($pdo->calls[2]->params===[7,'Consultation','SRV-001',30,150000],'scoped insert values');
 checkOwnedManage($GLOBALS['ownedManageAudit'][0]===['service_create',7,['service_id'=>37]],'create audit');
 $pdo->calls=[];$pdo->events=[];
 $services->execute(7,'service_enable',['service_id'=>'17']);
 checkOwnedManage(count($pdo->calls)===3 && $pdo->calls[2]->params===[1,17,7],'enable scoped update');
 $pdo->calls=[];$pdo->events=[];
 $services->execute(7,'service_edit',array_merge($serviceInput,['service_id'=>'17']));
-checkOwnedManage(count($pdo->calls)===4 && $pdo->calls[3]->params===['Consultation',30,150000,17,7],'edit scoped update');
+checkOwnedManage(count($pdo->calls)===4 && $pdo->calls[3]->params===['Consultation','SRV-001',30,150000,17,7],'edit scoped update');
 $pdo->calls=[];$pdo->events=[];
 $breaks->execute(7,'break_create',$breakInput);
 checkOwnedManage(count($pdo->calls)===3 && $pdo->events===['begin','commit'],'break create transaction and locks');
@@ -108,6 +108,10 @@ $pdo->calls=[];$pdo->events=[];
 try{$services->execute(7,'service_create',['name'=>'X','duration_minutes'=>'2','fee_irr'=>'4']);throw new RuntimeException('Invalid duration accepted');}
 catch(RuntimeException $e){checkOwnedManage($e->getCode()===422,'duration bounds');}
 checkOwnedManage($pdo->events===['begin','rollback'],'invalid service is rolled back');
+$pdo->calls=[];$pdo->events=[];
+try{$services->execute(7,'service_create',array_merge($serviceInput,['service_code'=>'BAD CODE']));throw new RuntimeException('Invalid service code accepted');}
+catch(RuntimeException $e){checkOwnedManage($e->getCode()===422,'service code whitespace rejected');}
+checkOwnedManage($pdo->events===['begin','rollback'],'invalid service code is rolled back');
 $pdo->calls=[];$pdo->events=[];
 try{$breaks->execute(7,'break_create',array_merge($breakInput,['start_time'=>'13:00']));throw new RuntimeException('Backwards break accepted');}
 catch(RuntimeException $e){checkOwnedManage($e->getCode()===422,'break time ordering');}

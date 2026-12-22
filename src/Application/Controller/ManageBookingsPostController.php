@@ -19,6 +19,24 @@ final class ManageBookingsPostController
     {
                   \rateLimit('manager-booking',60,600);
                   $id=(int)($_POST['id']??0);$action=(string)($_POST['action']??'');
+
+                  if ($action==='transfer_cross_unit') {
+                   \\checkCsrf();
+                   $destination=filter_var($_POST['destination_organization_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   if(!$destination) \\abort(422,'واحد مقصد معتبر انتخاب کنید.');
+                   $date=trim((string)($_POST['destination_date']??''));
+                   $time=trim((string)($_POST['destination_time']??''));
+                   if(($date==='')!==($time==='')) \\abort(422,'برای انتخاب دستی، تاریخ و ساعت را هر دو وارد کنید.');
+                   $result=(new \\Queue\\Service\\CrossUnitBookingTransferService(
+                       $this->database, \\availableSlots(...), \\audit(...)
+                   ))->transfer($org,$id,(int)$destination,$date===''?null:$date,$time===''?null:$time);
+                   $message='نوبت با موفقیت به واحد مقصد منتقل شد.';
+                   if((int)$result['top_up_required_irr']>0) $message.=' مانده تعرفه مقصد از طریق گزینه پرداخت مانده در حساب مشتری قابل پرداخت است.';
+                   if((int)$result['refund_required_irr']>0) $message.=' تعهد استرداد مازاد پرداخت در واحد مبدأ ثبت شد.';
+                   \\flash('ok',$message);
+                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                  }
+
                   if ($action==='refer_group') {
                    \checkCsrf();
                    $provider=filter_var($_POST['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);

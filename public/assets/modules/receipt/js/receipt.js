@@ -2318,36 +2318,27 @@ function boot(){
  }
  const control=document.querySelector('[data-receipt-paper]');
  const printButton=document.querySelector('[data-receipt-print]');
- const pdfButton=document.querySelector('[data-receipt-pdf]');
- if(!control&&!printButton&&!pdfButton)return;
+ const pdfDownload=document.querySelector('[data-receipt-pdf-download]');
+ if(!control&&!printButton&&!pdfDownload)return;
  if(control&&control.dataset.bound!=='1'){
   control.dataset.bound='1';
   const apply=()=>{
    const allowed=['58','80','a4','a5'];
    document.body.dataset.receiptPaper=allowed.includes(control.value)?control.value:'a4';
   };
-  control.addEventListener('change',apply);
+  control.addEventListener('change',()=>{
+   apply();
+   if(pdfDownload){
+    const url=new URL(pdfDownload.href,window.location.href);
+    url.searchParams.set('paper',['58','80','a4','a5'].includes(control.value)?control.value:'a4');
+    pdfDownload.href=url.toString();
+   }
+  });
   apply();
  }
  if(printButton&&printButton.dataset.bound!=='1'){
   printButton.dataset.bound='1';
   printButton.addEventListener('click',()=>window.print());
- }
- if(pdfButton&&pdfButton.dataset.bound!=='1'){
-  pdfButton.dataset.bound='1';
-  pdfButton.addEventListener('click',()=>{
-   const receipt=document.querySelector('[data-receipt-number]');
-   const rawNumber=receipt?.dataset.receiptNumber||'receipt';
-   const safeNumber=rawNumber.normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,64)||'receipt';
-   const originalTitle=document.title;
-   const restore=()=>{
-    document.title=originalTitle;
-    window.removeEventListener('afterprint',restore);
-   };
-   document.title='receipt-'+safeNumber;
-   window.addEventListener('afterprint',restore);
-   window.print();
-  });
  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot,{once:true});

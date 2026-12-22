@@ -982,6 +982,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ReceiptPdfService.php",
+      "owner": "M11",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ReceptionAccountManagementService.php",
       "owner": "M10",
       "layer": "psr4-service",

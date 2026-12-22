@@ -14,7 +14,7 @@ test('receipt print profiles switch locally without full page navigation',async(
     <option value="a4" selected>A4</option><option value="a5">A5</option>
    </select>
    <button type="button" data-receipt-print>چاپ</button>
-   <button type="button" data-receipt-pdf>ذخیره PDF (از پنجره چاپ)</button>
+   <a href="/?route=receipt&amp;org=1&amp;number=0123456789abcdef0123456789abcdef&amp;format=pdf&amp;paper=a4" data-receipt-pdf-download>دانلود PDF فارسی</a>
   </div>
  </article>
  </body></html>`);
@@ -37,10 +37,11 @@ test('receipt print profiles switch locally without full page navigation',async(
  }
  await page.getByRole('button',{name:'چاپ',exact:true}).click();
  expect(await page.evaluate(()=>window.receiptPrintInvoked===true)).toBe(true);
- const originalTitle=await page.title();
- await page.getByRole('button',{name:'ذخیره PDF (از پنجره چاپ)'}).click();
- expect(await page.evaluate(()=>({title:window.receiptPrintTitle,documentTitle:document.title}))).toEqual({title:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰',documentTitle:'receipt-R-رسید-۱۴۰۵-۱۲-۳۰'});
- await page.evaluate(()=>window.dispatchEvent(new Event('afterprint')));
- expect(await page.title()).toBe(originalTitle);
+ const downloadLink=page.locator('[data-receipt-pdf-download]');
+ expect(await downloadLink.getAttribute('href')).toContain('format=pdf');
+ await page.locator('select[data-receipt-paper]').selectOption('80');
+ expect(new URL(await downloadLink.getAttribute('href'),initialUrl).searchParams.get('paper')).toBe('80');
+ await page.locator('select[data-receipt-paper]').selectOption('a5');
+ expect(new URL(await downloadLink.getAttribute('href'),initialUrl).searchParams.get('paper')).toBe('a5');
  expect(navigations).toEqual([]);
 });

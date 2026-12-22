@@ -800,3 +800,15 @@ if (!str_contains($identityHelpersSource,'function managingOrgs(int $userId, ?\\
     || !str_contains($identityHelpersSource,'new \\Queue\\Repository\\IdentityRepository($database)')) {
     throw new RuntimeException('Identity organization helpers must accept and reuse the request Database');
 }
+
+$receiptPdfService=file_get_contents($root.'/src/Application/Service/ReceiptPdfService.php');
+$receiptControllerPdf=file_get_contents($root.'/src/Application/Controller/ReceiptController.php');
+$receiptViewPdf=file_get_contents($root.'/src/views/receipt.php');
+if(!str_contains($receiptPdfService,"SetDirectionality('rtl')")
+ || !str_contains($receiptPdfService,"'default_font' => 'dejavusans'")
+ || !str_contains($receiptPdfService,'type="QR"')
+ || !str_contains($receiptControllerPdf,"format'] ?? '') === 'pdf'")
+ || !str_contains($receiptControllerPdf,'Content-Type: application/pdf')
+ || !str_contains($receiptViewPdf,'data-receipt-pdf-download')) {
+ throw new RuntimeException('M11 downloadable Persian PDF, RTL font, signed QR and download route contract failed');
+}

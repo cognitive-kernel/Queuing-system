@@ -108,8 +108,9 @@ try {
  $bookingIds=[];
  $paymentIds=[];
  foreach([10000,15000,10000] as $index=>$sourceFee){
-     $sourceStart=$index===0?'08:00':'08:30';
-     query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferDate,$sourceStart,$index===0?'08:30':'09:00',1,1,$sourceFee]);
+     $sourceStart=['08:00','08:30','09:00'][$index];
+     $sourceEnd=['08:30','09:00','09:30'][$index];
+     query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferDate,$sourceStart,$sourceEnd,1,1,$sourceFee]);
      $sourceSlot=(int)db()->lastInsertId();
      $sourceSlotIds[]=$sourceSlot;
      $reference=strtoupper(bin2hex(random_bytes(8)));

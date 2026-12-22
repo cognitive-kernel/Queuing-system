@@ -293,6 +293,19 @@ CREATE TABLE booking_refund_obligations (
  CHECK (status <> 'paid' OR (external_reference IS NOT NULL AND external_reference <> '' AND proof_reference IS NOT NULL AND proof_reference <> '' AND paid_at IS NOT NULL))
 ) ENGINE=InnoDB;
 
+CREATE TABLE customer_refund_bank_accounts (
+ customer_id BIGINT UNSIGNED NOT NULL,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ encrypted_iban TEXT NOT NULL,
+ iban_last4 CHAR(4) NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(customer_id,organization_id),
+ KEY idx_refund_bank_org(organization_id,customer_id),
+ FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE booking_receptions (
  booking_id BIGINT UNSIGNED PRIMARY KEY,
  attendance ENUM('waiting','arrived','serving','completed','no_show') NOT NULL DEFAULT 'waiting',

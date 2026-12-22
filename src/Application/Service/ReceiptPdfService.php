@@ -47,7 +47,9 @@ final class ReceiptPdfService
         $type = ['booking' => 'رزرو', 'payment' => 'دریافت', 'settlement' => 'تسویه', 'refund' => 'استرداد تأییدشده'][$receipt['receipt_type'] ?? ''] ?? 'رسید';
         $rows = '';
         foreach ($labels as $key => $label) {
-            $rows .= '<tr><th>'.$this->escape($label).'</th><td>'.number_format((int)($amounts[$key] ?? 0)).' ریال</td></tr>';
+            $value=number_format((int)($amounts[$key] ?? ($snapshot[$key] ?? 0)));
+            $unit=$key==='refund_count' ? ' مورد' : ' ریال';
+            $rows .= '<tr><th>'.$this->escape($label).'</th><td>'.$value.$unit.'</td></tr>';
         }
         $refundDetails='';
         if (($receipt['receipt_type'] ?? '') === 'refund') {

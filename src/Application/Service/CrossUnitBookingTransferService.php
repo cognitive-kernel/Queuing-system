@@ -107,20 +107,34 @@ final class CrossUnitBookingTransferService
             }
 
             $payments = $this->db->query(
-                'SELECT id,status,payable_irr,booking_id,slot_id,customer_id,organization_id,
-                        paid_at,provider_reference
-                 FROM booking_payment_intents
-                 WHERE booking_id=? ORDER BY id FOR UPDATE',
+                'SELECT i.id,i.status,i.payable_irr,i.booking_id,i.slot_id,i.customer_id,
+                        i.organization_id,i.paid_at,i.provider_reference,
+                        s.organization_id AS payment_slot_organization_id
+                 FROM booking_payment_intents i
+                 JOIN slots s ON s.id=i.slot_id
+                 WHERE i.booking_id=? ORDER BY i.id FOR UPDATE',
                 [$bookingId]
             )->fetchAll();
+            $financialOrganizations = [$sourceOrganization => true];
+            $previousTransfers = $this->db->query(
+                'SELECT source_organization_id,destination_organization_id
+                 FROM booking_cross_unit_transfer_history WHERE booking_id=?',
+                [$bookingId]
+            )->fetchAll();
+            foreach ($previousTransfers as $previousTransfer) {
+                $financialOrganizations[(int)$previousTransfer['source_organization_id']] = true;
+                $financialOrganizations[(int)$previousTransfer['destination_organization_id']] = true;
+            }
             $verifiedPaid = 0;
             foreach ($payments as $payment) {
+                $paymentOrganization = (int)$payment['organization_id'];
                 if ($payment['status'] !== 'paid'
                     || $payment['paid_at'] === null
                     || $payment['provider_reference'] === null
                     || (int)$payment['booking_id'] !== $bookingId
                     || (int)$payment['customer_id'] !== (int)$booking['customer_id']
-                    || (int)$payment['organization_id'] !== $sourceOrganization
+                    || !isset($financialOrganizations[$paymentOrganization])
+                    || (int)$payment['payment_slot_organization_id'] !== $paymentOrganization
                     || (int)$payment['payable_irr'] < 1) {
                     \abort(409, 'وضعیت یکی از پرداخت‌های نوبت برای انتقال امن تأیید نشده است.');
                 }
@@ -258,10 +272,10 @@ final class CrossUnitBookingTransferService
                         [
                             (int)$payment['id'],
                             $bookingId,
-                            $sourceOrganization,
+                            $paymentOrganization,
                             $amount,
                             (int)$booking['customer_id'],
-                            $sourceOrganization,
+                            $paymentOrganization,
                         ]
                     );
                     $remaining -= $amount;

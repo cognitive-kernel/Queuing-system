@@ -85,7 +85,7 @@ try {
     if (!is_dir($proofDirectory) && !mkdir($proofDirectory, 0700, true) && !is_dir($proofDirectory)) {
         throw new RuntimeException('cannot create private proof fixture directory');
     }
-    $proofBytes = 'independent-bank-proof-fixture-'.$suffix;
+    $proofBytes = "%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\n%%EOF\n".$suffix;
     $proofHash = hash('sha256', $proofBytes);
     $proofPath = $proofDirectory.'/'.$proofHash.'.pdf';
     if (file_put_contents($proofPath, $proofBytes) === false) {

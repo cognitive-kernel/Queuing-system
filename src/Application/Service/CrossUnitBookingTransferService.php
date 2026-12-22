@@ -11,6 +11,7 @@ use Queue\Infrastructure\Database;
 use Queue\Repository\BookingRepository;
 use Queue\Repository\ProviderAvailabilityRepository;
 use Queue\Repository\ResourceAvailabilityRepository;
+use Queue\Repository\SchedulingPolicyRepository;
 use Throwable;
 
 /**

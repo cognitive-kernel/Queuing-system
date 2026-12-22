@@ -127,6 +127,12 @@ try {
      static fn(int $organization,string $day):array=>availableSlots($organization,$day,$transferDb),
      static function(string $action,int $organization,array $payload):void {}
  );
+ $availableDestinationSlots=availableSlots($b,$transferDate,$transferDb);
+ verify(count($availableDestinationSlots)>0,'destination unit exposes scheduled slots to the shared availability service');
+ $firstDestinationSlot=$availableDestinationSlots[0];
+ verify((new \\Queue\\Repository\\ProviderAvailabilityRepository($transferDb))->available(
+     $destinationProvider,0,$transferDate,$firstDestinationSlot['start'],$firstDestinationSlot['end']
+ ),'destination provider schedule exposes at least one free slot');
  $higher=$transferService->transfer($child,$bookingIds[0],$b);
  verify($higher['service_match_method']==='code'&&$higher['provider_selection_method']==='automatic','cross-unit service and provider matching are automatic');
  verify($higher['destination_fee_irr']===12000&&$higher['top_up_required_irr']===2000&&$higher['refund_required_irr']===0,'higher destination tariff creates exact top-up balance');

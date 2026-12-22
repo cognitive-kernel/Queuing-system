@@ -282,6 +282,8 @@ jobs:
       - run: php tests/payment-refund.php
       - run: php tests/refund-obligation-settlement.php
       - run: php tests/customer-refund-details.php
+        env:
+          INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - run: php tests/queue-display-settings.php
       - run: php tests/queue-flow.php
       - run: php tests/reception-walkin.php

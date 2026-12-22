@@ -26,6 +26,7 @@ final class CrossUnitProviderSelector
         int $booking = 0,
         ?int $manualProvider = null
     ): array {
+        \requireManage($organization);
         if ($organization < 1 || $service < 1 || $booking < 0
             || !\Queue\Validation\Appointment::date($date)
             || !self::validTime($start)

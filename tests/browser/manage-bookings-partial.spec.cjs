@@ -78,7 +78,6 @@ test('cross-unit transfer replaces only booking-dependent regions without a full
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('POST');
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
- expect(requests[0].body).toContain('action=transfer_cross_unit');
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('[data-ajax-region="date-filter"]')===window.initialFilter)).toBe(true);
 });

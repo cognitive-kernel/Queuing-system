@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
-use Queue\\Security\\IntegrationSecret;
+use Queue\Infrastructure\Database;
+use Queue\Security\IntegrationSecret;
 use Throwable;
 
 /** Stores customer refund banking details only when an actual refund is due. */
@@ -28,9 +28,9 @@ final class CustomerRefundDetailsService
 
     public function saveForPendingRefunds(int $customerId, string $iban): int
     {
-        $iban = strtoupper((string)preg_replace('/\\s+/', '', trim($iban)));
+        $iban = strtoupper((string)preg_replace('/\s+/', '', trim($iban)));
         if (!preg_match('/^IR[0-9]{24}$/D', $iban) || !$this->validIranianSheba($iban)) {
-            \\abort(422, 'شماره شبا معتبر نیست؛ آن را با IR و بدون فاصله وارد کنید.');
+            \abort(422, 'شماره شبا معتبر نیست؛ آن را با IR و بدون فاصله وارد کنید.');
         }
 
         $pdo = $this->db->connection();
@@ -45,7 +45,7 @@ final class CustomerRefundDetailsService
                 [$customerId]
             )->fetchAll();
             if (!$rows) {
-                \\abort(409, 'در حال حاضر استردادی برای ثبت اطلاعات بانکی وجود ندارد.');
+                \abort(409, 'در حال حاضر استردادی برای ثبت اطلاعات بانکی وجود ندارد.');
             }
 
             $byOrganization = [];
@@ -68,7 +68,7 @@ final class CustomerRefundDetailsService
                      WHERE organization_id=? AND status='awaiting_bank_details' AND id IN ($placeholders)",
                     array_merge([(int)$org], $obligationIds)
                 );
-                \\audit('payment.refund_bank_details.saved', (int)$org, [
+                \audit('payment.refund_bank_details.saved', (int)$org, [
                     'customer_id' => $customerId,
                     'obligation_count' => count($obligationIds),
                     'iban_last4' => substr($iban, -4),

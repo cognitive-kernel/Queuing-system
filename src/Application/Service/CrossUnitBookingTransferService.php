@@ -28,7 +28,7 @@ final class CrossUnitBookingTransferService
 
     /**
      * A null date/time asks the service to choose the earliest suitable slot
-     * within 60 days. Supplying both values makes the slot choice manual.
+     * within the destination unit's configured scheduling horizon. Supplying both values makes the slot choice manual.
      *
      * @return array<string,mixed>
      */
@@ -387,9 +387,15 @@ final class CrossUnitBookingTransferService
         }
 
         $firstDate = $requestedDate ?? $now->format('Y-m-d');
-        $lastDate = $requestedDate !== null
-            ? $requestedDate
-            : $now->modify('+60 days')->format('Y-m-d');
+        if ($requestedDate !== null) {
+            $lastDate = $requestedDate;
+        } else {
+            [, $latest] = SchedulingPolicyRepository::bounds(
+                (new SchedulingPolicyRepository($this->db))->forOrganization($organization),
+                $now
+            );
+            $lastDate = $latest->format('Y-m-d');
+        }
         $dateCursor = new DateTimeImmutable($firstDate, new DateTimeZone('Asia/Tehran'));
         $last = new DateTimeImmutable($lastDate, new DateTimeZone('Asia/Tehran'));
 
@@ -473,7 +479,7 @@ final class CrossUnitBookingTransferService
         }
 
         \abort(409, $requestedDate === null
-            ? 'تا ۶۰ روز آینده زمان آزاد و واجد شرایطی در واحد مقصد پیدا نشد.'
+            ? 'در بازه مجاز زمان‌بندی واحد مقصد زمان آزاد و واجد شرایطی پیدا نشد.'
             : 'در تاریخ و ساعت انتخاب‌شده زمان واجد شرایطی در واحد مقصد وجود ندارد.');
     }
 

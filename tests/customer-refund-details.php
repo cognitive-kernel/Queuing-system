@@ -9,7 +9,7 @@ function customerRefundDetailsAssert(bool $condition, string $message): void
 }
 
 $pdo = db();
-$db = new \\Queue\\Infrastructure\\Database($pdo);
+$db = new \Queue\Infrastructure\Database($pdo);
 $suffix = bin2hex(random_bytes(6));
 $org = $customer = $slot = $booking = $payment = $obligation = 0;
 
@@ -49,7 +49,7 @@ try {
     foreach (str_split($digits) as $digit) $remainder = ($remainder*10+(int)$digit)%97;
     $iban = 'IR'.str_pad((string)(98-$remainder), 2, '0', STR_PAD_LEFT).$bban;
 
-    $service = new \\Queue\\Service\\CustomerRefundDetailsService($db);
+    $service = new \Queue\Service\CustomerRefundDetailsService($db);
     customerRefundDetailsAssert(count($service->pendingOrganizations($customer)) === 1,
         'customer sees only organizations with refund details outstanding');
     $saved = $service->saveForPendingRefunds($customer, strtolower($iban));
@@ -59,7 +59,7 @@ try {
 
     $stored = query('SELECT encrypted_iban,iban_last4 FROM customer_refund_bank_accounts WHERE customer_id=? AND organization_id=?',
         [$customer, $org])->fetch();
-    $plain = \\Queue\\Security\\IntegrationSecret::decrypt($stored['encrypted_iban'], $org, 'customer-refund-iban:'.$customer);
+    $plain = \Queue\Security\IntegrationSecret::decrypt($stored['encrypted_iban'], $org, 'customer-refund-iban:'.$customer);
     customerRefundDetailsAssert($plain === $iban && $stored['iban_last4'] === substr($iban, -4),
         'bank details are encrypted at rest and decrypt only in organization context');
 

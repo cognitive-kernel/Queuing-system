@@ -22,7 +22,7 @@ final class RefundObligationSettlementService
         $limit = max(1, min(250, $limit));
         $rows = $this->db->query(
             "SELECT o.id,o.booking_id,o.payment_id,o.amount_irr,o.reason,o.status,
-                    o.created_at,b.reference_code,u.first_name,u.last_name,cba.encrypted_iban
+                    o.created_at,b.reference_code,b.customer_id,u.first_name,u.last_name,cba.encrypted_iban
              FROM booking_refund_obligations o
              JOIN bookings b ON b.id=o.booking_id
              JOIN users u ON u.id=b.customer_id
@@ -37,12 +37,10 @@ final class RefundObligationSettlementService
         foreach ($rows as &$row) {
             $row['refund_iban'] = $row['encrypted_iban'] === null
                 ? null
-                : \\Queue\\Security\\IntegrationSecret::decrypt(
+                : \Queue\Security\IntegrationSecret::decrypt(
                     (string)$row['encrypted_iban'],
                     $org,
-                    'customer-refund-iban:'.(int)$this->db->query(
-                        'SELECT customer_id FROM bookings WHERE id=?', [(int)$row['booking_id']]
-                    )->fetchColumn()
+                    'customer-refund-iban:'.(int)$row['customer_id']
                 );
             unset($row['encrypted_iban']);
         }

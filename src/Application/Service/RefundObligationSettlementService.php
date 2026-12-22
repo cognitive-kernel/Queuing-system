@@ -49,10 +49,22 @@ final class RefundObligationSettlementService
         $proofReference = trim($proofReference);
         if ($obligationId < 1
             || !preg_match('/^[A-Za-z0-9_-]{1,128}$/D', $externalReference)
-            || $proofReference === ''
-            || strlen($proofReference) > 500
-            || !preg_match('//u', $proofReference)) {
-            \abort(422, 'شناسه انتقال و مدرک استرداد معتبر نیست.');
+            || !preg_match(
+                '#^var/private/refund-proofs/'.preg_quote((string)$org, '#').'/([a-f0-9]{64})\\.(pdf|jpg|png)$#D',
+                $proofReference,
+                $proofMatch
+            )) {
+            \\abort(422, 'شناسه انتقال یا مسیر مدرک استرداد معتبر نیست.');
+        }
+        $projectRoot = dirname(__DIR__, 3);
+        $proofPath = $projectRoot.'/'.$proofReference;
+        $proofDirectory = realpath($projectRoot.'/var/private/refund-proofs/'.$org);
+        $resolvedProof = realpath($proofPath);
+        if ($proofDirectory === false || $resolvedProof === false
+            || !str_starts_with($resolvedProof, $proofDirectory.DIRECTORY_SEPARATOR)
+            || !is_file($resolvedProof)
+            || !hash_equals($proofMatch[1], (string)hash_file('sha256', $resolvedProof))) {
+            \\abort(422, 'فایل مدرک استرداد وجود ندارد یا اعتبار آن تأیید نشد.');
         }
 
         $pdo = $this->db->connection();

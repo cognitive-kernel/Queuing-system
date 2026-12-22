@@ -10,6 +10,6 @@ final class ServiceTypesRepository {
  public function __construct(private readonly Database $database) {}
  public function managed(int $org): array {
   \requireManage($org);
-  return $this->database->query('SELECT id,name,duration_minutes,fee_irr,active FROM service_types WHERE organization_id=? ORDER BY name,id',[$org])->fetchAll();
+  return $this->database->query('SELECT id,name,service_code,duration_minutes,fee_irr,active FROM service_types WHERE organization_id=? ORDER BY name,id',[$org])->fetchAll();
  }
 }

@@ -1,0 +1,118 @@
+<?php
+declare(strict_types=1);
+
+require dirname(__DIR__).'/src/core/init.php';
+
+function refundObligationAssert(bool $condition, string $message): void
+{
+    if (!$condition) {
+        throw new RuntimeException($message);
+    }
+}
+
+$pdo = db();
+$db = new \Queue\Infrastructure\Database($pdo);
+$suffix = bin2hex(random_bytes(6));
+$org = 0;
+$customer = 0;
+$manager = 0;
+$slot = 0;
+$booking = 0;
+$payment = 0;
+$obligation = 0;
+$previousSession = $_SESSION ?? [];
+
+try {
+    query('INSERT INTO organizations(name,slug) VALUES(?,?)',
+        ['Refund settlement '.$suffix, 'refund-settlement-'.$suffix]);
+    $org = (int)$pdo->lastInsertId();
+
+    foreach (['manager','customer'] as $role) {
+        query('INSERT INTO users(username,first_name,last_name,password_hash) VALUES(?,?,?,?)',
+            ['refund-settlement-'.$role.'-'.$suffix, 'Refund', $role, password_hash($suffix, PASSWORD_DEFAULT)]);
+        if ($role === 'manager') {
+            $manager = (int)$pdo->lastInsertId();
+        } else {
+            $customer = (int)$pdo->lastInsertId();
+        }
+    }
+    query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",
+        [$manager, $org]);
+    $hash = (string)query('SELECT password_hash FROM users WHERE id=?', [$manager])->fetchColumn();
+    $_SESSION = [
+        'user_id' => $manager,
+        'last_activity' => time(),
+        'session_version' => 0,
+        'password_fingerprint' => passwordFingerprint($hash),
+    ];
+
+    $date = (new DateTimeImmutable('+7 days', new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,?)',
+        [$org, $date, '10:00', '10:30', 100000]);
+    $slot = (int)$pdo->lastInsertId();
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',
+        [$slot, $customer, 100000, strtoupper(bin2hex(random_bytes(8)))]);
+    $booking = (int)$pdo->lastInsertId();
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,booking_id,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,'zarinpal','fixture',100000,100,100000,'paid',?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)), $org, $customer, $slot, $org, $booking, 'settlement-paid-'.$suffix]);
+    $payment = (int)$pdo->lastInsertId();
+
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status)
+        VALUES(?,?,?,40000,'booking_cancellation','ready_for_payment')",
+        [$payment, $booking, $org]);
+    $obligation = (int)$pdo->lastInsertId();
+
+    $service = new \Queue\Service\RefundObligationSettlementService($db);
+    $queue = $service->queue($org);
+    refundObligationAssert(count($queue) === 1 && (int)$queue[0]['id'] === $obligation,
+        'finance queue is tenant-scoped and returns pending obligation');
+
+    $missingProofRejected = false;
+    try {
+        $service->recordPaid($org, $obligation, 'external-'.$suffix, '');
+    } catch (RuntimeException $error) {
+        $missingProofRejected = $error->getCode() === 422;
+    }
+    refundObligationAssert($missingProofRejected, 'missing refund evidence is rejected');
+
+    $service->recordPaid($org, $obligation, 'external-'.$suffix, 'bank-statement-row-'.$suffix);
+    $row = query('SELECT status,external_reference,proof_reference,paid_at
+                  FROM booking_refund_obligations WHERE id=?', [$obligation])->fetch();
+    refundObligationAssert($row['status'] === 'paid'
+        && $row['external_reference'] === 'external-'.$suffix
+        && $row['proof_reference'] === 'bank-statement-row-'.$suffix
+        && $row['paid_at'] !== null, 'obligation becomes paid only with external and proof references');
+    refundObligationAssert((int)query(
+        'SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?', [$payment]
+    )->fetchColumn() === 40000, 'immutable refund ledger records the actual amount once');
+    refundObligationAssert(query('SELECT status FROM booking_payment_intents WHERE id=?', [$payment])->fetchColumn() === 'paid',
+        'partial external refund does not falsely mark the payment fully refunded');
+
+    $duplicateRejected = false;
+    try {
+        $service->recordPaid($org, $obligation, 'external-duplicate-'.$suffix, 'bank-statement-row-2');
+    } catch (RuntimeException $error) {
+        $duplicateRejected = $error->getCode() === 409;
+    }
+    refundObligationAssert($duplicateRejected, 'paid obligation cannot be settled twice');
+    refundObligationAssert((int)query(
+        'SELECT COUNT(*) FROM booking_payment_refunds WHERE payment_id=?', [$payment]
+    )->fetchColumn() === 1, 'duplicate settlement leaves refund ledger unchanged');
+
+    echo "Refund obligation settlement checks passed\n";
+} finally {
+    $_SESSION = $previousSession;
+    if ($obligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$obligation]);
+    if ($payment) query('DELETE FROM booking_payment_refunds WHERE payment_id=?', [$payment]);
+    if ($payment) query('DELETE FROM booking_payment_intents WHERE id=?', [$payment]);
+    if ($booking) query('DELETE FROM bookings WHERE id=?', [$booking]);
+    if ($slot) query('DELETE FROM slots WHERE id=?', [$slot]);
+    if ($manager) query('DELETE FROM organization_users WHERE user_id=?', [$manager]);
+    if ($customer) query('DELETE FROM users WHERE id=?', [$customer]);
+    if ($manager) query('DELETE FROM users WHERE id=?', [$manager]);
+    if ($org) query('DELETE FROM organizations WHERE id=?', [$org]);
+}

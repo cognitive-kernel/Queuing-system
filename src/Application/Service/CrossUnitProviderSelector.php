@@ -28,9 +28,9 @@ final class CrossUnitProviderSelector
     ): array {
         if ($organization < 1 || $service < 1 || $booking < 0
             || !\Queue\Validation\Appointment::date($date)
-            || !\Queue\Validation\Appointment::time($start)
-            || !\Queue\Validation\Appointment::time($end)
-            || $start >= $end) {
+            || !self::validTime($start)
+            || !self::validTime($end)
+            || substr($start, 0, 5) >= substr($end, 0, 5)) {
             \abort(422, 'زمان یا مشخصات ارائه‌دهنده مقصد نامعتبر است.');
         }
 
@@ -44,6 +44,8 @@ final class CrossUnitProviderSelector
             \abort(409, 'خدمت مقصد فعال نیست.');
         }
 
+        $start = substr($start, 0, 5);
+        $end = substr($end, 0, 5);
         $duration = (int) ((strtotime('1970-01-01 '.$end.' UTC')
             - strtotime('1970-01-01 '.$start.' UTC')) / 60);
         if ($duration !== (int) $serviceRow['duration_minutes']) {
@@ -99,5 +101,10 @@ final class CrossUnitProviderSelector
         \abort(409, $manualProvider === null
             ? 'در زمان انتخاب‌شده ارائه‌دهنده آزاد و واجد شرایطی وجود ندارد.'
             : 'ارائه‌دهنده انتخاب‌شده در این زمان ظرفیت آزاد ندارد.');
+    }
+
+    private static function validTime(string $value): bool
+    {
+        return preg_match('/^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::00)?$/D', $value) === 1;
     }
 }

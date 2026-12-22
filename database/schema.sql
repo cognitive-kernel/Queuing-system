@@ -505,6 +505,56 @@ CREATE TABLE booking_move_history (
  INDEX idx_move_history_org (organization_id,changed_at)
 ) ENGINE=InnoDB;
 
+-- P0-04: immutable audit snapshot for a completed cross-unit booking transfer.
+-- Original payment intents remain owned by their original organization; this table
+-- records the operational and tariff transition without rewriting financial proofs.
+CREATE TABLE booking_cross_unit_transfer_history (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    transfer_reference CHAR(64) NOT NULL,
+    booking_id BIGINT UNSIGNED NOT NULL,
+    source_organization_id BIGINT UNSIGNED NOT NULL,
+    destination_organization_id BIGINT UNSIGNED NOT NULL,
+    source_slot_id BIGINT UNSIGNED NOT NULL,
+    destination_slot_id BIGINT UNSIGNED NOT NULL,
+    source_service_id BIGINT UNSIGNED NULL,
+    destination_service_id BIGINT UNSIGNED NULL,
+    source_provider_id BIGINT UNSIGNED NULL,
+    destination_provider_id BIGINT UNSIGNED NULL,
+    source_resource_id BIGINT UNSIGNED NULL,
+    destination_resource_id BIGINT UNSIGNED NULL,
+    source_fee_irr BIGINT UNSIGNED NOT NULL,
+    destination_fee_irr BIGINT UNSIGNED NOT NULL,
+    tariff_difference_irr BIGINT NOT NULL,
+    verified_paid_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    top_up_required_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    refund_required_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    service_match_method ENUM('manual','code','name') NOT NULL,
+    provider_selection_method ENUM('automatic','manual') NOT NULL,
+    resource_selection_method ENUM('not_required','automatic','manual') NOT NULL DEFAULT 'not_required',
+    changed_by BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_cross_unit_transfer_reference (transfer_reference),
+    KEY idx_cross_unit_transfer_booking (booking_id,id),
+    KEY idx_cross_unit_transfer_source (source_organization_id,created_at),
+    KEY idx_cross_unit_transfer_destination (destination_organization_id,created_at),
+    CONSTRAINT fk_cross_transfer_booking FOREIGN KEY (booking_id) REFERENCES bookings(id),
+    CONSTRAINT fk_cross_transfer_source_org FOREIGN KEY (source_organization_id) REFERENCES organizations(id),
+    CONSTRAINT fk_cross_transfer_destination_org FOREIGN KEY (destination_organization_id) REFERENCES organizations(id),
+    CONSTRAINT fk_cross_transfer_source_slot FOREIGN KEY (source_slot_id) REFERENCES slots(id),
+    CONSTRAINT fk_cross_transfer_destination_slot FOREIGN KEY (destination_slot_id) REFERENCES slots(id),
+    CONSTRAINT fk_cross_transfer_source_service FOREIGN KEY (source_service_id) REFERENCES service_types(id),
+    CONSTRAINT fk_cross_transfer_destination_service FOREIGN KEY (destination_service_id) REFERENCES service_types(id),
+    CONSTRAINT fk_cross_transfer_source_provider FOREIGN KEY (source_provider_id) REFERENCES service_providers(id),
+    CONSTRAINT fk_cross_transfer_destination_provider FOREIGN KEY (destination_provider_id) REFERENCES service_providers(id),
+    CONSTRAINT fk_cross_transfer_source_resource FOREIGN KEY (source_resource_id) REFERENCES bookable_resources(id),
+    CONSTRAINT fk_cross_transfer_destination_resource FOREIGN KEY (destination_resource_id) REFERENCES bookable_resources(id),
+    CONSTRAINT fk_cross_transfer_actor FOREIGN KEY (changed_by) REFERENCES users(id),
+    CHECK (source_organization_id <> destination_organization_id),
+    CHECK (tariff_difference_irr = CAST(destination_fee_irr AS SIGNED) - CAST(source_fee_irr AS SIGNED)),
+    CHECK (top_up_required_irr = GREATEST(tariff_difference_irr, 0)),
+    CHECK (refund_required_irr = GREATEST(-tariff_difference_irr, 0))
+) ENGINE=InnoDB;
+
 CREATE TABLE booking_provider_assignments (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  booking_id BIGINT UNSIGNED NOT NULL,

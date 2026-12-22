@@ -44,6 +44,7 @@ const panels={
  'src/views/partials/reception-accounts.php':'reception-accounts',
  'src/views/partials/bank-statement-import.php':'bank-statements',
  'src/views/partials/statement-disputes.php':'statement-disputes',
+ 'src/views/partials/refund-obligations.php':'refund-obligations',
  'src/views/partials/manual-receipt-reviews.php':'manual-reviews',
  'src/views/partials/manual-receipt-corrections.php':'manual-corrections',
  'src/views/partials/reception.php':'reception',
@@ -81,4 +82,6 @@ for(const action of ['reception_mark_missed','reception_requeue_missed']){
 }
 assert.ok(managerReception.includes("$entry['queue_status']==='called'):?><button class=\"btn\" name=\"action\" value=\"reception_serve\""),'manager only offers service after call');
 assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'reception'"),'manager partial refresh remains scoped to reception');
+assert.match(js,/if\(action==='transfer_cross_unit'\)return \['calendar','bookings','notifications'\]/,'cross-unit transfer refreshes only its affected regions');
+assert.match(js,/\['move','cancel','assign_provider','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
 console.log('AJAX manager, reception state and no-reload contracts passed');

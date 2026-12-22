@@ -158,6 +158,23 @@ try {
     catch(RuntimeException $e){$refundMoveRejected=$e->getCode()===409;}
     flowAssert($refundMoveRejected,'refund blocks implicit paid booking move');
     query('DELETE FROM booking_payment_refunds WHERE payment_id=?',[$paidIntent2]);
+    // Cancelling a paid booking records one pending obligation per verified
+    // installment, without marking any external refund as completed.
+    $mutation->change($org,$paidBooking,'cancel');
+    $refundObligations=query(
+        'SELECT payment_id,amount_irr,status,external_reference,proof_reference,paid_at
+         FROM booking_refund_obligations WHERE booking_id=? ORDER BY payment_id',
+        [$paidBooking]
+    )->fetchAll();
+    flowAssert(count($refundObligations)===2,'cancellation creates an obligation for each paid installment');
+    flowAssert(array_sum(array_map(static fn(array $row):int=>(int)$row['amount_irr'],$refundObligations))===500000,
+        'cancellation obligations cover the verified amount not already refunded');
+    foreach($refundObligations as $obligation){
+        flowAssert($obligation['status']==='awaiting_bank_details' &&
+            $obligation['external_reference']===null && $obligation['proof_reference']===null &&
+            $obligation['paid_at']===null,
+            'refund obligation remains pending until external transfer evidence is recorded');
+    }
     query('UPDATE service_types SET fee_irr=700000 WHERE id=?',[$service]);
     flowAssert((int)query('SELECT fee_irr FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===500000,'past booking keeps original fee');
 
@@ -181,6 +198,7 @@ try {
     echo "Service booking and hold integration checks passed\n";
 } finally {
     if($org){
+        query('DELETE o FROM booking_refund_obligations o JOIN booking_payment_intents p ON p.id=o.payment_id WHERE p.organization_id=?',[$org]);
         query('DELETE r FROM booking_payment_refunds r JOIN booking_payment_intents p ON p.id=r.payment_id WHERE p.organization_id=?',[$org]);
         query('DELETE FROM booking_payment_intents WHERE organization_id=?',[$org]);
         query('DELETE n FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);

@@ -8,6 +8,16 @@
   echo '<div class="panel"><strong>'.esc($b['first_name'].' '.$b['last_name']).'</strong> | <span data-jdate="'.esc($b['slot_date']).'">'.esc($b['slot_date']).'</span> | '.esc($b['start_time']).' | '.esc($b['reference_code']).'<form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.$b['id'].'"><input type="hidden" name="date" value="'.esc($date).'"><label>زمان مقصد<select name="time">';
   foreach($slots as $s)if($s['remaining']>0)echo '<option value="'.esc($s['start']).'">'.esc($s['start']).'</option>';
   echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form>';
+
+  if(!empty($b['service_id'])&&!empty($transferDestinationOptions)){
+   echo '<form method="post" class="inline-form cross-unit-transfer-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><label>انتقال به واحد مقصد<select name="destination_organization_id" required><option value="">انتخاب واحد</option>';
+   foreach($transferDestinationOptions as $destination){
+    $serviceCount=count($destination['services']??[]);
+    echo '<option value="'.esc($destination['organization_id']).'">'.esc($destination['organization_name']).' ('.esc($serviceCount).' خدمت فعال)</option>';
+   }
+   echo '</select></label><details><summary>تعیین دستی تاریخ و ساعت (اختیاری)</summary><div class="calendar-field"><input type="hidden" class="iso-date" name="destination_date" value=""><button type="button" class="date-trigger" data-calendar data-clearable>انتخاب تاریخ</button></div><label>ساعت <input type="time" name="destination_time"></label><small>در صورت خالی بودن، نزدیک‌ترین زمان آزاد و ارائه‌دهنده واجد شرایط به‌صورت خودکار انتخاب می‌شود.</small></details><input type="hidden" name="action" value="transfer_cross_unit"><button class="btn" data-confirm="نوبت با حفظ سوابق مالی به واحد مقصد منتقل شود؟">انتقال خودکار به واحد مقصد</button></form>';
+  }
+
   echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';
   foreach($providers as $p)if($p['active'])echo '<option value="'.esc($p['id']).'">'.esc($p['full_name']).'</option>';
   echo '</select><input type="hidden" name="expected_provider" value="'.esc($b['provider_id']??0).'">';
@@ -20,6 +30,7 @@
  require __DIR__.'/partials/reception-accounts.php';
  require __DIR__.'/partials/bank-statement-import.php';
  require __DIR__.'/partials/statement-disputes.php';
+ require __DIR__.'/partials/refund-obligations.php';
  require __DIR__.'/partials/manual-receipt-reviews.php';
  require __DIR__.'/partials/manual-receipt-corrections.php';
  require __DIR__.'/partials/reception.php';

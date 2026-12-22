@@ -271,6 +271,41 @@ CREATE TABLE IF NOT EXISTS booking_payment_refunds (
  CHECK(amount_irr>0)
 ) ENGINE=InnoDB;
 
+CREATE TABLE booking_refund_obligations (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ payment_id BIGINT UNSIGNED NOT NULL,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ amount_irr BIGINT UNSIGNED NOT NULL,
+ reason ENUM('booking_cancellation','cross_unit_tariff_difference') NOT NULL,
+ status ENUM('awaiting_bank_details','ready_for_payment','paid','cancelled') NOT NULL DEFAULT 'awaiting_bank_details',
+ external_reference VARCHAR(128) NULL,
+ proof_reference VARCHAR(500) NULL,
+ paid_at DATETIME NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ KEY idx_refund_obligation_payment (payment_id,status),
+ KEY idx_refund_obligation_queue (organization_id,status,created_at),
+ CONSTRAINT fk_refund_obligation_payment FOREIGN KEY (payment_id) REFERENCES booking_payment_intents(id),
+ CONSTRAINT fk_refund_obligation_booking FOREIGN KEY (booking_id) REFERENCES bookings(id),
+ CONSTRAINT fk_refund_obligation_org FOREIGN KEY (organization_id) REFERENCES organizations(id),
+ CHECK (amount_irr > 0),
+ CHECK (status <> 'paid' OR (external_reference IS NOT NULL AND external_reference <> '' AND proof_reference IS NOT NULL AND proof_reference <> '' AND paid_at IS NOT NULL))
+) ENGINE=InnoDB;
+
+CREATE TABLE customer_refund_bank_accounts (
+ customer_id BIGINT UNSIGNED NOT NULL,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ encrypted_iban TEXT NOT NULL,
+ iban_last4 CHAR(4) NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(customer_id,organization_id),
+ KEY idx_refund_bank_org(organization_id,customer_id),
+ FOREIGN KEY(customer_id) REFERENCES users(id) ON DELETE CASCADE,
+ FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 CREATE TABLE booking_receptions (
  booking_id BIGINT UNSIGNED PRIMARY KEY,
  attendance ENUM('waiting','arrived','serving','completed','no_show') NOT NULL DEFAULT 'waiting',
@@ -469,6 +504,8 @@ CREATE TABLE booking_move_history (
  INDEX idx_move_history_booking (booking_id,id),
  INDEX idx_move_history_org (organization_id,changed_at)
 ) ENGINE=InnoDB;
+
+
 
 CREATE TABLE booking_provider_assignments (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -747,10 +784,13 @@ CREATE TABLE service_types (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  organization_id BIGINT UNSIGNED NOT NULL,
  name VARCHAR(150) NOT NULL,
+ service_code VARCHAR(64) NULL,
  duration_minutes SMALLINT UNSIGNED NOT NULL,
  fee_irr BIGINT UNSIGNED NOT NULL,
  active TINYINT(1) NOT NULL DEFAULT 1,
  UNIQUE KEY uq_service_name(organization_id,name),
+ UNIQUE KEY uq_service_code(organization_id,service_code),
+ UNIQUE KEY uq_service_scoped(organization_id,id),
  FOREIGN KEY(organization_id) REFERENCES organizations(id),
  CHECK(duration_minutes BETWEEN 5 AND 240),
  CHECK(fee_irr<=1000000000000)
@@ -766,6 +806,26 @@ CREATE TABLE provider_services (
  FOREIGN KEY(service_id) REFERENCES service_types(id),
  CHECK(fee_override_irr<=1000000000000)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE organization_service_mappings (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ source_organization_id BIGINT UNSIGNED NOT NULL,
+ source_service_id BIGINT UNSIGNED NOT NULL,
+ destination_organization_id BIGINT UNSIGNED NOT NULL,
+ destination_service_id BIGINT UNSIGNED NOT NULL,
+ mapping_method ENUM('manual') NOT NULL DEFAULT 'manual',
+ created_by BIGINT UNSIGNED NOT NULL,
+ created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ UNIQUE KEY uq_org_service_mapping(source_organization_id,source_service_id,destination_organization_id),
+ KEY idx_destination_service_mapping(destination_organization_id,destination_service_id),
+ FOREIGN KEY(source_organization_id,source_service_id) REFERENCES service_types(organization_id,id),
+ FOREIGN KEY(destination_organization_id,destination_service_id) REFERENCES service_types(organization_id,id),
+ FOREIGN KEY(source_organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(destination_organization_id) REFERENCES organizations(id),
+ FOREIGN KEY(created_by) REFERENCES users(id),
+ CHECK(source_organization_id<>destination_organization_id)
+) ENGINE=InnoDB;
 
 -- M04/M05: optional shared rooms, chairs, machines and bays per business unit.
 CREATE TABLE bookable_resources (
@@ -831,6 +891,58 @@ CREATE TABLE resource_services (
  FOREIGN KEY (organization_id,resource_id) REFERENCES bookable_resources(organization_id,id),
  FOREIGN KEY (service_id) REFERENCES service_types(id)
 ) ENGINE=InnoDB;
+
+-- P0-04: immutable audit snapshot for a completed cross-unit booking transfer.
+-- Original payment intents remain owned by their original organization; this table
+-- records the operational and tariff transition without rewriting financial proofs.
+CREATE TABLE booking_cross_unit_transfer_history (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    transfer_reference CHAR(64) NOT NULL,
+    booking_id BIGINT UNSIGNED NOT NULL,
+    source_organization_id BIGINT UNSIGNED NOT NULL,
+    destination_organization_id BIGINT UNSIGNED NOT NULL,
+    source_slot_id BIGINT UNSIGNED NOT NULL,
+    destination_slot_id BIGINT UNSIGNED NOT NULL,
+    source_service_id BIGINT UNSIGNED NULL,
+    destination_service_id BIGINT UNSIGNED NULL,
+    source_provider_id BIGINT UNSIGNED NULL,
+    destination_provider_id BIGINT UNSIGNED NULL,
+    source_resource_id BIGINT UNSIGNED NULL,
+    destination_resource_id BIGINT UNSIGNED NULL,
+    source_fee_irr BIGINT UNSIGNED NOT NULL,
+    destination_fee_irr BIGINT UNSIGNED NOT NULL,
+    tariff_difference_irr BIGINT NOT NULL,
+    verified_paid_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    top_up_required_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    refund_required_irr BIGINT UNSIGNED NOT NULL DEFAULT 0,
+    service_match_method ENUM('manual','code','name') NOT NULL,
+    provider_selection_method ENUM('automatic','manual') NOT NULL,
+    resource_selection_method ENUM('not_required','automatic','manual') NOT NULL DEFAULT 'not_required',
+    changed_by BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_cross_unit_transfer_reference (transfer_reference),
+    KEY idx_cross_unit_transfer_booking (booking_id,id),
+    KEY idx_cross_unit_transfer_source (source_organization_id,created_at),
+    KEY idx_cross_unit_transfer_destination (destination_organization_id,created_at),
+    CONSTRAINT fk_cross_transfer_booking FOREIGN KEY (booking_id) REFERENCES bookings(id),
+    CONSTRAINT fk_cross_transfer_source_org FOREIGN KEY (source_organization_id) REFERENCES organizations(id),
+    CONSTRAINT fk_cross_transfer_destination_org FOREIGN KEY (destination_organization_id) REFERENCES organizations(id),
+    CONSTRAINT fk_cross_transfer_source_slot FOREIGN KEY (source_slot_id) REFERENCES slots(id),
+    CONSTRAINT fk_cross_transfer_destination_slot FOREIGN KEY (destination_slot_id) REFERENCES slots(id),
+    CONSTRAINT fk_cross_transfer_source_service FOREIGN KEY (source_service_id) REFERENCES service_types(id),
+    CONSTRAINT fk_cross_transfer_destination_service FOREIGN KEY (destination_service_id) REFERENCES service_types(id),
+    CONSTRAINT fk_cross_transfer_source_provider FOREIGN KEY (source_provider_id) REFERENCES service_providers(id),
+    CONSTRAINT fk_cross_transfer_destination_provider FOREIGN KEY (destination_provider_id) REFERENCES service_providers(id),
+    CONSTRAINT fk_cross_transfer_source_resource FOREIGN KEY (source_resource_id) REFERENCES bookable_resources(id),
+    CONSTRAINT fk_cross_transfer_destination_resource FOREIGN KEY (destination_resource_id) REFERENCES bookable_resources(id),
+    CONSTRAINT fk_cross_transfer_actor FOREIGN KEY (changed_by) REFERENCES users(id),
+    CHECK (source_organization_id <> destination_organization_id),
+    CHECK (tariff_difference_irr = CAST(destination_fee_irr AS SIGNED) - CAST(source_fee_irr AS SIGNED)),
+    CHECK (top_up_required_irr = GREATEST(CAST(destination_fee_irr AS SIGNED) - CAST(verified_paid_irr AS SIGNED), 0)),
+    CHECK (refund_required_irr = GREATEST(CAST(verified_paid_irr AS SIGNED) - CAST(destination_fee_irr AS SIGNED), 0))
+) ENGINE=InnoDB;
+
+
 
 ALTER TABLE bookings
  ADD COLUMN resource_id BIGINT UNSIGNED NULL,

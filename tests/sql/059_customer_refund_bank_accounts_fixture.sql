@@ -1,0 +1,10 @@
+CREATE DATABASE IF NOT EXISTS queue_refund_bank_upgrade;
+USE queue_refund_bank_upgrade;
+CREATE TABLE users (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+) ENGINE=InnoDB;
+CREATE TABLE organizations (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+) ENGINE=InnoDB;
+INSERT INTO users(id) VALUES(1);
+INSERT INTO organizations(id) VALUES(1);

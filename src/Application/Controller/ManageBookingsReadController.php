@@ -26,6 +26,13 @@ final class ManageBookingsReadController
          $rows=(new \Queue\Repository\ManagedBookingsRepository($this->database))->forOrganization($org);
          $providers=(new \Queue\Repository\ProvidersRepository($this->database))->managedProviders($org);
 
+         $current=\currentUser($this->database);
+         $transferDestinationOptions=$current
+             ? (new \Queue\Repository\CrossUnitServiceMappingRepository($this->database))
+                 ->destinationOptions(\managingOrgs((int)$current['id'],$this->database),$org)
+             : [];
+         $transferDestinationOptions=array_values(array_filter($transferDestinationOptions,static fn(array $option):bool=>!empty($option['services'])));
+
          $referralPolicy=(new \Queue\Repository\ReferralPoliciesRepository($this->database))->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository($this->database))->forOrganization($org);
          $receptionDate=(string)($_GET['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'));
@@ -46,6 +53,7 @@ final class ManageBookingsReadController
          $pendingManualReviews=(new \Queue\Service\ManualReceiptReviewService($this->database))->pending($org);
          $statementLines=(new \Queue\Service\BankStatementImportService($this->database))->lines($org);
          $statementDisputes=(new \Queue\Service\BankStatementDisputeService($this->database))->queue($org);
+         $refundObligations=(new \Queue\Service\RefundObligationSettlementService($this->database))->queue($org);
          $receiptService=new \Queue\Service\IssuedReceiptService($this->database);
          $receptionService=new \Queue\Service\ReceptionService($this->database);
          foreach($receptionRows as &$entry){

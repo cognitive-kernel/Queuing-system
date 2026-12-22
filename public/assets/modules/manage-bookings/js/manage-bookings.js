@@ -42,6 +42,7 @@ function boot(){
   if((form.getAttribute('method')||'get').toLowerCase()==='get'){
    return data.has('reception_date')?['reception']:['date-filter','calendar','bookings','group-referral'];
   }
+  if(action==='transfer_cross_unit')return ['calendar','bookings','notifications'];
   if(['move','cancel','assign_provider','refer_group'].includes(action)){
    return ['calendar','bookings','group-referral','reception','notifications'];
   }
@@ -213,7 +214,7 @@ function boot(){
    return;
   }
   if(method==='POST'&&!(
-   ['move','cancel','assign_provider','refer_group','statement_import',
+   ['move','cancel','assign_provider','refer_group','transfer_cross_unit','statement_import',
     'statement_dispute','manual_receipt_review','receipt_correction',
     'operator_role','issue_receipt','discount_policy','discount_decision',
     'retry_sms'].includes(action) ||

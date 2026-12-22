@@ -206,6 +206,27 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/055_statement_disputes.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions'")
           test "$actual" = "1"
+      - name: Validate cross-unit service mapping migration 057 on legacy catalog data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade < database/migrations/057_cross_unit_service_mapping.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "INSERT INTO organization_service_mappings(source_organization_id,source_service_id,destination_organization_id,destination_service_id,created_by) VALUES(1,1,2,2,1)"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_cross_unit_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM organization_service_mappings),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='service_types' AND column_name='service_code'),':',(SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='service_types' AND index_name='uq_service_scoped'))")
+          test "$actual" = "1:1:1"
+      - name: Validate migration 058 on legacy payment data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/058_refund_obligations_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade < database/migrations/058_booking_refund_obligations.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade -e "INSERT INTO booking_refund_obligations(payment_id,booking_id,organization_id,amount_irr,reason) VALUES(1,1,1,250000,'booking_cancellation')"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_refund_upgrade -e "SELECT CONCAT(COUNT(*),':',SUM(status='awaiting_bank_details'),':',SUM(paid_at IS NULL)) FROM booking_refund_obligations")
+          test "$actual" = "1:1:1"
+      - name: Validate migration 059 on legacy customer data
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/059_customer_refund_bank_accounts_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_bank_upgrade < database/migrations/059_customer_refund_bank_accounts.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_refund_bank_upgrade -e "INSERT INTO customer_refund_bank_accounts(customer_id,organization_id,encrypted_iban,iban_last4) VALUES(1,1,'encrypted-fixture','1234')"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_refund_bank_upgrade -e "SELECT CONCAT(COUNT(*),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='customer_refund_bank_accounts' AND column_name='encrypted_iban')) FROM customer_refund_bank_accounts")
+          test "$actual" = "1:1"
       - run: php tests/statement-disputes.php
       - name: Validate operator role migration 050 on existing schema
         run: |
@@ -250,6 +271,8 @@ jobs:
       - run: php tests/service-flow.php
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - run: php tests/cross-unit-service-mapping.php
+      - run: php tests/cross-unit-service-mapping-management.php
       - run: php tests/payment-topup.php
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
@@ -257,6 +280,10 @@ jobs:
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - run: php tests/payment-refund.php
+      - run: php tests/refund-obligation-settlement.php
+      - run: php tests/customer-refund-details.php
+        env:
+          INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
       - run: php tests/queue-display-settings.php
       - run: php tests/queue-flow.php
       - run: php tests/reception-walkin.php

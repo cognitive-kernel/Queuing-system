@@ -113,8 +113,48 @@ final class BookingMutationService
                     \abort(409,'پرداخت باز مربوط به زمان قبلی باید تعیین تکلیف شود.');
                 }
             }
-            // A cancellation does not refund any verified payment. Preserve the
-            // payment and refund ledger for explicit operator reconciliation.
+            // Cancellation creates an explicit refund obligation for every
+            // verified installment that has not already been refunded. This
+            // records money owed only; it never claims an external transfer.
+            if ($action === 'cancel') {
+                $paymentsToRefund = $this->database->query(
+                    "SELECT id,customer_id,payable_irr,status,paid_at,provider_reference
+                     FROM booking_payment_intents
+                     WHERE booking_id=?
+                       AND (status='paid' OR (status='review' AND paid_at IS NOT NULL AND provider_reference IS NOT NULL))
+                     ORDER BY id FOR UPDATE",
+                    [$id]
+                )->fetchAll();
+                foreach ($paymentsToRefund as $payment) {
+                    $alreadyRefunded = (int)$this->database->query(
+                        'SELECT COALESCE(SUM(amount_irr),0) FROM booking_payment_refunds WHERE payment_id=?',
+                        [(int)$payment['id']]
+                    )->fetchColumn();
+                    $pendingObligations = (int)$this->database->query(
+                        "SELECT COALESCE(SUM(amount_irr),0)
+                         FROM booking_refund_obligations
+                         WHERE payment_id=? AND status IN ('awaiting_bank_details','ready_for_payment')",
+                        [(int)$payment['id']]
+                    )->fetchColumn();
+                    $remaining = (int)$payment['payable_irr'] - $alreadyRefunded - $pendingObligations;
+                    if ($remaining < 0) {
+                        \abort(409, 'مجموع استردادهای ثبت‌شده و در انتظار از مبلغ پرداخت بیشتر است.');
+                    }
+                    if ($remaining === 0) {
+                        continue;
+                    }
+                    $this->database->query(
+                        "INSERT INTO booking_refund_obligations
+                         (payment_id,booking_id,organization_id,amount_irr,reason,status)
+                         VALUES(?,?,?,?,'booking_cancellation',
+                           IF(EXISTS(
+                             SELECT 1 FROM customer_refund_bank_accounts
+                             WHERE customer_id=? AND organization_id=?
+                           ),'ready_for_payment','awaiting_bank_details'))",
+                        [(int)$payment['id'],$id,$org,$remaining,(int)$payment['customer_id'],$org]
+                    );
+                }
+            }
             // Active queue tickets cannot be detached from a live display.
             if ($this->database->query(
                 "SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",

@@ -51,6 +51,9 @@ final class ManageController implements Controller
         $scheduling = (new \Queue\Repository\SchedulingPolicyRepository($database))->forOrganization($org);
         $tariffs = (new \Queue\Repository\TariffsRepository($database))->forManagement($org);
         $serviceTypes = (new \Queue\Repository\ServiceTypesRepository($database))->managed($org);
+        $mappingRepository = new \Queue\Repository\CrossUnitServiceMappingRepository($database);
+        $crossUnitServiceTargets = $mappingRepository->destinationOptions(managingOrgs((int)$u['id'], $database), $org);
+        $crossUnitServiceMappings = $mappingRepository->mappingsForSource($org);
         $providersRepository = new \Queue\Repository\ProvidersRepository($database);
         $providers = $providersRepository->managedProviders($org);
         $specialtyRepository = new \Queue\Repository\ProviderSpecialtiesRepository($database);

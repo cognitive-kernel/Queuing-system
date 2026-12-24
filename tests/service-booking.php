@@ -34,6 +34,7 @@ try {
     query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$org,'کاشت ناخن']);
     $specialty=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$provider,$specialty]);
+    query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$cheaperProvider,$specialty]);
     $preview=$publicServiceOfferings->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($preview)===1 && $preview[0]['specialties']==='کاشت ناخن','specialty visible in customer booking choices');
     serviceCheck((int)$preview[0]['provider_id']===$cheaperProvider && (int)$preview[0]['price']['total_irr']===200000,'public booking automatically selects the lowest-priced eligible provider');

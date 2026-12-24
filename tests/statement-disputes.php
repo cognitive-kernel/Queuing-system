@@ -162,7 +162,7 @@ try {
         $payments[]=(int)$pdo->lastInsertId();
     }
     $gatewayImport=$import->ingest($orgs['mine'],$accounts['transfer'],
-        "external_id,amount_irr,posted_at,description\\n".$gatewayReference.",50000,2026-12-14 08:00:00,Ambiguous gateway\\n",
+        "external_id,amount_irr,posted_at,description\n".$gatewayReference.",50000,2026-12-14 08:00:00,Ambiguous gateway\n",
         'Ambiguous gateway statement');
     $imports[]=$gatewayImport['import_id'];
     disputeCheck($gatewayImport['ambiguous']===1,'duplicate verified gateway references remain ambiguous');

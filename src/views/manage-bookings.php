@@ -9,13 +9,18 @@
   foreach($slots as $s)if($s['remaining']>0)echo '<option value="'.esc($s['start']).'">'.esc($s['start']).'</option>';
   echo '</select></label><button class="btn" '.(!$slots?'disabled':'').' name="action" value="move" data-confirm="نوبت جابه‌جا شود؟">جابه‌جایی</button><button class="btn secondary" name="action" value="cancel" data-confirm="نوبت لغو شود؟">لغو</button></form>';
 
-  if(!empty($b['service_id'])&&!empty($transferDestinationOptions)){
+  if(!empty($b['service_id'])&&!empty($b['transfer_destinations'])){
    echo '<form method="post" class="inline-form cross-unit-transfer-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><label>انتقال به واحد مقصد<select name="destination_organization_id" required><option value="">انتخاب واحد</option>';
-   foreach($transferDestinationOptions as $destination){
-    $serviceCount=count($destination['services']??[]);
-    echo '<option value="'.esc($destination['organization_id']).'">'.esc($destination['organization_name']).' ('.esc($serviceCount).' خدمت فعال)</option>';
+   foreach($b['transfer_destinations'] as $destination){
+    echo '<option value="'.esc($destination['organization_id']).'">'.esc($destination['organization_name']).' — خدمت: '.esc($destination['service_name']).'</option>';
    }
-   echo '</select></label><details><summary>تعیین دستی تاریخ و ساعت (اختیاری)</summary><div class="calendar-field"><input type="hidden" class="iso-date" name="destination_date" value=""><button type="button" class="date-trigger" data-calendar data-clearable>انتخاب تاریخ</button></div><label>ساعت <input type="time" name="destination_time"></label><small>در صورت خالی بودن، نزدیک‌ترین زمان آزاد و ارائه‌دهنده واجد شرایط به‌صورت خودکار انتخاب می‌شود.</small></details><input type="hidden" name="action" value="transfer_cross_unit"><button class="btn" data-confirm="نوبت با حفظ سوابق مالی به واحد مقصد منتقل شود؟">انتقال خودکار به واحد مقصد</button></form>';
+   echo '</select></label><label>ارائه‌دهنده مقصد (اختیاری)<select name="destination_provider_id" data-cross-unit-provider disabled><option value="">انتخاب خودکار (کم‌هزینه‌ترین ارائه‌دهنده آزاد)</option>';
+   foreach($b['transfer_destinations'] as $destination){
+    foreach($destination['providers'] as $providerOption){
+     echo '<option data-destination="'.esc($destination['organization_id']).'" value="'.esc($providerOption['id']).'">'.esc($providerOption['full_name']).' — '.esc(number_format((int)$providerOption['fee_irr'])).' ریال</option>';
+    }
+   }
+   echo '</select></label><details><summary>تعیین دستی تاریخ و ساعت (اختیاری)</summary><div class="calendar-field"><input type="hidden" class="iso-date" name="destination_date" value=""><button type="button" class="date-trigger" data-calendar data-clearable>انتخاب تاریخ</button></div><label>ساعت <input type="time" name="destination_time"></label><small>اگر تاریخ و ساعت خالی باشد، نزدیک‌ترین زمان آزاد انتخاب می‌شود. در صورت انتخاب ارائه‌دهنده، فقط همان فرد بررسی خواهد شد.</small></details><input type="hidden" name="action" value="transfer_cross_unit"><button class="btn" data-confirm="نوبت با حفظ سوابق مالی به واحد مقصد منتقل شود؟">انتقال به واحد مقصد</button></form>';
   }
 
   echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';

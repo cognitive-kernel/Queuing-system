@@ -109,14 +109,18 @@ try {
  query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr) VALUES(?,?,?)',[$sourceProvider,$sourceService,10000]);
  query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr) VALUES(?,?,?)',[$destinationProvider,$destinationService,12000]);
  query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$destinationProvider,$transferWeekday,'09:00','11:00',1]);
+ query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$b,'Manual destination provider','Specialist','Destination']);
+ $manualDestinationProvider=(int)db()->lastInsertId();
+ query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr) VALUES(?,?,?)',[$manualDestinationProvider,$destinationService,13000]);
+ query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$manualDestinationProvider,$transferWeekday,'09:00','11:00',1]);
  query('INSERT INTO weekly_hours(organization_id,weekday,start_time,end_time,slot_minutes,capacity,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferWeekday,'09:00','11:00',30,2,10000]);
  query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$sourceProvider,$transferWeekday,'09:00','11:00',1]);
  $sourceSlotIds=[];
  $bookingIds=[];
  $paymentIds=[];
- foreach([10000,15000,10000] as $index=>$sourceFee){
-     $sourceStart=['08:00','08:30','09:00'][$index];
-     $sourceEnd=['08:30','09:00','09:30'][$index];
+ foreach([10000,15000,10000,10000] as $index=>$sourceFee){
+     $sourceStart=['08:00','08:30','09:00','09:30'][$index];
+     $sourceEnd=['08:30','09:00','09:30','10:00'][$index];
      query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,?,?,?)',[$child,$transferDate,$sourceStart,$sourceEnd,1,1,$sourceFee]);
      $sourceSlot=(int)db()->lastInsertId();
      $sourceSlotIds[]=$sourceSlot;
@@ -159,6 +163,11 @@ try {
  $partial=$transferService->transfer($child,$bookingIds[2],$b);
  verify($partial['top_up_required_irr']===7000&&$partial['refund_required_irr']===0,'top-up includes unpaid source balance plus destination tariff difference');
  verify($partial['destination_time']==='10:00','automatic selection continues to the next provider-capacity slot');
+ $manual=$transferService->transfer($child,$bookingIds[3],$b,null,null,$manualDestinationProvider);
+ verify($manual['provider_selection_method']==='manual'
+   &&$manual['destination_provider_id']===$manualDestinationProvider
+   &&$manual['destination_fee_irr']===13000,
+   'manager-selected cross-unit provider overrides automatic cheapest-provider selection and uses that provider tariff');
 
 
  $back=$transferService->transfer($b,$bookingIds[0],$child);

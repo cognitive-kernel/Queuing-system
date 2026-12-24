@@ -27,9 +27,13 @@ final class ManageBookingsPostController
                    $date=trim((string)($_POST['destination_date']??''));
                    $time=trim((string)($_POST['destination_time']??''));
                    if(($date==='')!==($time==='')) \abort(422,'برای انتخاب دستی، تاریخ و ساعت را هر دو وارد کنید.');
+                   $providerRaw=trim((string)($_POST['destination_provider_id']??''));
+                   $manualProvider=$providerRaw===''?null:filter_var($providerRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   if($providerRaw!==''&&(!$manualProvider||$manualProvider<1))\abort(422,'ارائه‌دهنده مقصد معتبر نیست.');
                    $result=(new \Queue\Service\CrossUnitBookingTransferService(
                        $this->database, \availableSlots(...), \audit(...)
-                   ))->transfer($org,$id,(int)$destination,$date===''?null:$date,$time===''?null:$time);
+                   ))->transfer($org,$id,(int)$destination,$date===''?null:$date,$time===''?null:$time,
+                       $manualProvider===null?null:(int)$manualProvider);
                    $message='نوبت با موفقیت به واحد مقصد منتقل شد.';
                    if((int)$result['top_up_required_irr']>0) $message.=' مانده تعرفه مقصد از طریق گزینه پرداخت مانده در حساب مشتری قابل پرداخت است.';
                    if((int)$result['refund_required_irr']>0) $message.=' تعهد استرداد مازاد پرداخت در واحد مبدأ ثبت شد.';

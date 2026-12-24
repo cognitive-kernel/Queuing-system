@@ -35,8 +35,31 @@ final class CrossUnitServiceMappingRepository
             array_values($ids)
         )->fetchAll();
 
+        $providersByService = [];
+        $serviceIds = array_map(static fn(array $service): int => (int)$service['service_id'], $services);
+        if ($serviceIds) {
+            $serviceMarks = implode(',', array_fill(0, count($serviceIds), '?'));
+            $providerRows = $this->database->query(
+                "SELECT ps.service_id,p.id,p.full_name,p.job_title,
+                        COALESCE(ps.fee_override_irr,s.fee_irr) AS fee_irr
+                 FROM provider_services ps
+                 JOIN service_providers p ON p.id=ps.provider_id
+                 JOIN service_types s ON s.id=ps.service_id
+                 WHERE ps.service_id IN ($serviceMarks)
+                   AND ps.active=1 AND p.active=1 AND s.active=1
+                   AND p.organization_id=s.organization_id
+                 ORDER BY ps.service_id,COALESCE(ps.fee_override_irr,s.fee_irr),p.id",
+                $serviceIds
+            )->fetchAll();
+            foreach ($providerRows as $provider) {
+                $providersByService[(int)$provider['service_id']][] = $provider;
+            }
+        }
+
         $byOrganization = [];
         foreach ($services as $service) {
+            $serviceId = (int)$service['service_id'];
+            $service['providers'] = $providersByService[$serviceId] ?? [];
             $byOrganization[(int)$service['organization_id']][] = $service;
         }
         $result = [];

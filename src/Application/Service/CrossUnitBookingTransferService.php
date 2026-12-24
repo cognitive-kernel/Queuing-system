@@ -189,6 +189,7 @@ final class CrossUnitBookingTransferService
                     $destinationService,
                     $duration,
                     $bookingId,
+                    (int)$booking['customer_id'],
                     $date,
                     $time,
                     $manualProvider,
@@ -374,6 +375,7 @@ final class CrossUnitBookingTransferService
         int $service,
         int $duration,
         int $booking,
+        int $customer,
         ?string $requestedDate,
         ?string $requestedTime,
         ?int $manualProvider,
@@ -416,6 +418,30 @@ final class CrossUnitBookingTransferService
                     continue;
                 }
                 if (new DateTimeImmutable($date.' '.$start, new DateTimeZone('Asia/Tehran')) <= $now) {
+                    continue;
+                }
+                // A customer cannot hold two confirmed bookings or active
+                // payment attempts for the same destination interval.
+                // Check this before provider fallback so an otherwise-free
+                // alternate provider does not select an unusable slot.
+                if ($this->db->query(
+                    "SELECT 1 FROM bookings b
+                     JOIN slots s ON s.id=b.slot_id
+                     WHERE s.organization_id=? AND b.customer_id=? AND b.status='confirmed'
+                       AND s.slot_date=? AND s.start_time=? AND s.end_time=? LIMIT 1",
+                    [$organization,$customer,$date,$start,$end]
+                )->fetchColumn()) {
+                    continue;
+                }
+                if ($this->db->query(
+                    "SELECT 1 FROM booking_payment_intents i
+                     JOIN slots s ON s.id=i.slot_id
+                     WHERE i.organization_id=? AND s.organization_id=? AND i.customer_id=?
+                       AND i.purpose='booking'
+                       AND i.status IN ('held','requesting','awaiting','verifying','review')
+                       AND s.slot_date=? AND s.start_time=? AND s.end_time=? LIMIT 1",
+                    [$organization,$organization,$customer,$date,$start,$end]
+                )->fetchColumn()) {
                     continue;
                 }
 

@@ -103,7 +103,7 @@ try {
         && $automaticProvider['provider_id']===$providers[1]
         && $automaticProvider['fee_irr']===800000,
         'automatic provider selection uses eligible destination provider tariff');
-    $manualProvider=$selector->select($destination,$services['destination_code'],$providerDate,'10:00:00','10:45:00',0,$providers[1]);
+    $manualProvider=$selector->select($destination,$services['destination_code'],$providerDate,'10:00:00','10:45:00',0,$providers[0]);
     crossUnitAssert($manualProvider['selection_method']==='manual'
         && $manualProvider['provider_id']===$providers[0]
         && $manualProvider['fee_irr']===900000,

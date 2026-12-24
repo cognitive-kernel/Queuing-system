@@ -173,8 +173,8 @@ final class BankStatementImportService
                     $candidate=$matches[strtolower($reference)][(string)$amount]??null;
                     $count=$candidate===null?0:(int)$candidate['candidate_count'];
                     $status=$count>1?'ambiguous':($count===1?'matched':'unmatched');
-                    $receipt=$status==='matched'&&$candidate['receipt_id']!==null?(int)$candidate['receipt_id']:null;
-                    $paymentIntent=$status==='matched'&&$candidate['payment_intent_id']!==null?(int)$candidate['payment_intent_id']:null;
+                    $receipt=$status==='matched'&&isset($candidate['receipt_id'])?(int)$candidate['receipt_id']:null;
+                    $paymentIntent=$status==='matched'&&isset($candidate['payment_intent_id'])?(int)$candidate['payment_intent_id']:null;
                     $matched=$receipt!==null||$paymentIntent!==null;
                     $tuples[]='('.implode(',',array_fill(0,12,'?')).')';
                     array_push($values,$import,$account,$lineNo,$reference,$amount,$posted,$description,

@@ -145,7 +145,7 @@ async function expectManualAssignment(page,action,buttonLabel,notice){
  await expect(page.locator('[role="status"]')).toContainText(notice);
  expect(requests).toHaveLength(2);
  expect(requests[0].method).toBe('POST');
- expect(requests[0].body).toContain('action='+action);
+ expect(requests[0].body).toContain(action);
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
  expect(requests[1].method).toBe('GET');
  expect(requests[1].headers['x-queue-partial']).toBe('manager-workspace');

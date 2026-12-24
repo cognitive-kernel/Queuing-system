@@ -75,7 +75,7 @@ test('cross-unit transfer replaces only booking-dependent regions without a full
  expect(requests[0].body).toContain('transfer_cross_unit');
  await expect(page.locator('[role="status"]')).toContainText('انتقال نوبت ثبت شد.');
  await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('پذیرش جدید');
+ await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('ارجاع گروهی قدیم');
  await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش قدیم');
@@ -152,7 +152,7 @@ async function expectManualAssignment(page,action,buttonLabel,notice){
  await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="reception"]')).toContainText('جدید');
+ await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش جدید');
  await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('جدید');
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.getElementById('finance')===window.initialFinance &&

@@ -46,6 +46,7 @@ final class PublicServiceOfferingsRepository
             $resourcesByService[(int)$resourceRow['service_id']][]=$resourceRow;
         }
         $options=[];
+        $selected=[];
         $requirements=[];
         foreach($slots as $slot){
             if ((int)$slot['remaining']<1) continue;

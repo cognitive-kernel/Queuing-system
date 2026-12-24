@@ -24,6 +24,14 @@ final class ManageBookingsReadController
           $calendarDays[$day]=\availableSlots($org,$day,$this->database);
          }
          $rows=(new \Queue\Repository\ManagedBookingsRepository($this->database))->forOrganization($org);
+         $resourceAvailability=new \Queue\Repository\ResourceAvailabilityRepository($this->database);
+         foreach($rows as &$bookingRow){
+          $bookingRow['resource_required']=!empty($bookingRow['service_id'])
+           && $resourceAvailability->requiresResource($org,(int)$bookingRow['service_id']);
+          $bookingRow['resource_options']=$bookingRow['resource_required']
+           ? $resourceAvailability->choices($org,(int)$bookingRow['service_id'],(int)$bookingRow['id'],$bookingRow['slot_date'],$bookingRow['start_time'],$bookingRow['end_time'])
+           : [];
+         }unset($bookingRow);
          $providers=(new \Queue\Repository\ProvidersRepository($this->database))->managedProviders($org);
 
          $current=\currentUser($this->database);

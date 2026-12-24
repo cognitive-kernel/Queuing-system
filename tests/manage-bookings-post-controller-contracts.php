@@ -5,7 +5,7 @@ $source=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBo
 $entry=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ManageBookingsController.php');
 if(!is_string($source)) throw new RuntimeException('M06 POST controller is missing');
 $actions=[
- 'refer_group','assign_provider','issue_receipt','operator_role','transfer_cross_unit',
+ 'refer_group','assign_provider','assign_resource','issue_receipt','operator_role','transfer_cross_unit',
  'statement_dispute','refund_obligation_paid','statement_import','manual_receipt_review',
  'receipt_correction','discount_decision','discount_policy'
 ];
@@ -14,7 +14,7 @@ foreach($actions as $action){
 }
 foreach(['checkCsrf()','requireFinance($org,$this->database)','BankStatementImportService','BankStatementDisputeService','RefundObligationSettlementService',
  'ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService',
- 'ReceptionService','BookingMutationService','BookingNotificationsRepository','CrossUnitBookingTransferService'] as $contract){
+ 'ReceptionService','BookingMutationService','ResourceAssignmentService','BookingNotificationsRepository','CrossUnitBookingTransferService'] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M06 POST contract missing: '.$contract);
 }
 if(!str_contains($source,'account_')
@@ -31,7 +31,7 @@ if(!str_contains($source,'\\requireManage($org,$this->database)[\'id\']')
  || str_contains($source,'\\db()')){
  throw new RuntimeException('M06 POST handler must reuse the route controller injected database');
 }
-foreach(['ProviderAssignmentService($this->database)','IssuedReceiptService($this->database)',
+foreach(['ProviderAssignmentService($this->database)','ResourceAssignmentService($this->database)','IssuedReceiptService($this->database)',
  'ReceptionOperatorRoleService($this->database)','BankStatementDisputeService($this->database)','RefundObligationSettlementService($this->database)',
  'BankStatementImportService($this->database)','ManualReceiptReviewService($this->database)',
  'ManualReceiptCorrectionService($this->database)','DiscountApprovalService($this->database)',

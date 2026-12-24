@@ -951,6 +951,25 @@ ALTER TABLE booking_payment_intents
  ADD COLUMN resource_id BIGINT UNSIGNED NULL,
  ADD CONSTRAINT fk_payment_resource FOREIGN KEY (resource_id) REFERENCES bookable_resources(id);
 
+-- M06/M04: manager-controlled resource assignment audit history.
+CREATE TABLE booking_resource_assignment_history (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ booking_id BIGINT UNSIGNED NOT NULL,
+ previous_resource_id BIGINT UNSIGNED NULL,
+ new_resource_id BIGINT UNSIGNED NOT NULL,
+ changed_by BIGINT UNSIGNED NOT NULL,
+ selection_method ENUM('manual') NOT NULL DEFAULT 'manual',
+ changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_resource_assignment_booking (booking_id,id),
+ KEY idx_resource_assignment_org (organization_id,changed_at),
+ FOREIGN KEY (organization_id) REFERENCES organizations(id),
+ FOREIGN KEY (booking_id) REFERENCES bookings(id),
+ FOREIGN KEY (previous_resource_id) REFERENCES bookable_resources(id),
+ FOREIGN KEY (new_resource_id) REFERENCES bookable_resources(id),
+ FOREIGN KEY (changed_by) REFERENCES users(id)
+) ENGINE=InnoDB;
+
 ALTER TABLE bookings
  ADD CONSTRAINT fk_booking_service FOREIGN KEY (service_id) REFERENCES service_types(id),
  ADD CONSTRAINT fk_booking_provider FOREIGN KEY (provider_id) REFERENCES service_providers(id);

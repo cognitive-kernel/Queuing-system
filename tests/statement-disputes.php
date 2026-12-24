@@ -109,9 +109,13 @@ try {
     disputeCheck($selfImport,'bank statement uploader cannot manually approve its own file');
     $login($users['arbiter']);
     $guidedQueue=$service->queue($orgs['mine']);
-    $guided=$guidedQueue[0]['linkable_receipts']??[];
+    $guidedLine=null;
+    foreach($guidedQueue as $queuedLine){
+        if((int)$queuedLine['id']===(int)$rows[0]['id']){$guidedLine=$queuedLine;break;}
+    }
+    $guided=$guidedLine['linkable_receipts']??[];
     disputeCheck(count($guided)===1 && $guided[0]['receipt_id']===$receipts['manual'],
-        'manager receives only the eligible account/amount/reviewed receipt choice');
+        'manager receives only the eligible account/amount/reviewed receipt choice for its statement line');
     $wrongMethod=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['wrong-method'],
         'Wrong receipt method','account-method-proof');}

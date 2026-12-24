@@ -10,6 +10,23 @@ final class ResourceAvailabilityRepository
 {
     public function __construct(private readonly Database $db) {}
 
+    /** Return only qualified resources with capacity for this exact booking interval. */
+    public function choices(int $org,int $service,int $booking,string $date,string $start,string $end): array
+    {
+        $rows=$this->db->query(
+            'SELECT r.id,r.name,r.resource_type,r.capacity
+             FROM bookable_resources r
+             JOIN resource_services rs ON rs.organization_id=r.organization_id AND rs.resource_id=r.id
+             JOIN service_types s ON s.id=rs.service_id AND s.organization_id=rs.organization_id
+             WHERE r.organization_id=? AND rs.service_id=? AND r.active=1 AND s.active=1
+             ORDER BY r.name,r.id',
+            [$org,$service]
+        )->fetchAll();
+        return array_values(array_filter($rows,fn(array $row):bool=>
+            $this->available((int)$row['id'],$booking,$date,$start,$end)
+        ));
+    }
+
     /** A service without resource links is intentionally resource-free. */
     public function requiresResource(int $org,int $service): bool
     {

@@ -11,7 +11,7 @@ function bankCheck(bool $valid,string $label): void
 $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
-$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];
+$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$payments=[];
 $imports=[];
 try{
     foreach(['mine','foreign'] as $name){
@@ -37,6 +37,11 @@ try{
         query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier) VALUES(?,'pos',?,?)",
             [$orgs[$name],'POS '.$name,'statement-terminal-'.$name.'-'.$suffix]);
         $accounts[$name]=(int)$pdo->lastInsertId();
+    }
+    query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier) VALUES(?,'transfer',?,?)",
+        [$orgs['mine'],'Bank transfer account','IR123456789012345678901234']);
+    $accounts['gateway']=(int)$pdo->lastInsertId();
+    foreach(['mine','foreign'] as $name){
         query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,?)',
             [$orgs[$name],$day,'09:00','09:30',120000]);
         $slots[$name]=(int)$pdo->lastInsertId();
@@ -90,6 +95,25 @@ try{
     bankCheck((string)query('SELECT decision FROM reception_receipt_reviews WHERE receipt_id=?',
         [$receipts['matched']])->fetchColumn()==='accepted',
         'import does not change original manual review');
+
+    $gatewayReference='gateway-'.$suffix;
+    $gatewayToken=bin2hex(random_bytes(32));
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,
+         merchant_snapshot,total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,?,'zarinpal','test-merchant',45000,100,45000,'paid',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [$gatewayToken,$orgs['mine'],$users['customer'],$slots['mine'],$bookings['mine'],$orgs['mine'],$gatewayReference]);
+    $payments[]=(int)$pdo->lastInsertId();
+    $gatewayResult=$service->ingest($orgs['mine'],$accounts['gateway'],
+        $csv([[$gatewayReference,45000,$today,'Verified gateway payment']]),'Bank account statement');
+    $imports[]=$gatewayResult['import_id'];
+    bankCheck($gatewayResult['matched']===1 && $gatewayResult['unmatched']===0,
+        'verified online payment is automatically matched by exact provider reference and amount');
+    $gatewayLine=query('SELECT receipt_id,payment_intent_id,match_status FROM reception_statement_lines WHERE import_id=?',
+        [$gatewayResult['import_id']])->fetch();
+    bankCheck($gatewayLine['receipt_id']===null && (int)$gatewayLine['payment_intent_id']===$payments[0]
+        && $gatewayLine['match_status']==='matched',
+        'gateway statement line links to the verified payment intent without changing receipt records');
 
     $repeat=false;
     try{$service->ingest($orgs['mine'],$accounts['mine'],$content,'Repeat file');}
@@ -153,6 +177,7 @@ try{
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
     }
+    foreach($payments as $id)query('DELETE FROM booking_payment_intents WHERE id=?',[$id]);
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
         query('DELETE FROM reception_receipt_corrections WHERE receipt_id=?',[$id]);

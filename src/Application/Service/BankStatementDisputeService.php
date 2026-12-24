@@ -14,16 +14,22 @@ final class BankStatementDisputeService
 {
     public function __construct(private readonly Database $db) {}
 
-    /** @return array{dispute_id:int,decision:string,receipt_id:int|null} */
-    public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence): array
+    /** @return array{dispute_id:int,decision:string,receipt_id:int|null,payment_intent_id:int|null} */
+    public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence,?int $paymentIntentId=null): array
     {
         $manager=\requireManage($org,$this->db);
         $reason=trim($reason);
         $evidence=trim($evidence);
-        if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link'],true)
+        $receiptTargetValid=$decision==='manual_link'
+            ? ($receiptId!==null && $receiptId>0 && $paymentIntentId===null)
+            : $receiptId===null;
+        $paymentTargetValid=$decision==='manual_payment_link'
+            ? ($paymentIntentId!==null && $paymentIntentId>0 && $receiptId===null)
+            : $paymentIntentId===null;
+        if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link','manual_payment_link'],true)
           || $reason==='' || strlen($reason)>500 || !preg_match('//u',$reason)
           || $evidence==='' || strlen($evidence)>128 || !preg_match('//u',$evidence)
-          || ($decision==='manual_link' ? ($receiptId===null || $receiptId<1) : $receiptId!==null)) {
+          || !$receiptTargetValid || !$paymentTargetValid) {
             \abort(422,'اطلاعات رسیدگی به مغایرت معتبر نیست.');
         }
 
@@ -90,17 +96,47 @@ final class BankStatementDisputeService
                 if($corrected!==false || $alreadyLinked!==false || $alreadyDecided!==false)
                     \abort(409,'این دریافت اصلاح یا قبلاً پیوند داده شده است.');
             }
+            if($decision==='manual_payment_link'){
+                // Only a transfer-account statement may be linked to a gateway
+                // payment. The payment must already carry verified provider
+                // evidence and match both the exact reference and amount.
+                if((int)$line['imported_by']===(int)$manager['id'])
+                    \abort(403,'واردکننده صورت‌حساب نمی‌تواند پیوند پرداخت همان فایل را تأیید کند.');
+                $payment=$this->db->query(
+                    "SELECT id,organization_id,provider_reference,payable_irr,status,paid_at
+                     FROM booking_payment_intents
+                     WHERE id=? AND organization_id=? FOR UPDATE",
+                    [$paymentIntentId,$org]
+                )->fetch();
+                if(!$payment || $line['account_method']!=='transfer'
+                   || (string)$payment['provider_reference']!==(string)$line['external_id']
+                   || (int)$payment['payable_irr']!==(int)$line['amount_irr']
+                   || $payment['paid_at']===null
+                   || !in_array($payment['status'],['paid','review','refunded'],true)){
+                    \abort(409,'پرداخت اینترنتی برای این مغایرت قابل پیوند نیست.');
+                }
+                $alreadyLinked=$this->db->query(
+                    'SELECT id FROM reception_statement_lines WHERE payment_intent_id=? LIMIT 1',
+                    [$paymentIntentId]
+                )->fetchColumn();
+                $alreadyDecided=$this->db->query(
+                    'SELECT id FROM reception_statement_dispute_decisions WHERE payment_intent_id=? LIMIT 1',
+                    [$paymentIntentId]
+                )->fetchColumn();
+                if($alreadyLinked!==false || $alreadyDecided!==false)
+                    \abort(409,'این پرداخت قبلاً به یک ردیف صورت‌حساب پیوند داده شده است.');
+            }
             $this->db->query(
-                'INSERT INTO reception_statement_dispute_decisions(statement_line_id,decision,receipt_id,reason,evidence_reference,decided_by) VALUES(?,?,?,?,?,?)',
-                [$lineId,$decision,$receiptId,$reason,$evidence,(int)$manager['id']]
+                'INSERT INTO reception_statement_dispute_decisions(statement_line_id,decision,receipt_id,payment_intent_id,reason,evidence_reference,decided_by) VALUES(?,?,?,?,?,?,?)',
+                [$lineId,$decision,$receiptId,$paymentIntentId,$reason,$evidence,(int)$manager['id']]
             );
             $id=(int)$pdo->lastInsertId();
             \audit('reception.statement_dispute',$org,[
                 'statement_line_id'=>$lineId,'decision'=>$decision,'decision_id'=>$id,
-                'receipt_id'=>$receiptId
+                'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId
             ],$this->db);
             $pdo->commit();
-            return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId];
+            return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId];
         } catch(Throwable $e){
             if($pdo->inTransaction())$pdo->rollBack();
             throw $e;
@@ -115,6 +151,7 @@ final class BankStatementDisputeService
         $lines=$this->db->query(
             "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
+                    d.payment_intent_id disputed_payment_intent_id,
                     d.evidence_reference,d.reason,d.decided_at
              FROM reception_statement_lines x
              JOIN reception_statement_imports i ON i.id=x.import_id
@@ -168,8 +205,46 @@ final class BankStatementDisputeService
                 'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
             ];
         }
+        $paymentCandidates=$this->db->query(
+            "SELECT x.id AS statement_line_id,p.id AS payment_intent_id,p.provider_reference,
+                    p.paid_at,p.status,p.purpose,b.reference_code,u.first_name,u.last_name
+             FROM reception_statement_lines x
+             JOIN reception_statement_imports i ON i.id=x.import_id
+             JOIN reception_payment_accounts a ON a.id=x.account_id
+             JOIN booking_payment_intents p
+               ON p.organization_id=i.organization_id
+              AND p.provider_reference=x.external_id AND p.payable_irr=x.amount_irr
+             LEFT JOIN bookings b ON b.id=p.booking_id
+             JOIN users u ON u.id=p.customer_id
+             WHERE x.id IN (".$placeholders.")
+               AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
+               AND i.imported_by<>?
+               AND x.match_status IN ('unmatched','ambiguous')
+               AND p.status IN ('paid','review','refunded') AND p.paid_at IS NOT NULL
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
+                              WHERE d.statement_line_id=x.id OR d.payment_intent_id=p.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.payment_intent_id=p.id)
+             GROUP BY x.id,p.id,p.provider_reference,p.paid_at,p.status,p.purpose,
+                      b.reference_code,u.first_name,u.last_name
+             ORDER BY x.id,p.paid_at DESC,p.id DESC",
+            array_merge($lineIds,[$org,$org,(int)$manager['id']])
+        )->fetchAll();
+        $paymentsByLine=[];
+        foreach($paymentCandidates as $candidate){
+            $lineId=(int)$candidate['statement_line_id'];
+            $paymentsByLine[$lineId][]=[
+                'payment_intent_id'=>(int)$candidate['payment_intent_id'],
+                'provider_reference'=>(string)$candidate['provider_reference'],
+                'paid_at'=>(string)$candidate['paid_at'],
+                'status'=>(string)$candidate['status'],
+                'purpose'=>(string)$candidate['purpose'],
+                'booking_reference'=>$candidate['reference_code']===null?null:(string)$candidate['reference_code'],
+                'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
+            ];
+        }
         foreach($lines as &$line){
             $line['linkable_receipts']=$byLine[(int)$line['id']]??[];
+            $line['linkable_payments']=$paymentsByLine[(int)$line['id']]??[];
         }
         unset($line);
         return $lines;

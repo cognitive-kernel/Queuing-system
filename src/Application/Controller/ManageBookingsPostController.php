@@ -158,13 +158,19 @@ final class ManageBookingsPostController
                    $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $decision=(string)($_POST['decision']??'');
                    $receiptId=null;
+                   $paymentIntentId=null;
                    if($decision==='manual_link') {
                     $receiptId=filter_var($_POST['receipt_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   }elseif($decision==='manual_payment_link'){
+                    $paymentIntentId=filter_var($_POST['payment_intent_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    }
-                   if(!$lineId || ($decision==='manual_link' && !$receiptId)) \abort(422,'شناسه مغایرت یا دریافت معتبر نیست.');
+                   if(!$lineId || ($decision==='manual_link' && !$receiptId)
+                      || ($decision==='manual_payment_link' && !$paymentIntentId))
+                    \abort(422,'شناسه مغایرت یا پرداخت معتبر نیست.');
                    (new \Queue\Service\BankStatementDisputeService($this->database))
                        ->decide($org,(int)$lineId,$decision,$receiptId===null?null:(int)$receiptId,
-                           (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
+                           (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''),
+                           $paymentIntentId===null?null:(int)$paymentIntentId);
                    \flash('ok','تصمیم بررسی مغایرت با حفظ سابقه ثبت شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }

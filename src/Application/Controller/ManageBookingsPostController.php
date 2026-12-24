@@ -61,14 +61,14 @@ final class ManageBookingsPostController
                    \flash('ok','ارجاع گروهی ثبت شد.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='assign_resource') {
-                   \\checkCsrf();
+                   \checkCsrf();
                    $resource=filter_var($_POST['resource_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $expected=filter_var($_POST['expected_resource']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
-                   if(!$resource || $expected===false || $expected===null) \\abort(422,'منبع انتخاب‌شده معتبر نیست.');
-                   (new \\Queue\\Service\\ResourceAssignmentService($this->database))
+                   if(!$resource || $expected===false || $expected===null) \abort(422,'منبع انتخاب‌شده معتبر نیست.');
+                   (new \Queue\Service\ResourceAssignmentService($this->database))
                        ->assign($org,$id,(int)$resource,(int)$expected);
-                   \\flash('ok','منبع نوبت با موفقیت تغییر کرد.');
-                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                   \flash('ok','منبع نوبت با موفقیت تغییر کرد.');
+                   \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='assign_provider') {
                    \checkCsrf();

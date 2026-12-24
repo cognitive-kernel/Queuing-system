@@ -161,6 +161,7 @@ try {
             [$token,$orgs['mine'],$users['customer'],$slots['mine'],$orgs['mine'],$gatewayReference]);
         $payments[]=(int)$pdo->lastInsertId();
     }
+    $login($users['reviewer']);
     $gatewayImport=$import->ingest($orgs['mine'],$accounts['transfer'],
         "external_id,amount_irr,posted_at,description\n".$gatewayReference.",50000,2026-12-14 08:00:00,Ambiguous gateway\n",
         'Ambiguous gateway statement');

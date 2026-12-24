@@ -262,6 +262,7 @@ jobs:
       - run: php tests/absence-reminders.php
       - run: php tests/absence-alerts.php
       - run: php tests/referral.php
+      - run: php tests/resource-assignment.php
       - name: Validate provider dated opening migration on an existing schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queuing_system < database/migrations/047_provider_date_openings.sql

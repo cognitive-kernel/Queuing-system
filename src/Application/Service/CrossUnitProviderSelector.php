@@ -69,7 +69,7 @@ final class CrossUnitProviderSelector
             $sql .= ' AND p.id=?';
             $params[] = $manualProvider;
         }
-        $sql .= ' ORDER BY p.id';
+        $sql .= ' ORDER BY COALESCE(ps.fee_override_irr,s.fee_irr) ASC,p.id ASC';
         $candidates = $this->db->query($sql, $params)->fetchAll();
         if (!$candidates) {
             \abort(409, $manualProvider === null

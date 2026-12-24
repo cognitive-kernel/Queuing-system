@@ -93,19 +93,19 @@ try {
     $weekday=((int)$future->format('w')+1)%7;
     foreach ($providers as $index=>$provider) {
         query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',
-            [$provider,$services['destination_code'],800000+($index*100000)]);
+            [$provider,$services['destination_code'],900000-($index*100000)]);
         query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,1)',
             [$provider,$weekday,'10:00:00','10:45:00']);
     }
     $selector=new Queue\Service\CrossUnitProviderSelector($db);
     $automaticProvider=$selector->select($destination,$services['destination_code'],$providerDate,'10:00:00','10:45:00');
     crossUnitAssert($automaticProvider['selection_method']==='automatic'
-        && $automaticProvider['provider_id']===$providers[0]
+        && $automaticProvider['provider_id']===$providers[1]
         && $automaticProvider['fee_irr']===800000,
         'automatic provider selection uses eligible destination provider tariff');
-    $manualProvider=$selector->select($destination,$services['destination_code'],$providerDate,'10:00:00','10:45:00',0,$providers[1]);
+    $manualProvider=$selector->select($destination,$services['destination_code'],$providerDate,'10:00:00','10:45:00',0,$providers[0]);
     crossUnitAssert($manualProvider['selection_method']==='manual'
-        && $manualProvider['provider_id']===$providers[1]
+        && $manualProvider['provider_id']===$providers[0]
         && $manualProvider['fee_irr']===900000,
         'manual provider override still derives its tariff from destination configuration');
 

@@ -117,6 +117,57 @@ test('manager bookings failed date filter preserves every live region and docume
 });
 
 
+test('cross-unit manual provider choices follow destination and submit only the selected eligible provider',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form=`<div id="manager-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="calendar">تقویم</section>
+  <section data-ajax-region="bookings"><form id="cross-unit-form" class="cross-unit-transfer-form" method="post" action="/?route=manage-bookings&org=2">
+   <input type="hidden" name="id" value="8">
+   <label>واحد مقصد<select name="destination_organization_id" required>
+    <option value="">انتخاب واحد</option><option value="3">واحد ۳</option><option value="4">واحد ۴</option>
+   </select></label>
+   <label>ارائه‌دهنده مقصد<select name="destination_provider_id" data-cross-unit-provider disabled>
+    <option value="">انتخاب خودکار</option>
+    <option data-destination="3" value="31">ارائه‌دهنده ۳۱</option>
+    <option data-destination="4" value="41">ارائه‌دهنده ۴۱</option>
+   </select></label>
+   <input type="hidden" name="action" value="transfer_cross_unit">
+   <button type="submit">انتقال</button>
+  </form></section>
+  <section data-ajax-region="notifications">اعلان‌ها</section>
+ </div>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body>'+form+'</body></html>');
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings'||request.method()!=='POST')return route.continue();
+  requests.push(request.postData());
+  return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'انتقال برای این انتخاب قابل انجام نیست.'})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ const destination=page.locator('[name="destination_organization_id"]');
+ const provider=page.locator('[name="destination_provider_id"]');
+ await destination.selectOption('3');
+ await expect(provider).toBeEnabled();
+ let options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
+ expect(options.find(item=>item.value==='31')).toMatchObject({hidden:false,disabled:false});
+ expect(options.find(item=>item.value==='41')).toMatchObject({hidden:true,disabled:true});
+ await provider.selectOption('31');
+ await destination.selectOption('4');
+ await expect(provider).toHaveValue('');
+ options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
+ expect(options.find(item=>item.value==='31')).toMatchObject({hidden:true,disabled:true});
+ expect(options.find(item=>item.value==='41')).toMatchObject({hidden:false,disabled:false});
+ await provider.selectOption('41');
+ await page.getByRole('button',{name:'انتقال'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('انتقال برای این انتخاب قابل انجام نیست.');
+ expect(requests).toHaveLength(1);
+ expect(requests[0]).toContain('destination_provider_id=41');
+ expect(requests[0]).not.toContain('destination_provider_id=31');
+});
+
+
 async function expectManualAssignment(page,action,buttonLabel,notice){
  await page.goto(server+'/?route=home');
  await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));

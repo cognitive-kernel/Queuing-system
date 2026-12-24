@@ -38,6 +38,10 @@ final class ResourceAssignmentService
             if((int)($booking['resource_id']??0)!==$expectedResourceId) {
                 \abort(409,'منبع این نوبت هم‌زمان تغییر کرده است؛ فهرست را دوباره بررسی کنید.');
             }
+            if((int)($booking['resource_id']??0)===$resourceId) {
+                $pdo->commit();
+                return;
+            }
             if($this->db->query('SELECT booking_id FROM booking_receptions WHERE booking_id=? FOR UPDATE',[$bookingId])->fetchColumn()) {
                 \abort(409,'پذیرش نوبت آغاز شده است؛ تغییر منبع مجاز نیست.');
             }

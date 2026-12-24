@@ -83,5 +83,8 @@ for(const action of ['reception_mark_missed','reception_requeue_missed']){
 assert.ok(managerReception.includes("$entry['queue_status']==='called'):?><button class=\"btn\" name=\"action\" value=\"reception_serve\""),'manager only offers service after call');
 assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'reception'"),'manager partial refresh remains scoped to reception');
 assert.match(js,/if\(action==='transfer_cross_unit'\)return \['calendar','bookings','notifications'\]/,'cross-unit transfer refreshes only its affected regions');
-assert.match(js,/\['move','cancel','assign_provider','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
+assert.match(js,/\['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
+assert.match(view,/name="resource_id"/,'manager can select an available resource');
+assert.match(view,/name="expected_resource"/,'resource assignment rejects stale manager forms');
+assert.match(view,/value="assign_resource"/,'resource assignment is a real manager action');
 console.log('AJAX manager, reception state and no-reload contracts passed');

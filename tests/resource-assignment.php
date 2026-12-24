@@ -31,7 +31,7 @@ query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,
 $slot=(int)$pdo->lastInsertId();
 $bookings=[];
 foreach([['A',$resources['Resource A']],['C',$resources['Resource C']]] as [$suffixName,$resource]){
- query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.'-'.$suffixName,'0914'.substr($suffix,0,7),'Customer',$suffixName,password_hash($suffixName,PASSWORD_DEFAULT)]);
+ query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.'-'.$suffixName,'0914'.substr(hash('sha256',$suffixName.$suffix),0,7),'Customer',$suffixName,password_hash($suffixName,PASSWORD_DEFAULT)]);
  $customer=(int)$pdo->lastInsertId();
  query('INSERT INTO bookings(slot_id,customer_id,fee_irr,service_id,resource_id,reference_code) VALUES(?,?,?,?,?,?)',
   [$slot,$customer,10000,$service,$resource,strtoupper(bin2hex(random_bytes(8)))]);

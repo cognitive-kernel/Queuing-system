@@ -24,7 +24,7 @@
   if(!empty($b['provider_id']))echo '<label><input type="checkbox" name="customer_consent" value="1" required> رضایت مشتری برای تغییر ارائه‌دهنده دریافت شده است</label>';
   echo '<button class="btn" name="action" value="assign_provider">تخصیص</button></form>';
   if(!empty($b['resource_required']) && !empty($b['resource_options'])){
-   echo '<p>منبع فعلی: '.esc($b['resource_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form resource-assignment-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><input type="hidden" name="expected_resource" value="'.esc($b['resource_id']??0).'"><label>تغییر منبع <select name="resource_id" required><option value="">انتخاب منبع آزاد</option>';
+   echo '<p>منبع فعلی: '.esc($b['resource_name']??'تخصیص نیافته').'</p><small>منبع هنگام رزرو به‌صورت خودکار انتخاب می‌شود. در صورت نیاز می‌توانید آن را تغییر دهید؛ فقط منابع فعال، متصل به این خدمت و آزاد در همین بازه زمانی نمایش داده می‌شوند.</small><form method="post" class="inline-form resource-assignment-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><input type="hidden" name="expected_resource" value="'.esc($b['resource_id']??0).'"><label>تغییر منبع <select name="resource_id" required><option value="">انتخاب منبع آزاد</option>';
    foreach($b['resource_options'] as $resourceOption){
     $selected=(int)$resourceOption['id']===(int)($b['resource_id']??0)?' selected':'';
     echo '<option value="'.esc($resourceOption['id']).'"'.$selected.'>'.esc($resourceOption['name']).'</option>';

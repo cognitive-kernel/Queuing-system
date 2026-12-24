@@ -43,7 +43,7 @@ function boot(){
    return data.has('reception_date')?['reception']:['date-filter','calendar','bookings','group-referral'];
   }
   if(action==='transfer_cross_unit')return ['calendar','bookings','notifications'];
-  if(['move','cancel','assign_provider','refer_group'].includes(action)){
+  if(['move','cancel','assign_provider','assign_resource','refer_group'].includes(action)){
    return ['calendar','bookings','group-referral','reception','notifications'];
   }
   if(action==='statement_import')return ['bank-statements','statement-disputes'];

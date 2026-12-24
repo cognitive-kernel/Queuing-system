@@ -30,7 +30,7 @@ final class PublicServiceOfferingsRepository
              JOIN provider_services ps ON ps.service_id=s.id AND ps.active=1
              JOIN service_providers p ON p.id=ps.provider_id AND p.active=1
              WHERE s.organization_id=? AND p.organization_id=? AND s.active=1
-             ORDER BY s.name,p.full_name,s.id,p.id",[$org,$org]
+             ORDER BY s.name,COALESCE(ps.fee_override_irr,s.fee_irr),p.full_name,p.id",[$org,$org]
         )->fetchAll();
 
         $capacity=new \Queue\Repository\ProviderAvailabilityRepository($db);
@@ -46,6 +46,7 @@ final class PublicServiceOfferingsRepository
             $resourcesByService[(int)$resourceRow['service_id']][]=$resourceRow;
         }
         $options=[];
+        $selected=[];
         $requirements=[];
         foreach($slots as $slot){
             if ((int)$slot['remaining']<1) continue;
@@ -53,6 +54,8 @@ final class PublicServiceOfferingsRepository
                 strtotime('1970-01-01 '.$slot['start'].' UTC'))/60);
             foreach($offerings as $offering){
                 if ((int)$offering['duration_minutes']!==$duration) continue;
+                $selectionKey=$slot['start'].'|'.(int)$offering['service_id'];
+                if (isset($selected[$selectionKey])) continue;
                 $provider=(int)$offering['provider_id'];
                 if (!$capacity->available($provider,0,$date,$slot['start'],$slot['end'])) continue;
                 $fee=(int)$offering['fee_irr'];
@@ -85,6 +88,8 @@ final class PublicServiceOfferingsRepository
                     'price'=>$price,
                     'checkout_available'=>$payable===0 || config('PAYMENT_ENABLED','0')==='1'
                 ];
+                $selected[$selectionKey]=true;
+                break;
                 }
             }
         }

@@ -27,11 +27,22 @@ try {
     query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,?,?)',[$org,'Service test',30,250000]);
     $service=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',[$provider,$service,300000]);
+    query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$org,'Provider B','Doctor','Room 2']);
+    $cheaperProvider=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$cheaperProvider,$weekday,'09:00','10:00',1]);
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',[$cheaperProvider,$service,200000]);
     query('INSERT INTO provider_specialties(organization_id,name) VALUES(?,?)',[$org,'کاشت ناخن']);
     $specialty=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$provider,$specialty]);
+    query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$cheaperProvider,$specialty]);
+    query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',[$org,'Provider C','Doctor','Room 3']);
+    $tieProvider=(int)$pdo->lastInsertId();
+    query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,?)',[$tieProvider,$weekday,'09:00','10:00',1]);
+    query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,?,1)',[$tieProvider,$service,200000]);
+    query('INSERT INTO provider_specialty_assignments(organization_id,provider_id,specialty_id) VALUES(?,?,?)',[$org,$tieProvider,$specialty]);
     $preview=$publicServiceOfferings->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
     serviceCheck(count($preview)===1 && $preview[0]['specialties']==='کاشت ناخن','specialty visible in customer booking choices');
+    serviceCheck((int)$preview[0]['provider_id']===$cheaperProvider && (int)$preview[0]['price']['total_irr']===200000,'public booking automatically selects the lowest-priced eligible provider');
     // Shared resource capacity is independent from provider capacity and
     // scoped to the current business unit.
     query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,?,?)',[$org,'صندلی ۱','chair',1]);
@@ -40,7 +51,8 @@ try {
     $foreignChair=(int)$pdo->lastInsertId();
     query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$chair,$service]);
     $preview=$publicServiceOfferings->publicBookingOfferings($org,$date,[['start'=>'09:00','end'=>'09:30','remaining'=>1]],['mode'=>'free','percent'=>30]);
-    serviceCheck(count($preview)===1 && (int)$preview[0]['resource_id']===$chair,'public service displays resource choice');
+    serviceCheck(count($preview)===1 && (int)$preview[0]['resource_id']===$chair,'public booking automatically selects an available qualified resource');
+    serviceCheck((int)$preview[0]['provider_id']===$cheaperProvider,'public booking keeps the lowest-priced provider after resource matching');
     $db=new Queue\Infrastructure\Database($pdo);
     $bookings=new Queue\Repository\BookingRepository($db);
     $availability=new Queue\Repository\ProviderAvailabilityRepository($db);

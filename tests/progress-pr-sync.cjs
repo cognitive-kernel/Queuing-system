@@ -20,7 +20,7 @@ function parseProgressMarker(body) {
 }
 function hasProgressDeclaration(body) {
   const text = String(body || '');
-  return parseProgressMarker(text).length > 0 || /<!--\s*queue-progress\s*:\s*none\s*-->/i.test(text);
+  return parseProgressMarker(text).length > 0 || /(?:<!--\s*)?queue-progress\s*:\s*none(?:\s*-->)?/i.test(text);
 }
 function applyProgress(taskData, updates, evidence) {
   const byId = new Map(); for (const module of taskData.modules) for (const task of module.tasks) byId.set(task.id, task);

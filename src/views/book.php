@@ -8,7 +8,7 @@
 <div class="panel"><h2>ساعت‌های قابل رزرو</h2>
 <?php if(!$customer):?><p class="notice">برای رزرو <a href="<?=esc(route('login'))?>">وارد شوید</a> یا <a href="<?=esc(route('register'))?>">ثبت‌نام کنید</a>.</p><?php endif;?>
 <?php if($serviceSelectionRequired):?>
-<p>خدمت، ارائه‌دهنده و زمان را انتخاب کنید. ظرفیت و مبلغ نهایی در زمان ثبت دوباره بررسی می‌شود.</p>
+<p>خدمت و زمان را انتخاب کنید؛ ارائه‌دهنده و منبع مناسب به‌صورت خودکار بر اساس تعرفه و ظرفیت آزاد تخصیص داده می‌شوند. مبلغ نهایی پیش از ثبت نمایش داده می‌شود.</p>
 <?php if($serviceOptions):?>
 <form method="post" action="<?=esc(route('reserve'))?>" class="booking-form">
 <?=csrfField()?><input type="hidden" name="org" value="<?=$orgId?>"><input type="hidden" name="date" value="<?=esc($date)?>">
@@ -16,9 +16,6 @@
 <?php foreach($serviceOptions as $option):?>
 <label class="slot-choice"><input type="radio" name="selection" value="<?=esc($option['time'].'|'.$option['service_id'].'|'.$option['provider_id'].'|'.($option['resource_id']??0))?>" data-ajax-free="<?=((int)$option['price']['payable_irr']===0)?'1':'0'?>" <?= $option['checkout_available']?'required':'disabled'?>>
 <span><strong><?=esc($option['time'])?> — <?=esc($option['service_name'])?></strong>
-<small>ارائه‌دهنده: <?=esc($option['provider_name'])?><?= $option['room']!==''?' | '.esc($option['room']):'' ?></small>
-<?php if($option['resource_id']!==null):?><small>منبع رزرو: <?=esc($option['resource_name'])?></small><?php endif;?>
-<?php if($option['specialties']!==''):?><small>تخصص: <?=esc($option['specialties'])?></small><?php endif;?>
 <small>مدت خدمت: <?=esc($option['duration'])?> دقیقه</small>
 <small>تعرفه خدمت: <?=number_format((int)$option['price']['total_irr'])?> ریال</small>
 <small>پرداخت هنگام رزرو: <?=number_format((int)$option['price']['payable_irr'])?> ریال</small>

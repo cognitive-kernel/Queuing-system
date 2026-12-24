@@ -13,7 +13,7 @@
 <input type="hidden" name="statement_line_id" value="<?=esc($line['id'])?>">
 <?php if(!empty($line['linkable_receipts'])):?>
 <label>دریافت داخلی منطبق با مبلغ و حساب
-<select name="receipt_id">
+<select name="receipt_id" required>
 <option value="">انتخاب دریافت</option>
 <?php foreach($line['linkable_receipts'] as $receipt):?>
 <option value="<?=esc($receipt['receipt_id'])?>"><?=esc($receipt['customer_name'])?> | نوبت <?=esc($receipt['booking_reference'])?> | پیگیری <?=esc($receipt['transaction_reference'])?> | <?=esc($receipt['paid_at'])?></option>
@@ -24,8 +24,8 @@
 <?php endif;?>
 <label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
 <label>علت و شرح بررسی<input name="reason" maxlength="500" required></label>
-<button class="btn secondary" name="decision" value="investigate" data-confirm="برای این مغایرت درخواست بررسی ثبت شود؟">نیازمند رسیدگی</button>
-<button class="btn secondary" name="decision" value="unmatched_final" data-confirm="این تراکنش به عنوان بدون تطبیق ثبت نهایی شود؟">بدون تطبیق نهایی</button>
+<button class="btn secondary" name="decision" value="investigate" formnovalidate data-confirm="برای این مغایرت درخواست بررسی ثبت شود؟">نیازمند رسیدگی</button>
+<button class="btn secondary" name="decision" value="unmatched_final" formnovalidate data-confirm="این تراکنش به عنوان بدون تطبیق ثبت نهایی شود؟">بدون تطبیق نهایی</button>
 <button class="btn" name="decision" value="manual_link" <?=empty($line['linkable_receipts'])?'disabled':''?> data-confirm="پیوند بررسی‌شده ثبت شود؟ این عملیات تأیید وصول توسط بانک نیست.">ثبت پیوند دستی</button>
 </form>
 <?php endif;?>

@@ -110,9 +110,9 @@ final class BankStatementDisputeService
     /** @return array<int,array<string,mixed>> */
     public function queue(int $org,int $limit=100): array
     {
-        \requireManage($org,$this->db);
+        $manager=\requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
-        return $this->db->query(
+        $lines=$this->db->query(
             "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
                     d.evidence_reference,d.reason,d.decided_at
@@ -124,5 +124,53 @@ final class BankStatementDisputeService
                AND x.match_status IN ('unmatched','ambiguous')
              ORDER BY x.id DESC LIMIT ".$limit,[$org,$org]
         )->fetchAll();
+        if(!$lines)return [];
+
+        // Offer only receipts that the current manager is legally allowed to
+        // link. This replaces error-prone manual receipt-ID entry with a
+        // small, prevalidated choice list while decide() repeats every check
+        // under transaction/row locks before recording the decision.
+        $lineIds=array_map(static fn(array $line):int=>(int)$line['id'],$lines);
+        $placeholders=implode(',',array_fill(0,count($lineIds),'?'));
+        $candidates=$this->db->query(
+            "SELECT x.id AS statement_line_id,r.id AS receipt_id,r.transaction_reference,
+                    r.paid_at,b.reference_code,u.first_name,u.last_name
+             FROM reception_statement_lines x
+             JOIN reception_statement_imports i ON i.id=x.import_id
+             JOIN reception_payment_accounts a ON a.id=x.account_id
+             JOIN reception_receipts r
+               ON r.account_id=x.account_id AND r.amount_irr=x.amount_irr AND r.method=a.method
+             JOIN bookings b ON b.id=r.booking_id
+             JOIN slots s ON s.id=b.slot_id AND s.organization_id=i.organization_id
+             JOIN users u ON u.id=b.customer_id
+             JOIN reception_receipt_reviews v ON v.receipt_id=r.id AND v.decision='accepted'
+             WHERE x.id IN (".$placeholders.")
+               AND i.organization_id=? AND a.organization_id=?
+               AND i.imported_by<>? AND r.actor_id<>?
+               AND x.match_status IN ('unmatched','ambiguous')
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
+                              WHERE d.statement_line_id=x.id OR d.receipt_id=r.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.receipt_id=r.id)
+             GROUP BY x.id,r.id,r.transaction_reference,r.paid_at,b.reference_code,u.first_name,u.last_name
+             ORDER BY x.id,r.paid_at DESC,r.id DESC",
+            array_merge($lineIds,[$org,$org,(int)$manager['id'],(int)$manager['id']])
+        )->fetchAll();
+        $byLine=[];
+        foreach($candidates as $candidate){
+            $lineId=(int)$candidate['statement_line_id'];
+            $byLine[$lineId][]=[
+                'receipt_id'=>(int)$candidate['receipt_id'],
+                'transaction_reference'=>(string)$candidate['transaction_reference'],
+                'paid_at'=>(string)$candidate['paid_at'],
+                'booking_reference'=>(string)$candidate['reference_code'],
+                'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
+            ];
+        }
+        foreach($lines as &$line){
+            $line['linkable_receipts']=$byLine[(int)$line['id']]??[];
+        }
+        unset($line);
+        return $lines;
     }
 }

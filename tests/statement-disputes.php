@@ -11,7 +11,7 @@ function disputeCheck(bool $ok,string $label): void
 $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
-$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$imports=[];
+$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$payments=[];$imports=[];
 try {
     foreach(['mine','other'] as $name){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',
@@ -146,6 +146,48 @@ try {
     disputeCheck(count($seen)===2 && count(array_filter($seen,static fn($r):bool=>$r['decision']!==null))===2,
         'history includes all decisions');
 
+    // An ambiguous bank-account line may be manually linked to one verified
+    // gateway payment by a second manager, without rewriting the statement.
+    query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier) VALUES(?,'transfer',?,?)",
+        [$orgs['mine'],'Bank transfer','IR987654321098765432109876']);
+    $accounts['transfer']=(int)$pdo->lastInsertId();
+    $gatewayReference='ambiguous-gateway-'.$suffix;
+    foreach([1,2] as $n){
+        $token=bin2hex(random_bytes(32));
+        query("INSERT INTO booking_payment_intents
+            (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,
+             merchant_snapshot,total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+            VALUES(?,?,?,?,?,'zarinpal','fixture',50000,100,50000,'review',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+            [$token,$orgs['mine'],$users['customer'],$slots['mine'],$orgs['mine'],$gatewayReference]);
+        $payments[]=(int)$pdo->lastInsertId();
+    }
+    $gatewayImport=$import->ingest($orgs['mine'],$accounts['transfer'],
+        "external_id,amount_irr,posted_at,description\\n".$gatewayReference.",50000,2026-12-14 08:00:00,Ambiguous gateway\\n",
+        'Ambiguous gateway statement');
+    $imports[]=$gatewayImport['import_id'];
+    disputeCheck($gatewayImport['ambiguous']===1,'duplicate verified gateway references remain ambiguous');
+    $gatewayLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$gatewayImport['import_id']])->fetchColumn();
+    $login($users['reviewer']);
+    $selfPaymentLink=false;
+    try{$service->decide($orgs['mine'],$gatewayLine,'manual_payment_link',null,
+        'Uploader cannot approve','gateway-self-proof',$payments[0]);}
+    catch(RuntimeException $e){$selfPaymentLink=$e->getCode()===403;}
+    disputeCheck($selfPaymentLink,'statement uploader cannot approve a gateway payment link from own file');
+    $login($users['arbiter']);
+    $gatewayQueue=$service->queue($orgs['mine']);
+    $gatewayEntry=null;
+    foreach($gatewayQueue as $queued){if((int)$queued['id']===$gatewayLine){$gatewayEntry=$queued;break;}}
+    disputeCheck(count($gatewayEntry['linkable_payments']??[])===2,
+        'independent manager sees only exact verified gateway payment candidates');
+    $gatewayDecision=$service->decide($orgs['mine'],$gatewayLine,'manual_payment_link',null,
+        'Selected after independent review','gateway-bank-proof',$payments[0]);
+    disputeCheck($gatewayDecision['payment_intent_id']===$payments[0]
+        &&$gatewayDecision['receipt_id']===null,
+        'manual gateway link is recorded as an immutable separate decision');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND payment_intent_id IS NULL',
+        [$gatewayLine])->fetchColumn()===1,
+        'manual decision does not rewrite the imported statement line');
+
     $cross=false;
     try{$service->decide($orgs['other'],(int)$rows[0]['id'],'investigate',null,'Cross','file-4');}
     catch(RuntimeException $e){$cross=$e->getCode()===403;}
@@ -164,6 +206,7 @@ try {
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
     }
+    foreach($payments as $id)query('DELETE FROM booking_payment_intents WHERE id=?',[$id]);
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
         query('DELETE FROM reception_receipts WHERE id=?',[$id]);

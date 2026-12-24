@@ -838,6 +838,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/ResourceAssignmentService.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/BookingService.php",
       "owner": "M05",
       "layer": "psr4-service",

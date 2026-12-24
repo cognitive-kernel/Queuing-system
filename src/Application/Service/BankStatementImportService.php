@@ -94,14 +94,16 @@ final class BankStatementImportService
             if($this->db->query('SELECT id FROM reception_statement_imports WHERE organization_id=? AND account_id=? AND file_sha256=?',
                 [$org,$account,$sha])->fetchColumn()!==false) \abort(409,'این فایل قبلاً وارد شده است.');
 
-            // A bank statement is evidence, not independent review.
-            // Match only previously accepted, tenant-owned POS/transfer receipts.
-            // Grouping by reference+amount preserves ambiguous-match detection.
-            $matches=[];
+            // A statement is independent evidence, not bank API verification.
+            // Exact matches may target an independently accepted POS/transfer
+            // receipt or a previously verified gateway payment on a bank account.
+            // Combine both candidate sets before deciding so cross-ledger
+            // collisions remain ambiguous instead of silently choosing one.
+            $candidateGroups=[];
             foreach($batches as $batch){
                 $references=array_column($batch,1);
                 $placeholders=implode(',',array_fill(0,count($references),'?'));
-                $candidates=$this->db->query(
+                $receiptCandidates=$this->db->query(
                     "SELECT r.transaction_reference AS reference_id,r.amount_irr,
                             COUNT(*) AS candidate_count,MIN(r.id) AS receipt_id
                      FROM reception_receipts r
@@ -115,8 +117,43 @@ final class BankStatementImportService
                      GROUP BY r.transaction_reference,r.amount_irr",
                     array_merge([$org,$account,$accountRow['method']],$references)
                 )->fetchAll();
-                foreach($candidates as $candidate){
-                    $matches[strtolower((string)$candidate['reference_id'])][(string)$candidate['amount_irr']]=$candidate;
+                foreach($receiptCandidates as $candidate){
+                    $key=strtolower((string)$candidate['reference_id']);
+                    $amount=(string)$candidate['amount_irr'];
+                    $candidateGroups[$key][$amount]['receipt_count']=(int)$candidate['candidate_count'];
+                    $candidateGroups[$key][$amount]['receipt_id']=(int)$candidate['receipt_id'];
+                }
+                if($accountRow['method']==='transfer'){
+                    $paymentCandidates=$this->db->query(
+                        "SELECT p.provider_reference AS reference_id,p.payable_irr AS amount_irr,
+                                COUNT(*) AS candidate_count,MIN(p.id) AS payment_intent_id
+                         FROM booking_payment_intents p
+                         WHERE p.organization_id=? AND p.provider_reference IN (".$placeholders.")
+                           AND p.provider_reference IS NOT NULL AND p.paid_at IS NOT NULL
+                           AND p.status IN ('paid','review','refunded')
+                           AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.payment_intent_id=p.id)
+                         GROUP BY p.provider_reference,p.payable_irr",
+                        array_merge([$org],$references)
+                    )->fetchAll();
+                    foreach($paymentCandidates as $candidate){
+                        $key=strtolower((string)$candidate['reference_id']);
+                        $amount=(string)$candidate['amount_irr'];
+                        $candidateGroups[$key][$amount]['payment_count']=(int)$candidate['candidate_count'];
+                        $candidateGroups[$key][$amount]['payment_intent_id']=(int)$candidate['payment_intent_id'];
+                    }
+                }
+            }
+            $matches=[];
+            foreach($candidateGroups as $reference=>$amountGroups){
+                foreach($amountGroups as $amount=>$group){
+                    $receiptCount=(int)($group['receipt_count']??0);
+                    $paymentCount=(int)($group['payment_count']??0);
+                    $total=$receiptCount+$paymentCount;
+                    $matches[$reference][$amount]=[
+                        'candidate_count'=>$total,
+                        'receipt_id'=>$total===1&&$receiptCount===1?$group['receipt_id']:null,
+                        'payment_intent_id'=>$total===1&&$paymentCount===1?$group['payment_intent_id']:null,
+                    ];
                 }
             }
 
@@ -136,16 +173,18 @@ final class BankStatementImportService
                     $candidate=$matches[strtolower($reference)][(string)$amount]??null;
                     $count=$candidate===null?0:(int)$candidate['candidate_count'];
                     $status=$count>1?'ambiguous':($count===1?'matched':'unmatched');
-                    $receipt=$status==='matched'?(int)$candidate['receipt_id']:null;
-                    $tuples[]='('.implode(',',array_fill(0,11,'?')).')';
+                    $receipt=$status==='matched'&&isset($candidate['receipt_id'])?(int)$candidate['receipt_id']:null;
+                    $paymentIntent=$status==='matched'&&isset($candidate['payment_intent_id'])?(int)$candidate['payment_intent_id']:null;
+                    $matched=$receipt!==null||$paymentIntent!==null;
+                    $tuples[]='('.implode(',',array_fill(0,12,'?')).')';
                     array_push($values,$import,$account,$lineNo,$reference,$amount,$posted,$description,
-                        $receipt,$status,$receipt===null?null:$manager['id'],
-                        $receipt===null?null:gmdate('Y-m-d H:i:s'));
+                        $receipt,$paymentIntent,$status,$matched?$manager['id']:null,
+                        $matched?gmdate('Y-m-d H:i:s'):null);
                     $stats['inserted']++;
                     $stats[$status]++;
                 }
                 $this->db->query(
-                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,match_status,matched_by,matched_at) VALUES '.
+                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,payment_intent_id,match_status,matched_by,matched_at) VALUES '.
                     implode(',',$tuples),$values
                 );
             }
@@ -164,7 +203,7 @@ final class BankStatementImportService
         \requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         return $this->db->query(
-            "SELECT x.id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,
+            "SELECT x.id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,
                     a.label AS account_label,i.source_label,i.imported_at
              FROM reception_statement_lines x
              JOIN reception_statement_imports i ON i.id=x.import_id

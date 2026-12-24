@@ -15,9 +15,9 @@
 <label>صورت‌حساب CSV (حداکثر ۲ مگابایت)<input type="file" name="statement_csv" accept=".csv,text/csv" required></label>
 <button class="btn" data-confirm="ردیف‌های این صورت‌حساب به صورت سوابق مستقل و دائمی ثبت شوند؟">ثبت صورت‌حساب</button>
 </form>
-<p>قالب CSV: <code>external_id,amount_irr,posted_at,description</code>. مبلغ عدد صحیح مثبت به ریال، تاریخ UTC با قالب <code>YYYY-MM-DD HH:MM:SS</code> و شناسه تراکنش منحصربه‌فرد در هر حساب است. فقط تراکنش‌های ورودی مثبت در این نسخه پشتیبانی می‌شوند.</p>
+<p>قالب CSV: <code>external_id,amount_irr,posted_at,description</code>. مبلغ عدد صحیح مثبت به ریال، تاریخ UTC با قالب <code>YYYY-MM-DD HH:MM:SS</code> و شناسه تراکنش منحصربه‌فرد در هر حساب است. تطبیق پرداخت اینترنتی فقط برای حساب بانکی و با شناسه مرجع، مبلغ و پرداخت تأییدشده دقیق انجام می‌شود. فقط تراکنش‌های ورودی مثبت در این نسخه پشتیبانی می‌شوند.</p>
 <div class="table-wrap">
-<table><thead><tr><th>حساب</th><th>شناسه خارجی</th><th>مبلغ ریال</th><th>تاریخ ثبت بانک (UTC)</th><th>نتیجه تطبیق</th><th>شناسه دریافت داخلی</th></tr></thead><tbody>
+<table><thead><tr><th>حساب</th><th>شناسه خارجی</th><th>مبلغ ریال</th><th>تاریخ ثبت بانک (UTC)</th><th>نتیجه تطبیق</th><th>شناسه دریافت / پرداخت</th></tr></thead><tbody>
 <?php foreach($statementLines as $line):?>
 <tr>
 <td><?=esc($line['account_label'])?></td>
@@ -25,7 +25,7 @@
 <td><?=number_format((int)$line['amount_irr'])?></td>
 <td><?=esc($line['posted_at'])?></td>
 <td><?=esc(['matched'=>'شناسه/مبلغ مطابق','ambiguous'=>'چند تطبیق محتمل','unmatched'=>'بدون تطبیق'][$line['match_status']]??$line['match_status'])?></td>
-<td><?=esc($line['receipt_id']??'—')?></td>
+<td><?=esc($line['receipt_id']??($line['payment_intent_id']!==null?'پرداخت #'.$line['payment_intent_id']:'—'))?></td>
 </tr>
 <?php endforeach;?>
 <?php if(!$statementLines):?><tr><td colspan="6">صورت‌حسابی وارد نشده است.</td></tr><?php endif;?>

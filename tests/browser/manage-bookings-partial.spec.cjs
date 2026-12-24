@@ -14,7 +14,7 @@ function screen(label){
    <form id="resource-assignment-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="expected_resource" value="0"><select name="resource_id"><option value="4" selected>منبع ۴</option></select><button type="submit" name="action" value="assign_resource">ثبت منبع</button></form>
   </section>
   <section data-ajax-region="group-referral" tabindex="-1">ارجاع گروهی ${label}</section>
-  <section data-ajax-region="reception" tabindex="-1">پذیرش ثابت</section>
+  <section data-ajax-region="reception" tabindex="-1">پذیرش ${label}</section>
   <section data-ajax-region="notifications" tabindex="-1">اعلان‌ها ${label}</section>
  </div>`;
 }
@@ -75,10 +75,10 @@ test('cross-unit transfer replaces only booking-dependent regions without a full
  expect(requests[0].body).toContain('transfer_cross_unit');
  await expect(page.locator('[role="status"]')).toContainText('انتقال نوبت ثبت شد.');
  await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('جدید');
+ await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('پذیرش جدید');
  await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('جدید');
  await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('ارجاع گروهی قدیم');
- await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش ثابت');
+ await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش قدیم');
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('POST');
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');

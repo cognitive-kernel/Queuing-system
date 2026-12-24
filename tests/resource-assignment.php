@@ -43,6 +43,8 @@ $serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources[
 resourceAssignmentCheck((int)query('SELECT resource_id FROM bookings WHERE id=?',[$bookings['A']])->fetchColumn()===$resources['Resource B'],'manager can reassign to an available qualified resource');
 resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'manual resource change is retained in history');
 resourceAssignmentCheck((int)query("SELECT COUNT(*) FROM audit_logs WHERE action='booking.resource_assigned' AND organization_id=?",[$org])->fetchColumn()===1,'manual resource change is audited');
+$serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources['Resource B']);
+resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'unchanged resource selection is a no-op');
 
 $reject=static function(callable $action,int $status):void {
  try{$action();}catch(RuntimeException $error){if($error->getCode()===$status)return;throw $error;}

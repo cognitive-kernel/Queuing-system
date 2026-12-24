@@ -148,6 +148,7 @@ final class BankStatementDisputeService
                AND i.organization_id=? AND a.organization_id=?
                AND i.imported_by<>? AND r.actor_id<>?
                AND x.match_status IN ('unmatched','ambiguous')
+               AND r.method IN ('pos','transfer')
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
                               WHERE d.statement_line_id=x.id OR d.receipt_id=r.id)
                AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)

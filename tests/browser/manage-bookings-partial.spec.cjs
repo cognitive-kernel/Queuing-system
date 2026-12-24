@@ -163,8 +163,8 @@ test('cross-unit manual provider choices follow destination and submit only the 
  await page.getByRole('button',{name:'انتقال'}).click();
  await expect(page.locator('[role="status"]')).toContainText('انتقال برای این انتخاب قابل انجام نیست.');
  expect(requests).toHaveLength(1);
- expect(requests[0]).toMatch(/name="destination_provider_id"\\r\\n\\r\\n41\\r\\n/);
- expect(requests[0]).not.toMatch(/name="destination_provider_id"\\r\\n\\r\\n31\\r\\n/);
+ expect(requests[0]).toMatch(/name="destination_provider_id"\r\n\r\n41\r\n/);
+ expect(requests[0]).not.toMatch(/name="destination_provider_id"\r\n\r\n31\r\n/);
 });
 
 

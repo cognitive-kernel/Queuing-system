@@ -99,12 +99,23 @@ try {
         [$receipts['manual'],$users['reviewer']]);
     // Re-login as the uploader: a manager cannot authorize their own upload.
     $login($users['reviewer']);
+    $uploaderQueue=$service->queue($orgs['mine']);
+    disputeCheck($uploaderQueue[0]['linkable_receipts']===[],
+        'statement uploader is not offered receipts for self-approval');
     $selfImport=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],
         'Same person as importer','self-import-proof');}
     catch(RuntimeException $e){$selfImport=$e->getCode()===403;}
     disputeCheck($selfImport,'bank statement uploader cannot manually approve its own file');
     $login($users['arbiter']);
+    $guidedQueue=$service->queue($orgs['mine']);
+    $guidedLine=null;
+    foreach($guidedQueue as $queuedLine){
+        if((int)$queuedLine['id']===(int)$rows[0]['id']){$guidedLine=$queuedLine;break;}
+    }
+    $guided=$guidedLine['linkable_receipts']??[];
+    disputeCheck(count($guided)===1 && $guided[0]['receipt_id']===$receipts['manual'],
+        'manager receives only the eligible account/amount/reviewed receipt choice for its statement line');
     $wrongMethod=false;
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['wrong-method'],
         'Wrong receipt method','account-method-proof');}
@@ -120,6 +131,9 @@ try {
     disputeCheck($foreign,'foreign receipt cannot be linked');
     $ok=$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],'Checked documented receipt','proof-verified');
     disputeCheck($ok['decision']==='manual_link' && $ok['receipt_id']===$receipts['manual'],'manual review recorded');
+    $afterLink=$service->queue($orgs['mine']);
+    disputeCheck($afterLink[0]['linkable_receipts']===[],
+        'a receipt already linked by a dispute decision is no longer offered');
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND receipt_id IS NULL',[$rows[0]['id']])->fetchColumn()===1,
         'original statement remains immutable');
     $repeat=false;

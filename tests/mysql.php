@@ -85,6 +85,13 @@ try {
  if(!is_string($transferMigration)||$transferMigration==='')throw new RuntimeException('cross-unit transfer migration file is missing');
  $transferDb->connection()->exec($transferMigration);
  verify((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_cross_unit_transfer_history'")->fetchColumn()===1,'versioned cross-unit transfer migration applies cleanly');
+ $transferDb->connection()->exec('DROP TABLE booking_resource_assignment_history');
+ $resourceMigration=file_get_contents(dirname(__DIR__).'/database/migrations/061_booking_resource_assignment_history.sql');
+ if(!is_string($resourceMigration)||$resourceMigration==='')throw new RuntimeException('resource assignment migration file is missing');
+ $transferDb->connection()->exec($resourceMigration);
+ verify((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history'")->fetchColumn()===1,'versioned resource assignment history migration applies cleanly');
+ verify((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name IN ('organization_id','booking_id','previous_resource_id','new_resource_id','changed_by','selection_method','changed_at')")->fetchColumn()===7,'resource assignment history stores tenant, before/after and actor evidence');
+
  // Exercise a complete cross-unit transfer with both tariff directions.
  query('UPDATE organizations SET is_active=1 WHERE id=?',[$a]);
  query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$u,$b]);

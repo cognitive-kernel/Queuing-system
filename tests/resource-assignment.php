@@ -37,8 +37,8 @@ foreach([['A',$resources['Resource A']],['C',$resources['Resource C']]] as [$suf
   [$slot,$customer,10000,$service,$resource,strtoupper(bin2hex(random_bytes(8)))]);
  $bookings[$suffixName]=(int)$pdo->lastInsertId();
 }
-$db=new Queue\\Infrastructure\\Database($pdo);
-$serviceHandler=new Queue\\Service\\ResourceAssignmentService($db);
+$db=new Queue\Infrastructure\Database($pdo);
+$serviceHandler=new Queue\Service\ResourceAssignmentService($db);
 $serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources['Resource A']);
 resourceAssignmentCheck((int)query('SELECT resource_id FROM bookings WHERE id=?',[$bookings['A']])->fetchColumn()===$resources['Resource B'],'manager can reassign to an available qualified resource');
 resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'manual resource change is retained in history');

@@ -14,7 +14,8 @@ foreach($actions as $action){
 }
 foreach(['checkCsrf()','requireFinance($org,$this->database)','BankStatementImportService','BankStatementDisputeService','RefundObligationSettlementService',
  'ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService',
- 'ReceptionService','BookingMutationService','ResourceAssignmentService','BookingNotificationsRepository','CrossUnitBookingTransferService'] as $contract){
+ 'ReceptionService','BookingMutationService','ResourceAssignmentService','BookingNotificationsRepository','CrossUnitBookingTransferService',
+ 'destination_provider_id','$manualProvider===null?null:(int)$manualProvider'] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M06 POST contract missing: '.$contract);
 }
 if(!str_contains($source,'account_')

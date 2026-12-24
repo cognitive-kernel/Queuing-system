@@ -37,6 +37,30 @@ function boot(){
   if(!response.ok||result.error)throw new Error(result.error||'عملیات ناموفق بود.');
   return result;
  };
+ const initializeCrossUnitForms=()=>{
+  workspace.querySelectorAll('.cross-unit-transfer-form').forEach(form=>{
+   const destination=form.querySelector('[name="destination_organization_id"]');
+   const provider=form.querySelector('[name="destination_provider_id"]');
+   if(!destination||!provider)return;
+   const refresh=()=>{
+    const selected=destination.value;
+    let eligible=false;
+    for(const option of provider.options){
+     if(!option.value){option.hidden=false;option.disabled=false;continue;}
+     const visible=option.dataset.destination===selected;
+     option.hidden=!visible;option.disabled=!visible;
+     if(visible)eligible=true;
+    }
+    if(provider.selectedOptions[0]?.value&&provider.selectedOptions[0].dataset.destination!==selected)provider.value='';
+    provider.disabled=!selected||!eligible;
+   };
+   if(form.dataset.crossUnitProviderBound!=='1'){
+    destination.addEventListener('change',refresh);
+    form.dataset.crossUnitProviderBound='1';
+   }
+   refresh();
+  });
+ };
  const regionsFor=(form,data)=>{
   const action=String(data.get('action')||'');
   if((form.getAttribute('method')||'get').toLowerCase()==='get'){
@@ -96,6 +120,7 @@ function boot(){
   if(window.queueEnhance)window.queueEnhance(workspace);
   if(window.queueDatepickerEnhance)window.queueDatepickerEnhance(workspace);
   initializeCalendar();
+  initializeCrossUnitForms();
  };
  const getFragment=async(url)=>{
   if(url.origin!==window.location.origin||url.searchParams.get('route')!=='manage-bookings'||
@@ -180,6 +205,7 @@ function boot(){
    controls.forEach((el,i)=>{if(el.isConnected)el.disabled=disabledBefore[i]});
   }
  }
+ initializeCrossUnitForms();
  workspace.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(button&&button.form)lastSubmitter=button;

@@ -40,6 +40,32 @@ final class ManageBookingsReadController
                  ->destinationOptions(\managingOrgs((int)$current['id'],$this->database),$org)
              : [];
          $transferDestinationOptions=array_values(array_filter($transferDestinationOptions,static fn(array $option):bool=>!empty($option['services'])));
+         $transferMatcher=new \Queue\Service\CrossUnitServiceMatcher($this->database);
+         foreach($rows as &$bookingRow){
+          $bookingRow['transfer_destinations']=[];
+          $sourceService=(int)($bookingRow['service_id']??0);
+          if($sourceService<1)continue;
+          foreach($transferDestinationOptions as $destination){
+           try{
+            $match=$transferMatcher->resolve($org,$sourceService,(int)$destination['organization_id']);
+           }catch(\RuntimeException $error){
+            if($error->getCode()===404)continue;
+            throw $error;
+           }
+           if($match['status']!=='matched'||!is_array($match['destination']))continue;
+           $destinationServiceId=(int)$match['destination']['service_id'];
+           foreach($destination['services'] as $serviceOption){
+            if((int)$serviceOption['service_id']!==$destinationServiceId)continue;
+            $bookingRow['transfer_destinations'][]=[
+             'organization_id'=>(int)$destination['organization_id'],
+             'organization_name'=>(string)$destination['organization_name'],
+             'service_name'=>(string)$serviceOption['service_name'],
+             'providers'=>$serviceOption['providers']??[],
+            ];
+            break;
+           }
+          }
+         }unset($bookingRow);
 
          $referralPolicy=(new \Queue\Repository\ReferralPoliciesRepository($this->database))->policy($org);
          $notifications=(new \Queue\Repository\BookingNotificationsRepository($this->database))->forOrganization($org);

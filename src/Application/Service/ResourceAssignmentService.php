@@ -82,11 +82,11 @@ final class ResourceAssignmentService
                 \abort(409,'این منبع در زمان نوبت ظرفیت آزاد ندارد یا با نوبت دیگری تداخل دارد.');
             }
 
-            $this->db->query(
+            $updated=$this->db->query(
                 'UPDATE bookings SET resource_id=? WHERE id=? AND resource_id <=> ?',
                 [$resourceId,$bookingId,$booking['resource_id']]
             );
-            if($this->db->connection()->rowCount()!==1) \abort(409,'تخصیص منبع تغییر کرده است؛ دوباره تلاش کنید.');
+            if($updated->rowCount()!==1) \abort(409,'تخصیص منبع تغییر کرده است؛ دوباره تلاش کنید.');
 
             $this->db->query(
                 'INSERT INTO booking_resource_assignment_history

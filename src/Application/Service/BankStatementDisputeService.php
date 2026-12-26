@@ -150,6 +150,7 @@ final class BankStatementDisputeService
         $limit=max(1,min(250,$limit));
         $lines=$this->db->query(
             "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,
+                    EXISTS(SELECT 1 FROM reception_statement_match_revisions mr WHERE mr.statement_line_id=x.id) has_match_revisions,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
                     d.payment_intent_id disputed_payment_intent_id,
                     d.evidence_reference,d.reason,d.decided_at
@@ -219,7 +220,7 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
                AND i.imported_by<>?
-               AND x.match_status IN ('unmatched','ambiguous')
+               AND x.match_status IN ('unmatched','ambiguous','matched')
                AND p.status IN ('paid','review','refunded') AND p.paid_at IS NOT NULL
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
                               WHERE d.statement_line_id=x.id OR d.payment_intent_id=p.id)

@@ -79,6 +79,7 @@ checkReception($error?->getCode()===403&&$calls===['role:8'],
 $controllerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ReceptionController.php');
 checkReception(str_contains($controllerSource,"\$action==='reception_payment_reconcile_closed_unpaid'")
  && str_contains($controllerSource,'requireFinance($org);')
+ && str_contains($controllerSource,'validDate($receptionDate)')
  && str_contains($controllerSource,'PaymentReconciliationService')
  && str_contains($controllerSource,'$paymentReconciliationQueue=$canFinance'),
  'payment reconciliation must be a finance-only reception operation with a scoped queue');

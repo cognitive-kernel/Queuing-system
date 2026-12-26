@@ -12,7 +12,7 @@ $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
 $orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$payments=[];
-$imports=[];
+$imports=[];$obligations=[];
 try{
     foreach(['mine','foreign'] as $name){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',
@@ -115,6 +115,25 @@ try{
         && $gatewayLine['match_status']==='matched',
         'gateway statement line links to the verified payment intent without changing receipt records');
 
+    // A completed, evidenced outbound refund is also an exact automatic
+    // reconciliation target on a transfer account.
+    $refundReference='refund-'.$suffix;
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)
+        VALUES(?,?,?,15000,'booking_cancellation','paid',?,'var/private/refund-proofs/fixture-proof.pdf',UTC_TIMESTAMP())",
+        [$payments[0],$bookings['mine'],$orgs['mine'],$refundReference]);
+    $obligations[]=(int)$pdo->lastInsertId();
+    $refundResult=$service->ingest($orgs['mine'],$accounts['gateway'],
+        $csv([[$refundReference,15000,$today,'Completed outbound refund']]),'Bank account refund statement');
+    $imports[]=$refundResult['import_id'];
+    bankCheck($refundResult['matched']===1 && $refundResult['unmatched']===0,
+        'completed outbound refund is automatically matched by exact reference and amount');
+    $refundLine=query('SELECT receipt_id,payment_intent_id,refund_obligation_id,match_status
+        FROM reception_statement_lines WHERE import_id=?',[$refundResult['import_id']])->fetch();
+    bankCheck($refundLine['receipt_id']===null && $refundLine['payment_intent_id']===null
+        && (int)$refundLine['refund_obligation_id']===$obligations[0] && $refundLine['match_status']==='matched',
+        'outbound refund has its own typed reconciliation target');
+
     $repeat=false;
     try{$service->ingest($orgs['mine'],$accounts['mine'],$content,'Repeat file');}
     catch(RuntimeException $e){$repeat=$e->getCode()===409;}
@@ -177,6 +196,7 @@ try{
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
     }
+    foreach($obligations as $id)query('DELETE FROM booking_refund_obligations WHERE id=?',[$id]);
     foreach($payments as $id)query('DELETE FROM booking_payment_intents WHERE id=?',[$id]);
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);

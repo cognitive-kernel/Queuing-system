@@ -133,7 +133,7 @@ try {
     disputeCheck($ok['decision']==='manual_link' && $ok['receipt_id']===$receipts['manual'],'manual review recorded');
     $receiptReference=(string)query('SELECT transaction_reference FROM reception_receipts WHERE id=?',[$receipts['manual']])->fetchColumn();
     $receiptFollowup=$import->ingest($orgs['mine'],$accounts['mine'],
-        "external_id,amount_irr,posted_at,description\\n".$receiptReference.",30000,2026-12-14 08:00:00,Already decided receipt\\n",
+        "external_id,amount_irr,posted_at,description\n".$receiptReference.",30000,2026-12-14 08:00:00,Already decided receipt\n",
         'Manual receipt decision exclusion');
     $imports[]=$receiptFollowup['import_id'];
     disputeCheck($receiptFollowup['matched']===0 && $receiptFollowup['unmatched']===1,
@@ -215,7 +215,7 @@ try {
         [$orgs['mine'],'Second bank transfer','IR123456789012345678901234']);
     $accounts['transfer2']=(int)$pdo->lastInsertId();
     $paymentFollowup=$import->ingest($orgs['mine'],$accounts['transfer2'],
-        "external_id,amount_irr,posted_at,description\\n".$gatewayReference.",50000,2026-12-14 08:00:00,Manual payment decision\\n",
+        "external_id,amount_irr,posted_at,description\n".$gatewayReference.",50000,2026-12-14 08:00:00,Manual payment decision\n",
         'Manual gateway decision exclusion');
     $imports[]=$paymentFollowup['import_id'];
     disputeCheck($paymentFollowup['matched']===1,
@@ -261,7 +261,7 @@ try {
         [$refundLine])->fetchColumn()===1,
         'manual refund decision does not rewrite imported statement evidence');
     $refundFollowup=$import->ingest($orgs['mine'],$accounts['transfer2'],
-        "external_id,amount_irr,posted_at,description\\n".$refundReference.",-25000,2026-12-14 08:00:00,Manual refund decision\\n",
+        "external_id,amount_irr,posted_at,description\n".$refundReference.",-25000,2026-12-14 08:00:00,Manual refund decision\n",
         'Manual refund decision exclusion');
     $imports[]=$refundFollowup['import_id'];
     disputeCheck($refundFollowup['matched']===1,
@@ -270,7 +270,7 @@ try {
     disputeCheck((int)query('SELECT refund_obligation_id FROM reception_statement_lines WHERE id=?',[$refundFollowupLine])->fetchColumn()===$obligations[1],
         'automatic refund matching selects only the not-yet-decided refund');
     $duplicateRefundRevision=false;
-    try{(new \\Queue\\Service\\BankStatementMatchRevisionService(new \\Queue\\Infrastructure\\Database($pdo)))
+    try{(new \Queue\\Service\\BankStatementMatchRevisionService(new \Queue\\Infrastructure\\Database($pdo)))
         ->revise($orgs['mine'],$refundFollowupLine,null,null,'Reuse manually decided refund','refund-duplicate-revision',$obligations[0]);}
     catch(RuntimeException $e){$duplicateRefundRevision=$e->getCode()===409;}
     disputeCheck($duplicateRefundRevision,'automatic match revision cannot reuse a refund already linked by a manual decision');

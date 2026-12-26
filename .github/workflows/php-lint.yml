@@ -224,6 +224,11 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_match_revisions'")
           test "$actual" = "1"
       - run: php tests/statement-disputes.php
+      - name: Validate migration 065 for audited statement decision reopening
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/065_statement_dispute_revisions.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions'")
+          test "$actual" = "1"
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql

@@ -72,6 +72,7 @@ function boot(){
   }
   if(action==='statement_import')return ['bank-statements','statement-disputes'];
   if(action==='statement_dispute')return ['statement-disputes'];
+  if(action==='statement_match_revision')return ['statement-disputes'];
   if(action==='manual_receipt_review')return ['manual-reviews','reception'];
   if(action==='receipt_correction')return ['manual-corrections','reception','manual-reviews'];
   if(action==='operator_role')return ['operator-roles'];

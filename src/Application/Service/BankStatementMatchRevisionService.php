@@ -48,8 +48,13 @@ final class BankStatementMatchRevisionService
                 [$lineId,$org,$org]
             )->fetch();
             if(!$line) \abort(404,'تراکنش بانکی متعلق به این واحد نیست.');
-            if($line['match_status']!=='matched' || ($line['receipt_id']===null && $line['payment_intent_id']===null))
-                \abort(409,'فقط تطبیق خودکار ثبت‌شده قابل اصلاح است.');
+            $hasRevision=$this->db->query(
+                'SELECT id FROM reception_statement_match_revisions WHERE statement_line_id=? LIMIT 1',[$lineId]
+            )->fetchColumn()!==false;
+            if(!in_array($line['match_status'],['matched','unmatched'],true)
+                || ($line['match_status']==='matched' && $line['receipt_id']===null && $line['payment_intent_id']===null)
+                || ($line['match_status']==='unmatched' && !$hasRevision))
+                \\abort(409,'فقط تطبیق خودکار یا ردیفی که قبلاً اصلاح شده قابل بازبینی است.');
             if((int)$line['imported_by']===(int)$manager['id'])
                 \abort(403,'واردکننده صورت‌حساب نمی‌تواند تطبیق همان فایل را اصلاح کند.');
             if($receiptId===(isset($line['receipt_id'])?(int)$line['receipt_id']:null)

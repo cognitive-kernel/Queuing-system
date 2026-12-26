@@ -531,3 +531,58 @@ test('statement match correction updates only the statement region without reloa
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('[data-ajax-region="reception"]')===window.initialReception)).toBe(true);
 });
+
+
+test('cross-unit mapping save and remove refresh only service-types with no full-page reload',async({page})=>{
+ const mappingScreen=history=>'<div id="manage-workspace" data-partial-root data-org="2">'+
+  '<div data-ajax-region="service-types" tabindex="-1">'+
+   '<form method="post"><input type="hidden" name="csrf" value="dummy">'+
+    '<select name="source_service_id"><option value="10">خدمت مبدأ</option></select>'+
+    '<select name="destination_organization_id"><option value="3">واحد مقصد</option></select>'+
+    '<select name="destination_service_id"><option value="30">خدمت مقصد</option></select>'+
+    '<label>علت اصلاح/حذف<input name="reason" maxlength="500"></label>'+
+    '<button name="action" value="cross_unit_service_mapping_save">ذخیره تطبیق دستی</button>'+
+    '<button name="action" value="cross_unit_service_mapping_remove" formnovalidate>حذف تطبیق دستی</button>'+
+   '</form><section data-cross-unit-service-mapping-history><p id="mapping-history">'+history+'</p></section>'+
+  '</div><div data-ajax-region="organization-identity" tabindex="-1">مشخصات ثابت</div>'+
+  '<div data-ajax-region="schedule-form" tabindex="-1">ساعت ثابت</div></div>';
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">بخش ثابت</p>'+mappingScreen('تاریخچه اولیه')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.identityRegion=document.querySelector('[data-ajax-region="organization-identity"]');
+  window.scheduleRegion=document.querySelector('[data-ajax-region="schedule-form"]');
+ });
+ let history='تاریخچه اولیه';const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage')return route.continue();
+  requests.push({method:request.method(),body:request.postData()||'',headers:request.headers(),navigation:request.isNavigationRequest()});
+  if(request.method()==='POST'){
+   const body=request.postData()||'';
+   if(body.includes('cross_unit_service_mapping_save'))history='مقصد قبلی ← مقصد جدید';
+   if(body.includes('cross_unit_service_mapping_remove'))history='نگاشت حذف شد؛ تاریخچه باقی است';
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=manage&org=2'})});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:mappingScreen(history),notice:'ذخیره شد.'})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
+ await page.getByLabel('علت اصلاح/حذف').fill('اصلاح نگاشت خدمت');
+ await page.getByRole('button',{name:'ذخیره تطبیق دستی'}).click();
+ await expect(page.locator('#mapping-history')).toHaveText('مقصد قبلی ← مقصد جدید');
+ await page.getByLabel('علت اصلاح/حذف').fill('حذف نگاشت');
+ await page.getByRole('button',{name:'حذف تطبیق دستی'}).click();
+ await expect(page.locator('#mapping-history')).toHaveText('نگاشت حذف شد؛ تاریخچه باقی است');
+ expect(requests.map(item=>item.method)).toEqual(['POST','GET','POST','GET']);
+ expect(requests[0].body).toContain('cross_unit_service_mapping_save');
+ expect(requests[0].body).toContain('اصلاح نگاشت خدمت');
+ expect(requests[2].body).toContain('cross_unit_service_mapping_remove');
+ expect(requests[2].body).toContain('حذف نگاشت');
+ expect(requests.every(item=>!item.navigation&&item.headers['x-queue-partial']==='manage-workspace')).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.querySelector('[data-ajax-region="organization-identity"]')===window.identityRegion &&
+  document.querySelector('[data-ajax-region="schedule-form"]')===window.scheduleRegion)).toBe(true);
+ await expect(page.locator('[data-ajax-region="service-types"]')).toBeFocused();
+});

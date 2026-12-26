@@ -838,12 +838,6 @@
       "state": "namespaced"
     },
     {
-      "path": "src/Application/Service/ResourceAssignmentService.php",
-      "owner": "M06",
-      "layer": "psr4-service",
-      "state": "namespaced"
-    },
-    {
       "path": "src/Application/Service/BookingService.php",
       "owner": "M05",
       "layer": "psr4-service",
@@ -863,6 +857,12 @@
     },
     {
       "path": "src/Application/Service/CrossUnitBookingTransferService.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/CrossUnitDestinationSelector.php",
       "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1074,6 +1074,12 @@
     {
       "path": "src/Application/Service/ReportCsvExportService.php",
       "owner": "M14",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ResourceAssignmentService.php",
+      "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"
     },

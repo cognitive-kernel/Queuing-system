@@ -132,6 +132,11 @@ test('cross-unit manual provider choices follow destination and submit only the 
     <option data-destination="3" value="31">ارائه‌دهنده ۳۱</option>
     <option data-destination="4" value="41">ارائه‌دهنده ۴۱</option>
    </select></label>
+   <label>منبع فیزیکی مقصد<select name="destination_resource_id" data-cross-unit-resource disabled>
+    <option value="">انتخاب خودکار</option>
+    <option data-destination="3" value="301">اتاق ۳۰۱</option>
+    <option data-destination="4" value="401">اتاق ۴۰۱</option>
+   </select></label>
    <input type="hidden" name="action" value="transfer_cross_unit">
    <button type="submit">انتقال</button>
   </form></section>
@@ -148,23 +153,30 @@ test('cross-unit manual provider choices follow destination and submit only the 
  await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
  const destination=page.locator('[name="destination_organization_id"]');
  const provider=page.locator('[name="destination_provider_id"]');
+ const resource=page.locator('[name="destination_resource_id"]');
  await destination.selectOption('3');
  await expect(provider).toBeEnabled();
+ await expect(resource).toBeEnabled();
  let options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
  expect(options.find(item=>item.value==='31')).toMatchObject({hidden:false,disabled:false});
  expect(options.find(item=>item.value==='41')).toMatchObject({hidden:true,disabled:true});
  await provider.selectOption('31');
+ await resource.selectOption('301');
  await destination.selectOption('4');
  await expect(provider).toHaveValue('');
+ await expect(resource).toHaveValue('');
  options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
  expect(options.find(item=>item.value==='31')).toMatchObject({hidden:true,disabled:true});
  expect(options.find(item=>item.value==='41')).toMatchObject({hidden:false,disabled:false});
  await provider.selectOption('41');
+ await resource.selectOption('401');
  await page.getByRole('button',{name:'انتقال'}).click();
  await expect(page.locator('[role="status"]')).toContainText('انتقال برای این انتخاب قابل انجام نیست.');
  expect(requests).toHaveLength(1);
  expect(requests[0]).toMatch(/name="destination_provider_id"\r\n\r\n41\r\n/);
  expect(requests[0]).not.toMatch(/name="destination_provider_id"\r\n\r\n31\r\n/);
+ expect(requests[0]).toMatch(/name="destination_resource_id"\r\n\r\n401\r\n/);
+ expect(requests[0]).not.toMatch(/name="destination_resource_id"\r\n\r\n301\r\n/);
 });
 
 

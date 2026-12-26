@@ -83,7 +83,7 @@ try {
     query('UPDATE bookings SET service_id=? WHERE id=?',[$serviceId,$booking]);
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر آزمایشی ارائه‌دهنده'),409);
     query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,100,1)',[$provider['A'],$serviceId]);
-    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر ارائه‌دهنده آزمایشی'),409);
     query('UPDATE provider_services SET fee_override_irr=0 WHERE provider_id=? AND service_id=?',[$provider['A'],$serviceId]);
     $service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر ارائه‌دهنده با تعرفه یکسان');
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'qualified same-fee service reassignment');

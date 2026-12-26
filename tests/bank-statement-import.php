@@ -124,15 +124,33 @@ try{
         [$payments[0],$bookings['mine'],$orgs['mine'],$refundReference]);
     $obligations[]=(int)$pdo->lastInsertId();
     $refundResult=$service->ingest($orgs['mine'],$accounts['gateway'],
-        $csv([[$refundReference,15000,$today,'Completed outbound refund']]),'Bank account refund statement');
+        $csv([[$refundReference,-15000,$today,'Completed outbound refund']]),'Bank account refund statement');
     $imports[]=$refundResult['import_id'];
     bankCheck($refundResult['matched']===1 && $refundResult['unmatched']===0,
         'completed outbound refund is automatically matched by exact reference and amount');
-    $refundLine=query('SELECT receipt_id,payment_intent_id,refund_obligation_id,match_status
+    $refundLine=query('SELECT receipt_id,payment_intent_id,refund_obligation_id,direction,match_status
         FROM reception_statement_lines WHERE import_id=?',[$refundResult['import_id']])->fetch();
     bankCheck($refundLine['receipt_id']===null && $refundLine['payment_intent_id']===null
-        && (int)$refundLine['refund_obligation_id']===$obligations[0] && $refundLine['match_status']==='matched',
+        && (int)$refundLine['refund_obligation_id']===$obligations[0] && $refundLine['direction']==='debit' && $refundLine['match_status']==='matched',
         'outbound refund has its own typed reconciliation target');
+
+    // A refund reference on an incoming/credit line must never be treated as an outbound payment.
+    $creditRefundReference='refund-credit-'.$suffix;
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)
+        VALUES(?,?,?,9000,'booking_cancellation','paid',?,'var/private/refund-proofs/fixture-proof.pdf',UTC_TIMESTAMP())",
+        [$payments[0],$bookings['mine'],$orgs['mine'],$creditRefundReference]);
+    $obligations[]=(int)$pdo->lastInsertId();
+    $wrongDirection=$service->ingest($orgs['mine'],$accounts['gateway'],
+        $csv([[$creditRefundReference,9000,$today,'Incoming line with refund reference']]),'Wrong direction fixture');
+    $imports[]=$wrongDirection['import_id'];
+    bankCheck($wrongDirection['matched']===0 && $wrongDirection['unmatched']===1,
+        'incoming credit line is not matched to an outbound refund');
+    $wrongDirectionLine=query('SELECT direction,refund_obligation_id,match_status FROM reception_statement_lines WHERE import_id=?',
+        [$wrongDirection['import_id']])->fetch();
+    bankCheck($wrongDirectionLine['direction']==='credit' && $wrongDirectionLine['refund_obligation_id']===null
+        && $wrongDirectionLine['match_status']==='unmatched',
+        'direction mismatch leaves the refund candidate unlinked');
 
     $repeat=false;
     try{$service->ingest($orgs['mine'],$accounts['mine'],$content,'Repeat file');}
@@ -145,9 +163,9 @@ try{
     bankCheck($repeatIdentifier,'repeated external id in different file is prohibited');
     $bad=false;
     try{$service->ingest($orgs['mine'],$accounts['mine'],
-        $csv([['bad-'.$suffix,'-50',$today,'Invalid negative amount']]),'Bad file');}
+        $csv([['bad-'.$suffix,'0',$today,'Invalid zero amount']]),'Bad file');}
     catch(RuntimeException $e){$bad=$e->getCode()===422;}
-    bankCheck($bad,'negative amount rejected');
+    bankCheck($bad,'zero amount rejected');
     $badDate=false;
     try{$service->ingest($orgs['mine'],$accounts['mine'],
         $csv([['bad-date-'.$suffix,55,'2026-02-30 14:00:00','Impossible date']]),'Bad date');}
@@ -186,7 +204,7 @@ try{
         $csv([['noaccess-'.$suffix,500,$today,'Unauthorized']]),'Not manager');}
     catch(RuntimeException $e){$denied=$e->getCode()===403;}
     bankCheck($denied,'non-manager cannot upload bank statement');
-    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===4,
+    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===5,
         'rejected batches leave no partial import');
 
     echo "Bank statement import, exact match, duplicate, validation and tenant checks passed\n";

@@ -40,7 +40,7 @@ final class BankStatementDisputeService
             if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
                 \abort(404,'واحد وجود ندارد.');
             $line=$this->db->query(
-                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,
+                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.direction,x.match_status,x.receipt_id,
                         i.imported_by,a.method AS account_method
                  FROM reception_statement_lines x
                  JOIN reception_statement_imports i ON i.id=x.import_id
@@ -55,6 +55,7 @@ final class BankStatementDisputeService
                 [$lineId])->fetchColumn()!==false) \abort(409,'برای این تراکنش قبلاً تصمیم ثبت شده است.');
 
             if($decision==='manual_link'){
+                if($line['direction']!=='credit') \abort(409,'تراکنش خروجی بانکی نمی‌تواند به دریافت ورودی متصل شود.');
                 // Uploaded CSV is untrusted evidence: its uploader must not
                 // independently approve its own manual reconciliation. This
                 // also prevents a single manager from preparing both sides
@@ -97,6 +98,7 @@ final class BankStatementDisputeService
                     \abort(409,'این دریافت اصلاح یا قبلاً پیوند داده شده است.');
             }
             if($decision==='manual_payment_link'){
+                if($line['direction']!=='credit') \abort(409,'تراکنش خروجی بانکی نمی‌تواند به پرداخت ورودی متصل شود.');
                 // Only a transfer-account statement may be linked to a gateway
                 // payment. The payment must already carry verified provider
                 // evidence and match both the exact reference and amount.
@@ -185,6 +187,7 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=?
                AND i.imported_by<>? AND r.actor_id<>?
+               AND x.direction='credit'
                AND x.match_status IN ('unmatched','ambiguous','matched')
                AND r.method IN ('pos','transfer')
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
@@ -220,6 +223,7 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
                AND i.imported_by<>?
+               AND x.direction='credit'
                AND x.match_status IN ('unmatched','ambiguous','matched')
                AND p.status IN ('paid','review','refunded') AND p.paid_at IS NOT NULL
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
@@ -258,6 +262,7 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
                AND i.imported_by<>?
+               AND x.direction='debit'
                AND x.match_status IN ('unmatched','ambiguous','matched')
                AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked
                               WHERE linked.refund_obligation_id=o.id AND linked.id<>x.id)

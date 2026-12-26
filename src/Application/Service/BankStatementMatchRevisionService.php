@@ -41,7 +41,7 @@ final class BankStatementMatchRevisionService
             if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
                 \abort(404,'واحد وجود ندارد.');
             $line=$this->db->query(
-                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,x.matched_by,x.matched_at,
+                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.direction,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,x.matched_by,x.matched_at,
                         i.imported_by,a.method AS account_method
                  FROM reception_statement_lines x
                  JOIN reception_statement_imports i ON i.id=x.import_id
@@ -65,6 +65,7 @@ final class BankStatementMatchRevisionService
                 \abort(409,'تطبیق جدید با تطبیق فعلی یکسان است.');
 
             if($receiptId!==null) {
+                if($line['direction']!=='credit') \abort(409,'تراکنش خروجی بانکی نمی‌تواند به دریافت ورودی متصل شود.');
                 $receipt=$this->db->query(
                     "SELECT r.id,r.actor_id,r.method,r.account_id,r.amount_irr,
                             COALESCE(v.decision,'pending') review_decision
@@ -87,6 +88,7 @@ final class BankStatementMatchRevisionService
                     || $this->db->query('SELECT id FROM reception_statement_dispute_decisions WHERE receipt_id=? LIMIT 1',[$receiptId])->fetchColumn()!==false)
                     \abort(409,'دریافت انتخاب‌شده قبلاً اصلاح یا به تراکنش دیگری متصل شده است.');
             } elseif($paymentIntentId!==null) {
+                if($line['direction']!=='credit') \abort(409,'تراکنش خروجی بانکی نمی‌تواند به پرداخت ورودی متصل شود.');
                 $payment=$this->db->query(
                     "SELECT id,provider_reference,payable_irr,status,paid_at
                      FROM booking_payment_intents WHERE id=? AND organization_id=? FOR UPDATE",
@@ -104,6 +106,7 @@ final class BankStatementMatchRevisionService
             }
 
             if($refundObligationId!==null) {
+                if($line['direction']!=='debit') \abort(409,'تراکنش ورودی بانکی نمی‌تواند به استرداد خروجی متصل شود.');
                 $refund=$this->db->query(
                     "SELECT id,external_reference,amount_irr,status,paid_at,proof_reference
                      FROM booking_refund_obligations WHERE id=? AND organization_id=? FOR UPDATE",

@@ -75,14 +75,14 @@ final class PaymentReconciliationService
                  FROM booking_payment_intents p
                  JOIN slots s ON s.id=p.slot_id AND s.organization_id=p.organization_id
                  WHERE p.id=? AND p.organization_id=?
-                   AND status IN ('review','awaiting')
-                   AND paid_at IS NULL
-                   AND provider_reference IS NULL
-                   AND verification_claim IS NULL
-                   AND expires_at<=UTC_TIMESTAMP()
+                   AND p.status IN ('review','awaiting')
+                   AND p.paid_at IS NULL
+                   AND p.provider_reference IS NULL
+                   AND p.verification_claim IS NULL
+                   AND p.expires_at<=UTC_TIMESTAMP()
                    AND NOT EXISTS (
                      SELECT 1 FROM booking_payment_verification_evidence e
-                     WHERE e.payment_id=booking_payment_intents.id
+                     WHERE e.payment_id=p.id
                    )
                  FOR UPDATE",
                 [$paymentId, $org]
@@ -103,16 +103,16 @@ final class PaymentReconciliationService
             }
 
             if ($this->db->query(
-                "UPDATE booking_payment_intents
-                 SET status='failed',capacity_reserved=0
-                 WHERE id=? AND organization_id=?
-                   AND status IN ('review','awaiting')
-                   AND paid_at IS NULL AND provider_reference IS NULL
-                   AND verification_claim IS NULL
-                   AND expires_at<=UTC_TIMESTAMP()
+                "UPDATE booking_payment_intents p
+                 SET p.status='failed',p.capacity_reserved=0
+                 WHERE p.id=? AND p.organization_id=?
+                   AND p.status IN ('review','awaiting')
+                   AND p.paid_at IS NULL AND p.provider_reference IS NULL
+                   AND p.verification_claim IS NULL
+                   AND p.expires_at<=UTC_TIMESTAMP()
                    AND NOT EXISTS (
                      SELECT 1 FROM booking_payment_verification_evidence e
-                     WHERE e.payment_id=booking_payment_intents.id
+                     WHERE e.payment_id=p.id
                    )",
                 [$paymentId, $org]
             )->rowCount() !== 1) {

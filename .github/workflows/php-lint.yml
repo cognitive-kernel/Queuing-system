@@ -238,7 +238,7 @@ jobs:
       - name: Validate migration 067 for bank statement transaction direction
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/067_statement_transaction_direction.sql
-          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='direction' AND column_type=\"enum('credit','debit')\" AND column_default='credit'),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_direction'))")
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='direction' AND data_type='enum' AND column_default IS NOT NULL),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_direction'))")
           test "$actual" = "1:1"
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |

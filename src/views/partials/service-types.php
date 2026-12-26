@@ -44,6 +44,7 @@ foreach($crossUnitServiceMappings as $candidateMapping){
 <?php endforeach; ?>
 </select>
 </label>
+<label>علت اصلاح/حذف (برای تغییر یا حذف الزامی)<input name="reason" maxlength="500" placeholder="حداقل ۵ نویسه برای اصلاح یا حذف"></label>
 <button name="action" value="cross_unit_service_mapping_save" <?=empty($targetOrganization['services'])?'disabled':''?>>ذخیره تطبیق دستی</button>
 <?php if($existingMapping): ?>
 <button class="btn secondary" name="action" value="cross_unit_service_mapping_remove" formnovalidate>حذف تطبیق دستی</button>
@@ -52,6 +53,29 @@ foreach($crossUnitServiceMappings as $candidateMapping){
 <?php endforeach; ?>
 </details>
 <?php endforeach; ?>
+</section>
+<?php endif; ?>
+
+<?php if (!empty($crossUnitServiceMappingHistory)): ?>
+<section class="panel" data-cross-unit-service-mapping-history>
+<h3>سوابق تغییر تطبیق خدمات</h3>
+<p>۵۰ تغییر آخر همراه با مقصد قبلی و جدید، علت، مدیر و زمان ثبت نمایش داده می‌شود.</p>
+<div class="table-wrap"><table>
+<thead><tr><th>خدمت مبدأ</th><th>واحد مقصد</th><th>مقصد قبلی</th><th>مقصد جدید</th><th>عملیات</th><th>علت</th><th>مدیر</th><th>زمان</th></tr></thead>
+<tbody>
+<?php foreach($crossUnitServiceMappingHistory as $history): ?>
+<tr>
+<td><?=esc($history['source_service_name']??('شناسه '.$history['source_service_id']))?></td>
+<td><?=esc($history['destination_organization_name']??('شناسه '.$history['destination_organization_id']))?></td>
+<td><?=esc($history['previous_destination_service_name']??($history['previous_destination_service_id']===null?'—':'شناسه '.$history['previous_destination_service_id']))?></td>
+<td><?=esc($history['new_destination_service_name']??($history['new_destination_service_id']===null?'—':'شناسه '.$history['new_destination_service_id']))?></td>
+<td><?=esc(match($history['change_type']){'created'=>'ایجاد','updated'=>'اصلاح','removed'=>'حذف',default=>$history['change_type']})?></td>
+<td><?=esc($history['reason']??'—')?></td>
+<td><?=esc($history['changed_by_name']?:('شناسه '.$history['changed_by']))?></td>
+<td><?=esc($history['changed_at'])?></td>
+</tr>
+<?php endforeach; ?>
+</tbody></table></div>
 </section>
 <?php endif; ?>
 

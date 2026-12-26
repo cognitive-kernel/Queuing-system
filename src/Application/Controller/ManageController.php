@@ -54,6 +54,7 @@ final class ManageController implements Controller
         $mappingRepository = new \Queue\Repository\CrossUnitServiceMappingRepository($database);
         $crossUnitServiceTargets = $mappingRepository->destinationOptions(managingOrgs((int)$u['id'], $database), $org);
         $crossUnitServiceMappings = $mappingRepository->mappingsForSource($org);
+        $crossUnitServiceMappingHistory = $mappingRepository->historyForSource($org);
         $providersRepository = new \Queue\Repository\ProvidersRepository($database);
         $providers = $providersRepository->managedProviders($org);
         $specialtyRepository = new \Queue\Repository\ProviderSpecialtiesRepository($database);

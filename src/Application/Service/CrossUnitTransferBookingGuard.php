@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 
 /**
  * Checks whether a confirmed booking is still eligible for a cross-unit move.
@@ -33,23 +33,23 @@ final class CrossUnitTransferBookingGuard
                 $booking['slot_date'].' '.$booking['start_time'],
                 new DateTimeZone('Asia/Tehran')
             ) <= $now) {
-            \\abort(409, 'این نوبت قابل انتقال نیست یا زمان آن گذشته است.');
+            \abort(409, 'این نوبت قابل انتقال نیست یا زمان آن گذشته است.');
         }
         if ($booking['service_id'] === null) {
-            \\abort(409, 'برای انتقال این نوبت ابتدا خدمت مبدأ باید مشخص شود.');
+            \abort(409, 'برای انتقال این نوبت ابتدا خدمت مبدأ باید مشخص شود.');
         }
         if ($this->db->query(
             'SELECT booking_id FROM booking_receptions WHERE booking_id=? LIMIT 1',
             [$bookingId]
         )->fetchColumn() !== false) {
-            \\abort(409, 'پذیرش نوبت آغاز شده و امکان انتقال آن وجود ندارد.');
+            \abort(409, 'پذیرش نوبت آغاز شده و امکان انتقال آن وجود ندارد.');
         }
         if ($this->db->query(
             "SELECT id FROM queue_tickets
              WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",
             [$bookingId]
         )->fetchColumn() !== false) {
-            \\abort(409, 'نوبت در صف فعال است و ابتدا باید وضعیت صف تعیین تکلیف شود.');
+            \abort(409, 'نوبت در صف فعال است و ابتدا باید وضعیت صف تعیین تکلیف شود.');
         }
         if ($this->db->query(
             'SELECT id FROM reception_receipts WHERE booking_id=? LIMIT 1',
@@ -58,7 +58,7 @@ final class CrossUnitTransferBookingGuard
             'SELECT id FROM reception_discounts WHERE booking_id=? LIMIT 1',
             [$bookingId]
         )->fetchColumn() !== false) {
-            \\abort(409, 'دریافت یا تخفیف ثبت‌شده نیازمند بررسی مالی پیش از انتقال است.');
+            \abort(409, 'دریافت یا تخفیف ثبت‌شده نیازمند بررسی مالی پیش از انتقال است.');
         }
 
         return $booking;

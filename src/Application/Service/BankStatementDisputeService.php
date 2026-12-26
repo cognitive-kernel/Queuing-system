@@ -149,7 +149,7 @@ final class BankStatementDisputeService
         $manager=\requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         $lines=$this->db->query(
-            "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,
+            "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,
                     EXISTS(SELECT 1 FROM reception_statement_match_revisions mr WHERE mr.statement_line_id=x.id) has_match_revisions,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
                     d.payment_intent_id disputed_payment_intent_id,

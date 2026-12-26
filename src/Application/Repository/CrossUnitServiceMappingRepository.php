@@ -61,6 +61,8 @@ final class CrossUnitServiceMappingRepository
                  FROM resource_services rs
                  JOIN bookable_resources r
                    ON r.id=rs.resource_id AND r.organization_id=rs.organization_id
+                 JOIN service_types s
+                   ON s.id=rs.service_id AND s.organization_id=rs.organization_id AND s.active=1
                  WHERE rs.service_id IN ($serviceMarks)
                    AND r.active=1
                  ORDER BY rs.service_id,r.name,r.id",

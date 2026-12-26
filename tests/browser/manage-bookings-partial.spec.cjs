@@ -160,6 +160,9 @@ test('cross-unit manual provider choices follow destination and submit only the 
  let options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
  expect(options.find(item=>item.value==='31')).toMatchObject({hidden:false,disabled:false});
  expect(options.find(item=>item.value==='41')).toMatchObject({hidden:true,disabled:true});
+ let resourceOptions=await resource.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
+ expect(resourceOptions.find(item=>item.value==='301')).toMatchObject({hidden:false,disabled:false});
+ expect(resourceOptions.find(item=>item.value==='401')).toMatchObject({hidden:true,disabled:true});
  await provider.selectOption('31');
  await resource.selectOption('301');
  await destination.selectOption('4');
@@ -168,6 +171,9 @@ test('cross-unit manual provider choices follow destination and submit only the 
  options=await provider.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
  expect(options.find(item=>item.value==='31')).toMatchObject({hidden:true,disabled:true});
  expect(options.find(item=>item.value==='41')).toMatchObject({hidden:false,disabled:false});
+ resourceOptions=await resource.locator('option').evaluateAll(items=>items.map(item=>({value:item.value,hidden:item.hidden,disabled:item.disabled})));
+ expect(resourceOptions.find(item=>item.value==='301')).toMatchObject({hidden:true,disabled:true});
+ expect(resourceOptions.find(item=>item.value==='401')).toMatchObject({hidden:false,disabled:false});
  await provider.selectOption('41');
  await resource.selectOption('401');
  await page.getByRole('button',{name:'انتقال'}).click();

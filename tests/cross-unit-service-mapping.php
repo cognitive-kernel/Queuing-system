@@ -117,7 +117,7 @@ try {
         [$destination,$resources[0],$services['destination_code']]);
     query('INSERT INTO resource_weekly_hours(organization_id,resource_id,weekday,start_time,end_time) VALUES(?,?,?,?,?)',
         [$destination,$resources[0],$weekday,'10:00:00','10:45:00']);
-    $destinationOptions=(new Queue\\Repository\\CrossUnitServiceMappingRepository($db))
+    $destinationOptions=(new Queue\Repository\CrossUnitServiceMappingRepository($db))
         ->destinationOptions([['id'=>$destination]],$source);
     $destinationServiceOptions=$destinationOptions[0]['services']??[];
     $serviceOption=null;
@@ -132,7 +132,7 @@ try {
     $availability=static fn(int $org,string $date):array=>[[
         'start'=>'10:00','end'=>'10:45','remaining'=>1,'capacity'=>1,'price_irr'=>700000
     ]];
-    $destinationSelector=new Queue\\Service\\CrossUnitDestinationSelector($db,$availability);
+    $destinationSelector=new Queue\Service\CrossUnitDestinationSelector($db,$availability);
     $manualResourceSelection=$destinationSelector->select(
         $destination,$services['destination_code'],45,0,$users['customer'],
         $providerDate,'10:00',$providers[0],$resources[0],$now

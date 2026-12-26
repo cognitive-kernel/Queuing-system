@@ -29,10 +29,10 @@ CREATE TABLE organization_service_mapping_history (
    (change_type='updated' AND previous_destination_service_id IS NOT NULL
       AND new_destination_service_id IS NOT NULL
       AND previous_destination_service_id<>new_destination_service_id
-      AND reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
+      AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
    OR
    (change_type='removed' AND previous_destination_service_id IS NOT NULL
       AND new_destination_service_id IS NULL
-      AND reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
+      AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -12,6 +12,9 @@ $pdo->exec('DROP TABLE IF EXISTS organization_service_mapping_history');
 $mappingHistoryMigration=file_get_contents(dirname(__DIR__).'/database/migrations/071_cross_unit_service_mapping_history.sql');
 if(!is_string($mappingHistoryMigration)||$mappingHistoryMigration==='')throw new RuntimeException('cross-unit mapping history migration file is missing');
 $pdo->exec($mappingHistoryMigration);
+$mappingHistoryReasonMigration=file_get_contents(dirname(__DIR__).'/database/migrations/072_cross_unit_mapping_history_reason_constraint.sql');
+if(!is_string($mappingHistoryReasonMigration)||$mappingHistoryReasonMigration==='')throw new RuntimeException('cross-unit mapping history reason migration file is missing');
+$pdo->exec($mappingHistoryReasonMigration);
 crossUnitAssert((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='organization_service_mapping_history'")->fetchColumn()===1,
     'versioned mapping history migration applies cleanly');
 $organizations=[];

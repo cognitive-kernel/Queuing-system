@@ -216,6 +216,7 @@ try {
     }
     if($organizations){
         foreach($organizations as $org){
+            query('DELETE FROM organization_service_mapping_history WHERE source_organization_id=? OR destination_organization_id=?',[$org,$org]);
             query('DELETE FROM organization_service_mappings WHERE source_organization_id=? OR destination_organization_id=?',[$org,$org]);
         }
         foreach($services as $service){

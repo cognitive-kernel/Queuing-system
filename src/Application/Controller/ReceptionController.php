@@ -39,12 +39,14 @@ final class ReceptionController implements Controller
             if ($action==='reception_payment_reconcile_closed_unpaid') {
                 rateLimit('payment-reconciliation',10,600,(string)$actor['id']);
                 requireFinance($org);
+                $receptionDate=(string)($_POST['reception_date']??'');
+                if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر است.');
                 $paymentId=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                 if(!$paymentId)abort(422,'شناسه پرداخت نامعتبر است.');
                 (new \Queue\Service\PaymentReconciliationService($getDatabase()))
                     ->closeUnpaid($org,(int)$paymentId,(string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
                 flash('ok','پرداخت پس از تأیید مدرک عدم وصول بسته شد؛ ظرفیت رزرو در صورت وجود آزاد شد.');
-                redirect(route('reception',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??'')]));
+                redirect(route('reception',['org'=>$org,'reception_date'=>$receptionDate]));
             }
             if (!str_starts_with($action,'reception_')) abort(403,'عملیات مدیریتی از مسیر پذیرش مجاز نیست.');
             $kind=substr($action,10);

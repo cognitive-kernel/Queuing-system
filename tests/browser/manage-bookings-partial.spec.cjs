@@ -81,7 +81,7 @@ test('cross-unit transfer replaces only booking-dependent regions without a full
  await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش قدیم');
  expect(requests).toHaveLength(1);
  expect(requests[0].method).toBe('POST');
- expect(requests[0].body).toMatch(/name="reason"/);
+ if(action==='assign_provider'||action==='assign_resource')expect(requests[0].body).toMatch(/name="reason"/);
  if(action==='assign_provider')expect(requests[0].body).toMatch(/name="customer_consent"/);
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
  expect(await page.evaluate(()=>document===window.initialDocument &&

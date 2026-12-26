@@ -154,7 +154,7 @@ final class ManageBookingsPostController
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='statement_match_revision') {
-                   \\checkCsrf();
+                   \checkCsrf();
                    $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $receiptRaw=trim((string)($_POST['revision_receipt_id']??''));
                    $paymentRaw=trim((string)($_POST['revision_payment_intent_id']??''));
@@ -162,14 +162,14 @@ final class ManageBookingsPostController
                    $paymentIntentId=$paymentRaw===''?null:filter_var($paymentRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    if(!$lineId || ($receiptRaw!=='' && !$receiptId) || ($paymentRaw!=='' && !$paymentIntentId)
                       || ($receiptId!==null && $paymentIntentId!==null))
-                    \\abort(422,'شناسه تراکنش یا مقصد جدید معتبر نیست.');
-                   (new \\Queue\\Service\\BankStatementMatchRevisionService($this->database))->revise(
+                    \abort(422,'شناسه تراکنش یا مقصد جدید معتبر نیست.');
+                   (new \Queue\Service\BankStatementMatchRevisionService($this->database))->revise(
                     $org,(int)$lineId,$receiptId===null?null:(int)$receiptId,
                     $paymentIntentId===null?null:(int)$paymentIntentId,
                     (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??'')
                    );
-                   \\flash('ok','اصلاح تطبیق ثبت شد و سابقه قبلی حفظ شد.');
-                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                   \flash('ok','اصلاح تطبیق ثبت شد و سابقه قبلی حفظ شد.');
+                   \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='statement_dispute') {
                    \checkCsrf();

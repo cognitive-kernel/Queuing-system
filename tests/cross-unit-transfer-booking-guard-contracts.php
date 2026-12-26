@@ -20,11 +20,11 @@ crossUnitBookingGuardAssert(
 );
 foreach ([
     "status'] !== 'confirmed'",
-    'new DateTimeImmutable(',
     'FROM booking_receptions',
     'FROM queue_tickets',
     'FROM reception_receipts',
     'FROM reception_discounts',
+    "slot_date'].' '.$booking['start_time']",
 ] as $inlineCheck) {
     crossUnitBookingGuardAssert(
         !str_contains($transfer, $inlineCheck),

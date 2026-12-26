@@ -86,7 +86,9 @@ assert.match(js,/if\(action==='transfer_cross_unit'\)return \['calendar','bookin
 assert.match(js,/\['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
 assert.match(view,/name="destination_provider_id"/,'manager can override automatic provider selection during cross-unit transfer');
 assert.match(view,/data-cross-unit-provider/,'cross-unit provider choices are scoped to the selected destination');
-assert.match(js,/initializeCrossUnitForms/,'cross-unit provider choices react to destination selection');
+assert.match(view,/name="destination_resource_id"/,'manager can override automatic resource selection during cross-unit transfer');
+assert.match(view,/data-cross-unit-resource/,'cross-unit resource choices are scoped to the selected destination');
+assert.match(js,/initializeCrossUnitForms/,'cross-unit provider and resource choices react to destination selection');
 assert.match(view,/name="resource_id"/,'manager can select an available resource');
 assert.match(view,/name="expected_resource"/,'resource assignment rejects stale manager forms');
 assert.match(view,/value="assign_resource"/,'resource assignment is a real manager action');

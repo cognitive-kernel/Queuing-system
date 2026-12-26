@@ -30,10 +30,14 @@ final class ManageBookingsPostController
                    $providerRaw=trim((string)($_POST['destination_provider_id']??''));
                    $manualProvider=$providerRaw===''?null:filter_var($providerRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    if($providerRaw!==''&&(!$manualProvider||$manualProvider<1))\abort(422,'ارائه‌دهنده مقصد معتبر نیست.');
+                   $resourceRaw=trim((string)($_POST['destination_resource_id']??''));
+                   $manualResource=$resourceRaw===''?null:filter_var($resourceRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   if($resourceRaw!==''&&(!$manualResource||$manualResource<1))\abort(422,'منبع فیزیکی مقصد معتبر نیست.');
                    $result=(new \Queue\Service\CrossUnitBookingTransferService(
                        $this->database, \availableSlots(...), \audit(...)
                    ))->transfer($org,$id,(int)$destination,$date===''?null:$date,$time===''?null:$time,
-                       $manualProvider===null?null:(int)$manualProvider);
+                       $manualProvider===null?null:(int)$manualProvider,
+                       $manualResource===null?null:(int)$manualResource);
                    $message='نوبت با موفقیت به واحد مقصد منتقل شد.';
                    if((int)$result['top_up_required_irr']>0) $message.=' مانده تعرفه مقصد از طریق گزینه پرداخت مانده در حساب مشتری قابل پرداخت است.';
                    if((int)$result['refund_required_irr']>0) $message.=' تعهد استرداد مازاد پرداخت در واحد مبدأ ثبت شد.';

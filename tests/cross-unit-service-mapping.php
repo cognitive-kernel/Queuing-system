@@ -82,6 +82,7 @@ try {
 
     // Destination provider selection is automatic by default, supports a
     // manager override, and always returns the provider-specific configured fee.
+    $resources=[];
     $providers=[];
     foreach (['Auto candidate','Manual candidate'] as $name) {
         query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',
@@ -109,8 +110,53 @@ try {
         && $manualProvider['fee_irr']===900000,
         'manual provider override still derives its tariff from destination configuration');
 
-    echo "P0-04 automatic code/name matching and manual override passed\n";
+    query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity,active) VALUES(?,?,?,?,1)',
+        [$destination,'Transfer room','room',1]);
+    $resources[]=(int)$pdo->lastInsertId();
+    query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',
+        [$destination,$resources[0],$services['destination_code']]);
+    query('INSERT INTO resource_weekly_hours(organization_id,resource_id,weekday,start_time,end_time) VALUES(?,?,?,?,?)',
+        [$destination,$resources[0],$weekday,'10:00:00','10:45:00']);
+    $destinationOptions=(new Queue\Repository\CrossUnitServiceMappingRepository($db))
+        ->destinationOptions([['id'=>$destination]],$source);
+    $destinationServiceOptions=$destinationOptions[0]['services']??[];
+    $serviceOption=null;
+    foreach($destinationServiceOptions as $option){
+        if((int)$option['service_id']===$services['destination_code']){$serviceOption=$option;break;}
+    }
+    crossUnitAssert(is_array($serviceOption) && count($serviceOption['resources']??[])===1
+        && (int)$serviceOption['resources'][0]['id']===$resources[0],
+        'manager destination options expose only active resources linked to the matched service');
+
+    $now=new DateTimeImmutable($providerDate.' 09:00:00',new DateTimeZone('Asia/Tehran'));
+    $availability=static fn(int $org,string $date):array=>[[
+        'start'=>'10:00','end'=>'10:45','remaining'=>1,'capacity'=>1,'price_irr'=>700000
+    ]];
+    $destinationSelector=new Queue\Service\CrossUnitDestinationSelector($db,$availability);
+    $manualResourceSelection=$destinationSelector->select(
+        $destination,$services['destination_code'],45,0,$user,
+        $providerDate,'10:00',$providers[0],$resources[0],$now
+    );
+    crossUnitAssert($manualResourceSelection[4]===$resources[0] && $manualResourceSelection[5]==='manual',
+        'manager-selected resource is accepted only when qualified and available for the chosen destination slot');
+    $automaticResourceSelection=$destinationSelector->select(
+        $destination,$services['destination_code'],45,0,$user,
+        $providerDate,'10:00',null,null,$now
+    );
+    crossUnitAssert($automaticResourceSelection[4]===$resources[0] && $automaticResourceSelection[5]==='automatic',
+        'resource selection remains automatic when the manager leaves the optional override blank');
+
+    echo "P0-04 automatic code/name matching and manual provider/resource override passed\n";
 } finally {
+    if (!empty($resources)) {
+        foreach ($resources as $resource) {
+            query('DELETE FROM resource_absences WHERE resource_id=?',[$resource]);
+            query('DELETE FROM resource_weekly_hours WHERE resource_id=?',[$resource]);
+            query('DELETE FROM resource_date_openings WHERE resource_id=?',[$resource]);
+            query('DELETE FROM resource_services WHERE resource_id=?',[$resource]);
+            query('DELETE FROM bookable_resources WHERE id=?',[$resource]);
+        }
+    }
     if (!empty($providers)) {
         foreach ($providers as $provider) {
             query('DELETE FROM provider_absences WHERE provider_id=?',[$provider]);

@@ -41,22 +41,26 @@ function boot(){
   workspace.querySelectorAll('.cross-unit-transfer-form').forEach(form=>{
    const destination=form.querySelector('[name="destination_organization_id"]');
    const provider=form.querySelector('[name="destination_provider_id"]');
-   if(!destination||!provider)return;
+   const resource=form.querySelector('[name="destination_resource_id"]');
+   if(!destination||(!provider&&!resource))return;
    const refresh=()=>{
     const selected=destination.value;
-    let eligible=false;
-    for(const option of provider.options){
-     if(!option.value){option.hidden=false;option.disabled=false;continue;}
-     const visible=option.dataset.destination===selected;
-     option.hidden=!visible;option.disabled=!visible;
-     if(visible)eligible=true;
+    for(const control of [provider,resource]){
+     if(!control)continue;
+     let eligible=false;
+     for(const option of control.options){
+      if(!option.value){option.hidden=false;option.disabled=false;continue;}
+      const visible=option.dataset.destination===selected;
+      option.hidden=!visible;option.disabled=!visible;
+      if(visible)eligible=true;
+     }
+     if(control.selectedOptions[0]?.value&&control.selectedOptions[0].dataset.destination!==selected)control.value='';
+     control.disabled=!selected||!eligible;
     }
-    if(provider.selectedOptions[0]?.value&&provider.selectedOptions[0].dataset.destination!==selected)provider.value='';
-    provider.disabled=!selected||!eligible;
    };
-   if(form.dataset.crossUnitProviderBound!=='1'){
+   if(form.dataset.crossUnitChoicesBound!=='1'){
     destination.addEventListener('change',refresh);
-    form.dataset.crossUnitProviderBound='1';
+    form.dataset.crossUnitChoicesBound='1';
    }
    refresh();
   });

@@ -48,7 +48,7 @@ final class BankStatementImportService
                 if($line>self::MAX_LINES+1 || count($columns)!==4) \abort(422,'تعداد یا ساختار ردیف‌ها معتبر نیست.');
                 [$external,$value,$posted,$description]=$columns;
                 if(!is_string($external) || !preg_match('/^[A-Za-z0-9._:\/-]{1,128}$/D',$external)
-                   || !preg_match('/^[1-9][0-9]{0,15}$/D',(string)$value)
+                   || !preg_match('/^-?[1-9][0-9]{0,15}$/D',(string)$value)
                    || !is_string($description) || strlen($description)>500 || !preg_match('//u',$description)
                    || !is_string($posted) || !preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/D',$posted)) {
                     \abort(422,'داده یکی از سطرهای صورت‌حساب معتبر نیست.');
@@ -60,7 +60,7 @@ final class BankStatementImportService
                 $referenceKey=strtolower($external);
                 if(isset($seenReferences[$referenceKey])) \abort(422,'شناسه تراکنش در فایل تکراری است.');
                 $seenReferences[$referenceKey]=true;
-                $records[]=[$line,$external,(int)$value,$posted,$description];
+                $records[]=[$line,$external,abs((int)$value),(str_starts_with((string)$value,'-')?'debit':'credit'),$posted,$description];
             }
             if(!$records) \abort(422,'فایل صورت‌حساب بدون تراکنش است.');
         }finally{
@@ -100,6 +100,8 @@ final class BankStatementImportService
             // Combine both candidate sets before deciding so cross-ledger
             // collisions remain ambiguous instead of silently choosing one.
             $candidateGroups=[];
+            $directions=[];
+            foreach($records as $record){$directions[strtolower((string)$record[1])]=(string)$record[3];}
             foreach($batches as $batch){
                 $references=array_column($batch,1);
                 $placeholders=implode(',',array_fill(0,count($references),'?'));
@@ -119,6 +121,7 @@ final class BankStatementImportService
                 )->fetchAll();
                 foreach($receiptCandidates as $candidate){
                     $key=strtolower((string)$candidate['reference_id']);
+                    if(($directions[$key]??'credit')!=='credit') continue;
                     $amount=(string)$candidate['amount_irr'];
                     $candidateGroups[$key][$amount]['receipt_count']=(int)$candidate['candidate_count'];
                     $candidateGroups[$key][$amount]['receipt_id']=(int)$candidate['receipt_id'];
@@ -139,6 +142,7 @@ final class BankStatementImportService
                     )->fetchAll();
                     foreach($refundCandidates as $candidate){
                         $key=strtolower((string)$candidate['reference_id']);
+                        if(($directions[$key]??'credit')!=='debit') continue;
                         $amount=(string)$candidate['amount_irr'];
                         $candidateGroups[$key][$amount]['refund_count']=(int)$candidate['candidate_count'];
                         $candidateGroups[$key][$amount]['refund_obligation_id']=(int)$candidate['refund_obligation_id'];
@@ -156,6 +160,7 @@ final class BankStatementImportService
                     )->fetchAll();
                     foreach($paymentCandidates as $candidate){
                         $key=strtolower((string)$candidate['reference_id']);
+                        if(($directions[$key]??'credit')!=='credit') continue;
                         $amount=(string)$candidate['amount_irr'];
                         $candidateGroups[$key][$amount]['payment_count']=(int)$candidate['candidate_count'];
                         $candidateGroups[$key][$amount]['payment_intent_id']=(int)$candidate['payment_intent_id'];
@@ -190,7 +195,7 @@ final class BankStatementImportService
                 $values=[];
                 $tuples=[];
                 foreach($batch as $record){
-                    [$lineNo,$reference,$amount,$posted,$description]=$record;
+                    [$lineNo,$reference,$amount,$direction,$posted,$description]=$record;
                     $candidate=$matches[strtolower($reference)][(string)$amount]??null;
                     $count=$candidate===null?0:(int)$candidate['candidate_count'];
                     $status=$count>1?'ambiguous':($count===1?'matched':'unmatched');
@@ -198,15 +203,15 @@ final class BankStatementImportService
                     $paymentIntent=$status==='matched'&&isset($candidate['payment_intent_id'])?(int)$candidate['payment_intent_id']:null;
                     $refundObligation=$status==='matched'&&isset($candidate['refund_obligation_id'])?(int)$candidate['refund_obligation_id']:null;
                     $matched=$receipt!==null||$paymentIntent!==null||$refundObligation!==null;
-                    $tuples[]='('.implode(',',array_fill(0,13,'?')).')';
-                    array_push($values,$import,$account,$lineNo,$reference,$amount,$posted,$description,
+                    $tuples[]='('.implode(',',array_fill(0,14,'?')).')';
+                    array_push($values,$import,$account,$lineNo,$reference,$amount,$direction,$posted,$description,
                         $receipt,$paymentIntent,$refundObligation,$status,$matched?$manager['id']:null,
                         $matched?gmdate('Y-m-d H:i:s'):null);
                     $stats['inserted']++;
                     $stats[$status]++;
                 }
                 $this->db->query(
-                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,posted_at,description,receipt_id,payment_intent_id,refund_obligation_id,match_status,matched_by,matched_at) VALUES '.
+                    'INSERT INTO reception_statement_lines(import_id,account_id,line_number,external_id,amount_irr,direction,posted_at,description,receipt_id,payment_intent_id,refund_obligation_id,match_status,matched_by,matched_at) VALUES '.
                     implode(',',$tuples),$values
                 );
             }
@@ -225,7 +230,7 @@ final class BankStatementImportService
         \requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         return $this->db->query(
-            "SELECT x.id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,
+            "SELECT x.id,x.external_id,x.amount_irr,x.direction,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,
                     a.label AS account_label,i.source_label,i.imported_at
              FROM reception_statement_lines x
              JOIN reception_statement_imports i ON i.id=x.import_id

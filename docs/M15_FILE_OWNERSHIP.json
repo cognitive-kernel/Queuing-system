@@ -892,6 +892,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/CrossUnitTransferPaymentGuard.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/CustomerRefundDetailsService.php",
       "owner": "M10",
       "layer": "psr4-service",

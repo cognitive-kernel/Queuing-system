@@ -505,3 +505,9 @@
 - workerهای `tests/concurrency.php` اکنون Database، BookingRepository، availability و audit را به‌صورت صریح می‌سازند؛ آزمون رقابت ظرفیت و invariant رزرو تغییر نکرده است.
 - گارد معماری بازگشت factory را منع می‌کند. بدون migration/schema یا تغییر UI/CSS/JS.
 - M15-T01/T02 پس از CI موفق PR به‌ترتیب ۲۸٪ و ۲۰٪ می‌شوند؛ پذیرش عملیاتی M05 و Issue #33/#68 همچنان باز است.
+
+## ۲۶ دسامبر ۲۰۲۶ — PR #290 (در انتظار CI)
+- برش معماری M15-A06: کنترل پیش‌نیازهای مالی انتقال بین واحدها به `CrossUnitTransferPaymentGuard` منتقل شد؛ اجرای تراکنش و تمام تغییرات داده در `CrossUnitBookingTransferService` باقی ماند.
+- تست قرارداد مرز جدید به PHP CI افزوده شد؛ تست MySQL موجود مسیر انتقال را پوشش می‌دهد.
+- PR: https://github.com/cognitive-kernel/Queuing-system/pull/290 — هنوز ادغام نشده و نتیجه CI نهایی ثبت نشده است.
+- بدون Migration، تغییر داده، asset یا افزایش درصد پیشرفت؛ Issue #68 و #33 باز هستند.

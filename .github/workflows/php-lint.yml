@@ -63,6 +63,7 @@ jobs:
       - run: php tests/owned-report-csv-contracts.php
       - run: php tests/architecture.php
       - run: php tests/cross-unit-selector-contracts.php
+      - run: php tests/cross-unit-transfer-payment-guard-contracts.php
       - run: php tests/receipt-pdf.php
       - run: php tests/unused-db-factory-contracts.php
       - run: php tests/audit-database-contracts.php

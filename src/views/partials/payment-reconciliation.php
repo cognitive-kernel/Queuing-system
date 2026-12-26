@@ -14,7 +14,8 @@
 <td><?=esc($payment['purpose']==='booking'?'رزرو نوبت':'شارژ')?></td>
 <td><?=esc($payment['status']==='review'?'نیازمند بررسی':'در انتظار پرداخت')?></td>
 <td><?=number_format((int)$payment['payable_irr'])?> ریال</td>
-<td><?=esc($payment['expires_at'])?></td>
+<?php $expiryLocal=(new DateTimeImmutable($payment['expires_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Tehran')); ?>
+<td><span data-jdate="<?=esc($expiryLocal->format('Y-m-d'))?>"><?=esc($expiryLocal->format('Y-m-d'))?></span> <?=esc($expiryLocal->format('H:i'))?> تهران</td>
 <td>
 <form method="post" class="payment-reconciliation-form">
 <?=csrfField()?>

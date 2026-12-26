@@ -270,7 +270,7 @@ try {
     disputeCheck((int)query('SELECT refund_obligation_id FROM reception_statement_lines WHERE id=?',[$refundFollowupLine])->fetchColumn()===$obligations[1],
         'automatic refund matching selects only the not-yet-decided refund');
     $duplicateRefundRevision=false;
-    try{(new \Queue\\Service\\BankStatementMatchRevisionService(new \Queue\\Infrastructure\\Database($pdo)))
+    try{(new \Queue\Service\BankStatementMatchRevisionService(new \Queue\Infrastructure\Database($pdo)))
         ->revise($orgs['mine'],$refundFollowupLine,null,null,'Reuse manually decided refund','refund-duplicate-revision',$obligations[0]);}
     catch(RuntimeException $e){$duplicateRefundRevision=$e->getCode()===409;}
     disputeCheck($duplicateRefundRevision,'automatic match revision cannot reuse a refund already linked by a manual decision');

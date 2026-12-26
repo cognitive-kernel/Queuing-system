@@ -134,13 +134,13 @@ try {
     ]];
     $destinationSelector=new Queue\Service\CrossUnitDestinationSelector($db,$availability);
     $manualResourceSelection=$destinationSelector->select(
-        $destination,$services['destination_code'],45,0,$users['customer'],
+        $destination,$services['destination_code'],45,0,$user,
         $providerDate,'10:00',$providers[0],$resources[0],$now
     );
     crossUnitAssert($manualResourceSelection[4]===$resources[0] && $manualResourceSelection[5]==='manual',
         'manager-selected resource is accepted only when qualified and available for the chosen destination slot');
     $automaticResourceSelection=$destinationSelector->select(
-        $destination,$services['destination_code'],45,0,$users['customer'],
+        $destination,$services['destination_code'],45,0,$user,
         $providerDate,'10:00',null,null,$now
     );
     crossUnitAssert($automaticResourceSelection[4]===$resources[0] && $automaticResourceSelection[5]==='automatic',

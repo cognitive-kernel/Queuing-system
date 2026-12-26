@@ -240,7 +240,7 @@ try {
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND refund_obligation_id IS NULL',
         [$refundLine])->fetchColumn()===1,
         'manual refund decision does not rewrite imported statement evidence');
-    $refundRevision=(new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo)))
+    $refundRevision=(new \Queue\\Service\\BankStatementDisputeRevisionService(new \Queue\Infrastructure\\Database($pdo)))
         ->reopen($orgs['mine'],$refundLine,'Refund link needs another review','refund-reopen-proof');
     disputeCheck($refundRevision['statement_line_id']===$refundLine,'manual refund decision can be reopened');
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_dispute_revisions

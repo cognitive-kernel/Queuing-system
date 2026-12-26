@@ -91,6 +91,11 @@ try {
     try{$service->closeUnpaid($orgs['mine'],$booking['id'],'Repeated decision','BANK-CASE-1003');}
     catch(RuntimeException $e){$duplicate=$e->getCode()===409;}
     paymentReconcileAssert($duplicate,'a closed payment cannot be reconciled twice');
+    query("UPDATE booking_payment_intents SET status='awaiting',expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 HOUR),capacity_reserved=0 WHERE id=?",[$booking['id']]);
+    $reopenedRejected=false;
+    try{$service->closeUnpaid($orgs['mine'],$booking['id'],'Reopened payment cannot be closed again','BANK-CASE-1008');}
+    catch(RuntimeException $e){$reopenedRejected=$e->getCode()===409;}
+    paymentReconcileAssert($reopenedRejected,'append-only ledger prevents a second closure even if payment status is reopened');
 
     $freshRejected=false;
     try{$service->closeUnpaid($orgs['mine'],$fresh['id'],'Provider confirms closed unpaid','BANK-CASE-1004');}

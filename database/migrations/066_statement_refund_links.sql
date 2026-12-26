@@ -11,6 +11,7 @@ ALTER TABLE reception_statement_lines
       AND (payment_intent_id IS NULL OR refund_obligation_id IS NULL));
 
 ALTER TABLE reception_statement_match_revisions
+ DROP CHECK reception_statement_match_revisions_chk_4,
  ADD COLUMN previous_refund_obligation_id BIGINT UNSIGNED NULL AFTER previous_payment_intent_id,
  ADD COLUMN new_refund_obligation_id BIGINT UNSIGNED NULL AFTER new_payment_intent_id,
  ADD CONSTRAINT fk_statement_match_revision_previous_refund
@@ -23,4 +24,7 @@ ALTER TABLE reception_statement_match_revisions
       AND (previous_payment_intent_id IS NULL OR previous_refund_obligation_id IS NULL)
       AND (new_receipt_id IS NULL OR new_payment_intent_id IS NULL)
       AND (new_receipt_id IS NULL OR new_refund_obligation_id IS NULL)
-      AND (new_payment_intent_id IS NULL OR new_refund_obligation_id IS NULL));
+      AND (new_payment_intent_id IS NULL OR new_refund_obligation_id IS NULL)),
+ ADD CONSTRAINT chk_statement_match_revision_refund_status
+   CHECK ((new_match_status='matched' AND (new_receipt_id IS NOT NULL OR new_payment_intent_id IS NOT NULL OR new_refund_obligation_id IS NOT NULL))
+       OR (new_match_status='unmatched' AND new_receipt_id IS NULL AND new_payment_intent_id IS NULL AND new_refund_obligation_id IS NULL));

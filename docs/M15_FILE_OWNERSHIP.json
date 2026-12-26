@@ -862,6 +862,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/BookingSmsReconciliationService.php",
+      "owner": "M07",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/ChildIntegrationPolicyService.php",
       "owner": "M01",
       "layer": "psr4-service",

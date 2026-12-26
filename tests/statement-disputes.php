@@ -131,6 +131,13 @@ try {
     disputeCheck($foreign,'foreign receipt cannot be linked');
     $ok=$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],'Checked documented receipt','proof-verified');
     disputeCheck($ok['decision']==='manual_link' && $ok['receipt_id']===$receipts['manual'],'manual review recorded');
+    $receiptReference=(string)query('SELECT transaction_reference FROM reception_receipts WHERE id=?',[$receipts['manual']])->fetchColumn();
+    $receiptFollowup=$import->ingest($orgs['mine'],$accounts['mine'],
+        "external_id,amount_irr,posted_at,description\\n".$receiptReference.",30000,2026-12-14 08:00:00,Already decided receipt\\n",
+        'Manual receipt decision exclusion');
+    $imports[]=$receiptFollowup['import_id'];
+    disputeCheck($receiptFollowup['matched']===0 && $receiptFollowup['unmatched']===1,
+        'a receipt already linked by a manual dispute decision is excluded from automatic matching');
     $afterLink=$service->queue($orgs['mine']);
     disputeCheck($afterLink[0]['linkable_receipts']===[],
         'a receipt already linked by a dispute decision is no longer offered');
@@ -204,6 +211,18 @@ try {
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND payment_intent_id IS NULL',
         [$gatewayLine])->fetchColumn()===1,
         'manual decision does not rewrite the imported statement line');
+    query("INSERT INTO reception_payment_accounts(organization_id,method,label,destination_identifier) VALUES(?,'transfer',?,?)",
+        [$orgs['mine'],'Second bank transfer','IR123456789012345678901234']);
+    $accounts['transfer2']=(int)$pdo->lastInsertId();
+    $paymentFollowup=$import->ingest($orgs['mine'],$accounts['transfer2'],
+        "external_id,amount_irr,posted_at,description\\n".$gatewayReference.",50000,2026-12-14 08:00:00,Manual payment decision\\n",
+        'Manual gateway decision exclusion');
+    $imports[]=$paymentFollowup['import_id'];
+    disputeCheck($paymentFollowup['matched']===1,
+        'automatic matching skips the manually decided gateway payment and selects the remaining exact candidate');
+    $paymentFollowupLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$paymentFollowup['import_id']])->fetchColumn();
+    disputeCheck((int)query('SELECT payment_intent_id FROM reception_statement_lines WHERE id=?',[$paymentFollowupLine])->fetchColumn()===$payments[1],
+        'automatic gateway matching selects only the not-yet-decided payment');
 
     // An ambiguous outgoing refund can be resolved manually by an independent manager.
     $refundReference='ambiguous-refund-'.$suffix;
@@ -241,6 +260,25 @@ try {
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND refund_obligation_id IS NULL',
         [$refundLine])->fetchColumn()===1,
         'manual refund decision does not rewrite imported statement evidence');
+    $refundFollowup=$import->ingest($orgs['mine'],$accounts['transfer2'],
+        "external_id,amount_irr,posted_at,description\\n".$refundReference.",-25000,2026-12-14 08:00:00,Manual refund decision\\n",
+        'Manual refund decision exclusion');
+    $imports[]=$refundFollowup['import_id'];
+    disputeCheck($refundFollowup['matched']===1,
+        'automatic matching skips the manually decided refund and selects the remaining exact candidate');
+    $refundFollowupLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$refundFollowup['import_id']])->fetchColumn();
+    disputeCheck((int)query('SELECT refund_obligation_id FROM reception_statement_lines WHERE id=?',[$refundFollowupLine])->fetchColumn()===$obligations[1],
+        'automatic refund matching selects only the not-yet-decided refund');
+    $duplicateRefundRevision=false;
+    try{(new \\Queue\\Service\\BankStatementMatchRevisionService(new \\Queue\\Infrastructure\\Database($pdo)))
+        ->revise($orgs['mine'],$refundFollowupLine,null,null,'Reuse manually decided refund','refund-duplicate-revision',$obligations[0]);}
+    catch(RuntimeException $e){$duplicateRefundRevision=$e->getCode()===409;}
+    disputeCheck($duplicateRefundRevision,'automatic match revision cannot reuse a refund already linked by a manual decision');
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)
+        VALUES(?,?,?,25000,'booking_cancellation','paid',?,'var/private/refund-proofs/dispute-fixture.pdf',UTC_TIMESTAMP())",
+        [$payments[0],$bookings['mine'],$orgs['mine'],$refundReference]);
+    $obligations[]=(int)$pdo->lastInsertId();
     $refundRevision=(new \Queue\Service\BankStatementDisputeRevisionService(new \Queue\Infrastructure\Database($pdo)))
         ->reopen($orgs['mine'],$refundLine,'Refund link needs another review','refund-reopen-proof');
     disputeCheck($refundRevision['statement_line_id']===$refundLine,'manual refund decision can be reopened');
@@ -249,8 +287,8 @@ try {
         [$refundLine,'manual_refund_link',$obligations[0]])->fetchColumn()===1,
         'reopening preserves the previous refund target in append-only history');
     $refundRedo=$service->decide($orgs['mine'],$refundLine,'manual_refund_link',null,
-        'Second independent review','refund-bank-proof-2',null,$obligations[1]);
-    disputeCheck($refundRedo['refund_obligation_id']===$obligations[1],
+        'Second independent review','refund-bank-proof-2',null,$obligations[2]);
+    disputeCheck($refundRedo['refund_obligation_id']===$obligations[2],
         'manager can register a new refund decision after reopening');
 
     // Exact automatic matches can be corrected by a different manager.

@@ -34,6 +34,9 @@ final class PaymentReconciliationService
                AND NOT EXISTS (
                  SELECT 1 FROM booking_payment_verification_evidence e WHERE e.payment_id=p.id
                )
+               AND NOT EXISTS (
+                 SELECT 1 FROM booking_payment_reconciliation_events r WHERE r.payment_id=p.id
+               )
              ORDER BY p.expires_at,p.id
              LIMIT ".$limit,
             [$org]
@@ -84,6 +87,9 @@ final class PaymentReconciliationService
                      SELECT 1 FROM booking_payment_verification_evidence e
                      WHERE e.payment_id=p.id
                    )
+                   AND NOT EXISTS (
+                     SELECT 1 FROM booking_payment_reconciliation_events r WHERE r.payment_id=p.id
+                   )
                  FOR UPDATE",
                 [$paymentId, $org]
             )->fetch();
@@ -113,6 +119,9 @@ final class PaymentReconciliationService
                    AND NOT EXISTS (
                      SELECT 1 FROM booking_payment_verification_evidence e
                      WHERE e.payment_id=p.id
+                   )
+                   AND NOT EXISTS (
+                     SELECT 1 FROM booking_payment_reconciliation_events r WHERE r.payment_id=p.id
                    )",
                 [$paymentId, $org]
             )->rowCount() !== 1) {

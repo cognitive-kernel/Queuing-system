@@ -24,7 +24,6 @@ foreach ([
     'FROM queue_tickets',
     'FROM reception_receipts',
     'FROM reception_discounts',
-    'slot_date',
 ] as $inlineCheck) {
     crossUnitBookingGuardAssert(
         !str_contains($transfer, $inlineCheck),

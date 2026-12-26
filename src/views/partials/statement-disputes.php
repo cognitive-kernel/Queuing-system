@@ -34,6 +34,15 @@
 <?php else:?>
 <form method="post" class="inline-form">
 <?=csrfField()?>
+<input type="hidden" name="action" value="statement_dispute_reopen">
+<input type="hidden" name="statement_line_id" value="<?=esc($line['id'])?>">
+<label>شناسه مستند بازبینی<input name="evidence_reference" maxlength="128" required></label>
+<label>علت بازکردن تصمیم<input name="reason" maxlength="500" required></label>
+<button class="btn secondary" data-confirm="تصمیم قبلی با حفظ سابقه باز شود تا بررسی تازه انجام دهید؟">بازکردن تصمیم و بررسی مجدد</button>
+</form>
+<?php else:?>
+<form method="post" class="inline-form">
+<?=csrfField()?>
 <input type="hidden" name="action" value="statement_dispute">
 <input type="hidden" name="statement_line_id" value="<?=esc($line['id'])?>">
 <?php if(!empty($line['linkable_receipts'])):?>

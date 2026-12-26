@@ -224,6 +224,16 @@ try {
         'manager can restore a verified match after review');
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_match_revisions WHERE statement_line_id=?',
         [$autoLine])->fetchColumn()===2,'each correction is preserved as a separate revision');
+    $login($users['reviewer']);
+    $uploaderRevision=false;
+    try{$revisionService->revise($orgs['mine'],$autoLine,null,null,'Uploader must fail','review-ticket-004');}
+    catch(RuntimeException $e){$uploaderRevision=$e->getCode()===403;}
+    disputeCheck($uploaderRevision,'statement uploader cannot revise its own imported match');
+    $login($users['arbiter']);
+    $crossRevision=false;
+    try{$revisionService->revise($orgs['other'],$autoLine,null,null,'Cross tenant','review-ticket-005');}
+    catch(RuntimeException $e){$crossRevision=$e->getCode()===403;}
+    disputeCheck($crossRevision,'match revision cannot cross organization boundaries');
     $badReason=false;
     try{$revisionService->revise($orgs['mine'],$autoLine,null,null,'','review-ticket-003');}
     catch(RuntimeException $e){$badReason=$e->getCode()===422;}

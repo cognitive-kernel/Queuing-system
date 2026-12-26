@@ -24,6 +24,12 @@ assert.match(managerBookings,/statement_dispute_reopen/,'Reopening a manual disp
 assert.match(managerBookings,/statement_dispute_reopen'.*statement-disputes/s,'Reopening a manual dispute decision must refresh only its own region');
 assert.match(managerBookings,/refund_obligation_paid/,'Refund settlement with proof upload must be allowlisted for local AJAX');
 assert.match(managerBookings,/action==='refund_obligation_paid'.*refund-obligations/s,'Refund settlement must refresh only its own region');
+assert.match(managerBookings,/sms_reconcile/,'Manager SMS reconciliation must be allowlisted for local AJAX');
+assert.match(managerBookings,/action==='retry_sms'\|\|action==='sms_reconcile'.*notifications/s,'SMS reconciliation must refresh only the notifications region');
+const notifications=read('src/views/partials/booking-notifications.php');
+assert.match(notifications,/data-ajax-region="notifications"/,'SMS reconciliation controls must remain inside the notifications region');
+assert.match(notifications,/name="evidence_reference"/,'Manual SMS decisions must require a provider evidence reference');
+assert.match(notifications,/name="reason"/,'Manual SMS decisions must require a documented reason');
 const booking=read('public/assets/modules/book/js/book.js');
 assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
 assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');

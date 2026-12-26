@@ -44,7 +44,8 @@ checkOutbox(count($pdo->calls)===1 && $pdo->calls[0]->params===[7] &&
  str_contains($pdo->calls[0]->sql,'s.organization_id=?') &&
  str_contains($pdo->calls[0]->sql,'LIMIT 100') &&
  str_contains($pdo->calls[0]->sql,'can_reconcile') &&
- str_contains($pdo->calls[0]->sql,'booking_sms_reconciliation_events'),'scoped capped read with stale-claim and decision history');
+ str_contains($pdo->calls[0]->sql,'n.superseded_at') &&
+ str_contains($pdo->calls[0]->sql,'booking_sms_reconciliation_events'),'scoped capped read with stale-claim, supersession and decision history');
 $pdo->calls=[];
 checkOutbox($repo->retryFailed(7,15),'failed notification can be retried');
 checkOutbox(count($pdo->calls)===1 && $pdo->calls[0]->params===[15,7] &&

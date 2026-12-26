@@ -29,7 +29,10 @@ final class ManagePostController
                     $destinationOrganization=filter_var($_POST['destination_organization_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                     $destinationService=filter_var($_POST['destination_service_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                     if(!$sourceService||!$destinationOrganization||!$destinationService) abort(422,'خدمت مقصد را انتخاب کنید.');
-                    (new \Queue\Service\CrossUnitServiceMappingService($this->database))->save($org,(int)$sourceService,(int)$destinationOrganization,(int)$destinationService);
+                    (new \Queue\Service\CrossUnitServiceMappingService($this->database))->save(
+                     $org,(int)$sourceService,(int)$destinationOrganization,(int)$destinationService,
+                     (string)($_POST['reason']??'')
+                    );
                     flash('ok','تطبیق دستی خدمت ذخیره شد.');
                     redirect(route('manage',['org'=>$org]));
                    }
@@ -38,7 +41,9 @@ final class ManagePostController
                     $sourceService=filter_var($_POST['service_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                     $destinationOrganization=filter_var($_POST['destination_organization_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                     if(!$sourceService||!$destinationOrganization) abort(422,'اطلاعات تطبیق نامعتبر است.');
-                    (new \Queue\Service\CrossUnitServiceMappingService($this->database))->remove($org,(int)$sourceService,(int)$destinationOrganization);
+                    (new \Queue\Service\CrossUnitServiceMappingService($this->database))->remove(
+                     $org,(int)$sourceService,(int)$destinationOrganization,(string)($_POST['reason']??'')
+                    );
                     flash('ok','تطبیق دستی حذف شد؛ تطبیق خودکار دوباره فعال است.');
                     redirect(route('manage',['org'=>$org]));
                    }

@@ -102,4 +102,27 @@ final class CrossUnitServiceMappingRepository
             [$sourceOrganization]
         )->fetchAll();
     }
+
+    /** Recent append-only manager changes; historical service IDs survive catalog deletion. */
+    public function historyForSource(int $sourceOrganization): array
+    {
+        \requireManage($sourceOrganization);
+        return $this->database->query(
+            "SELECT h.id,h.source_service_id,ss.name AS source_service_name,
+                    h.destination_organization_id,o.name AS destination_organization_name,
+                    h.previous_destination_service_id,ps.name AS previous_destination_service_name,
+                    h.new_destination_service_id,ns.name AS new_destination_service_name,
+                    h.change_type,h.reason,h.changed_by,
+                    CONCAT_WS(' ',u.first_name,u.last_name) AS changed_by_name,h.changed_at
+             FROM organization_service_mapping_history h
+             LEFT JOIN service_types ss ON ss.id=h.source_service_id AND ss.organization_id=h.source_organization_id
+             LEFT JOIN organizations o ON o.id=h.destination_organization_id
+             LEFT JOIN service_types ps ON ps.id=h.previous_destination_service_id AND ps.organization_id=h.destination_organization_id
+             LEFT JOIN service_types ns ON ns.id=h.new_destination_service_id AND ns.organization_id=h.destination_organization_id
+             JOIN users u ON u.id=h.changed_by
+             WHERE h.source_organization_id=?
+             ORDER BY h.id DESC LIMIT 50",
+            [$sourceOrganization]
+        )->fetchAll();
+    }
 }

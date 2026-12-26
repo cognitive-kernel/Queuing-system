@@ -166,7 +166,7 @@ try {
     $second=$service->decide($orgs['mine'],(int)$rows[1]['id'],'investigate',null,'Investigate reference','proof-other');
     disputeCheck($second['decision']==='investigate','investigation decision recorded');
     $seen=$service->queue($orgs['mine']);
-    disputeCheck(count($seen)===2 && count(array_filter($seen,static fn($r):bool=>$r['decision']!==null))===2,
+    disputeCheck(count($seen)===3 && count(array_filter($seen,static fn($r):bool=>$r['decision']!==null))===2,
         'history includes all decisions');
 
     // An ambiguous bank-account line may be manually linked to one verified

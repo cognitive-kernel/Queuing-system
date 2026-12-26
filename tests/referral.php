@@ -8,7 +8,9 @@ function referralCheck(bool $valid,string $label): void {
 
 $pdo=db();
 $pdo->exec('ALTER TABLE booking_provider_assignments DROP CHECK chk_booking_provider_assignment_reason, DROP COLUMN previous_provider_id, DROP COLUMN reason');
-$pdo->exec('ALTER TABLE booking_resource_assignment_history DROP COLUMN reason');
+if((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name='reason'")->fetchColumn()>0) {
+    $pdo->exec('ALTER TABLE booking_resource_assignment_history DROP COLUMN reason');
+}
 $assignmentReasonMigration=file_get_contents(dirname(__DIR__).'/database/migrations/073_manual_assignment_reasons.sql');
 if(!is_string($assignmentReasonMigration)||$assignmentReasonMigration==='')throw new RuntimeException('manual assignment reason migration is missing');
 $pdo->exec($assignmentReasonMigration);

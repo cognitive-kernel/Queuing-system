@@ -196,6 +196,7 @@ try {
         VALUES(?,'pos',?,44000,?,UTC_TIMESTAMP(),?,?)",
         [$bookings['mine'],$accounts['mine'],$autoReference,$users['manager'],bin2hex(random_bytes(32))]);
     $autoReceipt=(int)$pdo->lastInsertId();
+    $receipts['auto-match']=$autoReceipt;
     query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
         VALUES(?,'accepted',?,'Independent review','auto-match-proof')",
         [$autoReceipt,$users['reviewer']]);

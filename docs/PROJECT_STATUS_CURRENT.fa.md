@@ -509,5 +509,5 @@
 ## ۲۶ دسامبر ۲۰۲۶ — PR #290 (در انتظار CI)
 - برش معماری M15-A06: کنترل پیش‌نیازهای مالی انتقال بین واحدها به `CrossUnitTransferPaymentGuard` منتقل شد؛ اجرای تراکنش و تمام تغییرات داده در `CrossUnitBookingTransferService` باقی ماند.
 - تست قرارداد مرز جدید به PHP CI افزوده شد؛ تست MySQL موجود مسیر انتقال را پوشش می‌دهد.
-- PR: https://github.com/cognitive-kernel/Queuing-system/pull/290 — هنوز ادغام نشده و نتیجه CI نهایی ثبت نشده است.
+- PR #290: https://github.com/cognitive-kernel/Queuing-system/pull/290 — در `66b9d3b26af254dfea4c1f602358967006d9dc1e` ادغام شد. Push CI `51896196838`، PR CI `51896200268` و post-merge main CI `51896422111` هر چهار job موفق؛ progress sync `51896422094` موفق است.
 - بدون Migration، تغییر داده، asset یا افزایش درصد پیشرفت؛ Issue #68 و #33 باز هستند.

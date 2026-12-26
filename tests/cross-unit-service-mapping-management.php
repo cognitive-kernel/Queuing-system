@@ -18,7 +18,7 @@ foreach(['CrossUnitServiceMappingRepository','destinationOptions','mappingsForSo
     if(!str_contains($controller,$needle)) throw new RuntimeException('Manager mapping options are not loaded: '.$needle);
 if(!str_contains($readController,"\$serviceOption['resources']"))
     throw new RuntimeException('Destination resource choices are not passed into the transfer read model');
-if(!str_contains($readController,'historyForSource'))
+if(!str_contains($controller,'historyForSource'))
     throw new RuntimeException('Manual mapping history is not loaded for the manager view');
 foreach(['mappingReason','organization_service_mapping_history','previous_destination_service_id','new_destination_service_id','changed_by','reason'] as $needle)
     if(!str_contains($mappingService,$needle)) throw new RuntimeException('Manual mapping history write contract missing: '.$needle);

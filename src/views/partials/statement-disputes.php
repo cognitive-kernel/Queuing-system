@@ -37,7 +37,7 @@
 <button class="btn" data-confirm="اصلاح تطبیق با ثبت سابقه انجام شود؟">ثبت اصلاح تطبیق</button>
 </form>
 <?php elseif($line['decision']!==null):?>
-<p>تصمیم ثبت‌شده: <?=esc($line['decision'])?> | دریافت مرتبط: <?=esc($line['disputed_receipt_id']??'—')?> | پرداخت مرتبط: <?=esc($line['disputed_payment_intent_id']??'—')?> | سند: <?=esc($line['evidence_reference'])?> | توضیح: <?=esc($line['reason'])?></p>
+<p>تصمیم ثبت‌شده: <?=esc($line['decision'])?> | دریافت مرتبط: <?=esc($line['disputed_receipt_id']??'—')?> | پرداخت مرتبط: <?=esc($line['disputed_payment_intent_id']??'—')?> | استرداد مرتبط: <?=esc($line['disputed_refund_obligation_id']??'—')?> | سند: <?=esc($line['evidence_reference'])?> | توضیح: <?=esc($line['reason'])?></p>
 <form method="post" class="inline-form">
 <?=csrfField()?>
 <input type="hidden" name="action" value="statement_dispute_reopen">
@@ -59,8 +59,8 @@
 <option value="<?=esc($receipt['receipt_id'])?>"><?=esc($receipt['customer_name'])?> | نوبت <?=esc($receipt['booking_reference'])?> | پیگیری <?=esc($receipt['transaction_reference'])?> | <?=esc($receipt['paid_at'])?></option>
 <?php endforeach;?>
 </select></label>
-<?php else:?>
-<p class="notice">دریافت داخلی واجد شرایط پیدا نشد؛ برای پیوند دستی، بررسی مستقل رسید و مدارک لازم است.</p>
+<?php elseif(empty($line['linkable_payments']) && empty($line['linkable_refunds'])):?>
+<p class="notice">مقصد واجد شرایطی برای پیوند دستی پیدا نشد؛ شناسه و مبلغ دقیق و بررسی مستقل لازم است.</p>
 <?php endif;?>
 <?php if(!empty($line['linkable_payments'])):?>
 <label>پرداخت اینترنتی منطبق با شناسه و مبلغ
@@ -71,12 +71,22 @@
 <?php endforeach;?>
 </select></label>
 <?php endif;?>
+<?php if(!empty($line['linkable_refunds'])):?>
+<label>استرداد انجام‌شده منطبق با شناسه و مبلغ برداشت
+<select name="refund_obligation_id" required>
+<option value="">انتخاب استرداد</option>
+<?php foreach($line['linkable_refunds'] as $refund):?>
+<option value="<?=esc($refund['refund_obligation_id'])?>">استرداد #<?=esc($refund['refund_obligation_id'])?> | <?=esc($refund['customer_name'])?> | نوبت <?=esc($refund['booking_reference'])?> | <?=number_format((int)$refund['amount_irr'])?> ریال | <?=esc($refund['external_reference'])?></option>
+<?php endforeach;?>
+</select></label>
+<?php endif;?>
 <label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
 <label>علت و شرح بررسی<input name="reason" maxlength="500" required></label>
 <button class="btn secondary" name="decision" value="investigate" formnovalidate data-confirm="برای این مغایرت درخواست بررسی ثبت شود؟">نیازمند رسیدگی</button>
 <button class="btn secondary" name="decision" value="unmatched_final" formnovalidate data-confirm="این تراکنش به عنوان بدون تطبیق ثبت نهایی شود؟">بدون تطبیق نهایی</button>
 <button class="btn" name="decision" value="manual_link" formnovalidate <?=empty($line['linkable_receipts'])?'disabled':''?> data-confirm="پیوند دریافت دستی ثبت شود؟">ثبت پیوند دریافت</button>
 <button class="btn" name="decision" value="manual_payment_link" formnovalidate <?=empty($line['linkable_payments'])?'disabled':''?> data-confirm="پیوند پرداخت اینترنتی ثبت شود؟ این تصمیم تأیید API بانک نیست.">ثبت پیوند پرداخت اینترنتی</button>
+<button class="btn" name="decision" value="manual_refund_link" formnovalidate <?=empty($line['linkable_refunds'])?'disabled':''?> data-confirm="پیوند برداشت بانکی به استرداد پرداخت‌شده ثبت شود؟">ثبت پیوند استرداد</button>
 </form>
 <?php endif;?>
 </div>

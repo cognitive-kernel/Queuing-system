@@ -31,6 +31,10 @@ assert.match(notifications,/data-ajax-region="notifications"/,'SMS reconciliatio
 assert.match(notifications,/name="evidence_reference"/,'Manual SMS decisions must require a provider evidence reference');
 assert.match(notifications,/name="reason"/,'Manual SMS decisions must require a documented reason');
 assert.match(notifications,/\['status'\]==='failed' && empty\(\$n\['superseded_at'\]\)/,'Superseded SMS notifications must not offer a futile retry');
+const receptionJS=read('public/assets/modules/reception/js/reception.js');
+const partialActions=read('public/assets/shared/js/partial-actions.js');
+assert.match(receptionJS,/reception_payment_reconcile_closed_unpaid:\['payment-reconciliation','walkin-create','reception-operations'\]/,'Payment reconciliation must refresh only the payment and capacity-dependent reception regions');
+assert.match(partialActions,/config\.route==='reception'&&Array\.isArray\(config\.actionRegions\?\.\[action\]\)/,'Shared partial navigation must honor reception action-specific regions');
 const booking=read('public/assets/modules/book/js/book.js');
 assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
 assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');

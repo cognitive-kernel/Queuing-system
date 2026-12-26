@@ -31,7 +31,6 @@
 </form>
 <?php elseif($line['decision']!==null):?>
 <p>تصمیم ثبت‌شده: <?=esc($line['decision'])?> | دریافت مرتبط: <?=esc($line['disputed_receipt_id']??'—')?> | پرداخت مرتبط: <?=esc($line['disputed_payment_intent_id']??'—')?> | سند: <?=esc($line['evidence_reference'])?> | توضیح: <?=esc($line['reason'])?></p>
-<?php else:?>
 <form method="post" class="inline-form">
 <?=csrfField()?>
 <input type="hidden" name="action" value="statement_dispute_reopen">

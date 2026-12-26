@@ -590,7 +590,7 @@ CREATE TABLE booking_provider_assignments (
  FOREIGN KEY(assigned_by) REFERENCES users(id),
  INDEX idx_assignment_booking(booking_id,id),
  INDEX idx_assignment_previous_provider(previous_provider_id),
- CHECK(previous_provider_id IS NULL OR (reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
+ CONSTRAINT chk_booking_provider_assignment_reason CHECK(previous_provider_id IS NULL OR (reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
 ) ENGINE=InnoDB;
 
 CREATE TABLE issued_receipts (

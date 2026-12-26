@@ -71,38 +71,11 @@ final class CrossUnitBookingTransferService
             )->fetch();
 
             $now = new DateTimeImmutable('now', new DateTimeZone('Asia/Tehran'));
-            if (!$booking || $booking['status'] !== 'confirmed'
-                || new DateTimeImmutable(
-                    $booking['slot_date'].' '.$booking['start_time'],
-                    new DateTimeZone('Asia/Tehran')
-                ) <= $now) {
-                \abort(409, 'این نوبت قابل انتقال نیست یا زمان آن گذشته است.');
-            }
-            if ($booking['service_id'] === null) {
-                \abort(409, 'برای انتقال این نوبت ابتدا خدمت مبدأ باید مشخص شود.');
-            }
-            if ($this->db->query(
-                'SELECT booking_id FROM booking_receptions WHERE booking_id=? LIMIT 1',
-                [$bookingId]
-            )->fetchColumn() !== false) {
-                \abort(409, 'پذیرش نوبت آغاز شده و امکان انتقال آن وجود ندارد.');
-            }
-            if ($this->db->query(
-                "SELECT id FROM queue_tickets
-                 WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",
-                [$bookingId]
-            )->fetchColumn() !== false) {
-                \abort(409, 'نوبت در صف فعال است و ابتدا باید وضعیت صف تعیین تکلیف شود.');
-            }
-            if ($this->db->query(
-                'SELECT id FROM reception_receipts WHERE booking_id=? LIMIT 1',
-                [$bookingId]
-            )->fetchColumn() !== false || $this->db->query(
-                'SELECT id FROM reception_discounts WHERE booking_id=? LIMIT 1',
-                [$bookingId]
-            )->fetchColumn() !== false) {
-                \abort(409, 'دریافت یا تخفیف ثبت‌شده نیازمند بررسی مالی پیش از انتقال است.');
-            }
+            $booking = (new CrossUnitTransferBookingGuard($this->db))->assertEligible(
+                $bookingId,
+                $booking,
+                $now
+            );
 
             $paymentState = (new CrossUnitTransferPaymentGuard($this->db))->assertEligible(
                 $sourceOrganization,

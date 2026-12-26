@@ -1,3 +1,10 @@
+## ۲۶ دسامبر ۲۰۲۶ — M06/M15: تفکیک انتخاب مقصد انتقال بین واحدها (PR #289)
+- منطق انتخاب خودکار/دستی زمان، ارائه‌دهنده و منبع فیزیکی از `CrossUnitBookingTransferService` به سرویس مستقل `CrossUnitDestinationSelector` منتقل شد.
+- سرویس انتقال همچنان مالک تراکنش، رزرو ظرفیت، تغییر نوبت، تاریخچه انتقال، تعهد استرداد و audit است؛ selector فقط انتخاب و بررسی ظرفیت را انجام می‌دهد.
+- الگوریتم و قواعد تجاری تغییر نکردند. تست مرز معماری `tests/cross-unit-selector-contracts.php` به CI افزوده شد و تست MySQL انتقال همچنان اجرا می‌شود.
+- CI شاخه push run `51894701496` و CI خود PR run `51894706195` هر چهار job را با موفقیت گذراندند.
+- بدون تغییر schema/Migration یا CSS/JS. PR با marker صریح `queue-progress: none` ارسال شد؛ درصد پیشرفت و پذیرش ماژول افزایش داده نمی‌شود.
+
 ## ۲۱ دسامبر ۲۰۲۶ — PR #266 ادغام‌شده: تزریق صریح Database به workerهای CLI
 
 - factoryهای IntegrationPolicyRepository::fromCurrentConnection() و OrganizationDirectoryRepository::fromCurrentConnection() پس از بررسی call-siteهای واقعی حذف شدند.

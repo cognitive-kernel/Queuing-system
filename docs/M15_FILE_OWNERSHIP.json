@@ -1006,6 +1006,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/PaymentReconciliationService.php",
+      "owner": "M08",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/PaymentTopUpService.php",
       "owner": "M08",
       "layer": "psr4-service",
@@ -1404,6 +1410,12 @@
     {
       "path": "src/views/partials/payment-history.php",
       "owner": "M10",
+      "layer": "view",
+      "state": "supported"
+    },
+    {
+      "path": "src/views/partials/payment-reconciliation.php",
+      "owner": "M08",
       "layer": "view",
       "state": "supported"
     },

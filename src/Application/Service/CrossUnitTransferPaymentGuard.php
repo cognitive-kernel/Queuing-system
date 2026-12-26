@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 
 /**
  * Verifies the original payment trail before a cross-unit booking transfer.
@@ -55,26 +55,26 @@ final class CrossUnitTransferPaymentGuard
                 || !isset($financialOrganizations[$paymentOrganization])
                 || (int)$payment['payment_slot_organization_id'] !== $paymentOrganization
                 || (int)$payment['payable_irr'] < 1) {
-                \\abort(409, 'وضعیت یکی از پرداخت‌های نوبت برای انتقال امن تأیید نشده است.');
+                \abort(409, 'وضعیت یکی از پرداخت‌های نوبت برای انتقال امن تأیید نشده است.');
             }
             if ($this->db->query(
                 'SELECT id FROM booking_payment_refunds WHERE payment_id=? LIMIT 1',
                 [(int)$payment['id']]
             )->fetchColumn() !== false) {
-                \\abort(409, 'نوبت دارای سابقه استرداد است؛ ابتدا مغایرت مالی تعیین تکلیف شود.');
+                \abort(409, 'نوبت دارای سابقه استرداد است؛ ابتدا مغایرت مالی تعیین تکلیف شود.');
             }
             $verifiedPaid += (int)$payment['payable_irr'];
         }
 
         if ($verifiedPaid > (int)$booking['fee_irr']) {
-            \\abort(409, 'مجموع پرداخت‌های تأییدشده از تعرفه مبدأ بیشتر است.');
+            \abort(409, 'مجموع پرداخت‌های تأییدشده از تعرفه مبدأ بیشتر است.');
         }
         if ($this->db->query(
             "SELECT id FROM booking_refund_obligations
              WHERE booking_id=? AND status<>'cancelled' LIMIT 1",
             [$bookingId]
         )->fetchColumn() !== false) {
-            \\abort(409, 'این نوبت تعهد استرداد تعیین‌تکلیف‌نشده دارد.');
+            \abort(409, 'این نوبت تعهد استرداد تعیین‌تکلیف‌نشده دارد.');
         }
         if ($this->db->query(
             "SELECT id FROM booking_payment_intents
@@ -83,7 +83,7 @@ final class CrossUnitTransferPaymentGuard
              LIMIT 1",
             [(int)$booking['source_slot_id'], (int)$booking['customer_id']]
         )->fetchColumn() !== false) {
-            \\abort(409, 'پرداخت باز مربوط به زمان مبدأ باید ابتدا تعیین تکلیف شود.');
+            \abort(409, 'پرداخت باز مربوط به زمان مبدأ باید ابتدا تعیین تکلیف شود.');
         }
 
         return [

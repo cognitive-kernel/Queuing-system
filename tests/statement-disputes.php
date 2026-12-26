@@ -201,13 +201,13 @@ try {
         [$autoReceipt,$users['reviewer']]);
     $login($users['reviewer']);
     $autoImport=$import->ingest($orgs['mine'],$accounts['mine'],
-        "external_id,amount_irr,posted_at,description\\n".$autoReference.",44000,2026-12-14 08:00:00,Exact automatic match\\n",
+        "external_id,amount_irr,posted_at,description\n".$autoReference.",44000,2026-12-14 08:00:00,Exact automatic match\n",
         'Automatic match revision fixture');
     $imports[]=$autoImport['import_id'];
     disputeCheck($autoImport['matched']===1,'unique exact statement match is automatic');
     $autoLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$autoImport['import_id']])->fetchColumn();
     $login($users['arbiter']);
-    $revisionService=new \\Queue\\Service\\BankStatementMatchRevisionService(new \\Queue\\Infrastructure\\Database($pdo));
+    $revisionService=new \Queue\\Service\\BankStatementMatchRevisionService(new \Queue\\Infrastructure\\Database($pdo));
     $unlinked=$revisionService->revise($orgs['mine'],$autoLine,null,null,
         'Automatic link was incorrect','review-ticket-001');
     disputeCheck($unlinked['match_status']==='unmatched','manager can safely unlink a wrong automatic match');

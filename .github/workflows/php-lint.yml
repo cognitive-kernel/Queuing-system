@@ -192,6 +192,9 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/049_payment_capacity_ownership.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT CONCAT(COUNT(*),':',SUM(capacity_reserved=1),':',SUM(capacity_reserved=0)) FROM booking_payment_intents")
           test "$actual" = "3:1:2"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade < database/migrations/070_payment_reconciliation_events.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_payment_reconciliation_events'")
+          test "$actual" = "1"
       - run: php tests/mysql.php
       - run: php tests/report-finance.php
       - run: php tests/manual-receipt-report.php
@@ -326,6 +329,7 @@ jobs:
       - run: php tests/payment-verification-fencing.php
         env:
           INTEGRATION_KEY: 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+      - run: php tests/payment-reconciliation.php
       - run: php tests/payment-refund.php
       - run: php tests/refund-obligation-settlement.php
       - run: php tests/customer-refund-details.php

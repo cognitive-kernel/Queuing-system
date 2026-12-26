@@ -174,6 +174,15 @@ final class ManageBookingsPostController
                    \flash('ok','اصلاح تطبیق ثبت شد و سابقه قبلی حفظ شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
+                  if ($action==='statement_dispute_reopen') {
+                   \\checkCsrf();
+                   $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   if(!$lineId) \\abort(422,'شناسه مغایرت معتبر نیست.');
+                   (new \\Queue\\Service\\BankStatementDisputeRevisionService($this->database))
+                       ->reopen($org,(int)$lineId,(string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
+                   \\flash('ok','تصمیم قبلی با حفظ سابقه باز شد؛ اکنون می‌توانید بررسی تازه ثبت کنید.');
+                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                  }
                   if ($action==='statement_dispute') {
                    \checkCsrf();
                    $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);

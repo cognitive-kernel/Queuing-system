@@ -207,14 +207,16 @@ try {
     $imports[]=$autoImport['import_id'];
     disputeCheck($autoImport['matched']===1,'unique exact statement match is automatic');
     $autoLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$autoImport['import_id']])->fetchColumn();
+    $originalMatcher=(int)query('SELECT matched_by FROM reception_statement_lines WHERE id=?',[$autoLine])->fetchColumn();
     $login($users['arbiter']);
     $revisionService=new \Queue\Service\BankStatementMatchRevisionService(new \Queue\Infrastructure\Database($pdo));
     $unlinked=$revisionService->revise($orgs['mine'],$autoLine,null,null,
         'Automatic link was incorrect','review-ticket-001');
     disputeCheck($unlinked['match_status']==='unmatched','manager can safely unlink a wrong automatic match');
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_match_revisions
-        WHERE statement_line_id=? AND previous_receipt_id=? AND new_receipt_id IS NULL',
-        [$autoLine,$autoReceipt])->fetchColumn()===1,'unlink stores old match in append-only history');
+        WHERE statement_line_id=? AND previous_receipt_id=? AND new_receipt_id IS NULL
+          AND previous_matched_by=? AND changed_by=?',
+        [$autoLine,$autoReceipt,$originalMatcher,$users['arbiter']])->fetchColumn()===1,'unlink stores old match in append-only history');
     $restored=$revisionService->revise($orgs['mine'],$autoLine,$autoReceipt,null,
         'Verified original receipt','review-ticket-002');
     disputeCheck($restored['match_status']==='matched'

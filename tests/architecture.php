@@ -348,13 +348,20 @@ $paymentIntents=file_get_contents($root.'/src/Application/Repository/PaymentInte
 $paymentConfirmation=file_get_contents($root.'/src/Application/Service/PaymentConfirmationService.php');
 $expiry=file_get_contents($root.'/bin/expire-payment-holds.php');
 $reconcile=file_get_contents($root.'/bin/reconcile-payment.php');
+$paymentReconcileService=file_get_contents($root.'/src/Application/Service/PaymentReconciliationService.php');
+$paymentReconcileMigration=file_get_contents($root.'/database/migrations/070_payment_reconciliation_events.sql');
 $providerAvailability=file_get_contents($root.'/src/Application/Repository/ProviderAvailabilityRepository.php');
 $resourceAvailability=file_get_contents($root.'/src/Application/Repository/ResourceAvailabilityRepository.php');
 if(!str_contains($ownershipMigration,'capacity_reserved')
    ||!str_contains($paymentIntents,'capacity_reserved,expires_at')
    ||!str_contains($paymentConfirmation,"(int)$". "owner['capacity_reserved']===1")
    ||!str_contains($expiry,"(int)$". "intent['capacity_reserved']===1")
-   ||!str_contains($reconcile,"(int)$". "intent['capacity_reserved']===1")
+   ||!str_contains($paymentReconcileService,"(int)$". "intent['capacity_reserved'] === 1")
+   ||!str_contains($paymentReconcileService,"verification_claim IS NULL")
+   ||!str_contains($paymentReconcileService,"booking_payment_verification_evidence")
+   ||!str_contains($paymentReconcileService,"booking_payment_reconciliation_events")
+   ||!str_contains($reconcile,"PaymentReconciliationService")
+   ||!str_contains($paymentReconcileMigration,"UNIQUE KEY uq_payment_reconciliation_payment")
    ||!str_contains($providerAvailability,'i.capacity_reserved=1')
    ||!str_contains($resourceAvailability,'i.capacity_reserved=1')) {
     throw new RuntimeException('Each bank payment must own its hold before capacity can be released');

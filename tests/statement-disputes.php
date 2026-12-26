@@ -207,6 +207,7 @@ try {
 
     // An ambiguous outgoing refund can be resolved manually by an independent manager.
     $refundReference='ambiguous-refund-'.$suffix;
+    $login($users['reviewer']);
     foreach([1,2] as $n){
         query("INSERT INTO booking_refund_obligations
             (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)

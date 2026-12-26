@@ -30,7 +30,7 @@ const notifications=read('src/views/partials/booking-notifications.php');
 assert.match(notifications,/data-ajax-region="notifications"/,'SMS reconciliation controls must remain inside the notifications region');
 assert.match(notifications,/name="evidence_reference"/,'Manual SMS decisions must require a provider evidence reference');
 assert.match(notifications,/name="reason"/,'Manual SMS decisions must require a documented reason');
-assert.match(notifications,/status==='failed' && empty\(\$n\['superseded_at'\]\)/,'Superseded SMS notifications must not offer a futile retry');
+assert.match(notifications,/\['status'\]==='failed' && empty\(\$n\['superseded_at'\]\)/,'Superseded SMS notifications must not offer a futile retry');
 const booking=read('public/assets/modules/book/js/book.js');
 assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
 assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');

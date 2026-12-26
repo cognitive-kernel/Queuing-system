@@ -1033,7 +1033,6 @@ CREATE TABLE reception_walkin_bookings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 
--- M10: append-only audit trail for corrections to automatic statement matches.
 -- M10: append-only audit trail for correcting exact automatic statement matches.
 -- Imported statement evidence remains untouched; only the reconciliation pointer changes.
 CREATE TABLE reception_statement_match_revisions (
@@ -1044,6 +1043,8 @@ CREATE TABLE reception_statement_match_revisions (
  new_receipt_id BIGINT UNSIGNED NULL,
  new_payment_intent_id BIGINT UNSIGNED NULL,
  previous_match_status ENUM('matched','unmatched','ambiguous') NOT NULL,
+ previous_matched_by BIGINT UNSIGNED NULL,
+ previous_matched_at DATETIME NULL,
  new_match_status ENUM('matched','unmatched') NOT NULL,
  reason VARCHAR(500) NOT NULL,
  evidence_reference VARCHAR(128) NOT NULL,
@@ -1056,6 +1057,7 @@ CREATE TABLE reception_statement_match_revisions (
  FOREIGN KEY(previous_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
  FOREIGN KEY(new_receipt_id) REFERENCES reception_receipts(id) ON DELETE RESTRICT,
  FOREIGN KEY(new_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_matched_by) REFERENCES users(id) ON DELETE RESTRICT,
  FOREIGN KEY(changed_by) REFERENCES users(id) ON DELETE RESTRICT,
  CHECK(CHAR_LENGTH(reason)>0),
  CHECK(CHAR_LENGTH(evidence_reference)>0),

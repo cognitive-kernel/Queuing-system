@@ -231,8 +231,6 @@ function boot(){
    return;
   }
   event.preventDefault();
-  const confirmation=submitter?.dataset.confirm||form.dataset.confirm;
-  if(confirmation&&!window.confirm(confirmation))return;
   // Refuse unknown local mutations before any network request. They must
   // never fall back to a full-page submission or an unrelated parent panel.
   const method=(form.getAttribute('method')||'get').toUpperCase();

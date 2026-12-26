@@ -231,6 +231,8 @@ function boot(){
    return;
   }
   event.preventDefault();
+  const confirmation=submitter?.dataset.confirm||form.dataset.confirm;
+  if(confirmation&&!window.confirm(confirmation))return;
   // Refuse unknown local mutations before any network request. They must
   // never fall back to a full-page submission or an unrelated parent panel.
   const method=(form.getAttribute('method')||'get').toUpperCase();
@@ -245,7 +247,7 @@ function boot(){
    ['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import',
     'statement_dispute','statement_dispute_reopen','statement_match_revision','refund_obligation_paid','manual_receipt_review','receipt_correction',
     'operator_role','issue_receipt','discount_policy','discount_decision',
-    'retry_sms'].includes(action) ||
+    'retry_sms','sms_reconcile'].includes(action) ||
    /^account_[a-z0-9_]+$/.test(action) ||
    /^reception_[a-z0-9_]+$/.test(action)
   )){

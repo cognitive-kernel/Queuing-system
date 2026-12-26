@@ -18,6 +18,8 @@
 <td>
 <form method="post" class="payment-reconciliation-form">
 <?=csrfField()?>
+<input type="hidden" name="route" value="reception">
+<input type="hidden" name="org" value="<?=esc($org)?>">
 <input type="hidden" name="action" value="reception_payment_reconcile_closed_unpaid">
 <input type="hidden" name="id" value="<?=esc((int)$payment['id'])?>">
 <input type="hidden" name="reception_date" value="<?=esc($receptionDate)?>">

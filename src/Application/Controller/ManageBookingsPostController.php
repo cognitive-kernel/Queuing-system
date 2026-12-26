@@ -273,14 +273,14 @@ final class ManageBookingsPostController
                    \redirect(\route('manage-bookings',['org'=>$org,'reception_date'=>(string)($_POST['reception_date']??(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d'))]));
                   }
                   if ($action==='sms_reconcile') {
-                   \\checkCsrf();
+                   \checkCsrf();
                    $decision=(string)($_POST['decision']??'');
                    $reason=(string)($_POST['reason']??'');
                    $evidence=(string)($_POST['evidence_reference']??'');
-                   (new \\Queue\\Service\\BookingSmsReconciliationService($this->database))
+                   (new \Queue\Service\BookingSmsReconciliationService($this->database))
                        ->reconcile($org,$id,$decision,$reason,$evidence);
-                   \\flash('ok','نتیجه بررسی پیامک همراه با مدرک و سابقه مدیریتی ثبت شد.');
-                   \\redirect(\\route('manage-bookings',['org'=>$org]));
+                   \flash('ok','نتیجه بررسی پیامک همراه با مدرک و سابقه مدیریتی ثبت شد.');
+                   \redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='retry_sms') {
                    if (!(new \Queue\Repository\BookingNotificationsRepository($this->database))->retryFailed($org,$id)) \abort(409,'پیام قابل ارسال مجدد نیست.');

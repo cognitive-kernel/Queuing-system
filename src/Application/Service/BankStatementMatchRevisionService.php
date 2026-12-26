@@ -114,9 +114,9 @@ final class BankStatementMatchRevisionService
                     || (int)$refund['amount_irr']!==(int)$line['amount_irr']
                     || $refund['status']!=='paid' || $refund['paid_at']===null
                     || !is_string($refund['proof_reference']) || $refund['proof_reference']==='')
-                    \\abort(409,'استرداد انتخاب‌شده با شناسه، مبلغ یا وضعیت این تراکنش بانکی منطبق نیست.');
+                    \abort(409,'استرداد انتخاب‌شده با شناسه، مبلغ یا وضعیت این تراکنش بانکی منطبق نیست.');
                 if($this->db->query('SELECT id FROM reception_statement_lines WHERE refund_obligation_id=? AND id<>? LIMIT 1',[$refundObligationId,$lineId])->fetchColumn()!==false)
-                    \\abort(409,'استرداد انتخاب‌شده قبلاً به تراکنش دیگری متصل شده است.');
+                    \abort(409,'استرداد انتخاب‌شده قبلاً به تراکنش دیگری متصل شده است.');
             }
 
             $newStatus=($receiptId!==null || $paymentIntentId!==null || $refundObligationId!==null)?'matched':'unmatched';

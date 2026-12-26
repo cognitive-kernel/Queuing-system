@@ -65,7 +65,8 @@ final class ManageBookingsPostController
                     $expectedIds[$bookingId]=(int)$raw;
                    }
                    $consent=($_POST['customer_consent']??'')==='1';
-                   (new \Queue\Service\ProviderAssignmentService($this->database))->assignMany($org,$bookings,$provider,true,$consent,$expectedIds);
+                   $reason=(string)($_POST['reason']??'');
+                   (new \Queue\Service\ProviderAssignmentService($this->database))->assignMany($org,$bookings,$provider,true,$consent,$expectedIds,$reason);
                    \flash('ok','ارجاع گروهی ثبت شد.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='assign_resource') {
@@ -74,7 +75,7 @@ final class ManageBookingsPostController
                    $expected=filter_var($_POST['expected_resource']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
                    if(!$resource || $expected===false || $expected===null) \abort(422,'منبع انتخاب‌شده معتبر نیست.');
                    (new \Queue\Service\ResourceAssignmentService($this->database))
-                       ->assign($org,$id,(int)$resource,(int)$expected);
+                       ->assign($org,$id,(int)$resource,(int)$expected,(string)($_POST['reason']??''));
                    \flash('ok','منبع نوبت با موفقیت تغییر کرد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));
                   }
@@ -85,7 +86,7 @@ final class ManageBookingsPostController
                    $expected=filter_var($_POST['expected_provider']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0]]);
                    if($expected===false || $expected===null)\abort(422,'نسخه تخصیص نامعتبر است.');
                    $consent=($_POST['customer_consent']??'')==='1';
-                   (new \Queue\Service\ProviderAssignmentService($this->database))->assign($org,$id,$provider,$consent,(int)$expected);
+                   (new \Queue\Service\ProviderAssignmentService($this->database))->assign($org,$id,$provider,$consent,(int)$expected,(string)($_POST['reason']??''));
                    \flash('ok','ارائه‌دهنده تخصیص یافت.');\redirect(\route('manage-bookings',['org'=>$org]));
                   }
                   if ($action==='issue_receipt') {

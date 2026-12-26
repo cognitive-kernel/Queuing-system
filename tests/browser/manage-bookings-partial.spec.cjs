@@ -10,8 +10,8 @@ function screen(label){
   <section data-ajax-region="calendar" tabindex="-1">تقویم ${label}</section>
   <section data-ajax-region="bookings" tabindex="-1">نوبت‌ها ${label}
    <form id="transfer-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="destination_organization_id" value="3"><input type="hidden" name="action" value="transfer_cross_unit"><button type="submit">انتقال خودکار</button></form>
-   <form id="provider-assignment-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="expected_provider" value="0"><select name="provider_id"><option value="9" selected>ارائه‌دهنده ۹</option></select><button type="submit" name="action" value="assign_provider">تخصیص ارائه‌دهنده</button></form>
-   <form id="resource-assignment-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="expected_resource" value="0"><select name="resource_id"><option value="4" selected>منبع ۴</option></select><button type="submit" name="action" value="assign_resource">ثبت منبع</button></form>
+   <form id="provider-assignment-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="expected_provider" value="7"><select name="provider_id"><option value="9" selected>ارائه‌دهنده ۹</option></select><input name="reason" value="تغییر ارائه‌دهنده"><label><input type="checkbox" name="customer_consent" value="1" checked required>رضایت</label><button type="submit" name="action" value="assign_provider">تخصیص ارائه‌دهنده</button></form>
+   <form id="resource-assignment-form" method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="id" value="8"><input type="hidden" name="expected_resource" value="3"><select name="resource_id"><option value="4" selected>منبع ۴</option></select><input name="reason" value="تغییر منبع"><button type="submit" name="action" value="assign_resource">ثبت منبع</button></form>
   </section>
   <section data-ajax-region="group-referral" tabindex="-1">ارجاع گروهی ${label}</section>
   <section data-ajax-region="reception" tabindex="-1">پذیرش ${label}</section>
@@ -215,6 +215,8 @@ async function expectManualAssignment(page,action,buttonLabel,notice){
  expect(requests).toHaveLength(2);
  expect(requests[0].method).toBe('POST');
  expect(requests[0].body).toContain(action);
+ if(action==='assign_provider'||action==='assign_resource')expect(requests[0].body).toMatch(/name="reason"/);
+ if(action==='assign_provider')expect(requests[0].body).toMatch(/name="customer_consent"/);
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
  expect(requests[1].method).toBe('GET');
  expect(requests[1].headers['x-queue-partial']).toBe('manager-workspace');

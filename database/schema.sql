@@ -582,11 +582,15 @@ CREATE TABLE booking_provider_assignments (
  unit_name VARCHAR(150) NOT NULL,
  company_name VARCHAR(150) NOT NULL,
  assigned_by BIGINT UNSIGNED NOT NULL,
+ previous_provider_id BIGINT UNSIGNED NULL,
+ reason VARCHAR(500) NULL,
  assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(booking_id) REFERENCES bookings(id),
  FOREIGN KEY(provider_id) REFERENCES service_providers(id),
  FOREIGN KEY(assigned_by) REFERENCES users(id),
- INDEX idx_assignment_booking(booking_id,id)
+ INDEX idx_assignment_booking(booking_id,id),
+ INDEX idx_assignment_previous_provider(previous_provider_id),
+ CONSTRAINT chk_booking_provider_assignment_reason CHECK(previous_provider_id IS NULL OR (reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
 ) ENGINE=InnoDB;
 
 CREATE TABLE issued_receipts (
@@ -1071,6 +1075,7 @@ CREATE TABLE booking_resource_assignment_history (
  new_resource_id BIGINT UNSIGNED NOT NULL,
  changed_by BIGINT UNSIGNED NOT NULL,
  selection_method ENUM('manual') NOT NULL DEFAULT 'manual',
+ reason VARCHAR(500) NULL,
  changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY idx_resource_assignment_booking (booking_id,id),
  KEY idx_resource_assignment_org (organization_id,changed_at),

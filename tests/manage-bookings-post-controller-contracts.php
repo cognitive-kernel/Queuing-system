@@ -16,7 +16,8 @@ foreach(['checkCsrf()','requireFinance($org,$this->database)','BankStatementImpo
  'ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService',
  'ReceptionService','BookingMutationService','ResourceAssignmentService','BookingNotificationsRepository','BookingSmsReconciliationService','CrossUnitBookingTransferService',
  'destination_provider_id','$manualProvider===null?null:(int)$manualProvider',
- 'destination_resource_id','$manualResource===null?null:(int)$manualResource','payment_intent_id','manual_payment_link'] as $contract){
+ 'destination_resource_id','$manualResource===null?null:(int)$manualResource',
+ '(string)($_POST[\'reason\']??\'\')','payment_intent_id','manual_payment_link'] as $contract){
  if(!str_contains($source,$contract)) throw new RuntimeException('M06 POST contract missing: '.$contract);
 }
 if(!str_contains($source,'account_')

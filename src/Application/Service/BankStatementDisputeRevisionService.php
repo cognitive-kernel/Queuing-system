@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 use Throwable;
 
 /**
@@ -16,19 +16,19 @@ final class BankStatementDisputeRevisionService
 
     public function reopen(int $org,int $lineId,string $reason,string $evidence): array
     {
-        $manager=\\requireManage($org,$this->db);
+        $manager=\requireManage($org,$this->db);
         $reason=trim($reason);
         $evidence=trim($evidence);
         if($lineId<1 || $reason==='' || strlen($reason)>500 || !preg_match('//u',$reason)
             || $evidence==='' || strlen($evidence)>128 || !preg_match('//u',$evidence)) {
-            \\abort(422,'اطلاعات بازگشایی تصمیم مغایرت معتبر نیست.');
+            \abort(422,'اطلاعات بازگشایی تصمیم مغایرت معتبر نیست.');
         }
 
         $pdo=$this->db->connection();
         $pdo->beginTransaction();
         try {
             if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
-                \\abort(404,'واحد وجود ندارد.');
+                \abort(404,'واحد وجود ندارد.');
             $decision=$this->db->query(
                 "SELECT d.id,d.statement_line_id,d.decision,d.receipt_id,d.payment_intent_id,
                         d.reason,d.evidence_reference,d.decided_by,d.decided_at
@@ -39,7 +39,7 @@ final class BankStatementDisputeRevisionService
                  WHERE d.statement_line_id=? AND i.organization_id=? AND a.organization_id=? FOR UPDATE",
                 [$lineId,$org,$org]
             )->fetch();
-            if(!$decision) \\abort(404,'تصمیم مغایرت متعلق به این واحد نیست یا قبلاً باز شده است.');
+            if(!$decision) \abort(404,'تصمیم مغایرت متعلق به این واحد نیست یا قبلاً باز شده است.');
             $this->db->query(
                 'INSERT INTO reception_statement_dispute_revisions
                  (statement_line_id,previous_decision_id,previous_decision,previous_receipt_id,
@@ -53,7 +53,7 @@ final class BankStatementDisputeRevisionService
             );
             $revisionId=(int)$pdo->lastInsertId();
             $this->db->query('DELETE FROM reception_statement_dispute_decisions WHERE id=?',[(int)$decision['id']]);
-            \\audit('reception.statement_dispute_reopened',$org,[
+            \audit('reception.statement_dispute_reopened',$org,[
                 'statement_line_id'=>$lineId,'revision_id'=>$revisionId,
                 'previous_decision_id'=>(int)$decision['id'],'previous_decision'=>$decision['decision'],
                 'previous_receipt_id'=>$decision['receipt_id'],

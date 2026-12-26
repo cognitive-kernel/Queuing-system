@@ -242,7 +242,7 @@ function boot(){
   }
   if(method==='POST'&&!(
    ['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import',
-    'statement_dispute','manual_receipt_review','receipt_correction',
+    'statement_dispute','statement_match_revision','manual_receipt_review','receipt_correction',
     'operator_role','issue_receipt','discount_policy','discount_decision',
     'retry_sms'].includes(action) ||
    /^account_[a-z0-9_]+$/.test(action) ||

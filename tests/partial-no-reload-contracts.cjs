@@ -39,6 +39,8 @@ assert.match(partialActions,/action!=='reception_payment_reconcile_closed_unpaid
 const paymentReconciliation=read('src/views/partials/payment-reconciliation.php');
 assert.match(paymentReconciliation,/data-ajax-region="payment-reconciliation"/,'Payment reconciliation must have its own partial region');
 assert.match(paymentReconciliation,/reception_payment_reconcile_closed_unpaid/,'Payment closure must use the reception controller action');
+assert.match(paymentReconciliation,/name="org"/,'Payment reconciliation POST must preserve its tenant scope');
+assert.match(paymentReconciliation,/name="route"/,'Payment reconciliation POST must preserve its route scope');
 assert.match(paymentReconciliation,/name="evidence_reference"/,'Payment closure must require provider evidence');
 assert.match(paymentReconciliation,/name="reason"/,'Payment closure must require a reason');
 const booking=read('public/assets/modules/book/js/book.js');

@@ -39,7 +39,7 @@ final class BankStatementMatchRevisionService
             if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
                 \abort(404,'واحد وجود ندارد.');
             $line=$this->db->query(
-                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,x.payment_intent_id,
+                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,x.payment_intent_id,x.matched_by,x.matched_at,
                         i.imported_by,a.method AS account_method
                  FROM reception_statement_lines x
                  JOIN reception_statement_imports i ON i.id=x.import_id
@@ -104,10 +104,10 @@ final class BankStatementMatchRevisionService
             $this->db->query(
                 'INSERT INTO reception_statement_match_revisions
                  (statement_line_id,previous_receipt_id,previous_payment_intent_id,new_receipt_id,new_payment_intent_id,
-                  previous_match_status,new_match_status,reason,evidence_reference,changed_by)
-                 VALUES(?,?,?,?,?,?,?,?,?,?)',
+                  previous_match_status,previous_matched_by,previous_matched_at,new_match_status,reason,evidence_reference,changed_by,changed_at)
+                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 [$lineId,$line['receipt_id'],$line['payment_intent_id'],$receiptId,$paymentIntentId,
-                    $line['match_status'],$newStatus,$reason,$evidence,(int)$manager['id']]
+                    $line['match_status'],$line['matched_by'],$line['matched_at'],$newStatus,$reason,$evidence,(int)$manager['id'],gmdate('Y-m-d H:i:s')]
             );
             $revisionId=(int)$pdo->lastInsertId();
             $this->db->query(

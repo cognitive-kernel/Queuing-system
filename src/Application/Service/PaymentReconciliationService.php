@@ -23,7 +23,7 @@ final class PaymentReconciliationService
             "SELECT p.id,p.purpose,p.status,p.provider,p.payable_irr,p.expires_at,
                     p.capacity_reserved,s.slot_date,s.start_time,b.reference_code
              FROM booking_payment_intents p
-             JOIN slots s ON s.id=p.slot_id
+             JOIN slots s ON s.id=p.slot_id AND s.organization_id=p.organization_id
              LEFT JOIN bookings b ON b.id=p.booking_id
              WHERE p.organization_id=?
                AND p.status IN ('review','awaiting')
@@ -71,9 +71,10 @@ final class PaymentReconciliationService
             }
 
             $intent = $this->db->query(
-                "SELECT id,slot_id,purpose,status,capacity_reserved
-                 FROM booking_payment_intents
-                 WHERE id=? AND organization_id=?
+                "SELECT p.id,p.slot_id,p.purpose,p.status,p.capacity_reserved
+                 FROM booking_payment_intents p
+                 JOIN slots s ON s.id=p.slot_id AND s.organization_id=p.organization_id
+                 WHERE p.id=? AND p.organization_id=?
                    AND status IN ('review','awaiting')
                    AND paid_at IS NULL
                    AND provider_reference IS NULL

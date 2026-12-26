@@ -81,6 +81,25 @@ try {
         && (int)$createdHistory['changed_by']===$user && !empty($createdHistory['changed_at']),
         'manual mapping creation stores actor, time and the new destination');
 
+    $mappingId=(int)query(
+        'SELECT id FROM organization_service_mappings
+         WHERE source_organization_id=? AND source_service_id=? AND destination_organization_id=?',
+        [$source,$services['source_code'],$destination]
+    )->fetchColumn();
+    try {
+        query(
+            'INSERT INTO organization_service_mapping_history
+                (mapping_id,source_organization_id,source_service_id,destination_organization_id,
+                 previous_destination_service_id,new_destination_service_id,change_type,reason,changed_by)
+             VALUES(?,?,?,?,?,?,\'updated\',NULL,?)',
+            [$mappingId,$source,$services['source_code'],$destination,
+             $services['destination_manual'],$services['destination_code'],$user]
+        );
+        throw new RuntimeException('Database must reject mapping corrections without a reason');
+    } catch (PDOException $exception) {
+        crossUnitAssert(true,'database check rejects mapping correction history without a reason');
+    }
+
     query('UPDATE service_types SET active=0 WHERE id=?',[$services['destination_manual']]);
     $disabledManual=$matcher->resolve($source,$services['source_code'],$destination);
     crossUnitAssert($disabledManual['status']==='matched' && $disabledManual['method']==='code'

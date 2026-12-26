@@ -54,7 +54,7 @@ final class BankStatementMatchRevisionService
             if(!in_array($line['match_status'],['matched','unmatched'],true)
                 || ($line['match_status']==='matched' && $line['receipt_id']===null && $line['payment_intent_id']===null)
                 || ($line['match_status']==='unmatched' && !$hasRevision))
-                \\abort(409,'فقط تطبیق خودکار یا ردیفی که قبلاً اصلاح شده قابل بازبینی است.');
+                \abort(409,'فقط تطبیق خودکار یا ردیفی که قبلاً اصلاح شده قابل بازبینی است.');
             if((int)$line['imported_by']===(int)$manager['id'])
                 \abort(403,'واردکننده صورت‌حساب نمی‌تواند تطبیق همان فایل را اصلاح کند.');
             if($receiptId===(isset($line['receipt_id'])?(int)$line['receipt_id']:null)

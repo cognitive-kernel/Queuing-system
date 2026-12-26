@@ -19,8 +19,10 @@ $manager = 0;
 $slot = 0;
 $booking = 0;
 $payment = 0;
+$secondPayment = 0;
 $obligation = 0;
 $secondObligation = 0;
+$thirdObligation = 0;
 $secondProofPath = '';
 $proofPath = '';
 $proofDirectory = '';
@@ -64,6 +66,13 @@ try {
         [bin2hex(random_bytes(32)), $org, $customer, $slot, $org, $booking, 'settlement-paid-'.$suffix]);
     $payment = (int)$pdo->lastInsertId();
 
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,merchant_snapshot,
+         total_irr,deposit_percent,payable_irr,status,booking_id,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,'zarinpal','fixture',100000,100,100000,'paid',?,?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [bin2hex(random_bytes(32)), $org, $customer, $slot, $org, $booking, 'settlement-paid-second-'.$suffix]);
+    $secondPayment = (int)$pdo->lastInsertId();
+
     query("INSERT INTO booking_refund_obligations
         (payment_id,booking_id,organization_id,amount_irr,reason,status)
         VALUES(?,?,?,40000,'booking_cancellation','ready_for_payment')",
@@ -74,10 +83,15 @@ try {
         VALUES(?,?,?,60000,'cross_unit_tariff_difference','ready_for_payment')",
         [$payment, $booking, $org]);
     $secondObligation = (int)$pdo->lastInsertId();
+    query("INSERT INTO booking_refund_obligations
+        (payment_id,booking_id,organization_id,amount_irr,reason,status)
+        VALUES(?,?,?,10000,'booking_cancellation','ready_for_payment')",
+        [$secondPayment, $booking, $org]);
+    $thirdObligation = (int)$pdo->lastInsertId();
 
     $service = new \Queue\Service\RefundObligationSettlementService($db);
     $queue = $service->queue($org);
-    refundObligationAssert(count($queue) === 2 && (int)$queue[0]['id'] === $obligation && (int)$queue[1]['id'] === $secondObligation,
+    refundObligationAssert(count($queue) === 3 && (int)$queue[0]['id'] === $obligation && (int)$queue[1]['id'] === $secondObligation && (int)$queue[2]['id'] === $thirdObligation,
         'finance queue is tenant-scoped and returns pending obligation');
 
     $missingProofRejected = false;
@@ -134,6 +148,21 @@ try {
         'SELECT COUNT(*) FROM booking_payment_refunds WHERE payment_id=?', [$payment]
     )->fetchColumn() === 2, 'duplicate settlement leaves refund ledger unchanged');
 
+    $crossPaymentDuplicateRejected = false;
+    try {
+        $service->recordPaid($org, $thirdObligation, 'external-'.$suffix, $proofRelative);
+    } catch (RuntimeException $error) {
+        $crossPaymentDuplicateRejected = $error->getCode() === 409;
+    }
+    refundObligationAssert($crossPaymentDuplicateRejected,
+        'the same bank transfer reference cannot settle obligations belonging to different payments in one organization');
+    refundObligationAssert(query('SELECT status FROM booking_refund_obligations WHERE id=?', [$thirdObligation])->fetchColumn() === 'ready_for_payment',
+        'duplicate transfer reference leaves the other obligation pending');
+    $service->recordPaid($org, $thirdObligation, 'external-third-'.$suffix, $proofRelative);
+    refundObligationAssert((int)query(
+        'SELECT COUNT(*) FROM booking_payment_refunds WHERE payment_id=?', [$secondPayment]
+    )->fetchColumn() === 1, 'a distinct transfer reference can settle the separate payment');
+
     echo "Refund obligation settlement checks passed\n";
 } finally {
     $_SESSION = $previousSession;
@@ -143,8 +172,11 @@ try {
     if ($proofDirectory !== '' && is_dir(dirname($proofDirectory))) rmdir(dirname($proofDirectory));
     if ($obligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$obligation]);
     if ($secondObligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$secondObligation]);
+    if ($thirdObligation) query('DELETE FROM booking_refund_obligations WHERE id=?', [$thirdObligation]);
     if ($payment) query('DELETE FROM booking_payment_refunds WHERE payment_id=?', [$payment]);
+    if ($secondPayment) query('DELETE FROM booking_payment_refunds WHERE payment_id=?', [$secondPayment]);
     if ($payment) query('DELETE FROM booking_payment_intents WHERE id=?', [$payment]);
+    if ($secondPayment) query('DELETE FROM booking_payment_intents WHERE id=?', [$secondPayment]);
     if ($booking) query('DELETE FROM bookings WHERE id=?', [$booking]);
     if ($slot) query('DELETE FROM slots WHERE id=?', [$slot]);
     if ($manager) query('DELETE FROM organization_users WHERE user_id=?', [$manager]);

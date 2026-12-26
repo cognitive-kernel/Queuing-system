@@ -1045,8 +1045,10 @@ CREATE TABLE reception_statement_match_revisions (
  statement_line_id BIGINT UNSIGNED NOT NULL,
  previous_receipt_id BIGINT UNSIGNED NULL,
  previous_payment_intent_id BIGINT UNSIGNED NULL,
+ previous_refund_obligation_id BIGINT UNSIGNED NULL,
  new_receipt_id BIGINT UNSIGNED NULL,
  new_payment_intent_id BIGINT UNSIGNED NULL,
+ new_refund_obligation_id BIGINT UNSIGNED NULL,
  previous_match_status ENUM('matched','unmatched','ambiguous') NOT NULL,
  previous_matched_by BIGINT UNSIGNED NULL,
  previous_matched_at DATETIME NULL,
@@ -1060,16 +1062,22 @@ CREATE TABLE reception_statement_match_revisions (
  FOREIGN KEY(statement_line_id) REFERENCES reception_statement_lines(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_receipt_id) REFERENCES reception_receipts(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_refund_obligation_id) REFERENCES booking_refund_obligations(id) ON DELETE RESTRICT,
  FOREIGN KEY(new_receipt_id) REFERENCES reception_receipts(id) ON DELETE RESTRICT,
  FOREIGN KEY(new_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
+ FOREIGN KEY(new_refund_obligation_id) REFERENCES booking_refund_obligations(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_matched_by) REFERENCES users(id) ON DELETE RESTRICT,
  FOREIGN KEY(changed_by) REFERENCES users(id) ON DELETE RESTRICT,
  CHECK(CHAR_LENGTH(reason)>0),
  CHECK(CHAR_LENGTH(evidence_reference)>0),
  CHECK((previous_receipt_id IS NULL OR previous_payment_intent_id IS NULL)
-   AND (new_receipt_id IS NULL OR new_payment_intent_id IS NULL)),
- CHECK((new_match_status='matched' AND (new_receipt_id IS NOT NULL OR new_payment_intent_id IS NOT NULL))
-   OR (new_match_status='unmatched' AND new_receipt_id IS NULL AND new_payment_intent_id IS NULL))
+   AND (previous_receipt_id IS NULL OR previous_refund_obligation_id IS NULL)
+   AND (previous_payment_intent_id IS NULL OR previous_refund_obligation_id IS NULL)
+   AND (new_receipt_id IS NULL OR new_payment_intent_id IS NULL)
+   AND (new_receipt_id IS NULL OR new_refund_obligation_id IS NULL)
+   AND (new_payment_intent_id IS NULL OR new_refund_obligation_id IS NULL)),
+ CHECK((new_match_status='matched' AND (new_receipt_id IS NOT NULL OR new_payment_intent_id IS NOT NULL OR new_refund_obligation_id IS NOT NULL))
+   OR (new_match_status='unmatched' AND new_receipt_id IS NULL AND new_payment_intent_id IS NULL AND new_refund_obligation_id IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- M10: append-only audit history for reopening a manually reviewed statement discrepancy.

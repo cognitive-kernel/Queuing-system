@@ -36,6 +36,7 @@ final class CrossUnitServiceMappingRepository
         )->fetchAll();
 
         $providersByService = [];
+        $resourcesByService = [];
         $serviceIds = array_map(static fn(array $service): int => (int)$service['service_id'], $services);
         if ($serviceIds) {
             $serviceMarks = implode(',', array_fill(0, count($serviceIds), '?'));
@@ -54,12 +55,27 @@ final class CrossUnitServiceMappingRepository
             foreach ($providerRows as $provider) {
                 $providersByService[(int)$provider['service_id']][] = $provider;
             }
+
+            $resourceRows = $this->database->query(
+                "SELECT rs.service_id,r.id,r.name,r.resource_type,r.capacity
+                 FROM resource_services rs
+                 JOIN bookable_resources r
+                   ON r.id=rs.resource_id AND r.organization_id=rs.organization_id
+                 WHERE rs.service_id IN ($serviceMarks)
+                   AND r.active=1
+                 ORDER BY rs.service_id,r.name,r.id",
+                $serviceIds
+            )->fetchAll();
+            foreach ($resourceRows as $resource) {
+                $resourcesByService[(int)$resource['service_id']][] = $resource;
+            }
         }
 
         $byOrganization = [];
         foreach ($services as $service) {
             $serviceId = (int)$service['service_id'];
             $service['providers'] = $providersByService[$serviceId] ?? [];
+            $service['resources'] = $resourcesByService[$serviceId] ?? [];
             $byOrganization[(int)$service['organization_id']][] = $service;
         }
         $result = [];

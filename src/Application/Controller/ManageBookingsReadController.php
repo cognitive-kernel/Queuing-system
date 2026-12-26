@@ -66,6 +66,7 @@ final class ManageBookingsReadController
               'organization_name'=>(string)$destination['organization_name'],
               'service_name'=>(string)$serviceOption['service_name'],
               'providers'=>$serviceOption['providers']??[],
+              'resources'=>$serviceOption['resources']??[],
              ];
              break;
             }

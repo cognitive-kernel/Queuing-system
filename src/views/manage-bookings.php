@@ -20,7 +20,13 @@
      echo '<option data-destination="'.esc($destination['organization_id']).'" value="'.esc($providerOption['id']).'">'.esc($providerOption['full_name']).' — '.esc(number_format((int)$providerOption['fee_irr'])).' ریال</option>';
     }
    }
-   echo '</select></label><details><summary>تعیین دستی تاریخ و ساعت (اختیاری)</summary><div class="calendar-field"><input type="hidden" class="iso-date" name="destination_date" value=""><button type="button" class="date-trigger" data-calendar data-clearable>انتخاب تاریخ</button></div><label>ساعت <input type="time" name="destination_time"></label><small>اگر تاریخ و ساعت خالی باشد، نزدیک‌ترین زمان آزاد انتخاب می‌شود. در صورت انتخاب ارائه‌دهنده، فقط همان فرد بررسی خواهد شد.</small></details><input type="hidden" name="action" value="transfer_cross_unit"><button class="btn" data-confirm="نوبت با حفظ سوابق مالی به واحد مقصد منتقل شود؟">انتقال به واحد مقصد</button></form>';
+   echo '</select></label><label>منبع فیزیکی مقصد (اختیاری)<select name="destination_resource_id" data-cross-unit-resource disabled><option value="">انتخاب خودکار (منبع آزاد)</option>';
+   foreach($b['transfer_destinations'] as $destination){
+    foreach($destination['resources'] as $resourceOption){
+     echo '<option data-destination="'.esc($destination['organization_id']).'" value="'.esc($resourceOption['id']).'">'.esc($resourceOption['name']).'</option>';
+    }
+   }
+   echo '</select></label><small>اگر منبعی انتخاب نکنید، سامانه منبع واجد شرایط و آزاد را خودکار انتخاب می‌کند.</small><details><summary>تعیین دستی تاریخ و ساعت (اختیاری)</summary><div class="calendar-field"><input type="hidden" class="iso-date" name="destination_date" value=""><button type="button" class="date-trigger" data-calendar data-clearable>انتخاب تاریخ</button></div><label>ساعت <input type="time" name="destination_time"></label><small>اگر تاریخ و ساعت خالی باشد، نزدیک‌ترین زمان آزاد انتخاب می‌شود. در صورت انتخاب ارائه‌دهنده، فقط همان فرد بررسی خواهد شد.</small></details><input type="hidden" name="action" value="transfer_cross_unit"><button class="btn" data-confirm="نوبت با حفظ سوابق مالی به واحد مقصد منتقل شود؟">انتقال به واحد مقصد</button></form>';
   }
 
   echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';

@@ -215,7 +215,7 @@ try {
         $obligations[]=(int)$pdo->lastInsertId();
     }
     $refundImport=$import->ingest($orgs['mine'],$accounts['transfer'],
-        "external_id,amount_irr,posted_at,description\\n".$refundReference.",-25000,2026-12-14 08:00:00,Ambiguous refund\\n",
+        "external_id,amount_irr,posted_at,description\n".$refundReference.",-25000,2026-12-14 08:00:00,Ambiguous refund\n",
         'Ambiguous refund statement');
     $imports[]=$refundImport['import_id'];
     disputeCheck($refundImport['ambiguous']===1,'duplicate exact refund references remain ambiguous for manual review');

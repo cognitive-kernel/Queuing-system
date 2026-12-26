@@ -356,7 +356,7 @@ jobs:
             npx playwright install chromium
           fi
       - run: |
-          APP_ENV=development php -S 127.0.0.1:8080 -t public > /tmp/queue-http.log 2>&1 &
+          nohup env APP_ENV=development php -S 127.0.0.1:8080 -t public > /tmp/queue-http.log 2>&1 </dev/null & echo $! > /tmp/queue-http.pid
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
           curl -fsS http://127.0.0.1:8080/ >/dev/null
           npm run test:browser

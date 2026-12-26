@@ -12,8 +12,10 @@ if(!is_string($repository)||!is_string($catalog)||!is_string($controller)||!is_s
 foreach(['destinationOptions','mappingsForSource','organization_service_mappings','is_active=1','resource_services','bookable_resources','resourcesByService'] as $needle)
     if(!str_contains($repository,$needle)) throw new RuntimeException('Mapping options repository contract missing: '.$needle);
 if(!str_contains($catalog,'service_code')) throw new RuntimeException('Service catalog must expose the automatic matching code');
-foreach(['CrossUnitServiceMappingRepository','destinationOptions','mappingsForSource','managingOrgs',"'resources'=>$serviceOption['resources']??[]"] as $needle)
+foreach(['CrossUnitServiceMappingRepository','destinationOptions','mappingsForSource','managingOrgs'] as $needle)
     if(!str_contains($controller,$needle)) throw new RuntimeException('Manager mapping options are not loaded: '.$needle);
+if(!str_contains($controller,"\$serviceOption['resources']"))
+    throw new RuntimeException('Destination resource choices are not passed into the transfer read model');
 foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','CrossUnitServiceMappingService'] as $needle)
     if(!str_contains($post,$needle)) throw new RuntimeException('Manual mapping action is not wired: '.$needle);
 foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','تطبیق خودکار','ذخیره تطبیق دستی'] as $needle)

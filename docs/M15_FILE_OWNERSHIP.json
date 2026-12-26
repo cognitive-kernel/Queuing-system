@@ -826,6 +826,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/BankStatementMatchRevisionService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/BookableResourceManagementService.php",
       "owner": "M04",
       "layer": "psr4-service",
@@ -833,12 +839,6 @@
     },
     {
       "path": "src/Application/Service/BookingMutationService.php",
-      "owner": "M06",
-      "layer": "psr4-service",
-      "state": "namespaced"
-    },
-    {
-      "path": "src/Application/Service/ResourceAssignmentService.php",
       "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"
@@ -1086,6 +1086,12 @@
     {
       "path": "src/Application/Service/ReportCsvExportService.php",
       "owner": "M14",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/ResourceAssignmentService.php",
+      "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"
     },

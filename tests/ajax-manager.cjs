@@ -92,4 +92,6 @@ assert.match(js,/initializeCrossUnitForms/,'cross-unit provider and resource cho
 assert.match(view,/name="resource_id"/,'manager can select an available resource');
 assert.match(view,/name="expected_resource"/,'resource assignment rejects stale manager forms');
 assert.match(view,/value="assign_resource"/,'resource assignment is a real manager action');
+assert.match(view,/name="reason"/,'manual provider and resource changes collect a reason');
+assert.match(read('src/views/partials/group-referral.php'),/name="reason"[^>]+required/,'group referral requires a correction reason');
 console.log('AJAX manager, reception state and no-reload contracts passed');

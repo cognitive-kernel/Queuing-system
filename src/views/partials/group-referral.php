@@ -13,7 +13,6 @@
 <option value="<?= esc($p['id']) ?>"><?= esc($p['full_name']) ?></option>
 <?php endforeach; ?>
 </select></label>
-<label>علت ارجاع گروهی (حداقل ۵ نویسه)<input name="reason" maxlength="500" required></label>
 <label><input type="checkbox" name="customer_consent" value="1" required> رضایت مشتریان همه نوبت‌های انتخاب‌شده دریافت و ثبت شده است.</label>
 <button class="btn" data-confirm="تمام نوبت‌های انتخاب‌شده منتقل شوند؟">ارجاع گروهی</button>
 </form>

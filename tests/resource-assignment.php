@@ -39,9 +39,10 @@ foreach([['A',$resources['Resource A']],['C',$resources['Resource C']]] as [$suf
 }
 $db=new Queue\Infrastructure\Database($pdo);
 $serviceHandler=new Queue\Service\ResourceAssignmentService($db);
-$serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources['Resource A']);
+$serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources['Resource A'],'تغییر منبع به دلیل نیاز عملیاتی');
 resourceAssignmentCheck((int)query('SELECT resource_id FROM bookings WHERE id=?',[$bookings['A']])->fetchColumn()===$resources['Resource B'],'manager can reassign to an available qualified resource');
 resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'manual resource change is retained in history');
+resourceAssignmentCheck(query('SELECT reason FROM booking_resource_assignment_history WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$bookings['A']])->fetchColumn()==='تغییر منبع به دلیل نیاز عملیاتی','manual resource change records its reason');
 resourceAssignmentCheck((int)query("SELECT COUNT(*) FROM audit_logs WHERE action='booking.resource_assigned' AND organization_id=?",[$org])->fetchColumn()===1,'manual resource change is audited');
 $serviceHandler->assign($org,$bookings['A'],$resources['Resource B'],$resources['Resource B']);
 resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'unchanged resource selection is a no-op');
@@ -50,7 +51,8 @@ $reject=static function(callable $action,int $status):void {
  try{$action();}catch(RuntimeException $error){if($error->getCode()===$status)return;throw $error;}
  throw new RuntimeException('Expected resource assignment rejection '.$status);
 };
-$reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource C'],$resources['Resource B']),409);
+$reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource C'],$resources['Resource B']),422);
+$reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource C'],$resources['Resource B'],'تغییر منبع آزمایشی'),409);
 resourceAssignmentCheck((int)query('SELECT resource_id FROM bookings WHERE id=?',[$bookings['A']])->fetchColumn()===$resources['Resource B'],'overlap rejection leaves current resource unchanged');
 $reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource A'],$resources['Resource A']),409);
 
@@ -65,7 +67,7 @@ query(
   FROM bookings WHERE id=?",
  [$token,$org,$org,$bookings['A']]
 );
-$reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource A'],$resources['Resource B']),409);
+$reject(fn()=>$serviceHandler->assign($org,$bookings['A'],$resources['Resource A'],$resources['Resource B'],'تغییر منبع برای تست پرداخت'),409);
 resourceAssignmentCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$bookings['A']])->fetchColumn()===1,'payment hold rejection does not create history');
 query('DELETE FROM booking_payment_intents WHERE public_token=?',[$token]);
 

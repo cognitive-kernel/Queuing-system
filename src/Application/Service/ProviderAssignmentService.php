@@ -12,9 +12,9 @@ final class ProviderAssignmentService
 {
     public function __construct(private readonly Database $db) {}
 
-    public function assign(int $org, int $booking, int $provider, bool $consent=false, int $expectedProvider=0, string $reason=''): void
+    public function assign(int $org, int $booking, int $provider, bool $consent=false, int $expectedProvider=0): void
     {
-        $this->assignMany($org, [$booking], $provider, false, $consent, [$booking=>$expectedProvider], $reason);
+        $this->assignMany($org, [$booking], $provider, false, $consent, [$booking=>$expectedProvider]);
     }
 
     /**
@@ -22,7 +22,7 @@ final class ProviderAssignmentService
      * assigned provider changes; a new initial assignment does not need it.
      * Each expected provider is compared under the organization lock.
      */
-    public function assignMany(int $org, array $bookings, int $provider, bool $group=true, bool $consent=false, array $expectedProviders=[], string $reason=''): void
+    public function assignMany(int $org, array $bookings, int $provider, bool $group=true, bool $consent=false, array $expectedProviders=[]): void
     {
         $actor=\requireManage($org);
         if (!$bookings || count($bookings)>100) \abort(422,'تعداد نوبت نامعتبر است.');
@@ -77,7 +77,6 @@ final class ProviderAssignmentService
                     }
                     if (!$consent) \abort(422,'رضایت مشتری برای تغییر ارائه‌دهنده الزامی است.');
                 }
-                $assignmentReason=self::assignmentReason($reason,$current!==0);
                 // Any active queue ticket is bound to the initial provider.
                 // Do not silently change its display destination during referral.
                 if ($this->db->query("SELECT id FROM queue_tickets WHERE booking_id=? AND status IN ('waiting','called','serving') LIMIT 1",[$booking])->fetchColumn()) {
@@ -103,10 +102,8 @@ final class ProviderAssignmentService
                     \abort(409,'شخص در این زمان ظرفیت آزاد ندارد.');
                 }
                 $this->db->query(
-                    'INSERT INTO booking_provider_assignments
-                     (booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by,previous_provider_id,reason)
-                     VALUES(?,?,?,?,?,?,?,?,?,?)',
-                    [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id'],$current ?: null,$assignmentReason]
+                    'INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',
+                    [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id']]
                 );
                 // The booking's initial provider remains a historical snapshot.
                 // All operational consumers must use the latest assignment,
@@ -119,8 +116,7 @@ final class ProviderAssignmentService
                 $repository->scheduleReminder($booking);
                 \audit('booking.provider_assigned',$org,[
                     'booking'=>$booking,'provider'=>$provider,'previous'=>$current ?: null,
-                    'customer_consent_recorded'=>$current!==0 && $consent,
-                    'reason'=>$assignmentReason
+                    'customer_consent_recorded'=>$current!==0 && $consent
                 ]);
             }
             $pdo->commit();
@@ -129,14 +125,4 @@ final class ProviderAssignmentService
             throw $e;
         }
     }
-    private static function assignmentReason(string $reason,bool $required): ?string
-    {
-        $reason=trim($reason);
-        $length=preg_match_all('/./us',$reason);
-        if($length===false||$length>500||($required&&$length<5)||(!$required&&$length>0&&$length<5)) {
-            \abort(422,'علت تغییر ارائه‌دهنده باید بین ۵ تا ۵۰۰ نویسه باشد.');
-        }
-        return $reason===''?null:$reason;
-    }
-
 }

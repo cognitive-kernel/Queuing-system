@@ -31,7 +31,7 @@
 
   echo '<p>ارائه‌دهنده: '.esc($b['provider_name']??'تخصیص نیافته').'</p><form method="post" class="inline-form">'.csrfField().'<input type="hidden" name="id" value="'.esc($b['id']).'"><select name="provider_id" required><option value="">انتخاب ارائه‌دهنده</option>';
   foreach($providers as $p)if($p['active'])echo '<option value="'.esc($p['id']).'">'.esc($p['full_name']).'</option>';
-  echo '</select><input type="hidden" name="expected_provider" value="'.esc($b['provider_id']??0).'"><label>علت تغییر ارائه‌دهنده (در صورت تغییر الزامی)<input name="reason" maxlength="500" placeholder="حداقل ۵ نویسه برای تغییر"></label>';
+  echo '</select><input type="hidden" name="expected_provider" value="'.esc($b['provider_id']??0).'">';
   if(!empty($b['provider_id']))echo '<label><input type="checkbox" name="customer_consent" value="1" required> رضایت مشتری برای تغییر ارائه‌دهنده دریافت شده است</label>';
   echo '<button class="btn" name="action" value="assign_provider">تخصیص</button></form>';
   if(!empty($b['resource_required']) && !empty($b['resource_options'])){
@@ -40,7 +40,7 @@
     $selected=(int)$resourceOption['id']===(int)($b['resource_id']??0)?' selected':'';
     echo '<option value="'.esc($resourceOption['id']).'"'.$selected.'>'.esc($resourceOption['name']).'</option>';
    }
-   echo '</select></label><label>علت تغییر منبع (در صورت تغییر الزامی)<input name="reason" maxlength="500" placeholder="حداقل ۵ نویسه برای تغییر"></label><button class="btn" name="action" value="assign_resource">ثبت منبع</button></form>';
+   echo '</select></label><button class="btn" name="action" value="assign_resource">ثبت منبع</button></form>';
   }elseif(!empty($b['resource_required'])){
    echo '<p>منبع فعلی: '.esc($b['resource_name']??'تخصیص نیافته').' — در این زمان منبع واجد شرایط و آزاد یافت نشد.</p>';
   }

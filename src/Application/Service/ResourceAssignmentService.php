@@ -11,7 +11,7 @@ final class ResourceAssignmentService
 {
     public function __construct(private readonly Database $db) {}
 
-    public function assign(int $organizationId,int $bookingId,int $resourceId,int $expectedResourceId,string $reason=''): void
+    public function assign(int $organizationId,int $bookingId,int $resourceId,int $expectedResourceId): void
     {
         $actor=\requireManage($organizationId,$this->db);
         if($bookingId<1 || $resourceId<1 || $expectedResourceId<0) \abort(422,'اطلاعات تخصیص منبع معتبر نیست.');
@@ -38,12 +38,10 @@ final class ResourceAssignmentService
             if((int)($booking['resource_id']??0)!==$expectedResourceId) {
                 \abort(409,'منبع این نوبت هم‌زمان تغییر کرده است؛ فهرست را دوباره بررسی کنید.');
             }
-            $previousResourceId=(int)($booking['resource_id']??0);
-            if($previousResourceId===$resourceId) {
+            if((int)($booking['resource_id']??0)===$resourceId) {
                 $pdo->commit();
                 return;
             }
-            $assignmentReason=self::assignmentReason($reason,$previousResourceId>0);
             if($this->db->query('SELECT booking_id FROM booking_receptions WHERE booking_id=? FOR UPDATE',[$bookingId])->fetchColumn()) {
                 \abort(409,'پذیرش نوبت آغاز شده است؛ تغییر منبع مجاز نیست.');
             }
@@ -92,16 +90,15 @@ final class ResourceAssignmentService
 
             $this->db->query(
                 'INSERT INTO booking_resource_assignment_history
-                 (organization_id,booking_id,previous_resource_id,new_resource_id,changed_by,selection_method,reason)
-                 VALUES(?,?,?,?,?,\'manual\',?)',
-                [$organizationId,$bookingId,$booking['resource_id'],$resourceId,(int)$actor['id'],$assignmentReason]
+                 (organization_id,booking_id,previous_resource_id,new_resource_id,changed_by,selection_method)
+                 VALUES(?,?,?,?,?,\'manual\')',
+                [$organizationId,$bookingId,$booking['resource_id'],$resourceId,(int)$actor['id']]
             );
             \audit('booking.resource_assigned',$organizationId,[
                 'booking'=>$bookingId,
                 'previous_resource'=>(int)($booking['resource_id']??0) ?: null,
                 'resource'=>$resourceId,
-                'selection_method'=>'manual',
-                'reason'=>$assignmentReason
+                'selection_method'=>'manual'
             ],$this->db);
 
             $pdo->commit();
@@ -110,14 +107,4 @@ final class ResourceAssignmentService
             throw $error;
         }
     }
-    private static function assignmentReason(string $reason,bool $required): ?string
-    {
-        $reason=trim($reason);
-        $length=preg_match_all('/./us',$reason);
-        if($length===false||$length>500||($required&&$length<5)||(!$required&&$length>0&&$length<5)) {
-            \abort(422,'علت تغییر منبع باید بین ۵ تا ۵۰۰ نویسه باشد.');
-        }
-        return $reason===''?null:$reason;
-    }
-
 }

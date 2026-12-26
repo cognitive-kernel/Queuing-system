@@ -7,6 +7,11 @@ function referralCheck(bool $valid,string $label): void {
 }
 
 $pdo=db();
+$pdo->exec('ALTER TABLE booking_provider_assignments DROP CHECK chk_booking_provider_assignment_reason, DROP COLUMN previous_provider_id, DROP COLUMN reason');
+$pdo->exec('ALTER TABLE booking_resource_assignment_history DROP COLUMN reason');
+$assignmentReasonMigration=file_get_contents(dirname(__DIR__).'/database/migrations/073_manual_assignment_reasons.sql');
+if(!is_string($assignmentReasonMigration)||$assignmentReasonMigration==='')throw new RuntimeException('manual assignment reason migration is missing');
+$pdo->exec($assignmentReasonMigration);
 $suffix=bin2hex(random_bytes(6));
 $date=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
 query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Referral test','referral-test-'.$suffix]);
@@ -34,7 +39,20 @@ $reject=static function(callable $action,int $status):void {
 try {
     $service->assign($org,$booking,$provider['A'],false,0);
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'initial assignment');
+    $initialAssignment=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetch();
+    referralCheck($initialAssignment && $initialAssignment['previous_provider_id']===null && $initialAssignment['reason']===null,
+        'initial provider assignment does not require a correction reason');
+    $pdo->beginTransaction();
+    try {
+        query('UPDATE booking_provider_assignments SET previous_provider_id=?,reason=NULL WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$provider['A'],$booking]);
+        $pdo->rollBack();
+        throw new RuntimeException('Database must reject provider reassignment history without a reason');
+    } catch (PDOException $exception) {
+        if($pdo->inTransaction())$pdo->rollBack();
+        referralCheck(true,'database check rejects provider reassignment without a reason');
+    }
     $reject(fn()=>$service->assign($org,$booking,$provider['B'],false,$provider['A']),422);
+    $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,$provider['A']),422);
     $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,0),409);
     referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,'rejected changes do not write');
     // Provider referral time checks must be anchored to Tehran even when PHP
@@ -42,12 +60,16 @@ try {
     $beforeTimezone=date_default_timezone_get();
     date_default_timezone_set('Pacific/Honolulu');
     try {
-        $service->assign($org,$booking,$provider['B'],true,$provider['A']);
+        $service->assign($org,$booking,$provider['B'],true,$provider['A'],'تغییر ارائه‌دهنده با رضایت مشتری');
     } finally {
         date_default_timezone_set($beforeTimezone);
     }
     // Replayed stale assignment must not create another history row.
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['B'],'consented reassignment');
+    $reassignment=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetch();
+    referralCheck($reassignment && (int)$reassignment['previous_provider_id']===$provider['A']
+        && $reassignment['reason']==='تغییر ارائه‌دهنده با رضایت مشتری',
+        'provider reassignment records previous provider and manager reason');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
     // Reassignment must not leave the original provider holding capacity.
@@ -59,11 +81,11 @@ try {
     $serviceId=(int)$pdo->lastInsertId();
     query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,0,1)',[$provider['B'],$serviceId]);
     query('UPDATE bookings SET service_id=? WHERE id=?',[$serviceId,$booking]);
-    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
+    $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر آزمایشی ارائه‌دهنده'),409);
     query('INSERT INTO provider_services(provider_id,service_id,fee_override_irr,active) VALUES(?,?,100,1)',[$provider['A'],$serviceId]);
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['B']),409);
     query('UPDATE provider_services SET fee_override_irr=0 WHERE provider_id=? AND service_id=?',[$provider['A'],$serviceId]);
-    $service->assign($org,$booking,$provider['A'],true,$provider['B']);
+    $service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر ارائه‌دهنده با تعرفه یکسان');
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'qualified same-fee service reassignment');
     echo "Provider referral checks passed\n";
 } finally {

@@ -26,6 +26,7 @@
 </select></label>
 <label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
 <label>علت اصلاح<input name="reason" maxlength="500" required></label>
+<label><input type="checkbox" name="unlink_match" value="1"> این تطبیق را حذف و برای بررسی مجدد باز کن</label>
 <button class="btn" data-confirm="اصلاح تطبیق با ثبت سابقه انجام شود؟">ثبت اصلاح تطبیق</button>
 </form>
 <?php elseif($line['decision']!==null):?>

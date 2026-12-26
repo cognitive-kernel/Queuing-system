@@ -1,0 +1,30 @@
+-- M10: append-only audit history for reopening a manually reviewed statement discrepancy.
+-- The active decision row is removed only after its complete prior state is recorded here.
+CREATE TABLE reception_statement_dispute_revisions (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ statement_line_id BIGINT UNSIGNED NOT NULL,
+ previous_decision_id BIGINT UNSIGNED NOT NULL,
+ previous_decision ENUM('investigate','unmatched_final','manual_link','manual_payment_link') NOT NULL,
+ previous_receipt_id BIGINT UNSIGNED NULL,
+ previous_payment_intent_id BIGINT UNSIGNED NULL,
+ previous_reason VARCHAR(500) NOT NULL,
+ previous_evidence_reference VARCHAR(128) NOT NULL,
+ previous_decided_by BIGINT UNSIGNED NOT NULL,
+ previous_decided_at DATETIME NOT NULL,
+ reopen_reason VARCHAR(500) NOT NULL,
+ reopen_evidence_reference VARCHAR(128) NOT NULL,
+ reopened_by BIGINT UNSIGNED NOT NULL,
+ reopened_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_statement_dispute_revision_line(statement_line_id,id),
+ KEY idx_statement_dispute_revision_actor(reopened_by,reopened_at),
+ FOREIGN KEY(statement_line_id) REFERENCES reception_statement_lines(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_receipt_id) REFERENCES reception_receipts(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_decided_by) REFERENCES users(id) ON DELETE RESTRICT,
+ FOREIGN KEY(reopened_by) REFERENCES users(id) ON DELETE RESTRICT,
+ CHECK(CHAR_LENGTH(previous_reason)>0),
+ CHECK(CHAR_LENGTH(previous_evidence_reference)>0),
+ CHECK(CHAR_LENGTH(reopen_reason)>0),
+ CHECK(CHAR_LENGTH(reopen_evidence_reference)>0),
+ CHECK((previous_receipt_id IS NULL OR previous_payment_intent_id IS NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

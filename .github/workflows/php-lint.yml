@@ -245,6 +245,13 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/068_statement_manual_refund_decisions.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions' AND column_name='refund_obligation_id'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions' AND column_name='previous_refund_obligation_id'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions' AND column_name='decision' AND column_type LIKE '%manual_refund_link%'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions' AND column_name='previous_decision' AND column_type LIKE '%manual_refund_link%'))")
           test "$actual" = "1:1:1:1"
+      - name: Validate migration 069 for manager SMS reconciliation evidence
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "CREATE TABLE bookings(id BIGINT UNSIGNED PRIMARY KEY); CREATE TABLE booking_sms_outbox(id BIGINT UNSIGNED PRIMARY KEY, booking_id BIGINT UNSIGNED NOT NULL, CONSTRAINT fk_test_sms_booking FOREIGN KEY (booking_id) REFERENCES bookings(id))"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/069_booking_sms_reconciliation_events.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_sms_reconciliation_events'")
+          test "$actual" = "1"
+      - run: php tests/booking-sms-reconciliation.php
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql

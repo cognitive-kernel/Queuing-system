@@ -93,8 +93,8 @@ final class PaymentReconciliationService
             $capacityReleased = false;
             if ($intent['purpose'] === 'booking' && (int)$intent['capacity_reserved'] === 1) {
                 if ($this->db->query(
-                    'UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND booked_count>0',
-                    [(int)$intent['slot_id']]
+                    'UPDATE slots SET booked_count=booked_count-1 WHERE id=? AND organization_id=? AND booked_count>0',
+                    [(int)$intent['slot_id'], $org]
                 )->rowCount() !== 1) {
                     \abort(409, 'ظرفیت رزروشده با وضعیت نوبت سازگار نیست؛ آزادسازی متوقف شد.');
                 }

@@ -116,6 +116,7 @@ final class BankStatementImportService
                        AND r.transaction_reference IN (".$placeholders.")
                        AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
                        AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.receipt_id=r.id)
+                       AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d WHERE d.receipt_id=r.id)
                      GROUP BY r.transaction_reference,r.amount_irr",
                     array_merge([$org,$account,$accountRow['method']],$references)
                 )->fetchAll();
@@ -137,6 +138,7 @@ final class BankStatementImportService
                            AND o.status='paid' AND o.paid_at IS NOT NULL
                            AND o.proof_reference IS NOT NULL AND o.proof_reference<>''
                            AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.refund_obligation_id=o.id)
+                           AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d WHERE d.refund_obligation_id=o.id)
                          GROUP BY o.external_reference,o.amount_irr",
                         array_merge([$org],$references)
                     )->fetchAll();
@@ -155,6 +157,7 @@ final class BankStatementImportService
                            AND p.provider_reference IS NOT NULL AND p.paid_at IS NOT NULL
                            AND p.status IN ('paid','review','refunded')
                            AND NOT EXISTS(SELECT 1 FROM reception_statement_lines m WHERE m.payment_intent_id=p.id)
+                           AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d WHERE d.payment_intent_id=p.id)
                          GROUP BY p.provider_reference,p.payable_irr",
                         array_merge([$org],$references)
                     )->fetchAll();

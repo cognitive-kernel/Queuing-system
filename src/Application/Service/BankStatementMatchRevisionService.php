@@ -118,8 +118,9 @@ final class BankStatementMatchRevisionService
                     || $refund['status']!=='paid' || $refund['paid_at']===null
                     || !is_string($refund['proof_reference']) || $refund['proof_reference']==='')
                     \abort(409,'استرداد انتخاب‌شده با شناسه، مبلغ یا وضعیت این تراکنش بانکی منطبق نیست.');
-                if($this->db->query('SELECT id FROM reception_statement_lines WHERE refund_obligation_id=? AND id<>? LIMIT 1',[$refundObligationId,$lineId])->fetchColumn()!==false)
-                    \abort(409,'استرداد انتخاب‌شده قبلاً به تراکنش دیگری متصل شده است.');
+                if($this->db->query('SELECT id FROM reception_statement_lines WHERE refund_obligation_id=? AND id<>? LIMIT 1',[$refundObligationId,$lineId])->fetchColumn()!==false
+                    || $this->db->query('SELECT id FROM reception_statement_dispute_decisions WHERE refund_obligation_id=? LIMIT 1',[$refundObligationId])->fetchColumn()!==false)
+                    \abort(409,'استرداد انتخاب‌شده قبلاً به تراکنش دیگری یا تصمیم دستی متصل شده است.');
             }
 
             $newStatus=($receiptId!==null || $paymentIntentId!==null || $refundObligationId!==null)?'matched':'unmatched';
@@ -150,7 +151,7 @@ final class BankStatementMatchRevisionService
             ],$this->db);
             $pdo->commit();
             return ['revision_id'=>$revisionId,'statement_line_id'=>$lineId,'match_status'=>$newStatus,
-                'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId];
+                'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId,'refund_obligation_id'=>$refundObligationId];
         } catch(Throwable $error) {
             if($pdo->inTransaction()) $pdo->rollBack();
             throw $error;

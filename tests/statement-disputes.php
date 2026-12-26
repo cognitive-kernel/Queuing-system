@@ -140,7 +140,7 @@ try {
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],'Again','proof-verified');}
     catch(RuntimeException $e){$repeat=$e->getCode()===409;}
     disputeCheck($repeat,'cannot decide twice');
-    $decisionRevisionService=new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo));
+    $decisionRevisionService=new \Queue\Service\BankStatementDisputeRevisionService(new \Queue\Infrastructure\Database($pdo));
     $reopened=$decisionRevisionService->reopen($orgs['mine'],(int)$rows[0]['id'],
         'Previous manual link needs a second review','dispute-reopen-001');
     disputeCheck($reopened['statement_line_id']===(int)$rows[0]['id'],'manager can reopen a recorded manual decision');

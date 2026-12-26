@@ -20,6 +20,8 @@ for(const entry of moduleScripts){
 }
 const managerBookings=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
 assert.match(managerBookings,/statement_match_revision/,'Statement match correction must be allowlisted and scoped through the owning module AJAX handler');
+assert.match(managerBookings,/statement_dispute_reopen/,'Reopening a manual dispute decision must use the owning module AJAX handler');
+assert.match(managerBookings,/statement_dispute_reopen'.*statement-disputes/s,'Reopening a manual dispute decision must refresh only its own region');
 assert.match(managerBookings,/refund_obligation_paid/,'Refund settlement with proof upload must be allowlisted for local AJAX');
 assert.match(managerBookings,/action==='refund_obligation_paid'.*refund-obligations/s,'Refund settlement must refresh only its own region');
 const booking=read('public/assets/modules/book/js/book.js');

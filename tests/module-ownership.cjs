@@ -142,7 +142,7 @@ assert.equal(byPath.get('src/Application/Controller/ManageBookingsPostController
 assert.match(managerPostController,/BookingMutationService\(/,'Manager POST handler must retain audited booking service');
 assert.ok(managerPostController.includes('private readonly Database $database'),'Manager POST handler must accept the shared database');
 assert.ok(!managerPostController.includes('new \\Queue\\Infrastructure\\Database') && !managerPostController.includes('fromCurrentConnection()') && !managerPostController.includes('\\db()'),'Manager POST handler must not open hidden database connections');
-for(const dependency of ['ProviderAssignmentService','IssuedReceiptService','ReceptionOperatorRoleService','BankStatementDisputeService','BankStatementImportService','ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService','ReceptionDiscountPolicyService','ReceptionAccountManagementService','ReceptionService','BookingNotificationsRepository']){
+for(const dependency of ['ProviderAssignmentService','IssuedReceiptService','ReceptionOperatorRoleService','BankStatementDisputeService','BankStatementDisputeRevisionService','BankStatementImportService','ManualReceiptReviewService','ManualReceiptCorrectionService','DiscountApprovalService','ReceptionDiscountPolicyService','ReceptionAccountManagementService','ReceptionService','BookingNotificationsRepository']){
  assert.ok(managerPostController.includes(dependency+'($this->database)'), 'M06 POST dependency must reuse the injected database: '+dependency);
 }
 

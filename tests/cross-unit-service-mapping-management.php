@@ -5,16 +5,17 @@ $root=dirname(__DIR__);
 $repository=file_get_contents($root.'/src/Application/Repository/CrossUnitServiceMappingRepository.php');
 $catalog=file_get_contents($root.'/src/Application/Repository/ServiceTypesRepository.php');
 $controller=file_get_contents($root.'/src/Application/Controller/ManageController.php');
+$readController=file_get_contents($root.'/src/Application/Controller/ManageBookingsReadController.php');
 $post=file_get_contents($root.'/src/Application/Controller/ManagePostController.php');
 $view=file_get_contents($root.'/src/views/partials/service-types.php');
-if(!is_string($repository)||!is_string($catalog)||!is_string($controller)||!is_string($post)||!is_string($view))
+if(!is_string($repository)||!is_string($catalog)||!is_string($controller)||!is_string($readController)||!is_string($post)||!is_string($view))
     throw new RuntimeException('Cross-unit mapping management files are incomplete');
 foreach(['destinationOptions','mappingsForSource','organization_service_mappings','is_active=1','resource_services','bookable_resources','resourcesByService'] as $needle)
     if(!str_contains($repository,$needle)) throw new RuntimeException('Mapping options repository contract missing: '.$needle);
 if(!str_contains($catalog,'service_code')) throw new RuntimeException('Service catalog must expose the automatic matching code');
 foreach(['CrossUnitServiceMappingRepository','destinationOptions','mappingsForSource','managingOrgs'] as $needle)
     if(!str_contains($controller,$needle)) throw new RuntimeException('Manager mapping options are not loaded: '.$needle);
-if(!str_contains($controller,"\$serviceOption['resources']"))
+if(!str_contains($readController,"\$serviceOption['resources']"))
     throw new RuntimeException('Destination resource choices are not passed into the transfer read model');
 foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','CrossUnitServiceMappingService'] as $needle)
     if(!str_contains($post,$needle)) throw new RuntimeException('Manual mapping action is not wired: '.$needle);

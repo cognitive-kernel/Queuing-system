@@ -24,7 +24,7 @@ foreach ([
     'FROM queue_tickets',
     'FROM reception_receipts',
     'FROM reception_discounts',
-    "slot_date'].' '.$booking['start_time']",
+    'slot_date',
 ] as $inlineCheck) {
     crossUnitBookingGuardAssert(
         !str_contains($transfer, $inlineCheck),
@@ -57,4 +57,4 @@ crossUnitBookingGuardAssert(
     'Transfer orchestration must retain payment, destination selection and mutation ownership'
 );
 
-echo "Cross-unit transfer booking guard contracts passed.\\n";
+echo 'Cross-unit transfer booking guard contracts passed.'.PHP_EOL;

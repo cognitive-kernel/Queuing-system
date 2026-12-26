@@ -36,7 +36,7 @@ final class ReceptionController implements Controller
                 redirect(route('reception',['org'=>$org,'reception_date'=>(string)$_POST['walkin_date'],
                                             'walkin_date'=>(string)$_POST['walkin_date']]));
             }
-            if ($action==='payment_reconcile_closed_unpaid') {
+            if ($action==='reception_payment_reconcile_closed_unpaid') {
                 rateLimit('payment-reconciliation',10,600,(string)$actor['id']);
                 $paymentId=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                 if(!$paymentId)abort(422,'شناسه پرداخت نامعتبر است.');

@@ -126,6 +126,22 @@ final class RefundObligationSettlementService
                 \abort(409, 'مدرک پرداخت اولیه برای این استرداد معتبر نیست.');
             }
 
+            // A bank transfer reference identifies one real-world refund.
+            // Prevent the same transfer from being attached to two payments
+            // within this organization. The organization row lock above
+            // serializes these checks across concurrent settlement requests.
+            $duplicateReference = $this->db->query(
+                'SELECT r.id
+                 FROM booking_payment_refunds r
+                 JOIN booking_payment_intents p ON p.id=r.payment_id
+                 WHERE p.organization_id=? AND r.external_reference=?
+                 LIMIT 1',
+                [$org, $externalReference]
+            )->fetchColumn();
+            if ($duplicateReference !== false) {
+                \abort(409, 'شناسه انتقال قبلاً برای استرداد دیگری در این مجموعه ثبت شده است.');
+            }
+
             $alreadyRefunded = (int)$this->db->query(
                 'SELECT COALESCE(SUM(amount_irr),0)
                  FROM booking_payment_refunds WHERE payment_id=?',

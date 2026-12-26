@@ -81,7 +81,7 @@ function boot(){
   if(action==='discount_policy'||action==='discount_decision')return ['reception'];
   if(action.startsWith('account_'))return ['reception-accounts','reception','bank-statements'];
   if(action.startsWith('reception_'))return ['reception','manual-reviews','manual-corrections','notifications'];
-  if(action==='retry_sms')return ['notifications'];
+  if(action==='retry_sms'||action==='sms_reconcile')return ['notifications'];
   const nearest=form.closest('[data-ajax-region]');
   return nearest?[nearest.dataset.ajaxRegion]:[];
  };

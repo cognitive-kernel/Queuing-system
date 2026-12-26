@@ -8,6 +8,12 @@ function crossUnitAssert(bool $ok,string $label): void {
 
 $suffix=bin2hex(random_bytes(6));
 $pdo=db();
+$pdo->exec('DROP TABLE IF EXISTS organization_service_mapping_history');
+$mappingHistoryMigration=file_get_contents(dirname(__DIR__).'/database/migrations/071_cross_unit_service_mapping_history.sql');
+if(!is_string($mappingHistoryMigration)||$mappingHistoryMigration==='')throw new RuntimeException('cross-unit mapping history migration file is missing');
+$pdo->exec($mappingHistoryMigration);
+crossUnitAssert((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='organization_service_mapping_history'")->fetchColumn()===1,
+    'versioned mapping history migration applies cleanly');
 $organizations=[];
 $services=[];
 $user=0;
@@ -64,6 +70,16 @@ try {
     crossUnitAssert($manual['status']==='matched' && $manual['method']==='manual'
         && (int)$manual['destination']['service_id']===$services['destination_manual'],
         'manual mapping overrides automatic code match');
+    $createdHistory=query(
+        'SELECT change_type,previous_destination_service_id,new_destination_service_id,reason,changed_by,changed_at
+         FROM organization_service_mapping_history WHERE source_organization_id=? AND source_service_id=? ORDER BY id LIMIT 1',
+        [$source,$services['source_code']]
+    )->fetch();
+    crossUnitAssert($createdHistory && $createdHistory['change_type']==='created'
+        && $createdHistory['previous_destination_service_id']===null
+        && (int)$createdHistory['new_destination_service_id']===$services['destination_manual']
+        && (int)$createdHistory['changed_by']===$user && !empty($createdHistory['changed_at']),
+        'manual mapping creation stores actor, time and the new destination');
 
     query('UPDATE service_types SET active=0 WHERE id=?',[$services['destination_manual']]);
     $disabledManual=$matcher->resolve($source,$services['source_code'],$destination);
@@ -72,9 +88,41 @@ try {
         'disabled manual target falls back to deterministic automatic matching');
     query('UPDATE service_types SET active=1 WHERE id=?',[$services['destination_manual']]);
 
-    (new Queue\Service\CrossUnitServiceMappingService($db))->remove(
-        $source,$services['source_code'],$destination
+    (new Queue\Service\CrossUnitServiceMappingService($db))->save(
+        $source,$services['source_code'],$destination,$services['destination_code'],'اصلاح نگاشت خدمت'
     );
+    $updatedMapping=$matcher->resolve($source,$services['source_code'],$destination);
+    crossUnitAssert($updatedMapping['status']==='matched' && $updatedMapping['method']==='manual'
+        && (int)$updatedMapping['destination']['service_id']===$services['destination_code'],
+        'manager can replace a manual mapping target');
+    $updatedHistory=query(
+        'SELECT previous_destination_service_id,new_destination_service_id,reason,changed_by
+         FROM organization_service_mapping_history
+         WHERE source_organization_id=? AND source_service_id=? AND change_type=\'updated\' ORDER BY id DESC LIMIT 1',
+        [$source,$services['source_code']]
+    )->fetch();
+    crossUnitAssert($updatedHistory
+        && (int)$updatedHistory['previous_destination_service_id']===$services['destination_manual']
+        && (int)$updatedHistory['new_destination_service_id']===$services['destination_code']
+        && $updatedHistory['reason']==='اصلاح نگاشت خدمت'
+        && (int)$updatedHistory['changed_by']===$user,
+        'manual mapping update preserves before/after, reason and actor');
+
+    (new Queue\Service\CrossUnitServiceMappingService($db))->remove(
+        $source,$services['source_code'],$destination,'بازگشت به تطبیق خودکار'
+    );
+    $removedHistory=query(
+        'SELECT previous_destination_service_id,new_destination_service_id,reason,changed_by
+         FROM organization_service_mapping_history
+         WHERE source_organization_id=? AND source_service_id=? AND change_type=\'removed\' ORDER BY id DESC LIMIT 1',
+        [$source,$services['source_code']]
+    )->fetch();
+    crossUnitAssert($removedHistory
+        && (int)$removedHistory['previous_destination_service_id']===$services['destination_code']
+        && $removedHistory['new_destination_service_id']===null
+        && $removedHistory['reason']==='بازگشت به تطبیق خودکار'
+        && (int)$removedHistory['changed_by']===$user,
+        'removing a mapping preserves its previous destination and reason after deletion');
     $automaticAgain=$matcher->resolve($source,$services['source_code'],$destination);
     crossUnitAssert($automaticAgain['method']==='code'
         && (int)$automaticAgain['destination']['service_id']===$services['destination_code'],

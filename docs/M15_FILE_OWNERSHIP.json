@@ -814,6 +814,12 @@
       "state": "namespaced"
     },
     {
+      "path": "src/Application/Service/BankStatementDisputeRevisionService.php",
+      "owner": "M10",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
       "path": "src/Application/Service/BankStatementDisputeService.php",
       "owner": "M10",
       "layer": "psr4-service",

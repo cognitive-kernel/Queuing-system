@@ -11,7 +11,7 @@ function disputeCheck(bool $ok,string $label): void
 $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
-$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$payments=[];$imports=[];
+$orgs=[];$users=[];$accounts=[];$slots=[];$bookings=[];$receipts=[];$payments=[];$imports=[];$obligations=[];
 try {
     foreach(['mine','other'] as $name){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',
@@ -205,6 +205,53 @@ try {
         [$gatewayLine])->fetchColumn()===1,
         'manual decision does not rewrite the imported statement line');
 
+    // An ambiguous outgoing refund can be resolved manually by an independent manager.
+    $refundReference='ambiguous-refund-'.$suffix;
+    foreach([1,2] as $n){
+        query("INSERT INTO booking_refund_obligations
+            (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)
+            VALUES(?,?,?,25000,'booking_cancellation','paid',?,'var/private/refund-proofs/dispute-fixture.pdf',UTC_TIMESTAMP())",
+            [$payments[0],$bookings['mine'],$orgs['mine'],$refundReference]);
+        $obligations[]=(int)$pdo->lastInsertId();
+    }
+    $refundImport=$import->ingest($orgs['mine'],$accounts['transfer'],
+        "external_id,amount_irr,posted_at,description\\n".$refundReference.",-25000,2026-12-14 08:00:00,Ambiguous refund\\n",
+        'Ambiguous refund statement');
+    $imports[]=$refundImport['import_id'];
+    disputeCheck($refundImport['ambiguous']===1,'duplicate exact refund references remain ambiguous for manual review');
+    $refundLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$refundImport['import_id']])->fetchColumn();
+    $login($users['reviewer']);
+    $selfRefundLink=false;
+    try{$service->decide($orgs['mine'],$refundLine,'manual_refund_link',null,
+        'Uploader cannot approve','refund-self-proof',null,$obligations[0]);}
+    catch(RuntimeException $e){$selfRefundLink=$e->getCode()===403;}
+    disputeCheck($selfRefundLink,'statement uploader cannot approve a manual refund link from own file');
+    $login($users['arbiter']);
+    $refundQueue=$service->queue($orgs['mine']);
+    $refundEntry=null;
+    foreach($refundQueue as $queued){if((int)$queued['id']===$refundLine){$refundEntry=$queued;break;}}
+    disputeCheck(count($refundEntry['linkable_refunds']??[])===2,
+        'independent manager sees exact paid refund candidates for debit line');
+    $refundDecision=$service->decide($orgs['mine'],$refundLine,'manual_refund_link',null,
+        'Selected after independent review','refund-bank-proof',null,$obligations[0]);
+    disputeCheck($refundDecision['refund_obligation_id']===$obligations[0]
+        &&$refundDecision['receipt_id']===null && $refundDecision['payment_intent_id']===null,
+        'manual refund link is stored as a typed decision');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND refund_obligation_id IS NULL',
+        [$refundLine])->fetchColumn()===1,
+        'manual refund decision does not rewrite imported statement evidence');
+    $refundRevision=(new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo)))
+        ->reopen($orgs['mine'],$refundLine,'Refund link needs another review','refund-reopen-proof');
+    disputeCheck($refundRevision['statement_line_id']===$refundLine,'manual refund decision can be reopened');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_dispute_revisions
+        WHERE statement_line_id=? AND previous_decision=? AND previous_refund_obligation_id=?',
+        [$refundLine,'manual_refund_link',$obligations[0]])->fetchColumn()===1,
+        'reopening preserves the previous refund target in append-only history');
+    $refundRedo=$service->decide($orgs['mine'],$refundLine,'manual_refund_link',null,
+        'Second independent review','refund-bank-proof-2',null,$obligations[1]);
+    disputeCheck($refundRedo['refund_obligation_id']===$obligations[1],
+        'manager can register a new refund decision after reopening');
+
     // Exact automatic matches can be corrected by a different manager.
     $autoReference='auto-match-'.$suffix;
     query("INSERT INTO reception_receipts
@@ -275,6 +322,7 @@ try {
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);
     }
+    foreach($obligations as $id)query('DELETE FROM booking_refund_obligations WHERE id=?',[$id]);
     foreach($payments as $id)query('DELETE FROM booking_payment_intents WHERE id=?',[$id]);
     foreach($receipts as $id){
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);

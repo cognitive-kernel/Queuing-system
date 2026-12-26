@@ -14,8 +14,8 @@ final class BankStatementDisputeService
 {
     public function __construct(private readonly Database $db) {}
 
-    /** @return array{dispute_id:int,decision:string,receipt_id:int|null,payment_intent_id:int|null} */
-    public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence,?int $paymentIntentId=null): array
+    /** @return array{dispute_id:int,decision:string,receipt_id:int|null,payment_intent_id:int|null,refund_obligation_id:int|null} */
+    public function decide(int $org,int $lineId,string $decision,?int $receiptId,string $reason,string $evidence,?int $paymentIntentId=null,?int $refundObligationId=null): array
     {
         $manager=\requireManage($org,$this->db);
         $reason=trim($reason);
@@ -26,10 +26,13 @@ final class BankStatementDisputeService
         $paymentTargetValid=$decision==='manual_payment_link'
             ? ($paymentIntentId!==null && $paymentIntentId>0 && $receiptId===null)
             : $paymentIntentId===null;
-        if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link','manual_payment_link'],true)
+        $refundTargetValid=$decision==='manual_refund_link'
+            ? ($refundObligationId!==null && $refundObligationId>0 && $receiptId===null && $paymentIntentId===null)
+            : $refundObligationId===null;
+        if($lineId<1 || !in_array($decision,['investigate','unmatched_final','manual_link','manual_payment_link','manual_refund_link'],true)
           || $reason==='' || strlen($reason)>500 || !preg_match('//u',$reason)
           || $evidence==='' || strlen($evidence)>128 || !preg_match('//u',$evidence)
-          || !$receiptTargetValid || !$paymentTargetValid) {
+          || !$receiptTargetValid || !$paymentTargetValid || !$refundTargetValid) {
             \abort(422,'اطلاعات رسیدگی به مغایرت معتبر نیست.');
         }
 
@@ -128,17 +131,43 @@ final class BankStatementDisputeService
                 if($alreadyLinked!==false || $alreadyDecided!==false)
                     \abort(409,'این پرداخت قبلاً به یک ردیف صورت‌حساب پیوند داده شده است.');
             }
+            if($decision==='manual_refund_link'){
+                if($line['direction']!=='debit' || $line['account_method']!=='transfer')
+                    \abort(409,'فقط برداشت حساب بانکی می‌تواند به استرداد متصل شود.');
+                if((int)$line['imported_by']===(int)$manager['id'])
+                    \abort(403,'واردکننده صورت‌حساب نمی‌تواند پیوند استرداد همان فایل را تأیید کند.');
+                $refund=$this->db->query(
+                    "SELECT id,external_reference,amount_irr,status,paid_at,proof_reference
+                     FROM booking_refund_obligations WHERE id=? AND organization_id=? FOR UPDATE",
+                    [$refundObligationId,$org]
+                )->fetch();
+                if(!$refund || (string)$refund['external_reference']!==(string)$line['external_id']
+                    || (int)$refund['amount_irr']!==(int)$line['amount_irr']
+                    || $refund['status']!=='paid' || $refund['paid_at']===null
+                    || !is_string($refund['proof_reference']) || trim($refund['proof_reference'])==='')
+                    \abort(409,'استرداد انتخاب‌شده با شناسه، مبلغ یا وضعیت این برداشت بانکی منطبق نیست.');
+                $alreadyLinked=$this->db->query(
+                    'SELECT id FROM reception_statement_lines WHERE refund_obligation_id=? LIMIT 1',
+                    [$refundObligationId]
+                )->fetchColumn();
+                $alreadyDecided=$this->db->query(
+                    'SELECT id FROM reception_statement_dispute_decisions WHERE refund_obligation_id=? LIMIT 1',
+                    [$refundObligationId]
+                )->fetchColumn();
+                if($alreadyLinked!==false || $alreadyDecided!==false)
+                    \abort(409,'این استرداد قبلاً به یک تراکنش بانکی متصل شده است.');
+            }
             $this->db->query(
-                'INSERT INTO reception_statement_dispute_decisions(statement_line_id,decision,receipt_id,payment_intent_id,reason,evidence_reference,decided_by) VALUES(?,?,?,?,?,?,?)',
-                [$lineId,$decision,$receiptId,$paymentIntentId,$reason,$evidence,(int)$manager['id']]
+                'INSERT INTO reception_statement_dispute_decisions(statement_line_id,decision,receipt_id,payment_intent_id,refund_obligation_id,reason,evidence_reference,decided_by) VALUES(?,?,?,?,?,?,?,?)',
+                [$lineId,$decision,$receiptId,$paymentIntentId,$refundObligationId,$reason,$evidence,(int)$manager['id']]
             );
             $id=(int)$pdo->lastInsertId();
             \audit('reception.statement_dispute',$org,[
                 'statement_line_id'=>$lineId,'decision'=>$decision,'decision_id'=>$id,
-                'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId
+                'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId,'refund_obligation_id'=>$refundObligationId
             ],$this->db);
             $pdo->commit();
-            return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId];
+            return ['dispute_id'=>$id,'decision'=>$decision,'receipt_id'=>$receiptId,'payment_intent_id'=>$paymentIntentId,'refund_obligation_id'=>$refundObligationId];
         } catch(Throwable $e){
             if($pdo->inTransaction())$pdo->rollBack();
             throw $e;
@@ -154,7 +183,7 @@ final class BankStatementDisputeService
             "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,
                     EXISTS(SELECT 1 FROM reception_statement_match_revisions mr WHERE mr.statement_line_id=x.id) has_match_revisions,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
-                    d.payment_intent_id disputed_payment_intent_id,
+                    d.payment_intent_id disputed_payment_intent_id,d.refund_obligation_id disputed_refund_obligation_id,
                     d.evidence_reference,d.reason,d.decided_at
              FROM reception_statement_lines x
              JOIN reception_statement_imports i ON i.id=x.import_id
@@ -266,6 +295,8 @@ final class BankStatementDisputeService
                AND x.match_status IN ('unmatched','ambiguous','matched')
                AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked
                               WHERE linked.refund_obligation_id=o.id AND linked.id<>x.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
+                              WHERE d.statement_line_id=x.id OR d.refund_obligation_id=o.id)
              GROUP BY x.id,o.id,o.external_reference,o.amount_irr,o.paid_at,o.reason,b.reference_code,u.first_name,u.last_name
              ORDER BY x.id,o.paid_at DESC,o.id DESC",
             array_merge($lineIds,[$org,$org,(int)$manager['id']])

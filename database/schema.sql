@@ -446,9 +446,10 @@ CREATE TABLE reception_statement_lines (
 CREATE TABLE reception_statement_dispute_decisions (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  statement_line_id BIGINT UNSIGNED NOT NULL,
- decision ENUM('investigate','unmatched_final','manual_link','manual_payment_link') NOT NULL,
+ decision ENUM('investigate','unmatched_final','manual_link','manual_payment_link','manual_refund_link') NOT NULL,
  receipt_id BIGINT UNSIGNED NULL,
  payment_intent_id BIGINT UNSIGNED NULL,
+ refund_obligation_id BIGINT UNSIGNED NULL,
  reason VARCHAR(500) NOT NULL,
  evidence_reference VARCHAR(128) NOT NULL,
  decided_by BIGINT UNSIGNED NOT NULL,
@@ -456,16 +457,20 @@ CREATE TABLE reception_statement_dispute_decisions (
  UNIQUE KEY uq_statement_dispute_decision(statement_line_id),
  UNIQUE KEY uq_statement_dispute_receipt(receipt_id),
  UNIQUE KEY uq_statement_dispute_payment(payment_intent_id),
+ UNIQUE KEY uq_statement_dispute_refund(refund_obligation_id),
  FOREIGN KEY (statement_line_id) REFERENCES reception_statement_lines(id),
  FOREIGN KEY (receipt_id) REFERENCES reception_receipts(id),
  FOREIGN KEY (payment_intent_id) REFERENCES booking_payment_intents(id),
+ FOREIGN KEY (refund_obligation_id) REFERENCES booking_refund_obligations(id),
  FOREIGN KEY (decided_by) REFERENCES users(id),
  CHECK (CHAR_LENGTH(reason)>0),
  CHECK (CHAR_LENGTH(evidence_reference)>0),
  CHECK ((decision='manual_link' AND receipt_id IS NOT NULL) OR
         (decision<>'manual_link' AND receipt_id IS NULL)),
- CHECK ((decision='manual_payment_link' AND payment_intent_id IS NOT NULL AND receipt_id IS NULL) OR
-        (decision<>'manual_payment_link' AND payment_intent_id IS NULL))
+ CHECK ((decision='manual_payment_link' AND payment_intent_id IS NOT NULL AND receipt_id IS NULL AND refund_obligation_id IS NULL) OR
+        (decision<>'manual_payment_link' AND payment_intent_id IS NULL)),
+ CHECK ((decision='manual_refund_link' AND refund_obligation_id IS NOT NULL AND receipt_id IS NULL AND payment_intent_id IS NULL) OR
+        (decision<>'manual_refund_link' AND refund_obligation_id IS NULL))
 ) ENGINE=InnoDB;
 
 CREATE TABLE service_providers (
@@ -1088,9 +1093,10 @@ CREATE TABLE reception_statement_dispute_revisions (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  statement_line_id BIGINT UNSIGNED NOT NULL,
  previous_decision_id BIGINT UNSIGNED NOT NULL,
- previous_decision ENUM('investigate','unmatched_final','manual_link','manual_payment_link') NOT NULL,
+ previous_decision ENUM('investigate','unmatched_final','manual_link','manual_payment_link','manual_refund_link') NOT NULL,
  previous_receipt_id BIGINT UNSIGNED NULL,
  previous_payment_intent_id BIGINT UNSIGNED NULL,
+ previous_refund_obligation_id BIGINT UNSIGNED NULL,
  previous_reason VARCHAR(500) NOT NULL,
  previous_evidence_reference VARCHAR(128) NOT NULL,
  previous_decided_by BIGINT UNSIGNED NOT NULL,
@@ -1104,11 +1110,14 @@ CREATE TABLE reception_statement_dispute_revisions (
  FOREIGN KEY(statement_line_id) REFERENCES reception_statement_lines(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_receipt_id) REFERENCES reception_receipts(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_payment_intent_id) REFERENCES booking_payment_intents(id) ON DELETE RESTRICT,
+ FOREIGN KEY(previous_refund_obligation_id) REFERENCES booking_refund_obligations(id) ON DELETE RESTRICT,
  FOREIGN KEY(previous_decided_by) REFERENCES users(id) ON DELETE RESTRICT,
  FOREIGN KEY(reopened_by) REFERENCES users(id) ON DELETE RESTRICT,
  CHECK(CHAR_LENGTH(previous_reason)>0),
  CHECK(CHAR_LENGTH(previous_evidence_reference)>0),
  CHECK(CHAR_LENGTH(reopen_reason)>0),
  CHECK(CHAR_LENGTH(reopen_evidence_reference)>0),
- CHECK((previous_receipt_id IS NULL OR previous_payment_intent_id IS NULL))
+ CHECK((previous_receipt_id IS NULL OR previous_payment_intent_id IS NULL)
+   AND (previous_receipt_id IS NULL OR previous_refund_obligation_id IS NULL)
+   AND (previous_payment_intent_id IS NULL OR previous_refund_obligation_id IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

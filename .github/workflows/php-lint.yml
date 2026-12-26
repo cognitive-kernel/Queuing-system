@@ -240,6 +240,11 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/067_statement_transaction_direction.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='direction' AND data_type='enum' AND column_default IS NOT NULL),':',(SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_direction'))")
           test "$actual" = "1:1"
+      - name: Validate migration 068 for manual refund dispute decisions
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/068_statement_manual_refund_decisions.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions' AND column_name='refund_obligation_id'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions' AND column_name='previous_refund_obligation_id'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_decisions' AND column_name='decision' AND column_type LIKE '%manual_refund_link%'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions' AND column_name='previous_decision' AND column_type LIKE '%manual_refund_link%'))")
+          test "$actual" = "1:1:1:1"
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql

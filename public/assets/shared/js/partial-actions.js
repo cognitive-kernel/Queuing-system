@@ -299,7 +299,7 @@ function initialize(config){
     regions=config.actionRegions[action];
    }
    const bookingId=data.get('id');
-   const focusKey=config.route==='reception'&&bookingId?'booking-'+bookingId:null;
+   const focusKey=config.route==='reception'&&bookingId&&action!=='reception_payment_reconcile_closed_unpaid'?'booking-'+bookingId:null;
    navigate(url,'POST',data,regions,focusKey);
   }
  });

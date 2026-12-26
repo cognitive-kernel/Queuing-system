@@ -1,10 +1,35 @@
 <section class="panel" data-ajax-region="statement-disputes">
-<h2>کارتابل رسیدگی به مغایرت صورتحساب</h2>
-<p>این صفحه فقط با فایل CSV واردشده توسط مدیر کار می‌کند. تصمیم بررسی داخلی یا پیوند دستی، تأیید وصول وجه توسط بانک نیست. هر تراکنش در این مرحله تنها یک تصمیم نهایی/ثبت‌شده دارد و اسناد اولیه بازنویسی نمی‌شوند.</p>
+<h2>کارتابل تطبیق و مغایرت صورت‌حساب</h2>
+<p>تطبیق‌های قطعی به‌صورت خودکار انجام می‌شوند. در صورت مشاهده اشتباه، مدیر مجاز می‌تواند مقصد تطبیق را اصلاح یا آن را باز کند؛ فایل واردشده تغییر نمی‌کند و سابقه هر اصلاح ثبت می‌شود. تصمیم بررسی داخلی به‌تنهایی تأیید وصول وجه توسط بانک نیست.</p>
 <?php foreach($statementDisputes as $line):?>
 <div class="panel">
 <p>حساب: <?=esc($line['account_label'])?> | شناسه بانک: <?=esc($line['external_id'])?> | مبلغ: <?=number_format((int)$line['amount_irr'])?> ریال | وضعیت: <?=esc($line['match_status'])?></p>
-<?php if($line['decision']!==null):?>
+<?php if($line['match_status']==='matched' || !empty($line['has_match_revisions'])):?>
+<p>تطبیق فعلی: دریافت #<?=esc($line['receipt_id']??'—')?> | پرداخت اینترنتی #<?=esc($line['payment_intent_id']??'—')?></p>
+<form method="post" class="inline-form">
+<?=csrfField()?>
+<input type="hidden" name="action" value="statement_match_revision">
+<input type="hidden" name="statement_line_id" value="<?=esc($line['id'])?>">
+<label>دریافت جایگزین (خالی = حذف پیوند)
+<select name="revision_receipt_id">
+<option value="">بدون دریافت</option>
+<?php foreach($line['linkable_receipts'] as $receipt):?>
+<option value="<?=esc($receipt['receipt_id'])?>"><?=esc($receipt['customer_name'])?> | نوبت <?=esc($receipt['booking_reference'])?> | پیگیری <?=esc($receipt['transaction_reference'])?> | <?=esc($receipt['paid_at'])?></option>
+<?php endforeach;?>
+</select></label>
+<label>پرداخت اینترنتی جایگزین (خالی = بدون پرداخت)
+<select name="revision_payment_intent_id">
+<option value="">بدون پرداخت اینترنتی</option>
+<?php foreach($line['linkable_payments'] as $payment):?>
+<option value="<?=esc($payment['payment_intent_id'])?>">پرداخت #<?=esc($payment['payment_intent_id'])?> | <?=esc($payment['customer_name'])?> | <?=esc($payment['provider_reference'])?> | <?=esc($payment['paid_at'])?></option>
+<?php endforeach;?>
+</select></label>
+<label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
+<label>علت اصلاح<input name="reason" maxlength="500" required></label>
+<label><input type="checkbox" name="unlink_match" value="1"> این تطبیق را حذف و برای بررسی مجدد باز کن</label>
+<button class="btn" data-confirm="اصلاح تطبیق با ثبت سابقه انجام شود؟">ثبت اصلاح تطبیق</button>
+</form>
+<?php elseif($line['decision']!==null):?>
 <p>تصمیم ثبت‌شده: <?=esc($line['decision'])?> | دریافت مرتبط: <?=esc($line['disputed_receipt_id']??'—')?> | پرداخت مرتبط: <?=esc($line['disputed_payment_intent_id']??'—')?> | سند: <?=esc($line['evidence_reference'])?> | توضیح: <?=esc($line['reason'])?></p>
 <?php else:?>
 <form method="post" class="inline-form">
@@ -20,7 +45,7 @@
 <?php endforeach;?>
 </select></label>
 <?php else:?>
-<p class="notice">دریافت داخلی واجد شرایط برای پیوند خودکار پیدا نشد؛ بررسی دستی رسید و مدارک لازم است.</p>
+<p class="notice">دریافت داخلی واجد شرایط پیدا نشد؛ برای پیوند دستی، بررسی مستقل رسید و مدارک لازم است.</p>
 <?php endif;?>
 <?php if(!empty($line['linkable_payments'])):?>
 <label>پرداخت اینترنتی منطبق با شناسه و مبلغ
@@ -41,6 +66,6 @@
 <?php endif;?>
 </div>
 <?php endforeach;?>
-<?php if(!$statementDisputes):?><p>مغایرتی در ۱۰۰ ردیف اخیر مشاهده نشد.</p><?php endif;?>
-<p>رفع مغایرت‌های چندمرحله‌ای، استعلام مستقیم بانک و استردادها هنوز نیازمند توسعه‌اند.</p>
+<?php if(!$statementDisputes):?><p>مغایرت یا تطبیق قابل بازبینی در ۱۰۰ ردیف اخیر وجود ندارد.</p><?php endif;?>
+<p>رفع مغایرت‌های چندمرحله‌ای، استعلام مستقیم بانک و استردادها مستقل از این جریان هستند.</p>
 </section>

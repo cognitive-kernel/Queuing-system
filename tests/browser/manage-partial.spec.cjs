@@ -494,3 +494,40 @@ test('manager booking POST rejects hidden cross-tenant fields without any fetch 
  expect(await page.evaluate(()=>document===window.savedDocument&&document.getElementById('outside')===window.savedOther)).toBe(true);
  expect(page.url()).toContain('org=2');
 });
+
+test('statement match correction updates only the statement region without reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const markup=label=>'<div id="manager-workspace" data-partial-root data-org="2">'+
+  '<section data-ajax-region="statement-disputes"><p id="statement-state">'+label+'</p>'+
+   '<form id="match-revision-form" method="post" action="/?route=manage-bookings&org=2">'+
+    '<input type="hidden" name="action" value="statement_match_revision">'+
+    '<input type="hidden" name="statement_line_id" value="51">'+
+    '<select name="revision_receipt_id"><option value="71" selected>دریافت ۷۱</option></select>'+
+    '<input name="reason" value="بررسی دستی"><input name="evidence_reference" value="case-51">'+
+    '<button type="submit">ثبت اصلاح تطبیق</button></form></section>'+
+  '<section data-ajax-region="reception">پذیرش ثابت</section></div>';
+ await page.setContent('<html lang="fa" dir="rtl"><body>'+markup('قبل از اصلاح')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialReception=document.querySelector('[data-ajax-region="reception"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings'||request.method()!=='POST')return route.continue();
+  requests.push({body:request.postData(),headers:request.headers()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:markup('تطبیق اصلاح شد'),notice:'اصلاح تطبیق ثبت شد.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت اصلاح تطبیق'}).click();
+ await expect(page.locator('#statement-state')).toHaveText('تطبیق اصلاح شد');
+ await expect(page.locator('[data-ajax-region="reception"]')).toHaveText('پذیرش ثابت');
+ expect(requests).toHaveLength(1);
+ expect(requests[0].body).toContain('statement_match_revision');
+ expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
+ expect(await page.evaluate(()=>document===window.initialDocument &&
+  document.querySelector('[data-ajax-region="reception"]')===window.initialReception)).toBe(true);
+});

@@ -149,7 +149,8 @@ final class BankStatementDisputeService
         $manager=\requireManage($org,$this->db);
         $limit=max(1,min(250,$limit));
         $lines=$this->db->query(
-            "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,
+            "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.posted_at,x.match_status,x.receipt_id,x.payment_intent_id,
+                    EXISTS(SELECT 1 FROM reception_statement_match_revisions mr WHERE mr.statement_line_id=x.id) has_match_revisions,
                     a.label account_label,d.decision,d.receipt_id disputed_receipt_id,
                     d.payment_intent_id disputed_payment_intent_id,
                     d.evidence_reference,d.reason,d.decided_at
@@ -158,7 +159,7 @@ final class BankStatementDisputeService
              JOIN reception_payment_accounts a ON a.id=x.account_id
              LEFT JOIN reception_statement_dispute_decisions d ON d.statement_line_id=x.id
              WHERE i.organization_id=? AND a.organization_id=?
-               AND x.match_status IN ('unmatched','ambiguous')
+               AND x.match_status IN ('unmatched','ambiguous','matched')
              ORDER BY x.id DESC LIMIT ".$limit,[$org,$org]
         )->fetchAll();
         if(!$lines)return [];
@@ -184,12 +185,12 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=?
                AND i.imported_by<>? AND r.actor_id<>?
-               AND x.match_status IN ('unmatched','ambiguous')
+               AND x.match_status IN ('unmatched','ambiguous','matched')
                AND r.method IN ('pos','transfer')
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
                               WHERE d.statement_line_id=x.id OR d.receipt_id=r.id)
                AND NOT EXISTS(SELECT 1 FROM reception_receipt_corrections c WHERE c.receipt_id=r.id)
-               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.receipt_id=r.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.receipt_id=r.id AND linked.id<>x.id)
              GROUP BY x.id,r.id,r.transaction_reference,r.paid_at,b.reference_code,u.first_name,u.last_name
              ORDER BY x.id,r.paid_at DESC,r.id DESC",
             array_merge($lineIds,[$org,$org,(int)$manager['id'],(int)$manager['id']])
@@ -219,11 +220,11 @@ final class BankStatementDisputeService
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
                AND i.imported_by<>?
-               AND x.match_status IN ('unmatched','ambiguous')
+               AND x.match_status IN ('unmatched','ambiguous','matched')
                AND p.status IN ('paid','review','refunded') AND p.paid_at IS NOT NULL
                AND NOT EXISTS(SELECT 1 FROM reception_statement_dispute_decisions d
                               WHERE d.statement_line_id=x.id OR d.payment_intent_id=p.id)
-               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.payment_intent_id=p.id)
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked WHERE linked.payment_intent_id=p.id AND linked.id<>x.id)
              GROUP BY x.id,p.id,p.provider_reference,p.paid_at,p.status,p.purpose,
                       b.reference_code,u.first_name,u.last_name
              ORDER BY x.id,p.paid_at DESC,p.id DESC",

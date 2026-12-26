@@ -189,6 +189,56 @@ try {
         [$gatewayLine])->fetchColumn()===1,
         'manual decision does not rewrite the imported statement line');
 
+    // Exact automatic matches can be corrected by a different manager.
+    $autoReference='auto-match-'.$suffix;
+    query("INSERT INTO reception_receipts
+        (booking_id,method,account_id,amount_irr,transaction_reference,paid_at,actor_id,request_token)
+        VALUES(?,'pos',?,44000,?,UTC_TIMESTAMP(),?,?)",
+        [$bookings['mine'],$accounts['mine'],$autoReference,$users['manager'],bin2hex(random_bytes(32))]);
+    $autoReceipt=(int)$pdo->lastInsertId();
+    $receipts['auto-match']=$autoReceipt;
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
+        VALUES(?,'accepted',?,'Independent review','auto-match-proof')",
+        [$autoReceipt,$users['reviewer']]);
+    $login($users['reviewer']);
+    $autoImport=$import->ingest($orgs['mine'],$accounts['mine'],
+        "external_id,amount_irr,posted_at,description\n".$autoReference.",44000,2026-12-14 08:00:00,Exact automatic match\n",
+        'Automatic match revision fixture');
+    $imports[]=$autoImport['import_id'];
+    disputeCheck($autoImport['matched']===1,'unique exact statement match is automatic');
+    $autoLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$autoImport['import_id']])->fetchColumn();
+    $originalMatcher=(int)query('SELECT matched_by FROM reception_statement_lines WHERE id=?',[$autoLine])->fetchColumn();
+    $login($users['arbiter']);
+    $revisionService=new \Queue\Service\BankStatementMatchRevisionService(new \Queue\Infrastructure\Database($pdo));
+    $unlinked=$revisionService->revise($orgs['mine'],$autoLine,null,null,
+        'Automatic link was incorrect','review-ticket-001');
+    disputeCheck($unlinked['match_status']==='unmatched','manager can safely unlink a wrong automatic match');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_match_revisions
+        WHERE statement_line_id=? AND previous_receipt_id=? AND new_receipt_id IS NULL
+          AND previous_matched_by=? AND changed_by=?',
+        [$autoLine,$autoReceipt,$originalMatcher,$users['arbiter']])->fetchColumn()===1,'unlink stores old match in append-only history');
+    $restored=$revisionService->revise($orgs['mine'],$autoLine,$autoReceipt,null,
+        'Verified original receipt','review-ticket-002');
+    disputeCheck($restored['match_status']==='matched'
+        &&(int)query('SELECT receipt_id FROM reception_statement_lines WHERE id=?',[$autoLine])->fetchColumn()===$autoReceipt,
+        'manager can restore a verified match after review');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_match_revisions WHERE statement_line_id=?',
+        [$autoLine])->fetchColumn()===2,'each correction is preserved as a separate revision');
+    $login($users['reviewer']);
+    $uploaderRevision=false;
+    try{$revisionService->revise($orgs['mine'],$autoLine,null,null,'Uploader must fail','review-ticket-004');}
+    catch(RuntimeException $e){$uploaderRevision=$e->getCode()===403;}
+    disputeCheck($uploaderRevision,'statement uploader cannot revise its own imported match');
+    $login($users['arbiter']);
+    $crossRevision=false;
+    try{$revisionService->revise($orgs['other'],$autoLine,null,null,'Cross tenant','review-ticket-005');}
+    catch(RuntimeException $e){$crossRevision=$e->getCode()===403;}
+    disputeCheck($crossRevision,'match revision cannot cross organization boundaries');
+    $badReason=false;
+    try{$revisionService->revise($orgs['mine'],$autoLine,null,null,'','review-ticket-003');}
+    catch(RuntimeException $e){$badReason=$e->getCode()===422;}
+    disputeCheck($badReason,'revision requires a documented reason');
+
     $cross=false;
     try{$service->decide($orgs['other'],(int)$rows[0]['id'],'investigate',null,'Cross','file-4');}
     catch(RuntimeException $e){$cross=$e->getCode()===403;}
@@ -203,6 +253,7 @@ try {
 }finally{
     $_SESSION=$previousSession;
     foreach($imports as $id){
+        query('DELETE FROM reception_statement_match_revisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
         query('DELETE FROM reception_statement_dispute_decisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);
         query('DELETE FROM reception_statement_imports WHERE id=?',[$id]);

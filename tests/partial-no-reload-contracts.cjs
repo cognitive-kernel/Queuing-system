@@ -18,6 +18,8 @@ for(const entry of moduleScripts){
  new vm.Script(contents,{filename:entry.path});
  assert.doesNotMatch(contents,/\b(?:window\.)?location\.reload\s*\(/,'Full document reload prohibited: '+entry.path);
 }
+const managerBookings=read('public/assets/modules/manage-bookings/js/manage-bookings.js');
+assert.match(managerBookings,/statement_match_revision/,'Statement match correction must be allowlisted and scoped through the owning module AJAX handler');
 const booking=read('public/assets/modules/book/js/book.js');
 assert.match(booking,/const scrollX=window\.scrollX,scrollY=window\.scrollY/,'free booking date/slots refresh must capture viewport');
 assert.match(booking,/window\.scrollTo\(scrollX,scrollY\)/,'free booking date/slots refresh must restore viewport');

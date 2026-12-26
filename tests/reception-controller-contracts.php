@@ -76,4 +76,11 @@ $GLOBALS['reception_authorized']=false;
 [$error,,$calls]=dispatchReception('POST',[],['org'=>8,'action'=>'reception_call','id'=>1]);
 checkReception($error?->getCode()===403&&$calls===['role:8'],
  'Unauthorized tenant must be rejected before all financial and queue side effects');
+$controllerSource=file_get_contents(dirname(__DIR__).'/src/Application/Controller/ReceptionController.php');
+checkReception(str_contains($controllerSource,"\$action==='reception_payment_reconcile_closed_unpaid'")
+ && str_contains($controllerSource,'requireFinance($org);')
+ && str_contains($controllerSource,'validDate($receptionDate)')
+ && str_contains($controllerSource,'PaymentReconciliationService')
+ && str_contains($controllerSource,'$paymentReconciliationQueue=$canFinance'),
+ 'payment reconciliation must be a finance-only reception operation with a scoped queue');
 echo "Direct reception controller authorization, CSRF, finance and date checks passed\n";

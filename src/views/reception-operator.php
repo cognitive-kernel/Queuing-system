@@ -18,6 +18,7 @@
 <p>نوبت <?=esc($request['reference_code'])?> — <?=number_format((int)$request['requested_irr'])?> ریال — <?=esc(['pending'=>'در انتظار تأیید مدیر','approved'=>'تأیید شده','rejected'=>'رد شده'][$request['status']]??$request['status'])?></p>
 <?php endforeach;?>
 </section>
+<?php require __DIR__.'/partials/payment-reconciliation.php'; ?>
 <?php endif;?>
 <section data-ajax-region="reception-operations">
 <?php require __DIR__.'/partials/reception-operations.php'; ?>

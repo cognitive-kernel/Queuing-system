@@ -62,6 +62,7 @@ try {
     query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',
         ['fence-'.$suffix,'0915'.substr($suffix,0,7),'Fence','Test',password_hash($suffix,PASSWORD_DEFAULT)]);
     $user=(int)$pdo->lastInsertId();
+    query("INSERT INTO organization_users(user_id,organization_id,role) VALUES(?,?,'manager')",[$user,$org]);
     $future=(new DateTimeImmutable('+5 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
     $createIntent=static function(string $time,string $authority)use($pdo,$org,$user,$future,&$slots,&$intents): array {
         $end=(new DateTimeImmutable($future.' '.$time,new DateTimeZone('Asia/Tehran')))
@@ -144,9 +145,12 @@ try {
     // is already documented, even if the original intent is in review.
     query('UPDATE booking_payment_intents SET expires_at=DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 MINUTE) WHERE id=?',[$id2]);
     $recon=[];
-    exec(escapeshellarg(PHP_BINARY).' '.
+    $command='PAYMENT_RECONCILE_MANAGER_ID='.escapeshellarg((string)$user).' '.
+        escapeshellarg(PHP_BINARY).' '.
         escapeshellarg(dirname(__DIR__).'/bin/reconcile-payment.php').' '.
-        escapeshellarg((string)$id2).' provider-confirmed-closed-unpaid 2>&1',$recon,$reconExit);
+        escapeshellarg((string)$id2).' '.escapeshellarg('BANK-VERIFIED-STALE').' '.
+        escapeshellarg('Provider evidence confirms this payment was received');
+    exec($command.' 2>&1',$recon,$reconExit);
     fencingAssert($reconExit!==0,'operator cannot write off documented bank money as unpaid');
     fencingAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$slot2])->fetchColumn()===1,
         'reconciliation refusal cannot release disputed capacity');
@@ -162,6 +166,7 @@ try {
         query('DELETE FROM bookings WHERE id=?',[$booking]);
     }
     foreach($slots as $slot)query('DELETE FROM slots WHERE id=?',[$slot]);
-    if($user)query('DELETE FROM users WHERE id=?',[$user]);
+    if($org)query('DELETE FROM organization_users WHERE organization_id=?',[$org]);
+        if($user)query('DELETE FROM users WHERE id=?',[$user]);
     if($org)query('DELETE FROM organizations WHERE id=?',[$org]);
 }

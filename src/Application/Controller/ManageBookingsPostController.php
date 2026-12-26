@@ -158,18 +158,21 @@ final class ManageBookingsPostController
                    $lineId=filter_var($_POST['statement_line_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $receiptRaw=trim((string)($_POST['revision_receipt_id']??''));
                    $paymentRaw=trim((string)($_POST['revision_payment_intent_id']??''));
-                   $receiptId=$receiptRaw===''?null:filter_var($receiptRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-                   $paymentIntentId=$paymentRaw===''?null:filter_var($paymentRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   $refundRaw=trim((string)($_POST['revision_refund_obligation_id']??''));
+                   $receiptId=$receiptRaw===''?null:filter_var($_POST['revision_receipt_id'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   $paymentIntentId=$paymentRaw===''?null:filter_var($_POST['revision_payment_intent_id'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   $refundObligationId=$refundRaw===''?null:filter_var($_POST['revision_refund_obligation_id'],FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $unlink=($_POST['unlink_match']??'')==='1';
+                   $targets=array_filter([$receiptId,$paymentIntentId,$refundObligationId],static fn($value):bool=>$value!==null);
                    if(!$lineId || ($receiptRaw!=='' && !$receiptId) || ($paymentRaw!=='' && !$paymentIntentId)
-                      || ($receiptId!==null && $paymentIntentId!==null)
-                      || ($receiptId===null && $paymentIntentId===null && !$unlink)
-                      || ($unlink && ($receiptId!==null || $paymentIntentId!==null)))
-                    \abort(422,'مقصد جدید را انتخاب کنید یا گزینه بازکردن تطبیق را فعال کنید.');
+                      || ($refundRaw!=='' && !$refundObligationId) || count($targets)>1
+                      || (!$targets && !$unlink) || ($unlink && $targets))
+                    \abort(422,'یک مقصد معتبر انتخاب کنید یا گزینه بازکردن تطبیق را فعال کنید.');
                    (new \Queue\Service\BankStatementMatchRevisionService($this->database))->revise(
                     $org,(int)$lineId,$receiptId===null?null:(int)$receiptId,
                     $paymentIntentId===null?null:(int)$paymentIntentId,
-                    (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??'')
+                    (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''),
+                    $refundObligationId===null?null:(int)$refundObligationId
                    );
                    \flash('ok','اصلاح تطبیق ثبت شد و سابقه قبلی حفظ شد.');
                    \redirect(\route('manage-bookings',['org'=>$org]));

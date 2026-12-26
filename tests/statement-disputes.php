@@ -260,10 +260,12 @@ try {
     disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_lines WHERE id=? AND refund_obligation_id IS NULL',
         [$refundLine])->fetchColumn()===1,
         'manual refund decision does not rewrite imported statement evidence');
+    $login($users['reviewer']);
     $refundFollowup=$import->ingest($orgs['mine'],$accounts['transfer2'],
         "external_id,amount_irr,posted_at,description\n".$refundReference.",-25000,2026-12-14 08:00:00,Manual refund decision\n",
         'Manual refund decision exclusion');
     $imports[]=$refundFollowup['import_id'];
+    $login($users['arbiter']);
     disputeCheck($refundFollowup['matched']===1,
         'automatic matching skips the manually decided refund and selects the remaining exact candidate');
     $refundFollowupLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$refundFollowup['import_id']])->fetchColumn();

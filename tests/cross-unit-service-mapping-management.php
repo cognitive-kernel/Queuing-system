@@ -22,7 +22,7 @@ if(!str_contains($readController,'historyForSource'))
     throw new RuntimeException('Manual mapping history is not loaded for the manager view');
 foreach(['mappingReason','organization_service_mapping_history','previous_destination_service_id','new_destination_service_id','changed_by','reason'] as $needle)
     if(!str_contains($mappingService,$needle)) throw new RuntimeException('Manual mapping history write contract missing: '.$needle);
-foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','CrossUnitServiceMappingService',"$_POST['reason']??'"] as $needle)
+foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','CrossUnitServiceMappingService','$_POST[\'reason\']??\'\''] as $needle)
     if(!str_contains($post,$needle)) throw new RuntimeException('Manual mapping action is not wired: '.$needle);
 foreach(['cross_unit_service_mapping_save','cross_unit_service_mapping_remove','تطبیق خودکار','ذخیره تطبیق دستی'] as $needle)
     if(!str_contains($view,$needle)) throw new RuntimeException('Manual mapping UI contract missing: '.$needle);

@@ -21,7 +21,7 @@
 <button class="btn secondary" name="decision" value="accepted" data-confirm="فقط در صورت مشاهده تأیید پذیرش در پنل سرویس، ثبت کنید.">پذیرش توسط سرویس تأیید شد</button>
 <button class="btn secondary" name="decision" value="not-accepted" data-confirm="فقط در صورت مشاهده عدم پذیرش در سوابق سرویس، ثبت کنید.">عدم پذیرش توسط سرویس تأیید شد</button>
 </form>
-<?php elseif ($n['status']==='failed'): ?>
+<?php elseif ($n['status']==='failed' && empty($n['superseded_at'])): ?>
 <form method="post"><?=csrfField()?><input type="hidden" name="id" value="<?=esc((int)$n['id'])?>"><button class="btn secondary" name="action" value="retry_sms" data-confirm="ارسال مجدد انجام شود؟">ارسال مجدد</button></form>
 <?php endif; ?>
 </td></tr>

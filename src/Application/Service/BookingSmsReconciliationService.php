@@ -47,7 +47,8 @@ final class BookingSmsReconciliationService
             }
 
             $notification = $this->db->query(
-                "SELECT n.id,n.status,n.attempts,n.claimed_at,n.superseded_at
+                "SELECT n.id,n.status,n.attempts,n.claimed_at,n.superseded_at,
+                        CASE WHEN n.claimed_at IS NULL OR n.claimed_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 10 MINUTE) THEN 1 ELSE 0 END AS can_reconcile
                  FROM booking_sms_outbox n
                  JOIN bookings b ON b.id=n.booking_id
                  JOIN slots s ON s.id=b.slot_id
@@ -55,9 +56,7 @@ final class BookingSmsReconciliationService
                 [$notificationId, $org]
             )->fetch();
             if (!$notification) \abort(404, 'پیام متعلق به این واحد نیست.');
-            if ($notification['status'] !== 'sending'
-                || ($notification['claimed_at'] !== null
-                    && strtotime((string)$notification['claimed_at'].' UTC') > time() - 600)) {
+            if ($notification['status'] !== 'sending' || (int)$notification['can_reconcile'] !== 1) {
                 \abort(409, 'پیام هنوز در حال ارسال است یا قبلاً تعیین تکلیف شده است.');
             }
 

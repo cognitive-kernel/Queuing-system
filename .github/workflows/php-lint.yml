@@ -229,6 +229,12 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/065_statement_dispute_revisions.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='reception_statement_dispute_revisions'")
           test "$actual" = "1"
+      - name: Validate migration 066 for automatic outbound refund statement links
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "CREATE TABLE booking_refund_obligations(id BIGINT UNSIGNED PRIMARY KEY)"
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/066_statement_refund_links.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='refund_obligation_id'),':',(SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_match_revisions' AND column_name IN ('previous_refund_obligation_id','new_refund_obligation_id')))")
+          test "$actual" = "1:2"
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/057_cross_unit_mapping_fixture.sql

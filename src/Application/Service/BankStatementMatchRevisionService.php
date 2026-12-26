@@ -20,14 +20,16 @@ final class BankStatementMatchRevisionService
         ?int $receiptId,
         ?int $paymentIntentId,
         string $reason,
-        string $evidence
+        string $evidence,
+        ?int $refundObligationId = null
     ): array {
         $manager=\requireManage($org,$this->db);
         $reason=trim($reason);
         $evidence=trim($evidence);
         if($lineId<1 || ($receiptId!==null && $receiptId<1)
             || ($paymentIntentId!==null && $paymentIntentId<1)
-            || ($receiptId!==null && $paymentIntentId!==null)
+            || ($refundObligationId!==null && $refundObligationId<1)
+            || (count(array_filter([$receiptId,$paymentIntentId,$refundObligationId],static fn($id):bool=>$id!==null))>1)
             || $reason==='' || strlen($reason)>500 || !preg_match('//u',$reason)
             || $evidence==='' || strlen($evidence)>128 || !preg_match('//u',$evidence)) {
             \abort(422,'اطلاعات اصلاح تطبیق معتبر نیست.');
@@ -39,7 +41,7 @@ final class BankStatementMatchRevisionService
             if($this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
                 \abort(404,'واحد وجود ندارد.');
             $line=$this->db->query(
-                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,x.payment_intent_id,x.matched_by,x.matched_at,
+                "SELECT x.id,x.account_id,x.external_id,x.amount_irr,x.match_status,x.receipt_id,x.payment_intent_id,x.refund_obligation_id,x.matched_by,x.matched_at,
                         i.imported_by,a.method AS account_method
                  FROM reception_statement_lines x
                  JOIN reception_statement_imports i ON i.id=x.import_id
@@ -52,13 +54,14 @@ final class BankStatementMatchRevisionService
                 'SELECT id FROM reception_statement_match_revisions WHERE statement_line_id=? LIMIT 1',[$lineId]
             )->fetchColumn()!==false;
             if(!in_array($line['match_status'],['matched','unmatched'],true)
-                || ($line['match_status']==='matched' && $line['receipt_id']===null && $line['payment_intent_id']===null)
+                || ($line['match_status']==='matched' && $line['receipt_id']===null && $line['payment_intent_id']===null && $line['refund_obligation_id']===null)
                 || ($line['match_status']==='unmatched' && !$hasRevision))
                 \abort(409,'فقط تطبیق خودکار یا ردیفی که قبلاً اصلاح شده قابل بازبینی است.');
             if((int)$line['imported_by']===(int)$manager['id'])
                 \abort(403,'واردکننده صورت‌حساب نمی‌تواند تطبیق همان فایل را اصلاح کند.');
             if($receiptId===(isset($line['receipt_id'])?(int)$line['receipt_id']:null)
-                && $paymentIntentId===(isset($line['payment_intent_id'])?(int)$line['payment_intent_id']:null))
+                && $paymentIntentId===(isset($line['payment_intent_id'])?(int)$line['payment_intent_id']:null)
+                && $refundObligationId===(isset($line['refund_obligation_id'])?(int)$line['refund_obligation_id']:null))
                 \abort(409,'تطبیق جدید با تطبیق فعلی یکسان است.');
 
             if($receiptId!==null) {
@@ -100,26 +103,46 @@ final class BankStatementMatchRevisionService
                     \abort(409,'پرداخت انتخاب‌شده قبلاً به تراکنش دیگری متصل شده است.');
             }
 
-            $newStatus=($receiptId!==null || $paymentIntentId!==null)?'matched':'unmatched';
+            if($refundObligationId!==null) {
+                $refund=$this->db->query(
+                    "SELECT id,external_reference,amount_irr,status,paid_at,proof_reference
+                     FROM booking_refund_obligations WHERE id=? AND organization_id=? FOR UPDATE",
+                    [$refundObligationId,$org]
+                )->fetch();
+                if(!$refund || $line['account_method']!=='transfer'
+                    || (string)$refund['external_reference']!==(string)$line['external_id']
+                    || (int)$refund['amount_irr']!==(int)$line['amount_irr']
+                    || $refund['status']!=='paid' || $refund['paid_at']===null
+                    || !is_string($refund['proof_reference']) || $refund['proof_reference']==='')
+                    \abort(409,'استرداد انتخاب‌شده با شناسه، مبلغ یا وضعیت این تراکنش بانکی منطبق نیست.');
+                if($this->db->query('SELECT id FROM reception_statement_lines WHERE refund_obligation_id=? AND id<>? LIMIT 1',[$refundObligationId,$lineId])->fetchColumn()!==false)
+                    \abort(409,'استرداد انتخاب‌شده قبلاً به تراکنش دیگری متصل شده است.');
+            }
+
+            $newStatus=($receiptId!==null || $paymentIntentId!==null || $refundObligationId!==null)?'matched':'unmatched';
             $this->db->query(
                 'INSERT INTO reception_statement_match_revisions
-                 (statement_line_id,previous_receipt_id,previous_payment_intent_id,new_receipt_id,new_payment_intent_id,
+                 (statement_line_id,previous_receipt_id,previous_payment_intent_id,previous_refund_obligation_id,
+                  new_receipt_id,new_payment_intent_id,new_refund_obligation_id,
                   previous_match_status,previous_matched_by,previous_matched_at,new_match_status,reason,evidence_reference,changed_by,changed_at)
-                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)',
-                [$lineId,$line['receipt_id'],$line['payment_intent_id'],$receiptId,$paymentIntentId,
+                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$lineId,$line['receipt_id'],$line['payment_intent_id'],$line['refund_obligation_id'],
+                    $receiptId,$paymentIntentId,$refundObligationId,
                     $line['match_status'],$line['matched_by'],$line['matched_at'],$newStatus,$reason,$evidence,(int)$manager['id'],gmdate('Y-m-d H:i:s')]
             );
             $revisionId=(int)$pdo->lastInsertId();
             $this->db->query(
-                'UPDATE reception_statement_lines SET receipt_id=?,payment_intent_id=?,match_status=?,
+                'UPDATE reception_statement_lines SET receipt_id=?,payment_intent_id=?,refund_obligation_id=?,match_status=?,
                  matched_by=?,matched_at=? WHERE id=?',
-                [$receiptId,$paymentIntentId,$newStatus,$newStatus==='matched'?(int)$manager['id']:null,
+                [$receiptId,$paymentIntentId,$refundObligationId,$newStatus,$newStatus==='matched'?(int)$manager['id']:null,
                     $newStatus==='matched'?gmdate('Y-m-d H:i:s'):null,$lineId]
             );
             \audit('reception.statement_match_revision',$org,[
                 'statement_line_id'=>$lineId,'revision_id'=>$revisionId,
                 'previous_receipt_id'=>$line['receipt_id'],'previous_payment_intent_id'=>$line['payment_intent_id'],
+                'previous_refund_obligation_id'=>$line['refund_obligation_id'],
                 'new_receipt_id'=>$receiptId,'new_payment_intent_id'=>$paymentIntentId,
+                'new_refund_obligation_id'=>$refundObligationId,
                 'match_status'=>$newStatus
             ],$this->db);
             $pdo->commit();

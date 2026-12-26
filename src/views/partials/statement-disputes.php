@@ -5,7 +5,7 @@
 <div class="panel">
 <p>حساب: <?=esc($line['account_label'])?> | شناسه بانک: <?=esc($line['external_id'])?> | مبلغ: <?=number_format((int)$line['amount_irr'])?> ریال | وضعیت: <?=esc($line['match_status'])?></p>
 <?php if($line['match_status']==='matched' || !empty($line['has_match_revisions'])):?>
-<p>تطبیق فعلی: دریافت #<?=esc($line['receipt_id']??'—')?> | پرداخت اینترنتی #<?=esc($line['payment_intent_id']??'—')?></p>
+<p>تطبیق فعلی: دریافت #<?=esc($line['receipt_id']??'—')?> | پرداخت اینترنتی #<?=esc($line['payment_intent_id']??'—')?> | استرداد #<?=esc($line['refund_obligation_id']??'—')?></p>
 <form method="post" class="inline-form">
 <?=csrfField()?>
 <input type="hidden" name="action" value="statement_match_revision">
@@ -22,6 +22,13 @@
 <option value="">بدون پرداخت اینترنتی</option>
 <?php foreach($line['linkable_payments'] as $payment):?>
 <option value="<?=esc($payment['payment_intent_id'])?>">پرداخت #<?=esc($payment['payment_intent_id'])?> | <?=esc($payment['customer_name'])?> | <?=esc($payment['provider_reference'])?> | <?=esc($payment['paid_at'])?></option>
+<?php endforeach;?>
+</select></label>
+<label>استرداد بانکی جایگزین (خالی = بدون استرداد)
+<select name="revision_refund_obligation_id">
+<option value="">بدون استرداد</option>
+<?php foreach($line['linkable_refunds'] as $refund):?>
+<option value="<?=esc($refund['refund_obligation_id'])?>">استرداد #<?=esc($refund['refund_obligation_id'])?> | <?=esc($refund['customer_name'])?> | نوبت <?=esc($refund['booking_reference'])?> | <?=number_format((int)$refund['amount_irr'])?> ریال | <?=esc($refund['external_reference'])?></option>
 <?php endforeach;?>
 </select></label>
 <label>شناسه مستند رسیدگی<input name="evidence_reference" maxlength="128" required></label>
@@ -75,5 +82,5 @@
 </div>
 <?php endforeach;?>
 <?php if(!$statementDisputes):?><p>مغایرت یا تطبیق قابل بازبینی در ۱۰۰ ردیف اخیر وجود ندارد.</p><?php endif;?>
-<p>رفع مغایرت‌های چندمرحله‌ای، استعلام مستقیم بانک و استردادها مستقل از این جریان هستند.</p>
+<p>استردادهای انجام‌شده نیز با شناسه انتقال و مبلغ دقیق تطبیق داده می‌شوند؛ موارد مبهم برای بررسی مدیر باقی می‌مانند.</p>
 </section>

@@ -62,8 +62,9 @@ try {
     $service=new \Queue\Service\PaymentReconciliationService($db);
     $queue=$service->queue($orgs['mine']);
     paymentReconcileAssert(count($queue)===2,'only expired, unclaimed attempts without bank evidence appear in the finance queue');
-    paymentReconcileAssert(array_column($queue,'id')===[$booking['id'],$topup['id']]
-        || array_column($queue,'id')===[$topup['id'],$booking['id']],
+    $queueIds=array_map('intval',array_column($queue,'id'));
+    paymentReconcileAssert($queueIds===[$booking['id'],$topup['id']]
+        || $queueIds===[$topup['id'],$booking['id']],
         'queue is scoped to the current organization and excludes active claims and verified evidence');
 
     $closed=$service->closeUnpaid($orgs['mine'],$booking['id'],

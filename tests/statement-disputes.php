@@ -140,6 +140,22 @@ try {
     try{$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],'Again','proof-verified');}
     catch(RuntimeException $e){$repeat=$e->getCode()===409;}
     disputeCheck($repeat,'cannot decide twice');
+    $decisionRevisionService=new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo));
+    $reopened=$decisionRevisionService->reopen($orgs['mine'],(int)$rows[0]['id'],
+        'Previous manual link needs a second review','dispute-reopen-001');
+    disputeCheck($reopened['statement_line_id']===(int)$rows[0]['id'],'manager can reopen a recorded manual decision');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_dispute_revisions
+        WHERE statement_line_id=? AND previous_decision=? AND previous_receipt_id=? AND reopened_by=?',
+        [$rows[0]['id'],'manual_link',$receipts['manual'],$users['arbiter']])->fetchColumn()===1,
+        'reopening stores the complete previous decision and actor in append-only history');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_dispute_decisions WHERE statement_line_id=?',
+        [$rows[0]['id']])->fetchColumn()===0,'reopened decision is removed from the active decision queue');
+    $redone=$service->decide($orgs['mine'],(int)$rows[0]['id'],'manual_link',$receipts['manual'],
+        'Second review confirms the same receipt','proof-verified-again');
+    disputeCheck($redone['decision']==='manual_link' && $redone['receipt_id']===$receipts['manual'],
+        'manager can register a fresh decision after reopening');
+    disputeCheck((int)query('SELECT COUNT(*) FROM reception_statement_dispute_revisions WHERE statement_line_id=?',
+        [$rows[0]['id']])->fetchColumn()===1,'redecision does not overwrite the reopening audit trail');
     $second=$service->decide($orgs['mine'],(int)$rows[1]['id'],'investigate',null,'Investigate reference','proof-other');
     disputeCheck($second['decision']==='investigate','investigation decision recorded');
     $seen=$service->queue($orgs['mine']);
@@ -253,6 +269,7 @@ try {
 }finally{
     $_SESSION=$previousSession;
     foreach($imports as $id){
+        query('DELETE FROM reception_statement_dispute_revisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
         query('DELETE FROM reception_statement_match_revisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
         query('DELETE FROM reception_statement_dispute_decisions WHERE statement_line_id IN (SELECT id FROM reception_statement_lines WHERE import_id=?)',[$id]);
         query('DELETE FROM reception_statement_lines WHERE import_id=?',[$id]);

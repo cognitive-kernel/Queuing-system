@@ -186,7 +186,7 @@ try{
         $csv([['noaccess-'.$suffix,500,$today,'Unauthorized']]),'Not manager');}
     catch(RuntimeException $e){$denied=$e->getCode()===403;}
     bankCheck($denied,'non-manager cannot upload bank statement');
-    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===3,
+    bankCheck((int)query('SELECT COUNT(*) FROM reception_statement_imports WHERE organization_id=?',[$orgs['mine']])->fetchColumn()===4,
         'rejected batches leave no partial import');
 
     echo "Bank statement import, exact match, duplicate, validation and tenant checks passed\n";

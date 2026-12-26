@@ -285,8 +285,10 @@ function initialize(config){
     if(typeof date==='string')url.searchParams.set('reception_date',date);
    }
    const action=String(data.get('action')||'');
-   let regions=config.route==='reception'&&action==='walkin_create'
-     ? ['reception-date','walkin-create','reception-operations']
+   let regions=config.route==='reception'&&Array.isArray(config.actionRegions?.[action])
+     ? config.actionRegions[action]
+     : config.route==='reception'&&action==='walkin_create'
+       ? ['reception-date','walkin-create','reception-operations']
      : config.route==='reception'&&action.startsWith('reception_')
        ? (action==='reception_discount' ? ['reception-operations','discount-requests'] : ['reception-operations'])
        : config.regions;

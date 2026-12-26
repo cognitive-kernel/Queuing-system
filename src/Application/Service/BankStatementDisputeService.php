@@ -243,9 +243,44 @@ final class BankStatementDisputeService
                 'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
             ];
         }
+        $refundCandidates=$this->db->query(
+            "SELECT x.id AS statement_line_id,o.id AS refund_obligation_id,o.external_reference,
+                    o.amount_irr,o.paid_at,o.reason,b.reference_code,u.first_name,u.last_name
+             FROM reception_statement_lines x
+             JOIN reception_statement_imports i ON i.id=x.import_id
+             JOIN reception_payment_accounts a ON a.id=x.account_id
+             JOIN booking_refund_obligations o
+               ON o.organization_id=i.organization_id AND o.external_reference=x.external_id
+                  AND o.amount_irr=x.amount_irr AND o.status='paid'
+                  AND o.paid_at IS NOT NULL AND o.proof_reference IS NOT NULL AND o.proof_reference<>''
+             JOIN bookings b ON b.id=o.booking_id
+             JOIN users u ON u.id=b.customer_id
+             WHERE x.id IN (".$placeholders.")
+               AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
+               AND i.imported_by<>?
+               AND x.match_status IN ('unmatched','ambiguous','matched')
+               AND NOT EXISTS(SELECT 1 FROM reception_statement_lines linked
+                              WHERE linked.refund_obligation_id=o.id AND linked.id<>x.id)
+             GROUP BY x.id,o.id,o.external_reference,o.amount_irr,o.paid_at,o.reason,b.reference_code,u.first_name,u.last_name
+             ORDER BY x.id,o.paid_at DESC,o.id DESC",
+            array_merge($lineIds,[$org,$org,(int)$manager['id']])
+        )->fetchAll();
+        $refundsByLine=[];
+        foreach($refundCandidates as $candidate){
+            $refundsByLine[(int)$candidate['statement_line_id']][]=[
+                'refund_obligation_id'=>(int)$candidate['refund_obligation_id'],
+                'external_reference'=>(string)$candidate['external_reference'],
+                'amount_irr'=>(int)$candidate['amount_irr'],
+                'paid_at'=>(string)$candidate['paid_at'],
+                'reason'=>(string)$candidate['reason'],
+                'booking_reference'=>(string)$candidate['reference_code'],
+                'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
+            ];
+        }
         foreach($lines as &$line){
             $line['linkable_receipts']=$byLine[(int)$line['id']]??[];
             $line['linkable_payments']=$paymentsByLine[(int)$line['id']]??[];
+            $line['linkable_refunds']=$refundsByLine[(int)$line['id']]??[];
         }
         unset($line);
         return $lines;

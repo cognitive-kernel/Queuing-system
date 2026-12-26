@@ -160,9 +160,12 @@ final class ManageBookingsPostController
                    $paymentRaw=trim((string)($_POST['revision_payment_intent_id']??''));
                    $receiptId=$receiptRaw===''?null:filter_var($receiptRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                    $paymentIntentId=$paymentRaw===''?null:filter_var($paymentRaw,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                   $unlink=($_POST['unlink_match']??'')==='1';
                    if(!$lineId || ($receiptRaw!=='' && !$receiptId) || ($paymentRaw!=='' && !$paymentIntentId)
-                      || ($receiptId!==null && $paymentIntentId!==null))
-                    \abort(422,'شناسه تراکنش یا مقصد جدید معتبر نیست.');
+                      || ($receiptId!==null && $paymentIntentId!==null)
+                      || ($receiptId===null && $paymentIntentId===null && !$unlink)
+                      || ($unlink && ($receiptId!==null || $paymentIntentId!==null)))
+                    \abort(422,'مقصد جدید را انتخاب کنید یا گزینه بازکردن تطبیق را فعال کنید.');
                    (new \Queue\Service\BankStatementMatchRevisionService($this->database))->revise(
                     $org,(int)$lineId,$receiptId===null?null:(int)$receiptId,
                     $paymentIntentId===null?null:(int)$paymentIntentId,

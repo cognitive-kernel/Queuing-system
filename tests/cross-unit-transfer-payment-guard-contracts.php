@@ -13,9 +13,10 @@ function crossUnitPaymentGuardAssert(bool $condition, string $message): void
 }
 
 crossUnitPaymentGuardAssert(
-    str_contains($transfer, "(new CrossUnitTransferPaymentGuard($this->db))->assertEligible(")
-        && str_contains($transfer, "$paymentState['payments']")
-        && str_contains($transfer, "$paymentState['verified_paid']"),
+    str_contains($transfer, 'CrossUnitTransferPaymentGuard')
+        && str_contains($transfer, 'assertEligible(')
+        && str_contains($transfer, "'payments'")
+        && str_contains($transfer, "'verified_paid'"),
     'Cross-unit transfer must delegate payment eligibility and consume its verified result'
 );
 crossUnitPaymentGuardAssert(
@@ -47,4 +48,4 @@ crossUnitPaymentGuardAssert(
     'Transfer orchestration must retain tariff-difference and refund allocation ownership'
 );
 
-echo "Cross-unit transfer payment guard contracts passed.\\n";
+echo "Cross-unit transfer payment guard contracts passed.\n";

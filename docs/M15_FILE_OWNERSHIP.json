@@ -874,12 +874,6 @@
       "state": "namespaced"
     },
     {
-      "path": "src/Application/Service/CrossUnitTransferPaymentGuard.php",
-      "owner": "M06",
-      "layer": "psr4-service",
-      "state": "namespaced"
-    },
-    {
       "path": "src/Application/Service/CrossUnitProviderSelector.php",
       "owner": "M06",
       "layer": "psr4-service",
@@ -893,6 +887,12 @@
     },
     {
       "path": "src/Application/Service/CrossUnitServiceMatcher.php",
+      "owner": "M06",
+      "layer": "psr4-service",
+      "state": "namespaced"
+    },
+    {
+      "path": "src/Application/Service/CrossUnitTransferPaymentGuard.php",
       "owner": "M06",
       "layer": "psr4-service",
       "state": "namespaced"

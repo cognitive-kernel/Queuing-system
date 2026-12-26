@@ -73,6 +73,7 @@ function boot(){
   if(action==='statement_import')return ['bank-statements','statement-disputes'];
   if(action==='statement_dispute')return ['statement-disputes'];
   if(action==='statement_match_revision')return ['statement-disputes'];
+  if(action==='refund_obligation_paid')return ['refund-obligations'];
   if(action==='manual_receipt_review')return ['manual-reviews','reception'];
   if(action==='receipt_correction')return ['manual-corrections','reception','manual-reviews'];
   if(action==='operator_role')return ['operator-roles'];
@@ -242,7 +243,7 @@ function boot(){
   }
   if(method==='POST'&&!(
    ['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import',
-    'statement_dispute','statement_match_revision','manual_receipt_review','receipt_correction',
+    'statement_dispute','statement_match_revision','refund_obligation_paid','manual_receipt_review','receipt_correction',
     'operator_role','issue_receipt','discount_policy','discount_decision',
     'retry_sms'].includes(action) ||
    /^account_[a-z0-9_]+$/.test(action) ||

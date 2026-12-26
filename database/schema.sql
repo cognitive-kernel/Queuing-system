@@ -929,6 +929,12 @@ CREATE TABLE organization_service_mapping_history (
    (change_type='removed' AND previous_destination_service_id IS NOT NULL
       AND new_destination_service_id IS NULL
       AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
+ ),
+ CONSTRAINT chk_service_mapping_history_reason CHECK(
+   (change_type='created' AND (reason IS NULL OR CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
+   OR
+   (change_type IN ('updated','removed') AND reason IS NOT NULL
+      AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
  )
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

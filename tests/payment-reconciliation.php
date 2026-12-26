@@ -28,8 +28,12 @@ try {
     $createIntent=static function(
         string $name,string $purpose,int $capacity,string $status,string $expires,?string $claim=null
     )use($pdo,$orgs,$users,$future,&$slots,&$payments):array{
+        $offset=count($slots)*30;
+        $start=sprintf('%02d:%02d',10+intdiv($offset,60),$offset%60);
+        $endOffset=$offset+30;
+        $end=sprintf('%02d:%02d',10+intdiv($endOffset,60),$endOffset%60);
         query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,2,?,50000)',
-            [$orgs['mine'],$future,'10:00','10:30',$capacity]);
+            [$orgs['mine'],$future,$start,$end,$capacity]);
         $slot=(int)$pdo->lastInsertId();$slots[]=$slot;
         $token=bin2hex(random_bytes(32));
         query("INSERT INTO booking_payment_intents

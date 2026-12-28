@@ -7,8 +7,8 @@ use Queue\Infrastructure\Database;
 use Throwable;
 
 /**
- * Manager/finance resolution for expired payment attempts that have no bank
- * verification evidence. Capacity is released only after provider evidence.
+ * Manager/finance resolution for expired unpaid attempts and bank-verified
+ * payments that could not be settled into a booking.
  */
 final class PaymentReconciliationService
 {

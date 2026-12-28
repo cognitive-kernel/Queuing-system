@@ -6,8 +6,9 @@
 | [#306](https://github.com/cognitive-kernel/Queuing-system/pull/306) | Migration 071 و تاریخچه append-only ایجاد/اصلاح/حذف نگاشت دستی خدمت | 51956818357 | 51956823012 | 51957034978 |
 | [#308](https://github.com/cognitive-kernel/Queuing-system/pull/308) | Browser E2E ذخیره/حذف نگاشت و اثبات refresh محدود بدون full-page reload | 51957947994 | 51957965131 | 51958195760 |
 | [#309](https://github.com/cognitive-kernel/Queuing-system/pull/309) | Migration 072؛ الزام علت اصلاح/حذف در قید دیتابیس | 51958635563 | 51958652455 | 51958844437 |
+| [#311](https://github.com/cognitive-kernel/Queuing-system/pull/311) | Migration 073؛ علت اجباری و تاریخچه برای reassignment ارائه‌دهنده/منبع | 51961799518 | 51961805525 | 51962050152 |
 
-هر ۱۲ اجرای بالا چهار job اصلی را با نتیجه success گذراندند: MySQL migrations/integration، PHP syntax/contracts، Frontend/AJAX/assets و Browser end-to-end. Scorecard refreshهای پس از PRهای #306 و #309 نیز به‌ترتیب runهای 51957035060 و 51958844491 را با نتیجه success گذراندند و به دلیل marker none درصد را تغییر ندادند.
+هر ۱۵ اجرای بالا چهار job اصلی را با نتیجه success گذراندند: MySQL migrations/integration، PHP syntax/contracts، Frontend/AJAX/assets و Browser end-to-end. Scorecard refreshهای پس از PRهای #306، #309 و #311 نیز به‌ترتیب runهای 51957035060، 51958844491 و 51962050179 را با نتیجه success گذراندند و به دلیل marker none درصد را تغییر ندادند.
 
 - PR #305: انتخاب منبع مقصد در UI به‌صورت اختیاری است؛ با خالی‌ماندن فیلد، الگوریتم خودکار قبلی اجرا می‌شود. اعتبار و availability انتخاب دستی سمت سرور بررسی می‌شود.
 - PR #306: علت اصلاح/حذف اجباری است؛ تاریخچه شامل شناسه و نام مقصد قبلی/جدید، actor و زمان است و پس از حذف نگاشت فعال باقی می‌ماند.

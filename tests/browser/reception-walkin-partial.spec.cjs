@@ -69,11 +69,11 @@ test('walk-in booking replaces only dependent reception regions and never retrie
 
 function verifiedPaymentScreen(label){
  return \`<div id="reception-workspace" data-partial-root data-org="2">
- <section data-ajax-region="reception-date" tabindex="-1"><p>تاریخ پذیرش \${label}</p></section>
- <section data-ajax-region="walkin-create" tabindex="-1"><p>ثبت نوبت حضوری \${label}</p></section>
- <section data-ajax-region="discount-requests" tabindex="-1"><p>مالی ثابت \${label}</p></section>
+ <section data-ajax-region="reception-date" tabindex="-1"><p>تاریخ پذیرش ${label}</p></section>
+ <section data-ajax-region="walkin-create" tabindex="-1"><p>ثبت نوبت حضوری ${label}</p></section>
+ <section data-ajax-region="discount-requests" tabindex="-1"><p>مالی ثابت ${label}</p></section>
  <section data-ajax-region="payment-reconciliation" tabindex="-1">
- <p data-payment-status>\${label}</p>
+ <p data-payment-status>${label}</p>
  <form method="post" action="/?route=reception&org=2">
  <input type="hidden" name="route" value="reception"><input type="hidden" name="org" value="2">
  <input type="hidden" name="action" value="reception_payment_reconcile_refund">
@@ -82,7 +82,7 @@ function verifiedPaymentScreen(label){
  <input name="reason" value="پرداخت تأیید شد اما نوبت ایجاد نشد" required>
  <button type="submit">ثبت تعهد استرداد</button>
  </form></section>
- <section data-ajax-region="reception-operations" tabindex="-1"><p>عملیات پذیرش \${label}</p></section>
+ <section data-ajax-region="reception-operations" tabindex="-1"><p>عملیات پذیرش ${label}</p></section>
  </div>\`;
 }
 

@@ -57,7 +57,7 @@ final class BankStatementMatchRevisionService
                 'SELECT id FROM reception_statement_dispute_decisions WHERE statement_line_id=? LIMIT 1',
                 [$lineId]
             )->fetchColumn()!==false) {
-                \\abort(409,'ابتدا تصمیم رسیدگی دستی را با ثبت علت و مدرک بازگشایی کنید؛ سپس تطبیق را اصلاح کنید.');
+                \abort(409,'ابتدا تصمیم رسیدگی دستی را با ثبت علت و مدرک بازگشایی کنید؛ سپس تطبیق را اصلاح کنید.');
             }
             $hasRevision=$this->db->query(
                 'SELECT id FROM reception_statement_match_revisions WHERE statement_line_id=? LIMIT 1',[$lineId]

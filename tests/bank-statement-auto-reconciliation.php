@@ -72,7 +72,7 @@ try {
         $csv([[$paymentReference,45000,$today,'Payment verified after import'],
               [$refundReference,-10000,$today,'Refund paid after import']]),'Auto bank '.$suffix);
     $imports[]=$paymentImport['import_id'];
-    $ambiguousImport=$importService->ingest($org,$accounts['pos'],
+    $ambiguousImport=$importService->ingest($org,$accounts['transfer'],
         $csv([[$ambiguousReference,9000,$today,'Ambiguous receipt candidates']]),'Auto ambiguous '.$suffix);
     $imports[]=$ambiguousImport['import_id'];
     autoReconcileCheck($posImport['unmatched']===1 && $paymentImport['unmatched']===2
@@ -101,18 +101,25 @@ try {
         [$payments[0],$bookings[0],$org,$refundReference]);
     $obligations[]=(int)$pdo->lastInsertId();
 
-    // Two otherwise exact receipts must remain ambiguous, never first-row-wins.
-    foreach([1,2] as $index) {
-        query("INSERT INTO reception_receipts
-            (booking_id,method,account_id,amount_irr,transaction_reference,paid_at,actor_id,request_token)
-            VALUES(?,'pos',?,9000,?,UTC_TIMESTAMP(),?,?)",
-            [$bookings[0],$accounts['pos'],$ambiguousReference,$users['cashier'],bin2hex(random_bytes(32))]);
-        $receiptId=(int)$pdo->lastInsertId();
-        $receipts[]=$receiptId;
-        query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
-            VALUES(?,'accepted',?,'Independent duplicate review',?)",
-            [$receiptId,$users['reviewer'],'auto-ambiguous-proof-'.$index]);
-    }
+    // A transfer receipt and a verified gateway payment with the same
+    // exact reference/amount are two distinct ledger candidates.
+    query("INSERT INTO reception_receipts
+        (booking_id,method,account_id,amount_irr,transaction_reference,paid_at,actor_id,request_token)
+        VALUES(?,'transfer',?,9000,?,UTC_TIMESTAMP(),?,?)",
+        [$bookings[0],$accounts['transfer'],$ambiguousReference,$users['cashier'],bin2hex(random_bytes(32))]);
+    $ambiguousReceipt=(int)$pdo->lastInsertId();
+    $receipts[]=$ambiguousReceipt;
+    query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
+        VALUES(?,'accepted',?,'Independent duplicate review','auto-ambiguous-proof')",
+        [$ambiguousReceipt,$users['reviewer']]);
+
+    $ambiguousPaymentToken=bin2hex(random_bytes(32));
+    query("INSERT INTO booking_payment_intents
+        (public_token,organization_id,customer_id,slot_id,booking_id,provider_owner_id,provider,
+         merchant_snapshot,total_irr,deposit_percent,payable_irr,status,provider_reference,paid_at,expires_at)
+        VALUES(?,?,?,?,?,?,'zarinpal','test-merchant',9000,100,9000,'paid',?,UTC_TIMESTAMP(),DATE_ADD(UTC_TIMESTAMP(),INTERVAL 1 DAY))",
+        [$ambiguousPaymentToken,$org,$users['customer'],$slots[0],$bookings[0],$org,$ambiguousReference]);
+    $payments[]=(int)$pdo->lastInsertId();
 
     $worker=new \Queue\Service\BankStatementAutoReconciliationService(new \Queue\Infrastructure\Database($pdo));
     $stats=$worker->run();

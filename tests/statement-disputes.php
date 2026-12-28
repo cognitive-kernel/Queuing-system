@@ -314,10 +314,13 @@ try {
     $orphanQueue=$service->queue($orgs['mine']);
     $orphanEntry=null;
     foreach($orphanQueue as $queued){if((int)$queued['id']===$orphanLine){$orphanEntry=$queued;break;}}
-    disputeCheck(count($orphanEntry['linkable_refunds']??[])===2
-        && $orphanEntry['linkable_refunds'][0]['booking_reference']===null
-        && $orphanEntry['linkable_refunds'][0]['customer_name']==='Dispute customer',
-        'no-booking refund candidates are shown with their payment customer and no booking reference');
+    disputeCheck($orphanEntry!==null,'no-booking refund statement line is present in manager queue');
+    disputeCheck(count($orphanEntry['linkable_refunds']??[])===2,
+        'manager sees both exact no-booking refund candidates');
+    disputeCheck(($orphanEntry['linkable_refunds'][0]['booking_reference']??'__not_null__')===null,
+        'no-booking refund candidate keeps a null booking reference');
+    disputeCheck($orphanEntry['linkable_refunds'][0]['customer_name']==='Dispute customer',
+        'no-booking refund candidate resolves its customer from the payment intent');
     $orphanDecision=$service->decide($orgs['mine'],$orphanLine,'manual_refund_link',null,
         'Verified orphan refund selected after independent review','orphan-refund-bank-proof',null,$obligations[3]);
     disputeCheck($orphanDecision['refund_obligation_id']===$obligations[3],

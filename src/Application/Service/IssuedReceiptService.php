@@ -32,7 +32,7 @@ final class IssuedReceiptService
             $unit=$this->db->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn();
             if ($unit===false) \abort(404, 'واحد یافت نشد.');
             $b=$this->db->query(
-                "SELECT b.id,b.reference_code,b.status,b.fee_irr,b.customer_id,
+                "SELECT b.id,b.reference_code,b.status,b.fee_irr,b.customer_id,b.provider_id,
                         s.slot_date,s.start_time,s.end_time,o.name unit_name,
                         COALESCE(parent.name,o.name) company_name,
                         u.first_name,u.last_name
@@ -103,7 +103,15 @@ final class IssuedReceiptService
                 \abort(409, 'تسویه کامل و بدون اضافه دریافت نیست.');
             }
             $person=$this->db->query(
-                'SELECT provider_name,provider_title,location_label FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',
+                'SELECT COALESCE(a.provider_name,p.full_name) AS provider_name,
+                        COALESCE(a.provider_title,p.job_title) AS provider_title,
+                        COALESCE(a.location_label,p.location_label) AS location_label
+                 FROM bookings b
+                 LEFT JOIN service_providers p ON p.id=b.provider_id
+                 LEFT JOIN booking_provider_assignments a
+                   ON a.id=(SELECT latest.id FROM booking_provider_assignments latest
+                            WHERE latest.booking_id=b.id ORDER BY latest.id DESC LIMIT 1)
+                 WHERE b.id=?',
                 [$booking]
             )->fetch() ?: null;
             $snapshot=[

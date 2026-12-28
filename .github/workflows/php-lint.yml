@@ -207,6 +207,7 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('reception_statement_imports','reception_statement_lines')")
           test "$actual" = "2"
       - run: php tests/bank-statement-import.php
+      - run: php tests/bank-statement-auto-reconciliation.php
       - name: Validate statement dispute migration 055 on upgraded schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/055_statement_disputes.sql
@@ -262,6 +263,11 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_review_upgrade -e "INSERT INTO booking_refund_obligations(payment_id,booking_id,organization_id,amount_irr,reason) VALUES(2,NULL,1,100,'verified_payment_reconciliation'); INSERT INTO booking_payment_reconciliation_events(payment_id,decision) VALUES(2,'refund-required')"
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_review_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM booking_refund_obligations),':',(SELECT COUNT(*) FROM booking_refund_obligations WHERE booking_id IS NULL AND reason='verified_payment_reconciliation'),':',(SELECT COUNT(*) FROM booking_payment_reconciliation_events WHERE decision='closed-unpaid'),':',(SELECT COUNT(*) FROM booking_payment_reconciliation_events WHERE decision='refund-required'))")
           test "$actual" = "2:1:1:1"
+      - name: Validate migration 075 for scheduled statement auto-reconciliation
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/075_statement_auto_reconciliation_retry.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='auto_reconciled_at'),':',(SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_auto_reconcile'))")
+          test "$actual" = "1:1"
       - run: php tests/booking-sms-reconciliation.php
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |

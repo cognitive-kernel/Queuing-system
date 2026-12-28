@@ -116,7 +116,7 @@ final class BankStatementAutoReconciliationService
                                )
                              ORDER BY r.id LIMIT 2 FOR UPDATE",
                             [$org,$account,$method,$reference,$amount]
-                        )->fetchAll(PDO::FETCH_COLUMN);
+                        )->fetchAll(\PDO::FETCH_COLUMN);
 
                         if ($method === 'transfer') {
                             $paymentIds = $this->db->query(
@@ -136,7 +136,7 @@ final class BankStatementAutoReconciliationService
                                    )
                                  ORDER BY p.id LIMIT 2 FOR UPDATE",
                                 [$org,$reference,$amount]
-                            )->fetchAll(PDO::FETCH_COLUMN);
+                            )->fetchAll(\PDO::FETCH_COLUMN);
                         }
                     } elseif ($line['direction'] === 'debit' && $method === 'transfer') {
                         $refundIds = $this->db->query(
@@ -156,7 +156,7 @@ final class BankStatementAutoReconciliationService
                                )
                              ORDER BY o.id LIMIT 2 FOR UPDATE",
                             [$org,$reference,$amount]
-                        )->fetchAll(PDO::FETCH_COLUMN);
+                        )->fetchAll(\PDO::FETCH_COLUMN);
                     }
 
                     $total = count($receiptIds)+count($paymentIds)+count($refundIds);

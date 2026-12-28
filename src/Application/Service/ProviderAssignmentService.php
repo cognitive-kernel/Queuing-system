@@ -67,6 +67,23 @@ final class ProviderAssignmentService
                 if ($group && $current===0) \abort(409,'نوبت بدون ارائه‌دهنده قابل ارجاع گروهی نیست.');
                 if ($current===$provider) continue;
 
+                // An unresolved payment hold keeps the provider snapshot that
+                // was offered to the customer. Do not change the booking's
+                // provider while that hold is still reserving capacity.
+                // The organization lock serializes this check with new holds.
+                $activeHold=$this->db->query(
+                    "SELECT id FROM booking_payment_intents
+                     WHERE organization_id=? AND customer_id=? AND purpose='booking'
+                       AND capacity_reserved=1 AND paid_at IS NULL
+                       AND status IN ('held','requesting','awaiting','verifying','review')
+                       AND (booking_id=? OR (booking_id IS NULL AND slot_id=?))
+                     ORDER BY id FOR UPDATE",
+                    [$org,(int)$b['customer_id'],$booking,(int)$b['slot_id']]
+                )->fetchColumn();
+                if($activeHold!==false) {
+                    \\abort(409,'پرداخت نوبت هنوز تعیین تکلیف نشده است؛ پس از پایان پرداخت ارائه‌دهنده را تغییر دهید.');
+                }
+
                 // Reject stale forms even if the request was submitted twice.
                 if (!array_key_exists($booking,$expectedProviders) || (int)$expectedProviders[$booking]!==$current) {
                     \abort(409,'تخصیص ارائه‌دهنده تغییر کرده است. صفحه را تازه‌سازی کنید.');

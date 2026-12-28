@@ -62,7 +62,7 @@ try {
     $refundReference='late-refund-'.$suffix;
     $ambiguousReference='late-ambiguous-'.$suffix;
 
-    $importService=new QueueServiceBankStatementImportService(new QueueInfrastructureDatabase($pdo));
+    $importService=new \Queue\Service\BankStatementImportService(new \Queue\Infrastructure\Database($pdo));
     $posImport=$importService->ingest($org,$accounts['pos'],
         $csv([[$posReference,42000,$today,'Receipt recorded after import']]),'Auto POS '.$suffix);
     $imports[]=$posImport['import_id'];
@@ -112,7 +112,7 @@ try {
             [$receiptId,$users['reviewer']]);
     }
 
-    $worker=new QueueServiceBankStatementAutoReconciliationService(new QueueInfrastructureDatabase($pdo));
+    $worker=new \Queue\Service\BankStatementAutoReconciliationService(new \Queue\Infrastructure\Database($pdo));
     $stats=$worker->run();
     autoReconcileCheck($stats['matched']>=3 && $stats['ambiguous']>=1,
         'worker automatically resolves later receipt, verified payment and evidenced refund while retaining ambiguity');
@@ -140,7 +140,7 @@ try {
     // A deliberate manager unlink must not be silently undone by the worker.
     $posLineId=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$posImport['import_id']])->fetchColumn();
     $login($users['arbiter']);
-    (new QueueServiceBankStatementMatchRevisionService(new QueueInfrastructureDatabase($pdo)))
+    (new \Queue\Service\BankStatementMatchRevisionService(new \Queue\Infrastructure\Database($pdo)))
         ->revise($org,$posLineId,null,null,'Manager intentionally removed the match','manual-unlink-proof');
     $worker->run();
     $afterManualUnlink=query('SELECT receipt_id,match_status FROM reception_statement_lines WHERE id=?',[$posLineId])->fetch();

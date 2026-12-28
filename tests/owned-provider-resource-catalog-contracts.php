@@ -36,7 +36,7 @@ final class M04OwnedStatement extends PDOStatement {
     public function fetchColumn(int $column=0): mixed {
         if(str_starts_with($this->sql,'SELECT id FROM organizations'))return $this->pdo->orgExists?7:false;
         if(str_contains($this->sql,'FROM bookings') && str_contains($this->sql,'resource_id='))return $this->pdo->future?1:false;
-        if(str_contains($this->sql,'FROM booking_provider_assignments') && str_contains($this->sql,'provider_id='))return $this->pdo->future?1:false;
+        if(str_contains($this->sql,'FROM bookings b') && str_contains($this->sql,'service_providers p') && str_contains($this->sql,'booking_provider_assignments') && str_contains($this->sql,'COALESCE('))return $this->pdo->future?1:false;
         if(str_starts_with($this->sql,'SELECT capacity FROM bookable_resources'))return 2;
         if(str_starts_with($this->sql,'SELECT active FROM bookable_resources'))return $this->pdo->resourceExists?1:false;
         if(str_starts_with($this->sql,'SELECT active FROM service_providers'))return $this->pdo->providerExists?1:false;

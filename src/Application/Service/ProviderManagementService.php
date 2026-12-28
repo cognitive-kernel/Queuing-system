@@ -91,7 +91,15 @@ public function execute(int $org,string $action,array $input): void {
                 $this->database->query('INSERT INTO provider_absences(provider_id,absence_date,start_time,end_time,reason) VALUES(?,?,?,?,?)',[$id,$date,$start,$end,$this->providerText($input,'reason',250)]);
                 $absenceId=(int)$pdo->lastInsertId();
                 // Existing queued reminders must be invalidated in the same unit transaction.
-                $impacted=$this->database->query("SELECT b.id FROM bookings b JOIN slots s ON s.id=b.slot_id JOIN booking_provider_assignments a ON a.booking_id=b.id WHERE s.organization_id=? AND a.provider_id=? AND b.status='confirmed' AND s.slot_date=? AND s.start_time<? AND s.end_time>? AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments newer WHERE newer.booking_id=b.id AND newer.id>a.id) FOR UPDATE",[$org,$id,$date,$end,$start])->fetchAll(\PDO::FETCH_COLUMN);
+                $impacted=$this->database->query("SELECT b.id FROM bookings b
+                    JOIN slots s ON s.id=b.slot_id
+                    JOIN service_providers p ON p.id=COALESCE(
+                        (SELECT latest.provider_id FROM booking_provider_assignments latest
+                         WHERE latest.booking_id=b.id ORDER BY latest.id DESC LIMIT 1),b.provider_id)
+                       AND p.organization_id=s.organization_id
+                    WHERE s.organization_id=? AND p.id=? AND b.status='confirmed'
+                      AND s.slot_date=? AND s.start_time<? AND s.end_time>? FOR UPDATE",
+                    [$org,$id,$date,$end,$start])->fetchAll(\PDO::FETCH_COLUMN);
                 $bookingRepository=new \Queue\Repository\BookingRepository(new \Queue\Infrastructure\Database($pdo));
                 $localNow=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');
                 foreach($impacted as $bookingId){
@@ -101,7 +109,18 @@ public function execute(int $org,string $action,array $input): void {
                     $upcoming=$this->database->query('SELECT 1 FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=? AND TIMESTAMP(s.slot_date,s.end_time)>?',[$bookingId,$localNow])->fetchColumn();
                     if($upcoming) $bookingRepository->enqueueNotification($bookingId,'absence',$date,$start);
                 }
-                $this->database->query("INSERT INTO provider_absence_cases(organization_id,booking_id,provider_id,absence_record_id,original_date,original_start,original_end,created_at) SELECT s.organization_id,b.id,a.provider_id,x.id,s.slot_date,s.start_time,s.end_time,UTC_TIMESTAMP() FROM provider_absences x JOIN booking_provider_assignments a ON a.provider_id=x.provider_id JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id JOIN service_providers p ON p.id=a.provider_id AND p.organization_id=s.organization_id WHERE b.status='confirmed' AND x.absence_date=s.slot_date AND x.start_time<s.end_time AND x.end_time>s.start_time AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=b.id AND n.id>a.id) AND x.id=? AND s.organization_id=?",[$absenceId,$org]);
+                $this->database->query("INSERT INTO provider_absence_cases(organization_id,booking_id,provider_id,absence_record_id,original_date,original_start,original_end,created_at)
+                    SELECT s.organization_id,b.id,p.id,x.id,s.slot_date,s.start_time,s.end_time,UTC_TIMESTAMP()
+                    FROM provider_absences x
+                    JOIN bookings b ON b.status='confirmed'
+                    JOIN slots s ON s.id=b.slot_id
+                    JOIN service_providers p ON p.id=COALESCE(
+                        (SELECT latest.provider_id FROM booking_provider_assignments latest
+                         WHERE latest.booking_id=b.id ORDER BY latest.id DESC LIMIT 1),b.provider_id)
+                       AND p.organization_id=s.organization_id
+                    WHERE p.id=x.provider_id AND x.absence_date=s.slot_date
+                      AND x.start_time<s.end_time AND x.end_time>s.start_time
+                      AND x.id=? AND s.organization_id=?",[$absenceId,$org]);
             }else \abort(400,'عملیات نامعتبر');
             }
         }
@@ -111,7 +130,16 @@ public function execute(int $org,string $action,array $input): void {
 
 private function providerHasFutureBookings(int $provider): bool {
     $now=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');
-    return (bool)$this->database->query("SELECT b.id FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id LEFT JOIN queue_tickets q ON q.booking_id=b.id WHERE a.provider_id=? AND b.status='confirmed' AND (TIMESTAMP(s.slot_date,s.end_time)>=? OR q.status IN ('waiting','called','serving')) AND NOT EXISTS(SELECT 1 FROM booking_provider_assignments n WHERE n.booking_id=a.booking_id AND n.id>a.id) LIMIT 1",[$provider,$now])->fetchColumn();
+    return (bool)$this->database->query("SELECT b.id FROM bookings b
+        JOIN slots s ON s.id=b.slot_id
+        JOIN service_providers p ON p.id=COALESCE(
+            (SELECT latest.provider_id FROM booking_provider_assignments latest
+             WHERE latest.booking_id=b.id ORDER BY latest.id DESC LIMIT 1),b.provider_id)
+           AND p.organization_id=s.organization_id
+        LEFT JOIN queue_tickets q ON q.booking_id=b.id
+        WHERE p.id=? AND b.status='confirmed'
+          AND (TIMESTAMP(s.slot_date,s.end_time)>=? OR q.status IN ('waiting','called','serving'))
+        LIMIT 1",[$provider,$now])->fetchColumn();
 }
 
 }

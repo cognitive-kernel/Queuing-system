@@ -56,6 +56,27 @@ try {
             ['start'=>'10:30','end'=>'11:00','capacity'=>2,'remaining'=>2,'price_irr'=>0]
         ],$audit
     );
+    // An unlinked checkout hold for this customer/slot must block a move
+    // even when the booking has no payment intent linked to booking_id yet.
+    $moveHoldToken=bin2hex(random_bytes(32));
+    query(
+        "INSERT INTO booking_payment_intents
+         (public_token,organization_id,customer_id,slot_id,service_id,provider_id,
+          provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,
+          capacity_reserved,status,expires_at)
+         VALUES(?,?,?,?,?,?,?,'zarinpal','move-hold-fixture',500000,100,500000,1,'held',
+                DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+        [$moveHoldToken,$org,$users['A'],(int)$booking['slot_id'],$service,$provider,$org]
+    );
+    $holdMoveRejected=false;
+    try{$mutation->change($org,(int)$booking['id'],'move',$freeDate,'09:30');}
+    catch(RuntimeException $e){$holdMoveRejected=$e->getCode()===409;}
+    flowAssert($holdMoveRejected,'unresolved pre-booking hold blocks moving the same customer booking');
+    flowAssert((int)query('SELECT slot_id FROM bookings WHERE id=?',[$booking['id']])->fetchColumn()===(int)$booking['slot_id']
+        && (int)query('SELECT COUNT(*) FROM booking_move_history WHERE booking_id=?',[$booking['id']])->fetchColumn()===0,
+        'blocked move preserves booking slot and move history');
+    query('DELETE FROM booking_payment_intents WHERE public_token=?',[$moveHoldToken]);
+
     // Invalid interval reported by a stale caller must be rejected before
     // touching the booking, slot counters or assignment.
     $invalidMutation=new Queue\Service\BookingMutationService($db,$bookings,
@@ -116,6 +137,24 @@ try {
     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$cancelSlot,$users['B'],$cancelReference]);
     $toCancel=(int)$pdo->lastInsertId();
     query('UPDATE slots SET booked_count=booked_count+1 WHERE id=?',[$cancelSlot]);
+    $cancelHoldToken=bin2hex(random_bytes(32));
+    query(
+        "INSERT INTO booking_payment_intents
+         (public_token,organization_id,customer_id,slot_id,provider_owner_id,provider,
+          merchant_snapshot,total_irr,deposit_percent,payable_irr,capacity_reserved,status,expires_at)
+         VALUES(?,?,?,?,?,'zarinpal','cancel-hold-fixture',10000,100,10000,1,'held',
+                DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+        [$cancelHoldToken,$org,$users['B'],$cancelSlot,$org]
+    );
+    $holdCancelRejected=false;
+    try{$mutation->change($org,$toCancel,'cancel');}
+    catch(RuntimeException $e){$holdCancelRejected=$e->getCode()===409;}
+    flowAssert($holdCancelRejected
+        && query('SELECT status FROM bookings WHERE id=?',[$toCancel])->fetchColumn()==='confirmed'
+        && (int)query('SELECT booked_count FROM slots WHERE id=?',[$cancelSlot])->fetchColumn()===1,
+        'unresolved pre-booking hold blocks cancellation without releasing capacity');
+    query('DELETE FROM booking_payment_intents WHERE public_token=?',[$cancelHoldToken]);
+
     // Queue an obsolete creation notice before cancellation, and verify that
     // the cancellation invalidates it without deleting delivery history.
     query('INSERT INTO booking_sms_outbox(booking_id,mobile,message,event_type,next_attempt_at) VALUES(?,?,?,?,UTC_TIMESTAMP())',[$toCancel,'09120000000','Old confirmed appointment','created']);

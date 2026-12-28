@@ -18,9 +18,9 @@ final class CustomerRefundDetailsService
         return $this->db->query(
             "SELECT DISTINCT o.organization_id,org.name AS organization_name
              FROM booking_refund_obligations o
-             JOIN bookings b ON b.id=o.booking_id
+             JOIN booking_payment_intents p ON p.id=o.payment_id
              JOIN organizations org ON org.id=o.organization_id
-             WHERE b.customer_id=? AND o.status='awaiting_bank_details'
+             WHERE p.customer_id=? AND o.status='awaiting_bank_details'
              ORDER BY org.name",
             [$customerId]
         )->fetchAll();
@@ -39,8 +39,8 @@ final class CustomerRefundDetailsService
             $rows = $this->db->query(
                 "SELECT o.id,o.organization_id
                  FROM booking_refund_obligations o
-                 JOIN bookings b ON b.id=o.booking_id
-                 WHERE b.customer_id=? AND o.status='awaiting_bank_details'
+                 JOIN booking_payment_intents p ON p.id=o.payment_id
+                 WHERE p.customer_id=? AND o.status='awaiting_bank_details'
                  ORDER BY o.organization_id,o.id FOR UPDATE",
                 [$customerId]
             )->fetchAll();

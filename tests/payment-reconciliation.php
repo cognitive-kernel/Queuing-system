@@ -11,7 +11,7 @@ function paymentReconcileAssert(bool $ok,string $label):void
 $pdo=db();
 $suffix=bin2hex(random_bytes(6));
 $previousSession=$_SESSION??[];
-$orgs=[];$users=[];$slots=[];$payments=[];
+$orgs=[];$users=[];$slots=[];$payments=[];$obligations=[];
 try {
     foreach(['mine','other'] as $name){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',
@@ -116,6 +116,56 @@ try {
     catch(RuntimeException $e){$evidenceRejected=$e->getCode()===409;}
     paymentReconcileAssert($evidenceRejected,'a payment with verified bank evidence cannot be marked unpaid');
 
+    $verifiedQueue=$service->verifiedPaymentsQueue($orgs['mine']);
+    paymentReconcileAssert(count($verifiedQueue)===1
+        && (int)$verifiedQueue[0]['id']===$withEvidence['id']
+        && $verifiedQueue[0]['provider_reference']==='BANK-VERIFIED-123',
+        'verified bank evidence with a superseded/unsettled payment is exposed to finance for manual resolution');
+    $refundDecision=$service->requireRefundForVerifiedPayment(
+        $orgs['mine'],$withEvidence['id'],
+        'Booking could not be completed after verified bank receipt',
+        'BANK-CASE-VERIFIED-2001'
+    );
+    $obligations[]=$refundDecision['obligation_id'];
+    paymentReconcileAssert($refundDecision['amount_irr']===50000 && $refundDecision['capacity_released'],
+        'verified orphan payment becomes a full-value refund obligation and releases only its owned capacity');
+    paymentReconcileAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$withEvidence['slot']])->fetchColumn()===0,
+        'verified payment refund decision releases its outstanding booking hold exactly once');
+    $verifiedRow=query('SELECT status,provider_reference,paid_at,capacity_reserved FROM booking_payment_intents WHERE id=?',[$withEvidence['id']])->fetch();
+    paymentReconcileAssert($verifiedRow['status']==='review'
+        && $verifiedRow['provider_reference']==='BANK-VERIFIED-123'
+        && $verifiedRow['paid_at']!==null && (int)$verifiedRow['capacity_reserved']===0,
+        'bank proof is promoted to the payment record without falsely marking the refund paid');
+    $obligationRow=query('SELECT booking_id,amount_irr,reason,status FROM booking_refund_obligations WHERE id=?',[$refundDecision['obligation_id']])->fetch();
+    paymentReconcileAssert($obligationRow['booking_id']===null
+        && (int)$obligationRow['amount_irr']===50000
+        && $obligationRow['reason']==='verified_payment_reconciliation'
+        && $obligationRow['status']==='awaiting_bank_details',
+        'verified payment without a booking is represented by a customer refund obligation');
+    $refundQueue=(new \Queue\Service\RefundObligationSettlementService($db))->queue($orgs['mine']);
+    paymentReconcileAssert(count($refundQueue)===1
+        && (int)$refundQueue[0]['id']===$refundDecision['obligation_id']
+        && $refundQueue[0]['reference_code']===null
+        && (int)$refundQueue[0]['customer_id']===$users['finance'],
+        'refund settlement queue includes verified orphan payments without requiring a booking row');
+    $pendingRefundOrgs=(new \Queue\Service\CustomerRefundDetailsService($db))->pendingOrganizations($users['finance']);
+    paymentReconcileAssert(count($pendingRefundOrgs)===1
+        && (int)$pendingRefundOrgs[0]['organization_id']===$orgs['mine'],
+        'customer refund details flow discovers obligations directly through the payment customer');
+
+    $duplicateRefundRejected=false;
+    try{$service->requireRefundForVerifiedPayment($orgs['mine'],$withEvidence['id'],'Duplicate refund decision','BANK-CASE-VERIFIED-2002');}
+    catch(RuntimeException $e){$duplicateRefundRejected=$e->getCode()===409;}
+    paymentReconcileAssert($duplicateRefundRejected
+        && (int)query('SELECT COUNT(*) FROM booking_refund_obligations WHERE payment_id=?',[$withEvidence['id']])->fetchColumn()===1
+        && (int)query('SELECT booked_count FROM slots WHERE id=?',[$withEvidence['slot']])->fetchColumn()===0,
+        'a repeated verified-payment decision cannot duplicate the refund or release capacity twice');
+
+    $foreignRefundRejected=false;
+    try{$service->requireRefundForVerifiedPayment($orgs['other'],$withEvidence['id'],'Foreign refund decision','BANK-CASE-VERIFIED-2003');}
+    catch(RuntimeException $e){$foreignRefundRejected=$e->getCode()===403;}
+    paymentReconcileAssert($foreignRefundRejected,'finance operator cannot create a refund obligation for another organization');
+
     $tenantRejected=false;
     try{$service->closeUnpaid($orgs['other'],$fresh['id'],'Provider confirms closed unpaid','BANK-CASE-1007');}
     catch(RuntimeException $e){$tenantRejected=$e->getCode()===403;}
@@ -127,6 +177,7 @@ try {
     echo "M08 manager payment reconciliation, evidence fencing and capacity ownership passed\n";
 } finally {
     $_SESSION=$previousSession;
+    foreach($obligations as $id) query('DELETE FROM booking_refund_obligations WHERE id=?',[$id]);
     foreach($payments as $id){
         query('DELETE FROM booking_payment_reconciliation_events WHERE payment_id=?',[$id]);
         query('DELETE FROM booking_payment_verification_evidence WHERE payment_id=?',[$id]);

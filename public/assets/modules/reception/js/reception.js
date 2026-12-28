@@ -11,6 +11,7 @@ function boot(){
  if(hasPaymentReconciliation){
   regions.splice(3,0,'payment-reconciliation');
   actionRegions.reception_payment_reconcile_closed_unpaid=['payment-reconciliation','walkin-create','reception-operations'];
+  actionRegions.reception_payment_reconcile_refund=['payment-reconciliation'];
  }
  window.queuePartialActions?.({root:'reception-workspace',route:'reception',regions,actionRegions,focusRegion:true});
 }

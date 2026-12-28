@@ -52,7 +52,8 @@ try {
         static fn(int $orgId,string $d):array=>[
             ['start'=>'09:00','end'=>'09:30','capacity'=>2,'remaining'=>1,'price_irr'=>0],
             ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>2,'price_irr'=>0],
-            ['start'=>'10:00','end'=>'10:30','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+            ['start'=>'10:00','end'=>'10:30','capacity'=>2,'remaining'=>2,'price_irr'=>0],
+            ['start'=>'10:30','end'=>'11:00','capacity'=>2,'remaining'=>2,'price_irr'=>0]
         ],$audit
     );
     // Invalid interval reported by a stale caller must be rejected before
@@ -79,20 +80,20 @@ try {
     // must remain movable without dropping its provider.
     $freeWeekday=((int)(new DateTimeImmutable($freeDate))->format('w')+1)%7;
     query('UPDATE provider_weekly_hours SET end_time=? WHERE provider_id=? AND weekday=? AND start_time=? AND end_time=?',
-        ['10:30',$provider,$freeWeekday,'09:00','10:00']);
+        ['11:00',$provider,$freeWeekday,'09:00','10:00']);
     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,service_id,provider_id) VALUES(?,?,?,?,?,?)',
         [$booking['slot_id'],$users['B'],500000,strtoupper(bin2hex(random_bytes(8))),$service,$provider]);
     $legacyBooking=(int)$pdo->lastInsertId();
     query('UPDATE slots SET booked_count=booked_count+1 WHERE id=?',[$booking['slot_id']]);
     flowAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$legacyBooking])->fetchColumn()===0,
         'legacy move fixture has only the original provider snapshot');
-    $mutation->change($org,$legacyBooking,'move',$freeDate,'10:00');
+    $mutation->change($org,$legacyBooking,'move',$freeDate,'10:30');
     $legacyMove=query('SELECT b.provider_id,b.slot_id,s.start_time,h.provider_id AS moved_provider
         FROM bookings b JOIN slots s ON s.id=b.slot_id
         JOIN booking_move_history h ON h.booking_id=b.id
         WHERE b.id=? ORDER BY h.id DESC LIMIT 1',[$legacyBooking])->fetch();
     flowAssert((int)$legacyMove['provider_id']===$provider && (int)$legacyMove['moved_provider']===$provider
-        && $legacyMove['start_time']==='10:00:00',
+        && $legacyMove['start_time']==='10:30:00',
         'legacy move preserves the provider snapshot and records that provider in move history');
     flowAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$legacyBooking])->fetchColumn()===0,
         'moving a legacy booking does not fabricate assignment history');

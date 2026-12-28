@@ -76,7 +76,7 @@
 <select name="refund_obligation_id" required>
 <option value="">انتخاب استرداد</option>
 <?php foreach($line['linkable_refunds'] as $refund):?>
-<option value="<?=esc($refund['refund_obligation_id'])?>">استرداد #<?=esc($refund['refund_obligation_id'])?> | <?=esc($refund['customer_name'])?> | نوبت <?=esc($refund['booking_reference'])?> | <?=number_format((int)$refund['amount_irr'])?> ریال | <?=esc($refund['external_reference'])?></option>
+<option value="<?=esc($refund['refund_obligation_id'])?>">استرداد #<?=esc($refund['refund_obligation_id'])?> | <?=esc($refund['customer_name'])?> | <?= $refund['booking_reference'] !== null ? 'نوبت '.esc($refund['booking_reference']) : 'بدون نوبت مرتبط' ?> | <?=number_format((int)$refund['amount_irr'])?> ریال | <?=esc($refund['external_reference'])?></option>
 <?php endforeach;?>
 </select></label>
 <?php endif;?>

@@ -304,7 +304,7 @@ try {
         $obligations[]=(int)$pdo->lastInsertId();
     }
     $orphanImport=$import->ingest($orgs['mine'],$accounts['transfer'],
-        "external_id,amount_irr,posted_at,description\\n".$orphanRefundReference.",-18000,2026-12-14 08:00:00,Verified payment refund without booking\\n",
+        "external_id,amount_irr,posted_at,description\n".$orphanRefundReference.",-18000,2026-12-14 08:00:00,Verified payment refund without booking\n",
         'Orphan verified-payment refund statement');
     $imports[]=$orphanImport['import_id'];
     disputeCheck($orphanImport['ambiguous']===1,

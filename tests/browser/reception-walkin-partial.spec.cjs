@@ -68,7 +68,7 @@ test('walk-in booking replaces only dependent reception regions and never retrie
 
 
 function verifiedPaymentScreen(label){
- return \`<div id="reception-workspace" data-partial-root data-org="2">
+ return `<div id="reception-workspace" data-partial-root data-org="2">
  <section data-ajax-region="reception-date" tabindex="-1"><p>تاریخ پذیرش ${label}</p></section>
  <section data-ajax-region="walkin-create" tabindex="-1"><p>ثبت نوبت حضوری ${label}</p></section>
  <section data-ajax-region="discount-requests" tabindex="-1"><p>مالی ثابت ${label}</p></section>
@@ -83,7 +83,7 @@ function verifiedPaymentScreen(label){
  <button type="submit">ثبت تعهد استرداد</button>
  </form></section>
  <section data-ajax-region="reception-operations" tabindex="-1"><p>عملیات پذیرش ${label}</p></section>
- </div>\`;
+ </div>`;
 }
 
 test('verified payment refund decision refreshes only payment reconciliation without a full reload',async({page})=>{

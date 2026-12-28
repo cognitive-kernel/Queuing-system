@@ -36,6 +36,19 @@ final class ReceptionController implements Controller
                 redirect(route('reception',['org'=>$org,'reception_date'=>(string)$_POST['walkin_date'],
                                             'walkin_date'=>(string)$_POST['walkin_date']]));
             }
+            if ($action==='reception_payment_reconcile_refund') {
+                rateLimit('payment-reconciliation',10,600,(string)$actor['id']);
+                requireFinance($org);
+                $receptionDate=(string)($_POST['reception_date']??'');
+                if(!validDate($receptionDate))abort(422,'تاریخ پذیرش نامعتبر است.');
+                $paymentId=filter_var($_POST['id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
+                if(!$paymentId)abort(422,'شناسه پرداخت نامعتبر است.');
+                (new \Queue\Service\PaymentReconciliationService($getDatabase()))
+                    ->requireRefundForVerifiedPayment($org,(int)$paymentId,
+                        (string)($_POST['reason']??''),(string)($_POST['evidence_reference']??''));
+                flash('ok','تعهد استرداد پرداخت تأییدشده ثبت شد؛ اطلاعات بانکی مشتری و پرداخت واقعی از مسیر استرداد پیگیری می‌شود.');
+                redirect(route('reception',['org'=>$org,'reception_date'=>$receptionDate]));
+            }
             if ($action==='reception_payment_reconcile_closed_unpaid') {
                 rateLimit('payment-reconciliation',10,600,(string)$actor['id']);
                 requireFinance($org);
@@ -78,9 +91,9 @@ final class ReceptionController implements Controller
         }
 
         $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository($database))->forDate($org,$date);
-        $paymentReconciliationQueue=$canFinance
-            ? (new \Queue\Service\PaymentReconciliationService($database))->queue($org)
-            : [];
+        $paymentService=new \Queue\Service\PaymentReconciliationService($database);
+        $paymentReconciliationQueue=$canFinance ? $paymentService->queue($org) : [];
+        $verifiedPaymentReviewQueue=$canFinance ? $paymentService->verifiedPaymentsQueue($org) : [];
         $approvalService=new \Queue\Service\DiscountApprovalService($database);
         $discountRequests=$canFinance?$approvalService->requests($org):[];
         $receptionService=new \Queue\Service\ReceptionService($database);

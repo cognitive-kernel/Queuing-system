@@ -365,7 +365,7 @@ try {
         'Attempt while dispute decision is active','review-ticket-006');}
     catch(RuntimeException $e){$conflictingRevision=$e->getCode()===409;}
     disputeCheck($conflictingRevision,'active manual dispute decision blocks a competing match revision');
-    $disputeRevisionService=new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo));
+    $disputeRevisionService=new \Queue\Service\BankStatementDisputeRevisionService(new \Queue\Infrastructure\Database($pdo));
     $disputeRevisionService->reopen($orgs['mine'],$autoLine,
         'Reopen the investigation before correcting the match','dispute-reopen-proof-006');
     $restored=$revisionService->revise($orgs['mine'],$autoLine,$autoReceipt,null,

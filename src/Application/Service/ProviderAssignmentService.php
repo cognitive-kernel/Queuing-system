@@ -81,7 +81,7 @@ final class ProviderAssignmentService
                     [$org,(int)$b['customer_id'],$booking,(int)$b['slot_id']]
                 )->fetchColumn();
                 if($activeHold!==false) {
-                    \\abort(409,'پرداخت نوبت هنوز تعیین تکلیف نشده است؛ پس از پایان پرداخت ارائه‌دهنده را تغییر دهید.');
+                    \abort(409,'پرداخت نوبت هنوز تعیین تکلیف نشده است؛ پس از پایان پرداخت ارائه‌دهنده را تغییر دهید.');
                 }
 
                 // Reject stale forms even if the request was submitted twice.

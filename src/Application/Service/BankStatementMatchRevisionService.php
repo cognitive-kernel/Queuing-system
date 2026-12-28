@@ -50,6 +50,15 @@ final class BankStatementMatchRevisionService
                 [$lineId,$org,$org]
             )->fetch();
             if(!$line) \abort(404,'تراکنش بانکی متعلق به این واحد نیست.');
+            // A line with an active manual dispute decision has a separate
+            // authoritative workflow. Require the manager to reopen that
+            // decision (which archives it) before changing the match again.
+            if($this->db->query(
+                'SELECT id FROM reception_statement_dispute_decisions WHERE statement_line_id=? LIMIT 1',
+                [$lineId]
+            )->fetchColumn()!==false) {
+                \\abort(409,'ابتدا تصمیم رسیدگی دستی را با ثبت علت و مدرک بازگشایی کنید؛ سپس تطبیق را اصلاح کنید.');
+            }
             $hasRevision=$this->db->query(
                 'SELECT id FROM reception_statement_match_revisions WHERE statement_line_id=? LIMIT 1',[$lineId]
             )->fetchColumn()!==false;

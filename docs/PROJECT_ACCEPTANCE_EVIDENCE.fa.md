@@ -1,3 +1,12 @@
+## M09/M10 — تطبیق صورت‌حساب و AJAX ماژول پذیرش (۲۸ دسامبر ۲۰۲۶)
+
+| PR | تغییر | Push CI | PR CI | Post-merge main CI |
+|---|---|---:|---:|---:|
+| [#312](https://github.com/cognitive-kernel/Queuing-system/pull/312) | ماتریس مالکیت تطبیق و شواهد تست؛ بدون تغییر scorecard | 51962561486 | 51962590516 | 52221621603 |
+| [#313](https://github.com/cognitive-kernel/Queuing-system/pull/313) | AJAX محدود برای ثبت/اصلاح/بازکردن مغایرت بانکی + Browser E2E | 52221760484 | 52221792860 | 52221993879 |
+
+هر چهار job اصلی هر سه مرحله PR #313 را با موفقیت گذراندند. Progress preview/refresh نیز برای PR #312 در runهای 51962590501 و 52221422018 و برای PR #313 در run 52221993904 موفق شد؛ همه markerها none بودند و درصد/تعداد taskهای verified افزایش نیافت.
+
 ## M06 / M11 / M15 — تخصیص و تاریخچه تطبیق بین واحدها (۲۶ دسامبر ۲۰۲۶)
 
 | PR | تغییر عملیاتی | Push CI | PR CI | Post-merge main CI |

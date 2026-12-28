@@ -207,6 +207,7 @@ jobs:
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name IN ('reception_statement_imports','reception_statement_lines')")
           test "$actual" = "2"
       - run: php tests/bank-statement-import.php
+      - run: php tests/bank-statement-auto-reconciliation.php
       - name: Validate statement dispute migration 055 on upgraded schema
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/055_statement_disputes.sql
@@ -243,6 +244,11 @@ jobs:
         run: |
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/067_statement_transaction_direction.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='direction' AND data_type='enum' AND column_default IS NOT NULL),':',(SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_direction'))")
+          test "$actual" = "1:1"
+      - name: Validate migration 075 for scheduled statement auto-reconciliation
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/075_statement_auto_reconciliation_retry.sql
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND column_name='auto_reconciled_at'),':',(SELECT COUNT(*) FROM information_schema.statistics WHERE table_schema=DATABASE() AND table_name='reception_statement_lines' AND index_name='idx_statement_auto_reconcile'))")
           test "$actual" = "1:1"
       - name: Validate migration 068 for manual refund dispute decisions
         run: |

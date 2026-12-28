@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const server='http://127.0.0.1:8080';
 function screen(state){
- const decisionForm=state==='open'
+ const decisionForm=state==='open'||state==='reopened'
   ? '<form method="post" action="/?route=reception&org=2"><input type="hidden" name="csrf" value="csrf-token"><input type="hidden" name="action" value="statement_dispute"><input type="hidden" name="statement_line_id" value="71"><input type="hidden" name="receipt_id" value="81"><input type="hidden" name="evidence_reference" value="bank-proof-71"><input type="hidden" name="reason" value="تطبیق دستی"><button type="submit" name="decision" value="manual_link">ثبت پیوند دستی</button></form>'
   : '';
  const revisionForm=state==='decided'

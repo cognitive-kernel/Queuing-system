@@ -110,8 +110,8 @@ try {
         $receiptId=(int)$pdo->lastInsertId();
         $receipts[]=$receiptId;
         query("INSERT INTO reception_receipt_reviews(receipt_id,decision,reviewed_by,reason,evidence_reference)
-            VALUES(?,'accepted',?,'Independent duplicate review','auto-ambiguous-proof-'.$index)",
-            [$receiptId,$users['reviewer']]);
+            VALUES(?,'accepted',?,'Independent duplicate review',?)",
+            [$receiptId,$users['reviewer'],'auto-ambiguous-proof-'.$index]);
     }
 
     $worker=new \Queue\Service\BankStatementAutoReconciliationService(new \Queue\Infrastructure\Database($pdo));

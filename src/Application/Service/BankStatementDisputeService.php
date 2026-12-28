@@ -311,7 +311,7 @@ final class BankStatementDisputeService
                 'amount_irr'=>(int)$candidate['amount_irr'],
                 'paid_at'=>(string)$candidate['paid_at'],
                 'reason'=>(string)$candidate['reason'],
-                'booking_reference'=>(string)$candidate['reference_code'],
+                'booking_reference'=>$candidate['reference_code']===null?null:(string)$candidate['reference_code'],
                 'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
             ];
         }

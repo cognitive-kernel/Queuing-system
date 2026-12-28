@@ -303,6 +303,8 @@ try {
             [$payments[0],$orgs['mine'],$orphanRefundReference]);
         $obligations[]=(int)$pdo->lastInsertId();
     }
+    // A different manager must approve the statement imported by this user.
+    $login($users['reviewer']);
     $orphanImport=$import->ingest($orgs['mine'],$accounts['transfer'],
         "external_id,amount_irr,posted_at,description\n".$orphanRefundReference.",-18000,2026-12-14 08:00:00,Verified payment refund without booking\n",
         'Orphan verified-payment refund statement');

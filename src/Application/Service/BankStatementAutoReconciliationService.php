@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 use Throwable;
 
 /**
@@ -177,7 +177,7 @@ final class BankStatementAutoReconciliationService
                     $stats[$status]++;
 
                     if ($status==='matched' || $status!==$line['match_status']) {
-                        \\audit('reception.statement_auto_reconciled',$org,[
+                        \audit('reception.statement_auto_reconciled',$org,[
                             'statement_line_id'=>(int)$line['id'],
                             'match_status'=>$status,
                             'receipt_id'=>$receiptId,

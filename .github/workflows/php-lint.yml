@@ -255,6 +255,13 @@ jobs:
           mysql -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade < database/migrations/069_booking_sms_reconciliation_events.sql
           actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_statement_upgrade -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_sms_reconciliation_events'")
           test "$actual" = "1"
+      - name: Validate migration 074 for verified-payment refund obligations
+        run: |
+          mysql -h 127.0.0.1 -u root -ptest-root-only < tests/sql/074_verified_payment_refund_reconciliation_fixture.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_review_upgrade < database/migrations/074_verified_payment_refund_reconciliation.sql
+          mysql -h 127.0.0.1 -u root -ptest-root-only queue_payment_review_upgrade -e "INSERT INTO booking_refund_obligations(payment_id,booking_id,organization_id,amount_irr,reason) VALUES(2,NULL,1,100,'verified_payment_reconciliation'); INSERT INTO booking_payment_reconciliation_events(payment_id,decision) VALUES(2,'refund-required')"
+          actual=$(mysql -N -B -h 127.0.0.1 -u root -ptest-root-only queue_payment_review_upgrade -e "SELECT CONCAT((SELECT COUNT(*) FROM booking_refund_obligations),':',(SELECT COUNT(*) FROM booking_refund_obligations WHERE booking_id IS NULL AND reason='verified_payment_reconciliation'),':',(SELECT COUNT(*) FROM booking_payment_reconciliation_events WHERE decision='closed-unpaid'),':',(SELECT COUNT(*) FROM booking_payment_reconciliation_events WHERE decision='refund-required'))")
+          test "$actual" = "2:1:1:1"
       - run: php tests/booking-sms-reconciliation.php
       - name: Validate cross-unit service mapping migration 057 on legacy catalog data
         run: |

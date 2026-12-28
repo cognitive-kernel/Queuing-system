@@ -17,6 +17,7 @@ $slots=[];
 $bookings=[];
 $numbers=[];
 $paymentIds=[];
+$providers=[];
 try {
     foreach(['mine','other'] as $label){
         query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Receipt '.$label,'receipt-'.$label.'-'.$suffix]);
@@ -41,6 +42,12 @@ try {
             [$slots[$label],$users['customer'],50000,strtoupper(bin2hex(random_bytes(8)))]);
         $bookings[$label]=(int)$pdo->lastInsertId();
     }
+    query('INSERT INTO service_providers(organization_id,full_name,job_title,location_label) VALUES(?,?,?,?)',
+        [$orgs['mine'],'Legacy provider '.$suffix,'Specialist','Room 12']);
+    $providers['mine']=(int)$pdo->lastInsertId();
+    query('UPDATE bookings SET provider_id=? WHERE id=?',[$providers['mine'],$bookings['mine']]);
+    receiptAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$bookings['mine']])->fetchColumn()===0,
+        'legacy receipt fixture has a provider snapshot without assignment history');
     $auditBefore=(int)query("SELECT COUNT(*) FROM audit_logs WHERE organization_id=? AND action='receipt.issue'",[$orgs['mine']])->fetchColumn();
     $service=new \Queue\Service\IssuedReceiptService(new \Queue\Infrastructure\Database($pdo));
     $number=$service->issue($orgs['mine'],$bookings['mine'],'booking',$users['manager']);
@@ -70,6 +77,10 @@ try {
     receiptAssert($first['receipt_type']==='booking' &&
         (int)$first['snapshot']['amounts']['fee_irr']===50000 &&
         $first['snapshot']['unit']==='Receipt mine','receipt contains fixed authorized snapshot');
+    receiptAssert($first['snapshot']['provider']==='Legacy provider '.$suffix
+        && $first['snapshot']['provider_title']==='Specialist'
+        && $first['snapshot']['location']==='Room 12',
+        'legacy provider snapshot is included when assignment history is absent');
     query('UPDATE bookings SET fee_irr=60000 WHERE id=?',[$bookings['mine']]);
     $old=$service->readForManager($orgs['mine'],$number);
     receiptAssert((int)$old['snapshot']['amounts']['fee_irr']===50000,
@@ -176,6 +187,7 @@ try {
     }
     foreach($bookings as $id)query('DELETE FROM bookings WHERE id=?',[$id]);
     foreach($slots as $id)query('DELETE FROM slots WHERE id=?',[$id]);
+    foreach($providers as $id)query('DELETE FROM service_providers WHERE id=?',[$id]);
     foreach($orgs as $id)query('DELETE FROM audit_logs WHERE organization_id=?',[$id]);
     if(isset($users['manager']))query('DELETE FROM organization_users WHERE user_id=?',[$users['manager']]);
     foreach($orgs as $id)query('DELETE FROM organizations WHERE id=?',[$id]);

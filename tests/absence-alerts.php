@@ -21,28 +21,55 @@ query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$o
 $provider=(int)db()->lastInsertId();
 query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,0)',[$org,$date,'09:00','09:30']);
 $slot=(int)db()->lastInsertId();
-query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$slot,$user,strtoupper(bin2hex(random_bytes(8)))]);
+query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,0,?,?)',
+    [$slot,$user,strtoupper(bin2hex(random_bytes(8))),$provider]);
 $booking=(int)db()->lastInsertId();
+query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,0)',
+    [$org,$date,'09:30','10:00']);
+$legacySlot=(int)db()->lastInsertId();
+query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,0,?,?)',
+    [$legacySlot,$user,strtoupper(bin2hex(random_bytes(8))),$provider]);
+$legacyBooking=(int)db()->lastInsertId();
+$disableRejected=false;
+try{$providerManagement->execute($org,'provider_disable',['provider_id'=>(string)$provider]);}
+catch(RuntimeException $e){$disableRejected=$e->getCode()===409;}
+alertAssert($disableRejected && (int)query('SELECT active FROM service_providers WHERE id=?',[$provider])->fetchColumn()===1,
+    'legacy booking without assignment history prevents provider disable');
 query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',[$booking,$provider,'Provider A','','','Absence alert','Absence alert',$user]);
-query('INSERT INTO organization_reminders(organization_id,minutes_before) VALUES(?,60)',[$org]);
+query('INSERT INTO organization_reminders(organization_id,minutes_before) VALUES(?,60)');
 try{
     $repository->scheduleReminder($booking);
+    $repository->scheduleReminder($legacyBooking);
     alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'initial reminder exists');
-    $providerManagement->execute($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:10','end'=>'09:20','reason'=>'Emergency']);
+    alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$legacyBooking])->fetchColumn(),'legacy booking reminder exists');
+    $providerManagement->execute($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:20','end'=>'09:40','reason'=>'Emergency']);
     alertAssert(!query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder removed on absence');
+    alertAssert(!query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$legacyBooking])->fetchColumn(),'legacy reminder removed on absence');
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'persistent absence case created');
+    alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$legacyBooking])->fetchColumn()===1,
+        'legacy booking receives a persistent absence case');
     $alert=query("SELECT id,message,status FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$booking])->fetch();
     alertAssert((bool)$alert && $alert['status']==='pending' && str_contains($alert['message'],'لغو نشده'),'absence warning queued without false cancellation');
+    $legacyAlert=query("SELECT id,message,status FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$legacyBooking])->fetch();
+    alertAssert((bool)$legacyAlert && $legacyAlert['status']==='pending'
+        && str_contains($legacyAlert['message'],'لغو نشده'),
+        'absence warning is queued for legacy booking without assignment history');
     $duplicateRejected=false;
     try{$providerManagement->execute($org,'provider_absence',['provider_id'=>(string)$provider,'date'=>$date,'start'=>'09:15','end'=>'09:25','reason'=>'Duplicate']);}
     catch(RuntimeException $e){$duplicateRejected=$e->getCode()===409;}
     alertAssert($duplicateRejected,'overlapping absence rejected');
     alertAssert((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$booking])->fetchColumn()===1,'duplicate alert not enqueued');
+    alertAssert((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='absence'",[$legacyBooking])->fetchColumn()===1,
+        'duplicate absence does not enqueue a second legacy alert');
     $absenceId=(int)query('SELECT id FROM provider_absences WHERE provider_id=?',[$provider])->fetchColumn();
     $providerManagement->execute($org,'provider_delete_absence',['provider_id'=>(string)$provider,'row_id'=>(string)$absenceId]);
     alertAssert((bool)query("SELECT superseded_at FROM booking_sms_outbox WHERE id=?",[$alert['id']])->fetchColumn(),'unsent alert superseded after absence deletion');
     alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$booking])->fetchColumn(),'reminder restored after absence deletion');
+    alertAssert((bool)query('SELECT booking_id FROM booking_reminders WHERE booking_id=?',[$legacyBooking])->fetchColumn(),
+        'legacy reminder restored after absence deletion');
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'original absence case preserved after deletion');
+    alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$legacyBooking])->fetchColumn()===1,
+        'legacy absence case remains in history after deletion');
     // A customer cancellation invalidates stale notifications without
     // erasing the persisted absence case or inventing a bank refund.
     $repository->enqueueNotification($booking,'reassigned',$date,'09:00');
@@ -58,13 +85,15 @@ try{
     alertAssert((int)query('SELECT COUNT(*) FROM provider_absence_cases WHERE booking_id=?',[$booking])->fetchColumn()===1,'cancellation preserves historical absence case');
     echo "Emergency absence notification checks passed\n";
 } finally {
-    query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);
-    query('DELETE FROM booking_reminders WHERE booking_id=?',[$booking]);
-    query('DELETE FROM provider_absence_cases WHERE booking_id=?',[$booking]);
+    foreach([$booking,$legacyBooking] as $cleanupBooking){
+        query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$cleanupBooking]);
+        query('DELETE FROM booking_reminders WHERE booking_id=?',[$cleanupBooking]);
+        query('DELETE FROM provider_absence_cases WHERE booking_id=?',[$cleanupBooking]);
+    }
     query('DELETE FROM provider_absences WHERE provider_id=?',[$provider]);
     query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$booking]);
-    query('DELETE FROM bookings WHERE id=?',[$booking]);
-    query('DELETE FROM slots WHERE id=?',[$slot]);
+    query('DELETE FROM bookings WHERE id IN (?,?)',[$booking,$legacyBooking]);
+    query('DELETE FROM slots WHERE id IN (?,?)',[$slot,$legacySlot]);
     query('DELETE FROM organization_reminders WHERE organization_id=?',[$org]);
     query('DELETE FROM service_providers WHERE id=?',[$provider]);
     query('DELETE FROM audit_logs WHERE organization_id=?',[$org]);

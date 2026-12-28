@@ -45,6 +45,24 @@ try {
     $initialAssignment=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetch();
     referralCheck($initialAssignment && $initialAssignment['previous_provider_id']===null && $initialAssignment['reason']===null,
         'initial provider assignment does not require a correction reason');
+
+    // A payment hold reserves the provider selected for checkout. Referral
+    // must wait until the payment outcome is known, just like resource changes.
+    $holdToken=bin2hex(random_bytes(32));
+    query(
+        "INSERT INTO booking_payment_intents
+         (public_token,organization_id,customer_id,slot_id,booking_id,provider_id,
+          provider_owner_id,provider,merchant_snapshot,total_irr,deposit_percent,payable_irr,
+          capacity_reserved,status,expires_at)
+         VALUES(?,?,?,?,?,?,?,'zarinpal','referral-hold-fixture',10000,100,10000,1,'held',
+                DATE_ADD(UTC_TIMESTAMP(),INTERVAL 15 MINUTE))",
+        [$holdToken,$org,$user,$slot,$booking,$provider['A'],$org]
+    );
+    $reject(fn()=>$service->assign($org,$booking,$provider['B'],true,$provider['A'],'تغییر ارائه‌دهنده با رضایت مشتری'),409);
+    referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking])->fetchColumn()===1,
+        'active payment hold prevents provider reassignment without changing history');
+    query('DELETE FROM booking_payment_intents WHERE public_token=?',[$holdToken]);
+
     $pdo->beginTransaction();
     try {
         query('UPDATE booking_provider_assignments SET previous_provider_id=?,reason=NULL WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$provider['A'],$booking]);

@@ -49,7 +49,7 @@ final class ProviderAssignmentService
             $availability=new ProviderAvailabilityRepository($this->db);
             foreach ($bookings as $booking) {
                 $b=$this->db->query(
-                    "SELECT b.id,b.status,b.service_id,b.fee_irr,b.provider_id,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
+                    "SELECT b.id,b.status,b.service_id,b.fee_irr,b.provider_id,b.customer_id,s.id AS slot_id,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
                      COALESCE(p.name,o.name) AS company_name
                      FROM bookings b JOIN slots s ON s.id=b.slot_id
                      JOIN organizations o ON o.id=s.organization_id
@@ -66,6 +66,23 @@ final class ProviderAssignmentService
                 $current=$previous===false ? (int)($b['provider_id']??0) : (int)$previous;
                 if ($group && $current===0) \abort(409,'نوبت بدون ارائه‌دهنده قابل ارجاع گروهی نیست.');
                 if ($current===$provider) continue;
+
+                // An unresolved payment hold keeps the provider snapshot that
+                // was offered to the customer. Do not change the booking's
+                // provider while that hold is still reserving capacity.
+                // The organization lock serializes this check with new holds.
+                $activeHold=$this->db->query(
+                    "SELECT id FROM booking_payment_intents
+                     WHERE organization_id=? AND customer_id=? AND purpose='booking'
+                       AND capacity_reserved=1 AND paid_at IS NULL
+                       AND status IN ('held','requesting','awaiting','verifying','review')
+                       AND (booking_id=? OR (booking_id IS NULL AND slot_id=?))
+                     ORDER BY id FOR UPDATE",
+                    [$org,(int)$b['customer_id'],$booking,(int)$b['slot_id']]
+                )->fetchColumn();
+                if($activeHold!==false) {
+                    \abort(409,'پرداخت نوبت هنوز تعیین تکلیف نشده است؛ پس از پایان پرداخت ارائه‌دهنده را تغییر دهید.');
+                }
 
                 // Reject stale forms even if the request was submitted twice.
                 if (!array_key_exists($booking,$expectedProviders) || (int)$expectedProviders[$booking]!==$current) {

@@ -36,7 +36,7 @@ catch(RuntimeException $e){$disableRejected=$e->getCode()===409;}
 alertAssert($disableRejected && (int)query('SELECT active FROM service_providers WHERE id=?',[$provider])->fetchColumn()===1,
     'legacy booking without assignment history prevents provider disable');
 query('INSERT INTO booking_provider_assignments(booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by) VALUES(?,?,?,?,?,?,?,?)',[$booking,$provider,'Provider A','','','Absence alert','Absence alert',$user]);
-query('INSERT INTO organization_reminders(organization_id,minutes_before) VALUES(?,60)');
+query('INSERT INTO organization_reminders(organization_id,minutes_before) VALUES(?,60)',[$org]);
 try{
     $repository->scheduleReminder($booking);
     $repository->scheduleReminder($legacyBooking);

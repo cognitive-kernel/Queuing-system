@@ -234,7 +234,7 @@ final class BankStatementDisputeService
                 'receipt_id'=>(int)$candidate['receipt_id'],
                 'transaction_reference'=>(string)$candidate['transaction_reference'],
                 'paid_at'=>(string)$candidate['paid_at'],
-                'booking_reference'=>(string)$candidate['reference_code'],
+                'booking_reference'=>$candidate['reference_code']===null?null:(string)$candidate['reference_code'],
                 'customer_name'=>trim((string)$candidate['first_name'].' '.(string)$candidate['last_name'])
             ];
         }

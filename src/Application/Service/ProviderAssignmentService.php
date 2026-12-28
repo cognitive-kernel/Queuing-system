@@ -49,7 +49,7 @@ final class ProviderAssignmentService
             $availability=new ProviderAvailabilityRepository($this->db);
             foreach ($bookings as $booking) {
                 $b=$this->db->query(
-                    "SELECT b.id,b.status,b.service_id,b.fee_irr,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
+                    "SELECT b.id,b.status,b.service_id,b.fee_irr,b.provider_id,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
                      COALESCE(p.name,o.name) AS company_name
                      FROM bookings b JOIN slots s ON s.id=b.slot_id
                      JOIN organizations o ON o.id=s.organization_id
@@ -63,7 +63,7 @@ final class ProviderAssignmentService
                     \abort(409,'پذیرش نوبت آغاز شده است.');
                 }
                 $previous=$this->db->query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn();
-                $current=$previous===false ? 0 : (int)$previous;
+                $current=$previous===false ? (int)($b['provider_id']??0) : (int)$previous;
                 if ($group && $current===0) \abort(409,'نوبت بدون ارائه‌دهنده قابل ارجاع گروهی نیست.');
                 if ($current===$provider) continue;
 

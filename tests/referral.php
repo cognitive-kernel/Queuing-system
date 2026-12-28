@@ -26,6 +26,7 @@ query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,
 $slot=(int)$pdo->lastInsertId();
 query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,0,?)',[$slot,$user,strtoupper(bin2hex(random_bytes(8)))]);
 $booking=(int)$pdo->lastInsertId();
+$legacySlot=0;$legacyBooking=0;
 query('INSERT INTO organization_referral_policies(organization_id,enabled,allow_single,allow_group,allow_direct) VALUES(?,1,1,1,1)',[$org]);
 foreach(['A','B'] as $name){
     query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider '.$name]);
@@ -89,12 +90,34 @@ try {
     query('UPDATE provider_services SET fee_override_irr=0 WHERE provider_id=? AND service_id=?',[$provider['A'],$serviceId]);
     $service->assign($org,$booking,$provider['A'],true,$provider['B'],'تغییر ارائه‌دهنده با تعرفه یکسان');
     referralCheck((int)query('SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===$provider['A'],'qualified same-fee service reassignment');
+
+    // Legacy bookings may have an initial provider snapshot but no assignment
+    // history. Reassignment must still be treated as a provider change.
+    query('INSERT INTO slots(organization_id,slot_date,start_time,end_time,capacity,booked_count,price_irr) VALUES(?,?,?,?,1,1,0)',
+        [$org,$date,'09:30','10:00']);
+    $legacySlot=(int)$pdo->lastInsertId();
+    query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code,provider_id) VALUES(?,?,0,?,?)',
+        [$legacySlot,$user,strtoupper(bin2hex(random_bytes(8))),$provider['A']]);
+    $legacyBooking=(int)$pdo->lastInsertId();
+    referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$legacyBooking])->fetchColumn()===0,
+        'legacy fixture starts without assignment history');
+    $reject(fn()=>$service->assign($org,$legacyBooking,$provider['B'],false,$provider['A']),422);
+    referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$legacyBooking])->fetchColumn()===0,
+        'legacy provider reassignment without customer consent is rejected');
+    $service->assign($org,$legacyBooking,$provider['B'],true,$provider['A'],'تغییر ارائه‌دهنده با رضایت مشتری');
+    $legacyRevision=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$legacyBooking])->fetch();
+    referralCheck($legacyRevision && (int)$legacyRevision['previous_provider_id']===$provider['A']
+        && $legacyRevision['reason']==='تغییر ارائه‌دهنده با رضایت مشتری',
+        'legacy provider snapshot is preserved as the previous provider in reassignment history');
     echo "Provider referral checks passed\n";
 } finally {
-    query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$booking]);
-    query('DELETE FROM booking_reminders WHERE booking_id=?',[$booking]);
-    query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$booking]);
-    query('DELETE FROM bookings WHERE id=?',[$booking]);
+    foreach([$booking,$legacyBooking] as $cleanupBooking){
+        if($cleanupBooking<1)continue;
+        query('DELETE FROM booking_sms_outbox WHERE booking_id=?',[$cleanupBooking]);
+        query('DELETE FROM booking_reminders WHERE booking_id=?',[$cleanupBooking]);
+        query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$cleanupBooking]);
+        query('DELETE FROM bookings WHERE id=?',[$cleanupBooking]);
+    }
     query('DELETE FROM provider_services WHERE service_id IN (SELECT id FROM service_types WHERE organization_id=?)',[$org]);
     query('DELETE FROM service_types WHERE organization_id=?',[$org]);
     foreach($provider as $id){query('DELETE FROM provider_weekly_hours WHERE provider_id=?',[$id]);}

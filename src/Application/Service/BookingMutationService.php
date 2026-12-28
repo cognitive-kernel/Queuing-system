@@ -54,11 +54,11 @@ final class BookingMutationService
                     'SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',
                     [$id]
                 )->fetchColumn();
-                $assignedProvider=$latest===false?0:(int)$latest;
-                // Refuse ambiguous historic records rather than silently dropping the specialist.
-                if ((int)($booking['provider_id']??0)>0 && $assignedProvider===0) {
-                    \abort(409,'سابقه تخصیص ارائه‌دهنده ناقص است.');
-                }
+                // Assignment history is authoritative; legacy bookings without
+                // history retain their original provider snapshot.
+                $assignedProvider=$latest===false
+                    ? (int)($booking['provider_id']??0)
+                    : (int)$latest;
             }
             // No implicit migration of monetary receipts or discounts.
             if ($action === 'move' && $this->database->query(

@@ -15,8 +15,8 @@ if (!$limit) {
 }
 
 try {
-    $db = new \\Queue\\Infrastructure\\Database(db());
-    $stats = (new \\Queue\\Service\\BankStatementAutoReconciliationService($db))->run($limit);
+    $db = new \Queue\Infrastructure\Database(db());
+    $stats = (new \Queue\Service\BankStatementAutoReconciliationService($db))->run($limit);
     fwrite(STDOUT, json_encode($stats, JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR)."\n");
 } catch (Throwable $error) {
     fwrite(STDERR, "Bank statement auto-reconciliation failed: ".$error->getMessage()."\n");

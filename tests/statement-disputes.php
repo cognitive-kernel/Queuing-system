@@ -317,7 +317,7 @@ try {
     disputeCheck($orphanEntry!==null,'no-booking refund statement line is present in manager queue');
     disputeCheck(count($orphanEntry['linkable_refunds']??[])===2,
         'manager sees both exact no-booking refund candidates');
-    disputeCheck(($orphanEntry['linkable_refunds'][0]['booking_reference']??'__not_null__')===null,
+    disputeCheck(array_key_exists('booking_reference',$orphanEntry['linkable_refunds'][0]) && $orphanEntry['linkable_refunds'][0]['booking_reference']===null,
         'no-booking refund candidate keeps a null booking reference');
     disputeCheck($orphanEntry['linkable_refunds'][0]['customer_name']==='Dispute customer',
         'no-booking refund candidate resolves its customer from the payment intent');

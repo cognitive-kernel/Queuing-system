@@ -356,6 +356,18 @@ try {
         WHERE statement_line_id=? AND previous_receipt_id=? AND new_receipt_id IS NULL
           AND previous_matched_by=? AND changed_by=?',
         [$autoLine,$autoReceipt,$originalMatcher,$users['arbiter']])->fetchColumn()===1,'unlink stores old match in append-only history');
+    // A manually opened dispute decision and a match revision must not
+    // remain active for the same statement line at the same time.
+    $service->decide($orgs['mine'],$autoLine,'investigate',null,
+        'Independent investigation required','dispute-proof-006');
+    $conflictingRevision=false;
+    try{$revisionService->revise($orgs['mine'],$autoLine,$autoReceipt,null,
+        'Attempt while dispute decision is active','review-ticket-006');}
+    catch(RuntimeException $e){$conflictingRevision=$e->getCode()===409;}
+    disputeCheck($conflictingRevision,'active manual dispute decision blocks a competing match revision');
+    $disputeRevisionService=new \\Queue\\Service\\BankStatementDisputeRevisionService(new \\Queue\\Infrastructure\\Database($pdo));
+    $disputeRevisionService->reopen($orgs['mine'],$autoLine,
+        'Reopen the investigation before correcting the match','dispute-reopen-proof-006');
     $restored=$revisionService->revise($orgs['mine'],$autoLine,$autoReceipt,null,
         'Verified original receipt','review-ticket-002');
     disputeCheck($restored['match_status']==='matched'

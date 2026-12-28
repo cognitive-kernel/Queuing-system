@@ -153,6 +153,19 @@ try {
         && (int)$pendingRefundOrgs[0]['organization_id']===$orgs['mine'],
         'customer refund details flow discovers obligations directly through the payment customer');
 
+    $duplicateRefundRejected=false;
+    try{$service->requireRefundForVerifiedPayment($orgs['mine'],$withEvidence['id'],'Duplicate refund decision','BANK-CASE-VERIFIED-2002');}
+    catch(RuntimeException $e){$duplicateRefundRejected=$e->getCode()===409;}
+    paymentReconcileAssert($duplicateRefundRejected
+        && (int)query('SELECT COUNT(*) FROM booking_refund_obligations WHERE payment_id=?',[$withEvidence['id']])->fetchColumn()===1
+        && (int)query('SELECT booked_count FROM slots WHERE id=?',[$withEvidence['slot']])->fetchColumn()===0,
+        'a repeated verified-payment decision cannot duplicate the refund or release capacity twice');
+
+    $foreignRefundRejected=false;
+    try{$service->requireRefundForVerifiedPayment($orgs['other'],$withEvidence['id'],'Foreign refund decision','BANK-CASE-VERIFIED-2003');}
+    catch(RuntimeException $e){$foreignRefundRejected=$e->getCode()===403;}
+    paymentReconcileAssert($foreignRefundRejected,'finance operator cannot create a refund obligation for another organization');
+
     $tenantRejected=false;
     try{$service->closeUnpaid($orgs['other'],$fresh['id'],'Provider confirms closed unpaid','BANK-CASE-1007');}
     catch(RuntimeException $e){$tenantRejected=$e->getCode()===403;}

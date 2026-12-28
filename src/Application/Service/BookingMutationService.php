@@ -119,15 +119,6 @@ final class BookingMutationService
                         \abort(409,'مجموع پرداخت‌ها از تعرفه ثبت‌شده بیشتر است.');
                     }
                 }
-                if ($payments && $this->database->query(
-                    "SELECT id FROM booking_payment_intents
-                     WHERE slot_id=? AND customer_id=? AND booking_id IS NULL
-                       AND status IN ('held','requesting','awaiting','verifying','review')
-                     LIMIT 1",
-                    [(int)$booking['slot_id'],(int)$booking['customer_id']]
-                )->fetchColumn()!==false) {
-                    \abort(409,'پرداخت باز مربوط به زمان قبلی باید تعیین تکلیف شود.');
-                }
             }
             // Cancellation creates an explicit refund obligation for every
             // verified installment that has not already been refunded. This

@@ -286,8 +286,10 @@ final class BankStatementDisputeService
                ON o.organization_id=i.organization_id AND o.external_reference=x.external_id
                   AND o.amount_irr=x.amount_irr AND o.status='paid'
                   AND o.paid_at IS NOT NULL AND o.proof_reference IS NOT NULL AND o.proof_reference<>''
-             JOIN bookings b ON b.id=o.booking_id
-             JOIN users u ON u.id=b.customer_id
+             JOIN booking_payment_intents p
+               ON p.id=o.payment_id AND p.organization_id=o.organization_id
+             LEFT JOIN bookings b ON b.id=o.booking_id AND b.customer_id=p.customer_id
+             JOIN users u ON u.id=p.customer_id
              WHERE x.id IN (".$placeholders.")
                AND i.organization_id=? AND a.organization_id=? AND a.method='transfer'
                AND i.imported_by<>?

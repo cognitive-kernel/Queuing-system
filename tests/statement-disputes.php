@@ -293,6 +293,36 @@ try {
     disputeCheck($refundRedo['refund_obligation_id']===$obligations[2],
         'manager can register a new refund decision after reopening');
 
+    // M08 permits a verified-payment refund obligation without a booking.
+    // It must remain selectable when reconciling the corresponding bank debit.
+    $orphanRefundReference='orphan-refund-'.$suffix;
+    foreach([1,2] as $n){
+        query("INSERT INTO booking_refund_obligations
+            (payment_id,booking_id,organization_id,amount_irr,reason,status,external_reference,proof_reference,paid_at)
+            VALUES(?,NULL,?,18000,'verified_payment_reconciliation','paid',?,'var/private/refund-proofs/orphan-dispute-fixture.pdf',UTC_TIMESTAMP())",
+            [$payments[0],$orgs['mine'],$orphanRefundReference]);
+        $obligations[]=(int)$pdo->lastInsertId();
+    }
+    $orphanImport=$import->ingest($orgs['mine'],$accounts['transfer'],
+        "external_id,amount_irr,posted_at,description\\n".$orphanRefundReference.",-18000,2026-12-14 08:00:00,Verified payment refund without booking\\n",
+        'Orphan verified-payment refund statement');
+    $imports[]=$orphanImport['import_id'];
+    disputeCheck($orphanImport['ambiguous']===1,
+        'duplicate no-booking refund obligations remain ambiguous for manager review');
+    $orphanLine=(int)query('SELECT id FROM reception_statement_lines WHERE import_id=?',[$orphanImport['import_id']])->fetchColumn();
+    $login($users['arbiter']);
+    $orphanQueue=$service->queue($orgs['mine']);
+    $orphanEntry=null;
+    foreach($orphanQueue as $queued){if((int)$queued['id']===$orphanLine){$orphanEntry=$queued;break;}}
+    disputeCheck(count($orphanEntry['linkable_refunds']??[])===2
+        && $orphanEntry['linkable_refunds'][0]['booking_reference']===null
+        && $orphanEntry['linkable_refunds'][0]['customer_name']==='Dispute customer',
+        'no-booking refund candidates are shown with their payment customer and no booking reference');
+    $orphanDecision=$service->decide($orgs['mine'],$orphanLine,'manual_refund_link',null,
+        'Verified orphan refund selected after independent review','orphan-refund-bank-proof',null,$obligations[3]);
+    disputeCheck($orphanDecision['refund_obligation_id']===$obligations[3],
+        'manager can reconcile a paid no-booking refund obligation to its exact bank debit');
+
     // Exact automatic matches can be corrected by a different manager.
     $autoReference='auto-match-'.$suffix;
     query("INSERT INTO reception_receipts

@@ -22,12 +22,13 @@ final class RefundObligationSettlementService
         $limit = max(1, min(250, $limit));
         $rows = $this->db->query(
             "SELECT o.id,o.booking_id,o.payment_id,o.amount_irr,o.reason,o.status,
-                    o.created_at,b.reference_code,b.customer_id,u.first_name,u.last_name,cba.encrypted_iban
+                    o.created_at,b.reference_code,p.customer_id,u.first_name,u.last_name,cba.encrypted_iban
              FROM booking_refund_obligations o
-             JOIN bookings b ON b.id=o.booking_id
-             JOIN users u ON u.id=b.customer_id
+             JOIN booking_payment_intents p ON p.id=o.payment_id
+             LEFT JOIN bookings b ON b.id=o.booking_id
+             JOIN users u ON u.id=p.customer_id
              LEFT JOIN customer_refund_bank_accounts cba
-               ON cba.customer_id=b.customer_id AND cba.organization_id=o.organization_id
+               ON cba.customer_id=p.customer_id AND cba.organization_id=o.organization_id
              WHERE o.organization_id=?
              ORDER BY FIELD(o.status,'ready_for_payment','awaiting_bank_details','paid','cancelled'),
                       o.created_at,o.id

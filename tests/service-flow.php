@@ -51,7 +51,8 @@ try {
     $mutation=new Queue\Service\BookingMutationService($db,$bookings,
         static fn(int $orgId,string $d):array=>[
             ['start'=>'09:00','end'=>'09:30','capacity'=>2,'remaining'=>1,'price_irr'=>0],
-            ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>2,'price_irr'=>0]
+            ['start'=>'09:30','end'=>'10:00','capacity'=>2,'remaining'=>2,'price_irr'=>0],
+            ['start'=>'10:00','end'=>'10:30','capacity'=>2,'remaining'=>2,'price_irr'=>0]
         ],$audit
     );
     // Invalid interval reported by a stale caller must be rejected before

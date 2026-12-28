@@ -49,7 +49,7 @@ final class ProviderAssignmentService
             $availability=new ProviderAvailabilityRepository($this->db);
             foreach ($bookings as $booking) {
                 $b=$this->db->query(
-                    "SELECT b.id,b.status,b.service_id,b.fee_irr,b.provider_id,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
+                    "SELECT b.id,b.status,b.service_id,b.fee_irr,b.provider_id,b.customer_id,s.id AS slot_id,s.slot_date,s.start_time,s.end_time,o.name AS unit_name,
                      COALESCE(p.name,o.name) AS company_name
                      FROM bookings b JOIN slots s ON s.id=b.slot_id
                      JOIN organizations o ON o.id=s.organization_id

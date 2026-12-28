@@ -46,6 +46,22 @@ final class BookingMutationService
             if ($this->database->query('SELECT booking_id FROM booking_receptions WHERE booking_id=?',[$id])->fetchColumn()) {
                 \abort(409, 'پذیرش نوبت آغاز شده است.');
             }
+            // A pending booking payment may still complete against the original
+            // slot/provider snapshot. Moving or cancelling the booking before
+            // that outcome is known can detach the bank callback from capacity.
+            // Check both linked holds and legacy pre-booking holds on this slot.
+            $activeHold=$this->database->query(
+                "SELECT id FROM booking_payment_intents
+                 WHERE organization_id=? AND customer_id=? AND purpose='booking'
+                   AND capacity_reserved=1 AND paid_at IS NULL
+                   AND status IN ('held','requesting','awaiting','verifying','review')
+                   AND (booking_id=? OR (booking_id IS NULL AND slot_id=?))
+                 ORDER BY id FOR UPDATE",
+                [$org,(int)$booking['customer_id'],$id,(int)$booking['slot_id']]
+            )->fetchColumn();
+            if($activeHold!==false) {
+                \abort(409,'پرداخت نوبت هنوز تعیین تکلیف نشده است؛ پس از پایان پرداخت، نوبت را جابه‌جا یا لغو کنید.');
+            }
             // The latest assignment remains valid during a same-unit time move;
             // availability will be checked against the destination interval.
             $assignedProvider=0;
@@ -102,15 +118,6 @@ final class BookingMutationService
                     if ($totalPaid>(int)$booking['fee_irr']) {
                         \abort(409,'مجموع پرداخت‌ها از تعرفه ثبت‌شده بیشتر است.');
                     }
-                }
-                if ($payments && $this->database->query(
-                    "SELECT id FROM booking_payment_intents
-                     WHERE slot_id=? AND customer_id=? AND booking_id IS NULL
-                       AND status IN ('held','requesting','awaiting','verifying','review')
-                     LIMIT 1",
-                    [(int)$booking['slot_id'],(int)$booking['customer_id']]
-                )->fetchColumn()!==false) {
-                    \abort(409,'پرداخت باز مربوط به زمان قبلی باید تعیین تکلیف شود.');
                 }
             }
             // Cancellation creates an explicit refund obligation for every

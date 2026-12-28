@@ -46,6 +46,8 @@ try {
     query('INSERT INTO bookings(slot_id,customer_id,fee_irr,reference_code) VALUES(?,?,?,?)',
         [$slots[0],$users['customer'],100000,strtoupper(bin2hex(random_bytes(8)))]);
     $bookings[]=(int)$pdo->lastInsertId();
+    query("INSERT INTO booking_receptions(booking_id,attendance,service_fee_irr,updated_by)
+        VALUES(?,'arrived',100000,?)",[$bookings[0],$users['cashier']]);
 
     $csv=static function(array $rows):string {
         $stream=fopen('php://temp','w+');
@@ -163,7 +165,10 @@ try {
         query('DELETE FROM reception_receipt_reviews WHERE receipt_id=?',[$id]);
         query('DELETE FROM reception_receipts WHERE id=?',[$id]);
     }
-    foreach($bookings as $id) query('DELETE FROM bookings WHERE id=?',[$id]);
+    foreach($bookings as $id) {
+        query('DELETE FROM booking_receptions WHERE booking_id=?',[$id]);
+        query('DELETE FROM bookings WHERE id=?',[$id]);
+    }
     foreach($slots as $id) query('DELETE FROM slots WHERE id=?',[$id]);
     foreach($accounts as $id) query('DELETE FROM reception_payment_accounts WHERE id=?',[$id]);
     if($org>0) {

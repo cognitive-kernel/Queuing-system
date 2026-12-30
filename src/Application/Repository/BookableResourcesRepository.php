@@ -20,7 +20,7 @@ final class BookableResourcesRepository
     }
 
     public function managedResourceServiceHistory(int $org): array {
-        \\requireManage($org);
+        \requireManage($org);
         return $this->database->query(
             'SELECT h.resource_id,h.service_id,r.name AS resource_name,s.name AS service_name,
                     h.change_type,h.reason,h.changed_at,

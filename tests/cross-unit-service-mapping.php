@@ -40,7 +40,7 @@ try {
         [$source,'Consultation','SVC-01',30,500000]);
     $services['source_code']=(int)$pdo->lastInsertId();
     query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',
-        [$destination,'Specialist visit','SVC-01',45,700000]);
+        [$destination,'Specialist visit',' svc-01 ',45,700000]);
     $services['destination_code']=(int)$pdo->lastInsertId();
     query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',
         [$destination,'Manual equivalent',null,30,650000]);

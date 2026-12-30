@@ -17,7 +17,8 @@ assert.match(windows, /-MultipleInstances IgnoreNew/);
 assert.match(windows, /-ExecutionTimeLimit \(New-TimeSpan -Minutes 5\)/);
 assert.match(windows, /-WorkingDirectory \$ProjectPath/);
 assert.match(windows, /Get-Command php\.exe/);
-assert.match(windows, /-LogonType Interactive/);
+assert.match(windows, /-LogonType S4U/);
+assert.doesNotMatch(windows, /-LogonType Interactive/);
 
 const service = read('deploy/systemd/queuing-system-bank-reconciliation.service');
 assert.match(service, /^Type=oneshot$/m);

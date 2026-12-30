@@ -579,9 +579,9 @@ test('booking move with recorded customer consent refreshes only dependent regio
  await expect(page.locator('[role="status"]')).toContainText('تقویم و نوبت‌های وابسته به‌روز شدند.');
  expect(requests.map(item=>item.method)).toEqual(['POST','GET']);
  expect(requests.every(item=>item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
- expect(requests[0].body).toContain('action=move');
- expect(requests[0].body).toContain('customer_consent=1');
- expect(requests[0].body).toContain('csrf-move');
+ expect(requests[0].body).toMatch(/name="action"\r\n\r\nmove/);
+ expect(requests[0].body).toMatch(/name="customer_consent"\r\n\r\n1/);
+ expect(requests[0].body).toMatch(/name="csrf"\r\n\r\ncsrf-move/);
  expect(await page.evaluate(()=>document===window.initialDocument&&
   document.getElementById('outside')===window.initialOutside&&
   document.getElementById('move-date-filter')===window.initialFilter)).toBe(true);

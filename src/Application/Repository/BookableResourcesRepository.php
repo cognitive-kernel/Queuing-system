@@ -19,6 +19,21 @@ final class BookableResourcesRepository
         return $this->database->query('SELECT rs.resource_id,rs.service_id,r.name AS resource_name,s.name AS service_name FROM resource_services rs JOIN bookable_resources r ON r.id=rs.resource_id AND r.organization_id=rs.organization_id JOIN service_types s ON s.id=rs.service_id AND s.organization_id=rs.organization_id WHERE rs.organization_id=? ORDER BY r.name,s.name',[$org])->fetchAll();
     }
 
+    public function managedResourceServiceHistory(int $org): array {
+        \\requireManage($org);
+        return $this->database->query(
+            'SELECT h.resource_id,h.service_id,r.name AS resource_name,s.name AS service_name,
+                    h.change_type,h.reason,h.changed_at,
+                    CONCAT(u.first_name,\' \',u.last_name) AS changed_by_name
+             FROM resource_service_mapping_history h
+             LEFT JOIN bookable_resources r ON r.id=h.resource_id AND r.organization_id=h.organization_id
+             LEFT JOIN service_types s ON s.id=h.service_id AND s.organization_id=h.organization_id
+             JOIN users u ON u.id=h.changed_by
+             WHERE h.organization_id=? ORDER BY h.id DESC LIMIT 50',
+            [$org]
+        )->fetchAll();
+    }
+
     public function managedResourceHours(int $org): array {
         \requireManage($org);
         return $this->database->query('SELECT h.id,h.resource_id,h.weekday,h.start_time,h.end_time FROM resource_weekly_hours h JOIN bookable_resources r ON r.id=h.resource_id AND r.organization_id=h.organization_id WHERE h.organization_id=? ORDER BY h.resource_id,h.weekday,h.start_time',[$org])->fetchAll();

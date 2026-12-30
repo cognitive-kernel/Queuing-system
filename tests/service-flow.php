@@ -175,6 +175,53 @@ try {
     query('DELETE FROM booking_provider_assignments WHERE booking_id=?',[$blocker]);
     query('DELETE FROM bookings WHERE id=?',[$blocker]);
     query('UPDATE slots SET booked_count=0 WHERE id=?',[$booking['slot_id']]);
+
+    // Provider fallback is consent-gated and cannot silently change the tariff.
+    $fallbackDate=(new DateTimeImmutable('+11 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    $fallbackWeekday=((int)(new DateTimeImmutable($fallbackDate))->format('w')+1)%7;
+    query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,1)',
+        [$provider,$fallbackWeekday,'09:00','11:00']);
+    $cheaperProvider=null;
+    $sameFeeProvider=null;
+    foreach([['Fallback cheaper',400000],['Fallback same fee',500000]] as [$providerName,$fee]){
+        query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,$providerName.' '.$suffix]);
+        $candidate=(int)$pdo->lastInsertId();
+        query('INSERT INTO provider_services(provider_id,service_id,active,fee_override_irr) VALUES(?,?,1,?)',[$candidate,$service,$fee]);
+        query('INSERT INTO provider_weekly_hours(provider_id,weekday,start_time,end_time,capacity) VALUES(?,?,?,?,1)',
+            [$candidate,$fallbackWeekday,'09:00','11:00']);
+        if($fee===400000)$cheaperProvider=$candidate; else $sameFeeProvider=$candidate;
+    }
+    $fallbackSourceSlot=$bookings->slot(new \Queue\Domain\BookingRequest($org,$users['B'],$fallbackDate,'09:00'),
+        ['end'=>'09:30','capacity'=>2,'price_irr'=>0]);
+    flowAssert($bookings->reserveCapacity($fallbackSourceSlot),'provider fallback source slot reserved');
+    $fallbackBooking=$bookings->insert($fallbackSourceSlot,$users['B'],500000,
+        strtoupper(bin2hex(random_bytes(8))),$service,$provider);
+    $bookings->recordProviderAssignment($fallbackBooking,$bookings->selectedService($service,$provider,$org),$users['A'],$org);
+    $fallbackBlockerSlot=$bookings->slot(new \Queue\Domain\BookingRequest($org,$users['C'],$fallbackDate,'10:00'),
+        ['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
+    flowAssert($bookings->reserveCapacity($fallbackBlockerSlot),'provider fallback blocker slot reserved');
+    $fallbackBlocker=$bookings->insert($fallbackBlockerSlot,$users['C'],500000,
+        strtoupper(bin2hex(random_bytes(8))),$service,$provider);
+    $bookings->recordProviderAssignment($fallbackBlocker,$bookings->selectedService($service,$provider,$org),$users['A'],$org);
+    $consentRequired=false;
+    try{$mutation->change($org,$fallbackBooking,'move',$fallbackDate,'10:00');}
+    catch(RuntimeException $e){$consentRequired=$e->getCode()===409;}
+    flowAssert($consentRequired
+        && (int)query('SELECT slot_id FROM bookings WHERE id=?',[$fallbackBooking])->fetchColumn()===$fallbackSourceSlot
+        && (int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$fallbackBooking])->fetchColumn()===1,
+        'provider fallback is blocked without customer consent and leaves booking unchanged');
+    $mutation->change($org,$fallbackBooking,'move',$fallbackDate,'10:00',null,true);
+    $fallbackAssignment=query('SELECT provider_id,previous_provider_id,reason,customer_consent_recorded
+        FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$fallbackBooking])->fetch();
+    $fallbackMove=query('SELECT provider_id FROM booking_move_history WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$fallbackBooking])->fetchColumn();
+    flowAssert((int)$fallbackAssignment['provider_id']===$sameFeeProvider
+        && (int)$fallbackAssignment['previous_provider_id']===$provider
+        && $fallbackAssignment['reason']!==null
+        && (int)$fallbackAssignment['customer_consent_recorded']===1
+        && (int)$fallbackMove===$sameFeeProvider,
+        'consented provider fallback selects a free same-tariff provider and records immutable assignment history');
+    flowAssert($cheaperProvider!==$sameFeeProvider,'fallback fixture distinguishes lower and unchanged tariff candidates');
+
     // Manager cancellation must use the existing appointment's date/time,
     // even when the caller provides no destination values.
     $cancelSlot=(int)$booking['slot_id'];

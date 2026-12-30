@@ -12,7 +12,7 @@ try {
     query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Service flow','flow-'.$suffix]);
     $org=(int)$pdo->lastInsertId();
     $users=[];
-    foreach(['A','B'] as $name){
+    foreach(['A','B','C'] as $name){
         query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':'2'),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
         $users[$name]=(int)$pdo->lastInsertId();
     }
@@ -113,7 +113,7 @@ try {
     $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'10:00');
     $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
-    $resourceBlocker=$bookings->insert($blockerSlot,$users['B'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
+    $resourceBlocker=$bookings->insert($blockerSlot,$users['C'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
     $mutation->change($org,$resourceBooking,'move',$freeDate,'10:00');
     $resourceMove=query('SELECT b.resource_id,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$resourceBooking])->fetch();
     flowAssert((int)$resourceMove['resource_id']===$resourceIds[1] && $resourceMove['start_time']==='10:00:00',

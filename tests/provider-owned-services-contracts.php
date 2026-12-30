@@ -177,6 +177,7 @@ catch(RuntimeException $e){checkProviderOwned($e->getCode()===404,'foreign servi
 checkProviderOwned(count($pdo->calls)===3 && $pdo->events===['begin','rollback'],
     'foreign service cannot insert');
 $pdo->serviceExists=true;$pdo->failWrite=true;$pdo->calls=[];$pdo->events=[];
+$service['reason']='اصلاح تعرفه ارائه‌دهنده';
 $oldAudits=count($GLOBALS['providerAudit']);
 foreach([static fn()=>$contact->record(7,$note),static fn()=>$assignment->save(7,$service)] as $op) {
     $pdo->calls=[];$pdo->events=[];

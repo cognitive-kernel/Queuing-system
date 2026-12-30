@@ -1080,7 +1080,7 @@ CREATE TABLE booking_resource_assignment_history (
  previous_resource_id BIGINT UNSIGNED NULL,
  new_resource_id BIGINT UNSIGNED NOT NULL,
  changed_by BIGINT UNSIGNED NOT NULL,
- selection_method ENUM('manual') NOT NULL DEFAULT 'manual',
+ selection_method ENUM('manual','automatic') NOT NULL DEFAULT 'manual',
  reason VARCHAR(500) NULL,
  changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  KEY idx_resource_assignment_booking (booking_id,id),

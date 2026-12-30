@@ -230,27 +230,50 @@ final class BookingMutationService
                         \abort(409,'ارائه‌دهنده در ساعت مقصد ظرفیت آزاد ندارد.');
                     }
                 }
-                if ($booking['resource_id']!==null) {
+                $resourceId=$booking['resource_id']===null?null:(int)$booking['resource_id'];
+                $resourceChanged=false;
+                if ($booking['service_id']!==null) {
                     $resources=new \Queue\Repository\ResourceAvailabilityRepository($this->database);
-                    $resourceId=(int)$booking['resource_id'];
-                    if ($booking['service_id']===null) \abort(409,'سابقه خدمت این منبع ناقص است.');
-                    $resources->qualified($org,(int)$booking['service_id'],$resourceId);
-                    if (!$resources->available($resourceId,$id,$date,$time,$selected['end'])) {
-                        \abort(409,'منبع نوبت در زمان مقصد ظرفیت ندارد.');
+                    if ($resources->requiresResource($org,(int)$booking['service_id'])) {
+                        // Keep the current resource when it remains valid; otherwise
+                        // automatically select the first qualified resource with capacity.
+                        $choices=$resources->choices($org,(int)$booking['service_id'],$id,$date,$time,$selected['end']);
+                        $chosen=null;
+                        foreach($choices as $choice) {
+                            if((int)$choice['id']===$resourceId) {
+                                $chosen=$choice;
+                                break;
+                            }
+                        }
+                        if($chosen===null && $choices) $chosen=$choices[0];
+                        if($chosen===null) \abort(409,'برای زمان مقصد منبع واجد شرایط و آزادی وجود ندارد.');
+                        $nextResourceId=(int)$chosen['id'];
+                        $resourceChanged=$nextResourceId!==$resourceId;
+                        $resourceId=$nextResourceId;
+                    } elseif($resourceId!==null) {
+                        $resources->qualified($org,(int)$booking['service_id'],$resourceId);
+                        if(!$resources->available($resourceId,$id,$date,$time,$selected['end'])) {
+                            \abort(409,'منبع نوبت در زمان مقصد ظرفیت ندارد.');
+                        }
                     }
-                } elseif ($booking['service_id']!==null) {
-                    // A legacy booking without a physical resource cannot be moved
-                    // into a now-resource-required service without explicit selection.
-                    (new \Queue\Repository\ResourceAvailabilityRepository($this->database))
-                        ->qualified($org,(int)$booking['service_id'],null);
+                } elseif($resourceId!==null) {
+                    \abort(409,'سابقه خدمت این منبع ناقص است.');
                 }
                 $new = $this->repository->slot($request,$selected);
                 if ($new === $old || $this->repository->exists($new,$request->customerId) || $this->repository->hasActivePayment($new,$request->customerId) || !$this->repository->reserveCapacity($new)) {
                     \abort(409, 'زمان جدید قابل رزرو نیست.');
                 }
-                $this->repository->move($id,$new);
+                $this->repository->move($id,$new,$resourceId);
                 $actor=\currentUser();
                 if (!$actor || !isset($actor['id'])) \abort(403,'کاربر مجاز یافت نشد.');
+                if($resourceChanged) {
+                    $this->database->query(
+                        'INSERT INTO booking_resource_assignment_history
+                         (organization_id,booking_id,previous_resource_id,new_resource_id,changed_by,selection_method,reason)
+                         VALUES(?,?,?,?,?,\'automatic\',?)',
+                        [$org,$id,$booking['resource_id'],$resourceId,(int)$actor['id'],'تخصیص خودکار منبع هنگام جابه‌جایی نوبت']
+                    );
+                }
                 $this->database->query(
                     'INSERT INTO booking_move_history(organization_id,booking_id,old_slot_id,new_slot_id,provider_id,changed_by,changed_at)
                      VALUES(?,?,?,?,?,?,UTC_TIMESTAMP())',

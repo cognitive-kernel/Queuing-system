@@ -12,8 +12,8 @@ try {
     query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Service flow','flow-'.$suffix]);
     $org=(int)$pdo->lastInsertId();
     $users=[];
-    foreach(['A','B'] as $name){
-        query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':'2'),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
+    foreach(['A','B','C'] as $name){
+        query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':($name==='B'?'2':'3')),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
         $users[$name]=(int)$pdo->lastInsertId();
     }
     query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider '.$suffix]);
@@ -96,6 +96,51 @@ try {
     flowAssert((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$booking['id']])->fetchColumn()===1,'same provider stays assigned');
     flowAssert((int)query('SELECT COUNT(*) FROM booking_move_history WHERE booking_id=?',[$booking['id']])->fetchColumn()===1,'move history written');
     flowAssert((int)query('SELECT booked_count FROM slots WHERE id=?',[$booking['slot_id']])->fetchColumn()===0,'old slot capacity released');
+
+    // Rescheduling automatically replaces an unavailable physical resource.
+    query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,0)',[$org,'Resource move service']);
+    $resourceService=(int)$pdo->lastInsertId();
+    $resourceIds=[];
+    $resourceDate=(new DateTimeImmutable('+9 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
+    foreach(['Move resource A','Move resource B'] as $resourceName) {
+        query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,\'room\',1)',[$org,$resourceName]);
+        $resourceIds[]=(int)$pdo->lastInsertId();
+        query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$resourceIds[count($resourceIds)-1],$resourceService]);
+    }
+    $resourceRequest=new Queue\Domain\BookingRequest($org,$users['A'],$resourceDate,'09:00');
+    $resourceSlot=$bookings->slot($resourceRequest,['end'=>'09:30','capacity'=>2,'price_irr'=>0]);
+    flowAssert($bookings->reserveCapacity($resourceSlot),'resource move source slot reserved');
+    $resourceBooking=$bookings->insert($resourceSlot,$users['A'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
+    $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$resourceDate,'10:00');
+    $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
+    flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
+    $resourceBlocker=$bookings->insert($blockerSlot,$users['C'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
+    $resourceAvailability=new Queue\Repository\ResourceAvailabilityRepository($db);
+    flowAssert((int)query('SELECT resource_id FROM bookings WHERE id=?',[$resourceBlocker])->fetchColumn()===$resourceIds[0],
+        'resource blocker retains the original resource');
+    $resourceOverlap=(int)query("SELECT COUNT(*) FROM bookings b JOIN slots s ON s.id=b.slot_id
+        WHERE b.resource_id=? AND b.id<>? AND b.status='confirmed'
+          AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+        [$resourceIds[0],$resourceBooking,$resourceDate,'10:30','10:00'])->fetchColumn();
+    flowAssert($resourceOverlap===1,'resource blocker overlaps the destination interval');
+    flowAssert(!$resourceAvailability->available($resourceIds[0],$resourceBooking,$resourceDate,'10:00','10:30'),
+        'occupied resource is excluded from automatic destination choices');
+    flowAssert($resourceAvailability->available($resourceIds[1],$resourceBooking,$resourceDate,'10:00','10:30'),
+        'free alternative resource remains eligible');
+    $mutation->change($org,$resourceBooking,'move',$resourceDate,'10:00');
+    $resourceMove=query('SELECT b.resource_id,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$resourceBooking])->fetch();
+    flowAssert((int)$resourceMove['resource_id']===$resourceIds[1] && $resourceMove['start_time']==='10:00:00',
+        'reschedule automatically selects another qualified resource when the previous resource is occupied');
+    $resourceHistory=query('SELECT previous_resource_id,new_resource_id,selection_method,reason,changed_by
+        FROM booking_resource_assignment_history WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$resourceBooking])->fetch();
+    flowAssert((int)$resourceHistory['previous_resource_id']===$resourceIds[0]
+        && (int)$resourceHistory['new_resource_id']===$resourceIds[1]
+        && $resourceHistory['selection_method']==='automatic'
+        && $resourceHistory['reason']!==null
+        && (int)$resourceHistory['changed_by']===$users['A'],
+        'automatic resource replacement records before/after, method, reason and manager');
+    flowAssert((int)query('SELECT resource_id FROM bookings WHERE id=?',[$resourceBlocker])->fetchColumn()===$resourceIds[0],
+        'automatic resource replacement does not alter the conflicting booking');
 
     // A legacy booking with a provider snapshot but no assignment history
     // must remain movable without dropping its provider.
@@ -267,11 +312,14 @@ try {
         query('DELETE n FROM booking_sms_outbox n JOIN bookings b ON b.id=n.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE r FROM booking_reminders r JOIN bookings b ON b.id=r.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE h FROM booking_move_history h JOIN bookings b ON b.id=h.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
+        query('DELETE FROM booking_resource_assignment_history WHERE organization_id=?',[$org]);
+        query('DELETE FROM resource_services WHERE organization_id=?',[$org]);
         query('DELETE a FROM booking_provider_assignments a JOIN bookings b ON b.id=a.booking_id JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE b FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE s.organization_id=?',[$org]);
         query('DELETE FROM slots WHERE organization_id=?',[$org]);
         query('DELETE FROM provider_services WHERE provider_id IN (SELECT id FROM service_providers WHERE organization_id=?)',[$org]);
         query('DELETE FROM provider_weekly_hours WHERE provider_id IN (SELECT id FROM service_providers WHERE organization_id=?)',[$org]);
+        query('DELETE FROM bookable_resources WHERE organization_id=?',[$org]);
         query('DELETE FROM service_types WHERE organization_id=?',[$org]);
         query('DELETE FROM service_providers WHERE organization_id=?',[$org]);
         query('DELETE FROM organization_users WHERE organization_id=?',[$org]);

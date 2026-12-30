@@ -586,13 +586,15 @@ CREATE TABLE booking_provider_assignments (
  assigned_by BIGINT UNSIGNED NOT NULL,
  previous_provider_id BIGINT UNSIGNED NULL,
  reason VARCHAR(500) NULL,
+ customer_consent_recorded TINYINT(1) NOT NULL DEFAULT 0,
  assigned_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY(booking_id) REFERENCES bookings(id),
  FOREIGN KEY(provider_id) REFERENCES service_providers(id),
  FOREIGN KEY(assigned_by) REFERENCES users(id),
  INDEX idx_assignment_booking(booking_id,id),
  INDEX idx_assignment_previous_provider(previous_provider_id),
- CONSTRAINT chk_booking_provider_assignment_reason CHECK(previous_provider_id IS NULL OR (reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
+ CONSTRAINT chk_booking_provider_assignment_reason CHECK(previous_provider_id IS NULL OR (reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)),
+ CONSTRAINT chk_booking_provider_assignment_consent CHECK(customer_consent_recorded IN (0,1))
 ) ENGINE=InnoDB;
 
 CREATE TABLE issued_receipts (

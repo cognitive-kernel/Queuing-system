@@ -121,9 +121,9 @@ final class ProviderAssignmentService
                 }
                 $this->db->query(
                     'INSERT INTO booking_provider_assignments
-                     (booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by,previous_provider_id,reason)
-                     VALUES(?,?,?,?,?,?,?,?,?,?)',
-                    [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id'],$current ?: null,$assignmentReason]
+                     (booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,assigned_by,previous_provider_id,reason,customer_consent_recorded)
+                     VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+                    [$booking,$provider,$person['full_name'],$person['job_title'],$person['location_label'],$b['unit_name'],$b['company_name'],$actor['id'],$current ?: null,$assignmentReason,$current!==0 && $consent ? 1 : 0]
                 );
                 // The booking's initial provider remains a historical snapshot.
                 // All operational consumers must use the latest assignment,

@@ -7,13 +7,18 @@ function referralCheck(bool $valid,string $label): void {
 }
 
 $pdo=db();
-$pdo->exec('ALTER TABLE booking_provider_assignments DROP CHECK chk_booking_provider_assignment_reason, DROP COLUMN previous_provider_id, DROP COLUMN reason');
+$pdo->exec('ALTER TABLE booking_provider_assignments DROP CHECK chk_booking_provider_assignment_reason, DROP CHECK chk_booking_provider_assignment_consent, DROP COLUMN previous_provider_id, DROP COLUMN reason, DROP COLUMN customer_consent_recorded');
 if((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name='reason'")->fetchColumn()>0) {
     $pdo->exec('ALTER TABLE booking_resource_assignment_history DROP COLUMN reason');
 }
 $assignmentReasonMigration=file_get_contents(dirname(__DIR__).'/database/migrations/073_manual_assignment_reasons.sql');
 if(!is_string($assignmentReasonMigration)||$assignmentReasonMigration==='')throw new RuntimeException('manual assignment reason migration is missing');
 $pdo->exec($assignmentReasonMigration);
+$consentAuditMigration=file_get_contents(dirname(__DIR__).'/database/migrations/077_provider_assignment_customer_consent.sql');
+if(!is_string($consentAuditMigration)||$consentAuditMigration==='')throw new RuntimeException('provider assignment consent migration is missing');
+$pdo->exec($consentAuditMigration);
+referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE customer_consent_recorded<>0')->fetchColumn()===0,
+    'legacy assignment history is retained without inventing historical customer consent');
 $suffix=bin2hex(random_bytes(6));
 $date=(new DateTimeImmutable('+3 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
 query('INSERT INTO organizations(name,slug) VALUES(?,?)',['Referral test','referral-test-'.$suffix]);
@@ -45,6 +50,17 @@ try {
     $initialAssignment=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetch();
     referralCheck($initialAssignment && $initialAssignment['previous_provider_id']===null && $initialAssignment['reason']===null,
         'initial provider assignment does not require a correction reason');
+    referralCheck((int)query('SELECT customer_consent_recorded FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===0,
+        'initial assignment does not claim customer consent for a reassignment');
+    $pdo->beginTransaction();
+    try {
+        query('UPDATE booking_provider_assignments SET customer_consent_recorded=2 WHERE booking_id=?',[$booking]);
+        $pdo->rollBack();
+        throw new RuntimeException('Database must reject invalid provider consent audit values');
+    } catch (PDOException $exception) {
+        if($pdo->inTransaction())$pdo->rollBack();
+        referralCheck(true,'provider consent audit accepts only boolean values');
+    }
 
     // A payment hold reserves the provider selected for checkout. Referral
     // must wait until the payment outcome is known, just like resource changes.
@@ -91,6 +107,8 @@ try {
     referralCheck($reassignment && (int)$reassignment['previous_provider_id']===$provider['A']
         && $reassignment['reason']==='تغییر ارائه‌دهنده با رضایت مشتری',
         'provider reassignment records previous provider and manager reason');
+    referralCheck((int)query('SELECT customer_consent_recorded FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetchColumn()===1,
+        'provider reassignment records the manager-attested customer consent in its own history row');
     referralCheck((int)query("SELECT COUNT(*) FROM booking_sms_outbox WHERE booking_id=? AND event_type='reassigned'",[$booking])->fetchColumn()===1,'reassignment notification queued');
     $reject(fn()=>$service->assign($org,$booking,$provider['A'],true,$provider['A']),409);
     // Reassignment must not leave the original provider holding capacity.
@@ -123,10 +141,11 @@ try {
     referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE booking_id=?',[$legacyBooking])->fetchColumn()===0,
         'legacy provider reassignment without customer consent is rejected');
     $service->assign($org,$legacyBooking,$provider['B'],true,$provider['A'],'تغییر ارائه‌دهنده با رضایت مشتری');
-    $legacyRevision=query('SELECT previous_provider_id,reason FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$legacyBooking])->fetch();
+    $legacyRevision=query('SELECT previous_provider_id,reason,customer_consent_recorded FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$legacyBooking])->fetch();
     referralCheck($legacyRevision && (int)$legacyRevision['previous_provider_id']===$provider['A']
-        && $legacyRevision['reason']==='تغییر ارائه‌دهنده با رضایت مشتری',
-        'legacy provider snapshot is preserved as the previous provider in reassignment history');
+        && $legacyRevision['reason']==='تغییر ارائه‌دهنده با رضایت مشتری'
+        && (int)$legacyRevision['customer_consent_recorded']===1,
+        'legacy provider snapshot and manager-attested consent are preserved in reassignment history');
     echo "Provider referral checks passed\n";
 } finally {
     foreach([$booking,$legacyBooking] as $cleanupBooking){

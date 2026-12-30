@@ -37,7 +37,8 @@ final class CrossUnitBookingTransferService
         ?string $date = null,
         ?string $time = null,
         ?int $manualProvider = null,
-        ?int $manualResource = null
+        ?int $manualResource = null,
+        bool $customerConsentRecorded = false
     ): array {
         if ($sourceOrganization < 1 || $bookingId < 1 || $destinationOrganization < 1
             || $sourceOrganization === $destinationOrganization
@@ -54,6 +55,9 @@ final class CrossUnitBookingTransferService
         $actorId = (int)($actor['id'] ?? 0);
         if ($actorId < 1) {
             \abort(403, 'کاربر مجاز یافت نشد.');
+        }
+        if (!$customerConsentRecorded) {
+            \abort(422, 'تأیید مشتری برای انتقال به واحد مقصد الزامی است.');
         }
 
         $connection = $this->db->connection();
@@ -241,8 +245,8 @@ final class CrossUnitBookingTransferService
                   source_provider_id,destination_provider_id,source_resource_id,destination_resource_id,
                   source_fee_irr,destination_fee_irr,tariff_difference_irr,verified_paid_irr,
                   top_up_required_irr,refund_required_irr,service_match_method,
-                  provider_selection_method,resource_selection_method,changed_by)
-                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                  provider_selection_method,resource_selection_method,customer_consent_recorded,changed_by)
+                 VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
                 [
                     $transferReference,
                     $bookingId,
@@ -265,6 +269,7 @@ final class CrossUnitBookingTransferService
                     (string)$match['method'],
                     (string)$provider['selection_method'],
                     $resourceMethod,
+                    $customerConsentRecorded ? 1 : 0,
                     $actorId,
                 ]
             );
@@ -283,6 +288,7 @@ final class CrossUnitBookingTransferService
                 'destination_organization' => $destinationOrganization,
                 'destination_slot' => $destinationSlotId,
                 'tariff_difference_irr' => $difference,
+                'customer_consent_recorded' => $customerConsentRecorded,
             ]);
             ($this->audit)('booking.received_cross_unit', $destinationOrganization, [
                 'booking' => $bookingId,

@@ -84,7 +84,10 @@ try {
  $transferMigration=file_get_contents(dirname(__DIR__).'/database/migrations/060_cross_unit_booking_transfer_history.sql');
  if(!is_string($transferMigration)||$transferMigration==='')throw new RuntimeException('cross-unit transfer migration file is missing');
  $transferDb->connection()->exec($transferMigration);
- verify((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='booking_cross_unit_transfer_history'")->fetchColumn()===1,'versioned cross-unit transfer migration applies cleanly');
+ $consentMigration=file_get_contents(dirname(__DIR__).'/database/migrations/076_cross_unit_transfer_customer_consent.sql');
+ if(!is_string($consentMigration)||$consentMigration==='')throw new RuntimeException('cross-unit customer consent migration file is missing');
+ $transferDb->connection()->exec($consentMigration);
+ verify((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_cross_unit_transfer_history' AND column_name='customer_consent_recorded'")->fetchColumn()===1,'versioned cross-unit transfer consent migration applies cleanly');
  $transferDb->connection()->exec('DROP TABLE booking_resource_assignment_history');
  $resourceMigration=file_get_contents(dirname(__DIR__).'/database/migrations/061_booking_resource_assignment_history.sql');
  if(!is_string($resourceMigration)||$resourceMigration==='')throw new RuntimeException('resource assignment migration file is missing');
@@ -153,24 +156,32 @@ try {
  verify((new \Queue\Repository\ProviderAvailabilityRepository($transferDb))->available(
      $destinationProvider,0,$transferDate,$firstDestinationSlot['start'],$firstDestinationSlot['end']
  ),'destination provider schedule exposes at least one free slot');
- $higher=$transferService->transfer($child,$bookingIds[0],$b);
+ try {
+     $transferService->transfer($child,$bookingIds[0],$b);
+     throw new RuntimeException('Cross-unit transfer must reject missing customer consent');
+ } catch (Throwable $error) {
+     verify($error->getCode()===422,'cross-unit transfer requires explicit recorded customer consent');
+ }
+ verify((int)query('SELECT s.organization_id FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$bookingIds[0]])->fetchColumn()===$child,
+     'missing customer consent leaves the original booking and capacity unchanged');
+ $higher=$transferService->transfer($child,$bookingIds[0],$b,null,null,null,null,true);
  verify($higher['service_match_method']==='code'&&$higher['provider_selection_method']==='automatic','cross-unit service and provider matching are automatic');
  verify($higher['destination_fee_irr']===12000&&$higher['top_up_required_irr']===2000&&$higher['refund_required_irr']===0,'higher destination tariff creates exact top-up balance');
  verify($higher['destination_time']==='09:00','automatic transfer selects the earliest eligible destination slot');
- $lower=$transferService->transfer($child,$bookingIds[1],$b);
+ $lower=$transferService->transfer($child,$bookingIds[1],$b,null,null,null,null,true);
  verify($lower['destination_fee_irr']===12000&&$lower['top_up_required_irr']===0&&$lower['refund_required_irr']===3000,'lower destination tariff creates exact refund obligation');
  verify($lower['destination_time']==='09:30','automatic selection skips provider capacity already consumed');
- $partial=$transferService->transfer($child,$bookingIds[2],$b);
+ $partial=$transferService->transfer($child,$bookingIds[2],$b,null,null,null,null,true);
  verify($partial['top_up_required_irr']===7000&&$partial['refund_required_irr']===0,'top-up includes unpaid source balance plus destination tariff difference');
  verify($partial['destination_time']==='10:00','automatic selection continues to the next provider-capacity slot');
- $manual=$transferService->transfer($child,$bookingIds[3],$b,null,null,$manualDestinationProvider);
+ $manual=$transferService->transfer($child,$bookingIds[3],$b,null,null,$manualDestinationProvider,null,true);
  verify($manual['provider_selection_method']==='manual'
    &&$manual['destination_provider_id']===$manualDestinationProvider
    &&$manual['destination_fee_irr']===13000,
    'manager-selected cross-unit provider overrides automatic cheapest-provider selection and uses that provider tariff');
 
 
- $back=$transferService->transfer($b,$bookingIds[0],$child);
+ $back=$transferService->transfer($b,$bookingIds[0],$child,null,null,null,null,true);
  verify($back['top_up_required_irr']===0&&$back['refund_required_irr']===0,'repeat transfer reuses original payment ownership without duplicating a charge or refund');
  $financialOwnership=query('SELECT organization_id,slot_id FROM booking_payment_intents WHERE id=?',[$paymentIds[0]])->fetch();
  verify((int)$financialOwnership['organization_id']===$child&&(int)$financialOwnership['slot_id']===$sourceSlotIds[0],'original bank payment ownership and source slot snapshot remain unchanged');
@@ -178,6 +189,6 @@ try {
  verify((int)$moved['organization_id']===$child&&(int)$moved['service_id']===$sourceService&&(int)$moved['provider_id']===$sourceProvider&&(int)$moved['fee_irr']===10000,'repeated transfer returns booking to the selected unit without changing original payment ownership');
  $refund=query('SELECT organization_id,amount_irr,reason,status FROM booking_refund_obligations WHERE booking_id=?',[$bookingIds[1]])->fetch();
  verify((int)$refund['organization_id']===$child&&(int)$refund['amount_irr']===3000&&$refund['reason']==='cross_unit_tariff_difference'&&$refund['status']==='awaiting_bank_details','lower tariff refund remains owned by source payment unit');
- verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?,?)',[$bookingIds[0],$bookingIds[1],$bookingIds[2]])->fetchColumn()===4,'each completed transfer has immutable audit snapshot');
+ verify((int)query('SELECT COUNT(*) FROM booking_cross_unit_transfer_history WHERE booking_id IN (?,?,?) AND customer_consent_recorded=1',[$bookingIds[0],$bookingIds[1],$bookingIds[2]])->fetchColumn()===4,'each completed transfer has immutable audit snapshot and recorded customer consent');
 
 } finally {if(db()->inTransaction())db()->rollBack();}

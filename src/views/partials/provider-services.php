@@ -1,4 +1,4 @@
-<section class="panel"><h2>خدمات و تعرفه اختصاصی ارائه‌دهندگان</h2><p>تعرفه خالی یعنی تعرفه پایه خدمت؛ صفر یعنی رایگان. این تنظیمات در رزرو جدید خدمت و ارائه‌دهنده اعمال می‌شوند؛ تغییر تعرفه، نوبت‌های ثبت‌شده را بازنویسی نمی‌کند.</p>
+<section class="panel"><h2>خدمات و تعرفه اختصاصی ارائه‌دهندگان</h2><p>تعرفه خالی یعنی تعرفه پایه خدمت؛ صفر یعنی رایگان. این تنظیمات فقط برای رزروهای جدید اعمال می‌شوند؛ تغییرات با مقدار قبلی و جدید، مدیر و زمان ثبت می‌شوند و نوبت‌های موجود بازنویسی نمی‌شوند.</p>
 <form method="post" class="inline-form"><?=csrfField()?>
 <label>ارائه‌دهنده<select name="provider_id" required><?php foreach($providers as $p):?><option value="<?=esc($p['id'])?>"><?=esc($p['full_name'])?></option><?php endforeach;?></select></label>
 <label>خدمت<select name="service_id" required><?php foreach($serviceTypes as $s):?><option value="<?=esc($s['id'])?>"><?=esc($s['name'])?></option><?php endforeach;?></select></label>
@@ -6,6 +6,8 @@
 <label>وضعیت<select name="active"><option value="1">فعال</option><option value="0">غیرفعال</option></select></label>
 <button name="action" value="provider_service_save">ثبت یا به‌روزرسانی</button></form>
 <?php foreach($providerServices as $ps):?><details><summary><?=esc($ps['full_name'])?> — <?=esc($ps['service_name'])?> — <?=number_format((int)$ps['effective_fee'])?> ریال</summary>
+<?php if($ps['last_changed_at']!==null):?><p>آخرین تغییر: <?=$ps['last_change_type']==='created'?'ثبت اولیه':'اصلاح'?> — <?=esc($ps['last_changed_by'])?> — <?=esc($ps['last_changed_at'])?><br>تعرفه قبلی: <?=$ps['last_previous_fee']===null?'تعرفه پایه':number_format((int)$ps['last_previous_fee']).' ریال'?>؛ تعرفه جدید: <?=$ps['last_new_fee']===null?'تعرفه پایه':number_format((int)$ps['last_new_fee']).' ریال'?><br>وضعیت قبلی: <?=$ps['last_previous_active']===null?'—':((int)$ps['last_previous_active']===1?'فعال':'غیرفعال')?>؛ وضعیت جدید: <?=$ps['last_new_active']?'فعال':'غیرفعال'?><?php if($ps['last_reason']):?><br>علت: <?=esc($ps['last_reason'])?><?php endif;?></p><?php endif;?>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="provider_id" value="<?=esc($ps['provider_id'])?>"><input type="hidden" name="service_id" value="<?=esc($ps['service_id'])?>">
 <label>تعرفه اختصاصی<input type="number" name="fee_override_irr" min="0" max="1000000000000" value="<?=esc($ps['fee_override_irr'])?>"></label>
-<label>وضعیت<select name="active"><option value="1" <?=$ps['active']?'selected':''?>>فعال</option><option value="0" <?=$ps['active']?'':'selected'?>>غیرفعال</option></select></label><button name="action" value="provider_service_save">ذخیره</button></form></details><?php endforeach;?></section>
+<label>وضعیت<select name="active"><option value="1" <?=$ps['active']?'selected':''?>>فعال</option><option value="0" <?=$ps['active']?'':'selected'?>>غیرفعال</option></select></label>
+<label>علت تغییر (الزامی)<input name="reason" minlength="5" maxlength="500" required placeholder="علت تغییر تعرفه یا وضعیت"></label><button name="action" value="provider_service_save">ذخیره</button></form></details><?php endforeach;?></section>

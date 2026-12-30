@@ -72,3 +72,42 @@ test('incomplete or duplicated metrics fragments leave the live dashboard untouc
  expect(await page.evaluate(()=>document===window.initialDocument&&
   document.querySelector('[data-ajax-region="system-dashboard-metrics"]')===window.oldMetrics)).toBe(true);
 });
+
+test('superadmin metrics refresh automatically every minute without stealing focus or reloading the document',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=dashboard'));
+ await page.setContent('<!doctype html><html lang="fa" dir="rtl"><body>'+systemDashboard('<strong id="metric">7</strong>')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.sidebar=document.querySelector('#system-sidebar');
+  window.unrelated=document.querySelector('#system-unrelated');
+  window.refreshButton=document.querySelector('[data-system-metrics-refresh]');
+  window.metricTimers=[];
+  window.setInterval=(callback,delay)=>{
+   window.metricTimers.push({callback,delay});
+   return window.metricTimers.length;
+  };
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.searchParams.get('route')!=='dashboard')return route.continue();
+  requests.push({method:req.method(),headers:req.headers(),navigation:req.isNavigationRequest()});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:systemDashboard('<strong id="metric">24</strong>')
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/dashboard/js/dashboard.js'});
+ expect(await page.evaluate(()=>window.metricTimers.map(timer=>timer.delay))).toEqual([60000]);
+ await page.evaluate(()=>window.metricTimers[0].callback());
+ await expect(page.locator('#metric')).toHaveText('24');
+ expect(requests).toHaveLength(1);
+ expect(requests[0].method).toBe('GET');
+ expect(requests[0].headers['x-queue-partial']).toBe('dashboard-workspace');
+ expect(requests[0].navigation).toBe(false);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.querySelector('#system-sidebar')===window.sidebar&&
+  document.querySelector('#system-unrelated')===window.unrelated&&
+  document.querySelector('[data-system-metrics-refresh]')===window.refreshButton&&
+  !document.querySelector('[data-ajax-region="system-dashboard-metrics"]').contains(document.activeElement))).toBe(true);
+});

@@ -25,7 +25,8 @@ private function resourceHasFutureAllocations(int $resource): bool {
 }
 
 public function execute(int $org,string $action,array $input): void {
-    \requireManage($org);
+    $actor=\requireManage($org);
+    $auditDetails=[];
     $pdo=$this->database->connection();
     $pdo->beginTransaction();
     try {
@@ -66,10 +67,40 @@ public function execute(int $org,string $action,array $input): void {
                 $service=filter_var($input['service_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
                 if(!$service||!$this->database->query('SELECT id FROM service_types WHERE id=? AND organization_id=? FOR UPDATE',[$service,$org])->fetchColumn())\abort(422,'خدمت متعلق به این واحد نیست.');
                 if($action==='resource_service_attach'){
-                    $this->database->query('INSERT IGNORE INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$id,$service]);
+                    $reason=trim((string)($input['reason']??''));
+                    $length=preg_match_all('/./us',$reason);
+                    if($length===false||$length>500||($length>0&&$length<5)) \abort(422,'شرح اتصال منبع باید در صورت درج بین ۵ تا ۵۰۰ نویسه باشد.');
+                    $inserted=$this->database->query(
+                        'INSERT IGNORE INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',
+                        [$org,$id,$service]
+                    );
+                    if($inserted->rowCount()===1){
+                        $this->database->query(
+                            'INSERT INTO resource_service_mapping_history
+                             (organization_id,resource_id,service_id,change_type,reason,changed_by)
+                             VALUES(?,?,?,\'attached\',?,?)',
+                            [$org,$id,$service,$reason===''?null:$reason,(int)$actor['id']]
+                        );
+                        $auditDetails=['resource_id'=>$id,'service_id'=>$service,'change_type'=>'attached','reason'=>$reason===''?null:$reason];
+                    }
                 }else{
-                    if($this->resourceHasFutureAllocations($id))\abort(409,'برای حذف ارتباط منبع با خدمت ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
-                    $this->database->query('DELETE FROM resource_services WHERE organization_id=? AND resource_id=? AND service_id=?',[$org,$id,$service]);
+                    $reason=trim((string)($input['reason']??''));
+                    $length=preg_match_all('/./us',$reason);
+                    if($length===false||$length<5||$length>500) \abort(422,'برای حذف ارتباط منبع و خدمت، علت ۵ تا ۵۰۰ نویسه‌ای الزامی است.');
+                    if($this->resourceHasFutureAllocations($id)) \abort(409,'برای حذف ارتباط منبع با خدمت ابتدا نوبت‌های آینده را تعیین تکلیف کنید.');
+                    $deleted=$this->database->query(
+                        'DELETE FROM resource_services WHERE organization_id=? AND resource_id=? AND service_id=?',
+                        [$org,$id,$service]
+                    );
+                    if($deleted->rowCount()===1){
+                        $this->database->query(
+                            'INSERT INTO resource_service_mapping_history
+                             (organization_id,resource_id,service_id,change_type,reason,changed_by)
+                             VALUES(?,?,?,\'detached\',?,?)',
+                            [$org,$id,$service,$reason,(int)$actor['id']]
+                        );
+                        $auditDetails=['resource_id'=>$id,'service_id'=>$service,'change_type'=>'detached','reason'=>$reason];
+                    }
                 }
             }
         }elseif(in_array($action,['resource_opening_add','resource_opening_delete'],true)){
@@ -140,7 +171,7 @@ public function execute(int $org,string $action,array $input): void {
                 }
             }
         }else \abort(422,'عملیات منبع نامعتبر است.');
-        \audit('resource.'.$action,$org,['resource_id'=>$id]);
+        \audit('resource.'.$action,$org,$auditDetails ?: ['resource_id'=>$id]);
         $pdo->commit();
     }catch(\Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }

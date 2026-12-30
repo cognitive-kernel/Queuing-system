@@ -169,6 +169,33 @@ final class BookingRepository
         );
     }
 
+    /** Record the resource chosen during booking or transfer in the append-only assignment ledger. */
+    public function recordResourceAssignment(
+        int $booking,
+        int $organization,
+        ?int $previousResource,
+        ?int $newResource,
+        int $actor,
+        string $method = 'automatic',
+        ?string $reason = null
+    ): void {
+        if ($newResource === null) return;
+        if ($booking < 1 || $organization < 1 || $actor < 1
+            || !in_array($method, ['automatic', 'manual'], true)) {
+            \abort(422, 'اطلاعات ثبت سابقه تخصیص منبع معتبر نیست.');
+        }
+        $reason = $reason === null ? null : trim($reason);
+        if ($reason !== null && (mb_strlen($reason, 'UTF-8') < 5 || mb_strlen($reason, 'UTF-8') > 500)) {
+            \abort(422, 'علت تغییر منبع باید بین ۵ تا ۵۰۰ نویسه باشد.');
+        }
+        $this->database->query(
+            'INSERT INTO booking_resource_assignment_history
+             (organization_id,booking_id,previous_resource_id,new_resource_id,changed_by,selection_method,reason)
+             VALUES(?,?,?,?,?,?,?)',
+            [$organization, $booking, $previousResource, $newResource, $actor, $method, $reason]
+        );
+    }
+
     public function hasProviderAbsence(int $id): bool
     {
         return (bool)$this->database->query(

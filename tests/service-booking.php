@@ -243,6 +243,17 @@ try {
     $ref=strtoupper(bin2hex(random_bytes(8)));
     $booking=$bookings->insert($slot,$user,300000,$ref,$service,$provider,$chair);
     $bookings->recordProviderAssignment($booking,$selected,$user,$org);
+    $bookings->recordResourceAssignment($booking,$org,null,$chair,$user,'automatic');
+    $resourceHistory=query('SELECT previous_resource_id,new_resource_id,changed_by,selection_method,reason FROM booking_resource_assignment_history WHERE booking_id=? ORDER BY id DESC LIMIT 1',[$booking])->fetch();
+    serviceCheck($resourceHistory && $resourceHistory['previous_resource_id']===null
+        && (int)$resourceHistory['new_resource_id']===$chair
+        && (int)$resourceHistory['changed_by']===$user
+        && $resourceHistory['selection_method']==='automatic'
+        && $resourceHistory['reason']===null,
+        'automatic resource choice is recorded with its actor and method');
+    $bookings->recordResourceAssignment($booking,$org,null,null,$user,'automatic');
+    serviceCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$booking])->fetchColumn()===1,
+        'resource-free booking does not create a meaningless resource history row');
     $stored=query('SELECT fee_irr,service_id,provider_id,resource_id FROM bookings WHERE id=?',[$booking])->fetch();
     serviceCheck((int)$stored['fee_irr']===300000 && (int)$stored['service_id']===$service && (int)$stored['provider_id']===$provider && (int)$stored['resource_id']===$chair,'booking selection and fee persisted');
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'confirmed booking consumes provider capacity');

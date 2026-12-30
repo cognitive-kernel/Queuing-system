@@ -71,6 +71,10 @@ final class BookingService
             if ($choice) {
                 $this->repository->recordProviderAssignment($bookingId,$choice,$request->customerId,$request->organizationId);
             }
+            $this->repository->recordResourceAssignment(
+                $bookingId, $request->organizationId, null, $request->resourceId,
+                $request->customerId, 'automatic'
+            );
             ($this->audit)('booking.created', $request->organizationId, ['ref' => $reference]);
             $this->repository->enqueueNotification($bookingId,'created',$request->date,$request->time);
             $this->repository->scheduleReminder($bookingId);

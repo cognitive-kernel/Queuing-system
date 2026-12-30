@@ -158,6 +158,9 @@ final class WalkInBookingService
             $reference=strtoupper(bin2hex(random_bytes(8)));
             $bookingId=$repo->insert($slotId,$customerId,(int)$price['total_irr'],$reference,$service,$provider,$resource);
             if($choice)$repo->recordProviderAssignment($bookingId,$choice,(int)$actor['id'],$org);
+            $repo->recordResourceAssignment(
+                $bookingId, $org, null, $resource, (int)$actor['id'], 'manual'
+            );
             $this->db->query(
                 'INSERT INTO reception_walkin_bookings
                  (booking_id,organization_id,created_by,request_token,arrived_on_create)

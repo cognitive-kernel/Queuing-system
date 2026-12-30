@@ -198,6 +198,15 @@ final class CrossUnitBookingTransferService
                 $actorId,
                 $destinationOrganization
             );
+            $repository->recordResourceAssignment(
+                $bookingId,
+                $destinationOrganization,
+                $booking['resource_id'] === null ? null : (int)$booking['resource_id'],
+                $resourceId,
+                $actorId,
+                $resourceMethod,
+                'انتقال نوبت به واحد مقصد'
+            );
 
             $difference = $destinationFee - (int)$booking['fee_irr'];
             $topUpRequired = max(0, $destinationFee - $verifiedPaid);

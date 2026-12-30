@@ -106,11 +106,11 @@ try {
         $resourceIds[]=(int)$pdo->lastInsertId();
         query('INSERT INTO resource_services(organization_id,resource_id,service_id) VALUES(?,?,?)',[$org,$resourceIds[count($resourceIds)-1],$resourceService]);
     }
-    $resourceRequest=new Queue\Domain\BookingRequest($org,$users['A'],$freeDate,'09:00',$resourceService,null,$resourceIds[0]);
+    $resourceRequest=new Queue\Domain\BookingRequest($org,$users['A'],$freeDate,'09:00');
     $resourceSlot=$bookings->slot($resourceRequest,['end'=>'09:30','capacity'=>2,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($resourceSlot),'resource move source slot reserved');
     $resourceBooking=$bookings->insert($resourceSlot,$users['A'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
-    $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'10:00',$resourceService,null,$resourceIds[0]);
+    $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'10:00');
     $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
     $resourceBlocker=$bookings->insert($blockerSlot,$users['B'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);

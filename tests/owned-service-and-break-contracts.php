@@ -106,7 +106,7 @@ checkOwnedManage(count($pdo->calls)===5 && $pdo->calls[3]->params===['Consultati
     $pdo->calls[4]->params[12]==='updated','edit scoped update and before/after history');
 $pdo->calls=[];$pdo->events=[];
 $services->execute(7,'service_disable',['service_id'=>'17','reason'=>'توقف موقت خدمت']);
-checkOwnedManage(count($pdo->calls)===6 && $pdo->calls[4]->params===[17,7] &&
+checkOwnedManage(count($pdo->calls)===6 && $pdo->calls[4]->params===[0,17,7] &&
     $pdo->calls[5]->params[12]==='disabled','disable records history after checking bookings and holds');
 $pdo->calls=[];$pdo->events=[];$pdo->futureBookings=true;
 try{$services->execute(7,'service_disable',['service_id'=>'17','reason'=>'توقف خدمت']);throw new RuntimeException('Service with future booking disabled');}

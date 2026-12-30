@@ -129,6 +129,12 @@ checkProviderOwned($GLOBALS['providerAudit'][1]===['provider_service.save',7,
     ['provider_id'=>11,'service_id'=>13,'previous_fee_override_irr'=>null,'fee_override_irr'=>250000,
      'previous_active'=>null,'active'=>1,'change_type'=>'created','reason'=>null]],'rate audit includes before/after');
 $pdo->providerServiceExists=true;$pdo->calls=[];$pdo->events=[];
+try{$assignment->save(7,['provider_id'=>'11','service_id'=>'13','fee_override_irr'=>'300000','active'=>'1']);throw new RuntimeException('Provider service edit without reason accepted');}
+catch(RuntimeException $e){checkProviderOwned($e->getCode()===422,'provider service edit requires a reason');}
+checkProviderOwned($pdo->events===['begin','rollback'] &&
+    count(array_filter($pdo->calls,fn($c)=>str_starts_with($c->sql,'UPDATE provider_services')||str_starts_with($c->sql,'INSERT INTO provider_service_assignment_history')) )===0,
+    'missing reason prevents provider service mutation');
+$pdo->calls=[];$pdo->events=[];
 $assignment->save(7,['provider_id'=>'11','service_id'=>'13','fee_override_irr'=>'','active'=>'0','reason'=>'توقف ارائه خدمت']);
 checkProviderOwned(count($pdo->calls)===8,'disabling checks future bookings and holds then records history');
 checkProviderOwned(str_contains($pdo->calls[4]->sql,'booking_provider_assignments') &&

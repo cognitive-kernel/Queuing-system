@@ -19,7 +19,11 @@ if(!is_string($consentAuditMigration)||$consentAuditMigration==='')throw new Run
 $pdo->exec($consentAuditMigration);
 $automaticResourceMigration=file_get_contents(dirname(__DIR__).'/database/migrations/078_automatic_resource_assignment_history.sql');
 if(!is_string($automaticResourceMigration)||$automaticResourceMigration==='')throw new RuntimeException('automatic resource assignment migration is missing');
+$pdo->exec("ALTER TABLE booking_resource_assignment_history MODIFY COLUMN selection_method ENUM('manual') NOT NULL DEFAULT 'manual'");
 $pdo->exec($automaticResourceMigration);
+$resourceMethodType=query("SELECT column_type FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name='selection_method'")->fetchColumn();
+referralCheck(is_string($resourceMethodType) && str_contains($resourceMethodType,'automatic'),
+    'migration 078 upgrades legacy manual-only resource history to include automatic selection');
 referralCheck((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name='selection_method'")->fetchColumn()===1,
     'automatic resource assignment migration preserves the assignment history contract');
 referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE customer_consent_recorded<>0')->fetchColumn()===0,

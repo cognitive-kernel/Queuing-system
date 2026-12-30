@@ -188,6 +188,10 @@ final class PaymentConfirmationService
             }
             $booking=$this->bookings->insert((int)$slot['id'],(int)$locked['customer_id'],(int)$locked['total_irr'],strtoupper(bin2hex(random_bytes(8))),$choice?(int)$choice['service_id']:null,$choice?(int)$choice['provider_id']:null,$resourceId);
             if ($choice) $this->bookings->recordProviderAssignment($booking,$choice,(int)$locked['customer_id'],(int)$locked['organization_id']);
+            $this->bookings->recordResourceAssignment(
+                $booking, (int)$locked['organization_id'], null, $resourceId,
+                (int)$locked['customer_id'], 'automatic'
+            );
             $this->db->query("UPDATE booking_payment_intents SET status='paid',booking_id=?,capacity_reserved=0,provider_reference=?,paid_at=UTC_TIMESTAMP() WHERE id=?",[$booking,$reference,$locked['id']]);
             $this->bookings->enqueueNotification($booking,'created',$slot['slot_date'],$slot['start_time']);
             $this->bookings->scheduleReminder($booking);

@@ -32,6 +32,12 @@ $pdo->exec('DROP TABLE IF EXISTS provider_service_assignment_history');
 $pdo->exec($providerServiceHistoryMigration);
 referralCheck((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='provider_service_assignment_history'")->fetchColumn()===1,
     'migration 079 creates append-only provider service change history');
+$serviceTypeHistoryMigration=file_get_contents(dirname(__DIR__).'/database/migrations/080_service_type_change_history.sql');
+if(!is_string($serviceTypeHistoryMigration)||$serviceTypeHistoryMigration==='')throw new RuntimeException('service type change history migration is missing');
+$pdo->exec('DROP TABLE IF EXISTS service_type_change_history');
+$pdo->exec($serviceTypeHistoryMigration);
+referralCheck((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='service_type_change_history'")->fetchColumn()===1,
+    'migration 080 creates append-only service catalog history');
 referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE customer_consent_recorded<>0')->fetchColumn()===0,
     'legacy assignment history is retained without inventing historical customer consent');
 $suffix=bin2hex(random_bytes(6));

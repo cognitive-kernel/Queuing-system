@@ -458,7 +458,8 @@ if(!str_contains($customerQueueRepo,'b.customer_id=?')
  ||!str_contains($customerQueueRepo,"ahead.status='waiting'")
  ||!str_contains($customerQueueRepo,'ahead.id<mine.id')
  ||!str_contains($serviceCatalogRepo,'requireManage($org)')
- ||!str_contains($serviceCatalogRepo,'WHERE organization_id=?')) {
+ ||!str_contains($serviceCatalogRepo,'WHERE s.organization_id=?')
+ ||!str_contains($serviceCatalogRepo,'h2.organization_id=?')) {
  throw new RuntimeException('M04/M05 owned service catalog and customer queue tenant scoping regressed');
 }
 $discountPolicy=file_get_contents($root.'/src/Application/Service/ReceptionDiscountPolicyService.php');

@@ -39,13 +39,21 @@ final class OwnedManageStatement extends PDOStatement {
         if(str_starts_with($this->sql,'SELECT id FROM organizations'))return $this->pdo->orgExists?7:false;
         if(str_contains($this->sql,'organization_id=? AND (name=?'))return $this->pdo->duplicate?17:false;
         if(str_starts_with($this->sql,'SELECT id FROM service_types'))return $this->pdo->serviceExists?17:false;
+        if(str_starts_with($this->sql,'SELECT 1 FROM bookings b'))return $this->pdo->futureBookings?1:false;
+        if(str_starts_with($this->sql,'SELECT 1 FROM booking_payment_intents i'))return $this->pdo->futureHolds?1:false;
         if(str_starts_with($this->sql,'SELECT id FROM organization_breaks'))return $this->pdo->breakExists?21:false;
+        return false;
+    }
+    public function fetch(int $mode=PDO::FETCH_DEFAULT,int $cursorOrientation=PDO::FETCH_ORI_NEXT,int $cursorOffset=0): mixed {
+        if(str_contains($this->sql,'FROM service_types WHERE id=? AND organization_id=? FOR UPDATE'))
+            return $this->pdo->serviceExists?['id'=>17,'name'=>'Consultation','service_code'=>'SRV-001','duration_minutes'=>30,'fee_irr'=>150000,'active'=>$this->pdo->serviceActive]:false;
         return false;
     }
     public function rowCount(): int {return $this->pdo->breakExists?1:0;}
 }
 final class OwnedManagePDO extends PDO {
-    public bool $orgExists=true,$serviceExists=true,$breakExists=true,$duplicate=false,$failWrite=false;
+    public bool $orgExists=true,$serviceExists=true,$breakExists=true,$duplicate=false,$failWrite=false,$futureBookings=false,$futureHolds=false;
+    public int $serviceActive=1;
     public mixed $parent=null;
     public array $calls=[],$events=[];
     private bool $active=false;
@@ -82,17 +90,33 @@ foreach([
 checkOwnedManage($pdo->calls===[] && $pdo->events===[],'role guard precedes SQL');
 $GLOBALS['ownedManageAllowed']=true;
 $services->execute(7,'service_create',$serviceInput);
-checkOwnedManage(count($pdo->calls)===3 && $pdo->events===['begin','commit'],'service create query count and transaction');
+checkOwnedManage(count($pdo->calls)===4 && $pdo->events===['begin','commit'],'service create and history are atomic');
 checkOwnedManage($pdo->calls[0]->params===[7] && str_contains($pdo->calls[0]->sql,'FOR UPDATE'),'service tenant lock');
 checkOwnedManage($pdo->calls[1]->params===[7,'Consultation','SRV-001','SRV-001',0],'scoped uniqueness');
 checkOwnedManage($pdo->calls[2]->params===[7,'Consultation','SRV-001',30,150000],'scoped insert values');
-checkOwnedManage($GLOBALS['ownedManageAudit'][0]===['service_create',7,['service_id'=>37]],'create audit');
+checkOwnedManage($pdo->calls[3]->params===[7,37,null,'Consultation',null,'SRV-001',null,30,null,150000,null,1,'created',null,8],
+    'initial service catalog state is recorded');
+$pdo->calls=[];$pdo->events=[];$pdo->serviceActive=0;
+$services->execute(7,'service_enable',['service_id'=>'17','reason'=>'بازگشایی خدمت']);
+checkOwnedManage(count($pdo->calls)===4 && $pdo->calls[2]->params===[1,17,7] &&
+    $pdo->calls[3]->params[12]==='enabled','enable scoped update and history');
+$pdo->calls=[];$pdo->events=[];$pdo->serviceActive=1;
+$services->execute(7,'service_edit',array_merge($serviceInput,['service_id'=>'17','fee_irr'=>'160000','reason'=>'اصلاح تعرفه خدمت']));
+checkOwnedManage(count($pdo->calls)===5 && $pdo->calls[3]->params===['Consultation','SRV-001',30,160000,17,7] &&
+    $pdo->calls[4]->params[12]==='updated','edit scoped update and before/after history');
 $pdo->calls=[];$pdo->events=[];
-$services->execute(7,'service_enable',['service_id'=>'17']);
-checkOwnedManage(count($pdo->calls)===3 && $pdo->calls[2]->params===[1,17,7],'enable scoped update');
-$pdo->calls=[];$pdo->events=[];
-$services->execute(7,'service_edit',array_merge($serviceInput,['service_id'=>'17']));
-checkOwnedManage(count($pdo->calls)===4 && $pdo->calls[3]->params===['Consultation','SRV-001',30,150000,17,7],'edit scoped update');
+$services->execute(7,'service_disable',['service_id'=>'17','reason'=>'توقف موقت خدمت']);
+checkOwnedManage(count($pdo->calls)===6 && $pdo->calls[4]->params===[0,17,7] &&
+    $pdo->calls[5]->params[12]==='disabled','disable records history after checking bookings and holds');
+$pdo->calls=[];$pdo->events=[];$pdo->futureBookings=true;
+try{$services->execute(7,'service_disable',['service_id'=>'17','reason'=>'توقف خدمت']);throw new RuntimeException('Service with future booking disabled');}
+catch(RuntimeException $e){checkOwnedManage($e->getCode()===409,'future service booking prevents disable');}
+checkOwnedManage($pdo->events===['begin','rollback'],'service disable denial rolls back');
+$pdo->futureBookings=false;$pdo->calls=[];$pdo->events=[];$pdo->futureHolds=true;
+try{$services->execute(7,'service_disable',['service_id'=>'17','reason'=>'توقف خدمت']);throw new RuntimeException('Service with payment hold disabled');}
+catch(RuntimeException $e){checkOwnedManage($e->getCode()===409,'service payment hold prevents disable');}
+checkOwnedManage($pdo->events===['begin','rollback'],'service hold denial rolls back');
+$pdo->futureHolds=false;
 $pdo->calls=[];$pdo->events=[];
 $breaks->execute(7,'break_create',$breakInput);
 checkOwnedManage(count($pdo->calls)===3 && $pdo->events===['begin','commit'],'break create transaction and locks');

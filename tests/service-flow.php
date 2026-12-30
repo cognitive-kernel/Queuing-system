@@ -111,7 +111,7 @@ try {
     flowAssert($bookings->reserveCapacity($resourceSlot),'resource move source slot reserved');
     $resourceBooking=$bookings->insert($resourceSlot,$users['A'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
     $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'10:00');
-    $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
+    $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>3,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
     $resourceBlocker=$bookings->insert($blockerSlot,$users['C'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
     $mutation->change($org,$resourceBooking,'move',$freeDate,'10:00');

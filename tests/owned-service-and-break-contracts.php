@@ -45,7 +45,7 @@ final class OwnedManageStatement extends PDOStatement {
         return false;
     }
     public function fetch(int $mode=PDO::FETCH_DEFAULT,int $cursorOrientation=PDO::FETCH_ORI_NEXT,int $cursorOffset=0): mixed {
-        if(str_starts_with($this->sql,'SELECT id,name,service_code,duration_minutes,fee_irr,active FROM service_types'))
+        if(str_contains($this->sql,'FROM service_types WHERE id=? AND organization_id=? FOR UPDATE'))
             return $this->pdo->serviceExists?['id'=>17,'name'=>'Consultation','service_code'=>'SRV-001','duration_minutes'=>30,'fee_irr'=>150000,'active'=>$this->pdo->serviceActive]:false;
         return false;
     }

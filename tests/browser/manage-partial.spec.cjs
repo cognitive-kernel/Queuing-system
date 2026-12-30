@@ -586,3 +586,70 @@ test('cross-unit mapping save and remove refresh only service-types with no full
   document.querySelector('[data-ajax-region="schedule-form"]')===window.scheduleRegion)).toBe(true);
  await expect(page.locator('[data-ajax-region="service-types"]')).toBeFocused();
 });
+
+
+test('resource-service mapping attach and detach refresh only the resource region without full navigation',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage&org=2'));
+ const screen=state=>`<div id="manage-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="service-types" tabindex="-1">فهرست خدمات ثابت</section>
+  <section data-ajax-region="provider-services" tabindex="-1">تعرفه ارائه‌دهندگان ثابت</section>
+  <section data-ajax-region="bookable-resources" tabindex="-1">
+   <p data-resource-link-state>${state==='linked'?'اتصال فعال است':'اتصالی ثبت نشده است'}</p>
+   ${state==='linked'
+    ?'<form method="post"><input type="hidden" name="csrf" value="dummy"><input type="hidden" name="resource_id" value="17"><input type="hidden" name="service_id" value="23"><label>علت حذف<input name="reason" value="تغییر چیدمان اتاق" required></label><button name="action" value="resource_service_detach">حذف ارتباط</button></form>'
+    :'<form method="post"><input type="hidden" name="csrf" value="dummy"><input type="hidden" name="resource_id" value="17"><input type="hidden" name="service_id" value="23"><button name="action" value="resource_service_attach">اتصال منبع و خدمت</button></form>'}
+  </section>
+ </div>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body><p id="unrelated">بخش ثابت</p>'+screen('unlinked')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.unrelated=document.getElementById('unrelated');
+  window.serviceTypes=document.querySelector('[data-ajax-region="service-types"]');
+  window.providerServices=document.querySelector('[data-ajax-region="provider-services"]');
+ });
+ const requests=[];
+ let state='unlinked';
+ let rejectNextAttach=false;
+ await page.route('**/*',async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.searchParams.get('route')!=='manage')return route.continue();
+  requests.push({method:req.method(),headers:req.headers(),body:req.postData()||'',navigation:req.isNavigationRequest()});
+  if(req.method()==='POST'){
+   const body=req.postData()||'';
+   if(body.includes('resource_service_attach')&&rejectNextAttach){
+    rejectNextAttach=false;
+    return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'این ارتباط قبلاً تغییر کرده است.'})});
+   }
+   if(body.includes('resource_service_attach'))state='linked';
+   if(body.includes('resource_service_detach'))state='unlinked';
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({redirect:'/?route=manage&org=2'})});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen(state)})});
+ });
+ await page.addScriptTag({url:server+'/assets/shared/js/partial-actions.js'});
+ await page.addScriptTag({url:server+'/assets/modules/manage/js/manage.js'});
+ await page.getByRole('button',{name:'اتصال منبع و خدمت'}).click();
+ await expect(page.locator('[data-resource-link-state]')).toHaveText('اتصال فعال است');
+ await expect(page.locator('[data-ajax-region="bookable-resources"]')).toBeFocused();
+ await page.getByRole('button',{name:'حذف ارتباط'}).click();
+ await expect(page.locator('[data-resource-link-state]')).toHaveText('اتصالی ثبت نشده است');
+ expect(requests.slice(0,4).map(x=>x.method)).toEqual(['POST','GET','POST','GET']);
+ expect(requests[0].body).toContain('resource_service_attach');
+ expect(requests[0].body).toContain('csrf=dummy');
+ expect(requests[2].body).toContain('resource_service_detach');
+ expect(requests[2].body).toContain('reason=%D8%AA%D8%BA%DB%8C%DB%8C%D8%B1');
+ expect(requests.slice(0,4).every(x=>!x.navigation&&x.headers['x-queue-partial']==='manage-workspace')).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('unrelated')===window.unrelated&&
+  document.querySelector('[data-ajax-region="service-types"]')===window.serviceTypes&&
+  document.querySelector('[data-ajax-region="provider-services"]')===window.providerServices)).toBe(true);
+ rejectNextAttach=true;
+ await page.getByRole('button',{name:'اتصال منبع و خدمت'}).click();
+ await expect(page.locator('[role=status]')).toContainText('این ارتباط قبلاً تغییر کرده است.');
+ expect(requests.slice(4).map(x=>x.method)).toEqual(['POST']);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.querySelector('[data-resource-link-state]').textContent==='اتصالی ثبت نشده است'&&
+  document.querySelector('[data-ajax-region="service-types"]')===window.serviceTypes&&
+  document.querySelector('[data-ajax-region="provider-services"]')===window.providerServices)).toBe(true);
+});

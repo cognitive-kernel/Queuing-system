@@ -270,7 +270,7 @@ final class BookingMutationService
                     $this->database->query(
                         'INSERT INTO booking_resource_assignment_history
                          (organization_id,booking_id,previous_resource_id,new_resource_id,changed_by,selection_method,reason)
-                         VALUES(?,?,?,?,?,'automatic',?)',
+                         VALUES(?,?,?,?,?,\\'automatic\\',?)',
                         [$org,$id,$booking['resource_id'],$resourceId,(int)$actor['id'],'تخصیص خودکار منبع هنگام جابه‌جایی نوبت']
                     );
                 }

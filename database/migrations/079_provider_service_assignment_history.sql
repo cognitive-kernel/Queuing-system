@@ -27,8 +27,7 @@ CREATE TABLE provider_service_assignment_history (
       AND (reason IS NULL OR CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
    OR
    (change_type='updated' AND previous_active IS NOT NULL
-      AND (previous_fee_override_irr IS NULL OR new_fee_override_irr IS NULL
-           OR previous_fee_override_irr<>new_fee_override_irr
+      AND (NOT (previous_fee_override_irr <=> new_fee_override_irr)
            OR previous_active<>new_active)
       AND reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
  )

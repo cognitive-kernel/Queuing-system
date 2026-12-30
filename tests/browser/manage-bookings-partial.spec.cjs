@@ -524,3 +524,94 @@ test('reopening a manual statement decision refreshes only the dispute region',a
 });
 
 
+
+
+function moveScreen(label){
+ return `<div id="manager-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="date-filter" id="move-date-filter">فیلتر ثابت</section>
+  <section data-ajax-region="calendar" tabindex="-1">تقویم ${label}</section>
+  <section data-ajax-region="bookings" tabindex="-1">
+   <form id="move-booking-form" method="post" action="/?route=manage-bookings&org=2">
+    <input type="hidden" name="csrf" value="csrf-move">
+    <input type="hidden" name="action" value="move">
+    <input type="hidden" name="id" value="81">
+    <input type="hidden" name="date" value="2026-12-31">
+    <input type="hidden" name="time" value="10:00">
+    <label><input type="checkbox" name="customer_consent" value="1" checked> رضایت مشتری برای جایگزینی ارائه‌دهنده ثبت شده است</label>
+    <button type="submit">ثبت جابه‌جایی</button>
+   </form>
+   <p data-move-version>نوبت‌ها ${label}</p>
+  </section>
+  <section data-ajax-region="group-referral">ارجاع گروهی ${label}</section>
+  <section data-ajax-region="reception">پذیرش ${label}</section>
+  <section data-ajax-region="notifications">اعلان‌ها ${label}</section>
+ </div>`;
+}
+
+test('booking move with recorded customer consent refreshes only dependent regions without document reload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="outside">بخش ثابت</aside>'+moveScreen('قدیم')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialOutside=document.getElementById('outside');
+  window.initialFilter=document.getElementById('move-date-filter');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:request.method(),headers:request.headers(),body:request.postData()||''});
+  if(request.method()==='POST')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   redirect:'/?route=manage-bookings&org=2',notice:'جابه‌جایی ثبت شد.'
+  })});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:moveScreen('جدید'),notice:'تقویم و نوبت‌های وابسته به‌روز شدند.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت جابه‌جایی'}).click();
+ await expect(page.locator('[data-move-version]')).toHaveText('نوبت‌ها جدید');
+ await expect(page.locator('[data-ajax-region="calendar"]')).toHaveText('تقویم جدید');
+ await expect(page.locator('[data-ajax-region="group-referral"]')).toHaveText('ارجاع گروهی جدید');
+ await expect(page.locator('[data-ajax-region="reception"]')).toHaveText('پذیرش جدید');
+ await expect(page.locator('[data-ajax-region="notifications"]')).toHaveText('اعلان‌ها جدید');
+ await expect(page.locator('[role="status"]')).toContainText('تقویم و نوبت‌های وابسته به‌روز شدند.');
+ expect(requests.map(item=>item.method)).toEqual(['POST','GET']);
+ expect(requests.every(item=>item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(requests[0].body).toContain('action=move');
+ expect(requests[0].body).toContain('customer_consent=1');
+ expect(requests[0].body).toContain('csrf-move');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('outside')===window.initialOutside&&
+  document.getElementById('move-date-filter')===window.initialFilter)).toBe(true);
+});
+
+test('booking move conflict preserves every region and never replays the POST',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa" dir="rtl"><body>'+moveScreen('قدیم')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialRegions=Object.fromEntries(['date-filter','calendar','bookings','group-referral','reception','notifications']
+   .map(key=>[key,document.querySelector('[data-ajax-region="'+key+'"]')]));
+ });
+ let posts=0,gets=0;
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  if(request.method()==='POST'){
+   posts++;
+   return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'ارائه‌دهنده یا زمان مقصد دیگر در دسترس نیست.'})});
+  }
+  gets++;
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:moveScreen('نباید جایگزین شود')})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت جابه‌جایی'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('ارائه‌دهنده یا زمان مقصد دیگر در دسترس نیست.');
+ expect(posts).toBe(1);
+ expect(gets).toBe(0);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  Object.entries(window.initialRegions).every(([key,node])=>document.querySelector('[data-ajax-region="'+key+'"]')===node))).toBe(true);
+});

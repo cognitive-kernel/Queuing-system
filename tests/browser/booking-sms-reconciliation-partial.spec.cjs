@@ -2,10 +2,10 @@ const {test,expect}=require('@playwright/test');
 const server='http://127.0.0.1:8080';
 
 function notificationScreen(label){
- return \`<div id="manager-workspace" data-partial-root data-org="2">
+ return `<div id="manager-workspace" data-partial-root data-org="2">
   <section data-ajax-region="notifications">
    <h2>وضعیت اطلاع‌رسانی پیامکی</h2>
-   <table><tbody><tr><td>BOOKING-8</td><td>\${label}
+   <table><tbody><tr><td>BOOKING-8</td><td>${label}
     <form id="sms-reconcile-form" method="post" action="/?route=manage-bookings&org=2">
      <input type="hidden" name="id" value="81">
      <input type="hidden" name="action" value="sms_reconcile">
@@ -23,8 +23,8 @@ function notificationScreen(label){
     </form>
    </td></tr></tbody></table>
   </section>
-  <section data-ajax-region="bookings">نوبت‌های ثابت \${label}</section>
- </div>\`;
+  <section data-ajax-region="bookings">نوبت‌های ثابت ${label}</section>
+ </div>`;
 }
 
 async function prepare(page){

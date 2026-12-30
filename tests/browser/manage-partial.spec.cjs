@@ -636,7 +636,7 @@ test('resource-service mapping attach and detach refresh only the resource regio
  await expect(page.locator('[data-resource-link-state]')).toHaveText('اتصالی ثبت نشده است');
  expect(requests.slice(0,4).map(x=>x.method)).toEqual(['POST','GET','POST','GET']);
  expect(requests[0].body).toContain('resource_service_attach');
- expect(requests[0].body).toContain('name=\\\"csrf\\\"');
+ expect(requests[0].body).toContain('name="csrf"');
  expect(requests[0].body).toContain('dummy');
  expect(requests[2].body).toContain('resource_service_detach');
  expect(requests[2].body).toContain('تغییر چیدمان اتاق');

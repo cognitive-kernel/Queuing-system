@@ -28,6 +28,7 @@ referralCheck((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE 
     'automatic resource assignment migration preserves the assignment history contract');
 $providerServiceHistoryMigration=file_get_contents(dirname(__DIR__).'/database/migrations/079_provider_service_assignment_history.sql');
 if(!is_string($providerServiceHistoryMigration)||$providerServiceHistoryMigration==='')throw new RuntimeException('provider service assignment history migration is missing');
+$pdo->exec('DROP TABLE IF EXISTS provider_service_assignment_history');
 $pdo->exec($providerServiceHistoryMigration);
 referralCheck((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='provider_service_assignment_history'")->fetchColumn()===1,
     'migration 079 creates append-only provider service change history');

@@ -6,13 +6,17 @@
 <label>تعرفه پایه (ریال)<input type="number" name="fee_irr" min="0" max="1000000000000" required></label>
 <button name="action" value="service_create">افزودن خدمت</button></form>
 <?php foreach($serviceTypes as $service):?><details><summary><?=esc($service['name'])?> — <?=esc($service['duration_minutes'])?> دقیقه — <?=number_format((int)$service['fee_irr'])?> ریال — <?=$service['active']?'فعال':'غیرفعال'?></summary>
+<?php if($service['last_changed_at']!==null):?><p>آخرین تغییر: <?=esc($service['last_change_type'])?> — <?=esc($service['last_changed_by'])?> — <?=esc($service['last_changed_at'])?><br>نام: <?=esc($service['last_previous_name']??'—')?> ← <?=esc($service['name'])?>؛ کد: <?=esc($service['last_previous_code']??'—')?> ← <?=esc($service['service_code']??'—')?>؛ مدت: <?=esc($service['last_previous_duration']??'—')?> ← <?=esc($service['duration_minutes'])?> دقیقه؛ تعرفه: <?=$service['last_previous_fee']===null?'—':number_format((int)$service['last_previous_fee']).' ریال'?> ← <?=number_format((int)$service['fee_irr'])?> ریال<?php if($service['last_reason']):?><br>علت: <?=esc($service['last_reason'])?><?php endif;?></p><?php endif;?>
 <form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="service_id" value="<?=esc($service['id'])?>">
 <label>نام<input name="name" maxlength="150" value="<?=esc($service['name'])?>" required></label>
 <label>کد خدمت<input name="service_code" maxlength="64" value="<?=esc($service['service_code']??'')?>" autocomplete="off"></label>
 <label>مدت<input type="number" name="duration_minutes" min="5" max="240" value="<?=esc($service['duration_minutes'])?>" required></label>
 <label>تعرفه ریال<input type="number" name="fee_irr" min="0" max="1000000000000" value="<?=esc($service['fee_irr'])?>" required></label>
+<label>علت اصلاح (الزامی)<input name="reason" minlength="5" maxlength="500" required placeholder="علت تغییر مشخصات خدمت"></label>
 <button name="action" value="service_edit">ذخیره</button></form>
-<form method="post"><?=csrfField()?><input type="hidden" name="service_id" value="<?=esc($service['id'])?>"><button name="action" value="<?=$service['active']?'service_disable':'service_enable'?>"><?=$service['active']?'غیرفعال‌سازی':'فعال‌سازی'?></button></form></details><?php endforeach;?>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="service_id" value="<?=esc($service['id'])?>">
+<label>علت تغییر وضعیت (الزامی)<input name="reason" minlength="5" maxlength="500" required placeholder="علت فعال‌سازی یا غیرفعال‌سازی"></label>
+<button name="action" value="<?=$service['active']?'service_disable':'service_enable'?>"><?=$service['active']?'غیرفعال‌سازی':'فعال‌سازی'?></button></form></details><?php endforeach;?>
 </section>
 
 <?php if (!empty($crossUnitServiceTargets)): ?>

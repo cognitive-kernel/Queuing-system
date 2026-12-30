@@ -2,14 +2,14 @@ const {test,expect}=require('@playwright/test');
 const server='http://127.0.0.1:8080';
 
 function screen(label){
- const form=(action,id,button,evidence,reason)=>\`<form method="post" action="/?route=reception&org=2">
+ const form=(action,id,button,evidence,reason)=>`<form method="post" action="/?route=reception&org=2">
  <input type="hidden" name="csrf" value="csrf-payment-token">
  <input type="hidden" name="route" value="reception"><input type="hidden" name="org" value="2">
  <input type="hidden" name="action" value="\${action}"><input type="hidden" name="id" value="\${id}">
  <input type="hidden" name="reception_date" value="2026-12-30">
  <input name="evidence_reference" value="\${evidence}" required>
- <input name="reason" value="\${reason}" required><button type="submit">\${button}</button></form>\`;
- return \`<main id="reception-workspace" data-partial-root data-org="2">
+ <input name="reason" value="\${reason}" required><button type="submit">\${button}</button></form>`;
+ return `<main id="reception-workspace" data-partial-root data-org="2">
  <section data-ajax-region="reception-date" id="date-region" tabindex="-1">تاریخ ثابت \${label}</section>
  <section data-ajax-region="walkin-create" id="walkin-region" tabindex="-1">ثبت نوبت \${label}</section>
  <section data-ajax-region="discount-requests" id="discount-region" tabindex="-1">تخفیف ثابت \${label}</section>
@@ -19,7 +19,7 @@ function screen(label){
  \${form('reception_payment_reconcile_refund',72,'ثبت تعهد استرداد','BANK-REFUND-72','مدرک وصول و علت تعهد استرداد')}
  </section>
  <section data-ajax-region="reception-operations" id="operations-region" tabindex="-1">پذیرش \${label}</section>
- </main>\`;
+ </main>`;
 }
 
 test('payment reconciliation uses action-scoped AJAX and never retries a conflicting financial POST',async({page})=>{

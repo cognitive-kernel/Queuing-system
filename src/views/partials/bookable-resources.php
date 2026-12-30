@@ -14,7 +14,7 @@
 <label>ظرفیت<input type="number" name="capacity" value="<?=esc($resource['capacity'])?>" min="1" max="1000" required></label>
 <button name="action" value="resource_edit">ذخیره</button><button name="action" class="btn secondary" value="<?=$resource['active']?'resource_disable':'resource_enable'?>"><?=$resource['active']?'غیرفعال':'فعال'?>‌سازی</button></form>
 <?php foreach($resourceServices as $link):if((int)$link['resource_id']!==(int)$resource['id'])continue;?>
-<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="service_id" value="<?=esc($link['service_id'])?>"><span>خدمت: <?=esc($link['service_name'])?></span><button class="btn secondary" name="action" value="resource_service_detach">حذف ارتباط</button></form>
+<form method="post" class="inline-form"><?=csrfField()?><input type="hidden" name="resource_id" value="<?=esc($resource['id'])?>"><input type="hidden" name="service_id" value="<?=esc($link['service_id'])?>"><span>خدمت: <?=esc($link['service_name'])?></span><label>علت حذف (الزامی)<input name="reason" minlength="5" maxlength="500" required placeholder="علت قطع ارتباط منبع و خدمت"></label><button class="btn secondary" name="action" value="resource_service_detach">حذف ارتباط</button></form>
 <?php endforeach;?>
 <h3>ساعات کاری مستقل منبع</h3>
 <p>اگر ساعت اختصاصی تعیین نشده باشد، این منبع از تقویم واحد پیروی می‌کند. پس از تعریف اولین ساعت هفتگی، فقط بازه‌های تعریف‌شده مجاز هستند. برای بازگشت به تقویم واحد، همه ساعات اختصاصی را حذف کنید.</p>
@@ -55,6 +55,10 @@
 <h3>اختصاص منبع به خدمت</h3><form method="post" class="inline-form"><?=csrfField()?>
 <label>منبع<select name="resource_id" required><?php foreach($bookableResources as $resource):if(!$resource['active'])continue;?><option value="<?=esc($resource['id'])?>"><?=esc($resource['name'])?></option><?php endforeach;?></select></label>
 <label>خدمت<select name="service_id" required><?php foreach($serviceTypes as $service):?><option value="<?=esc($service['id'])?>"><?=esc($service['name'])?></option><?php endforeach;?></select></label>
+<label>توضیح (اختیاری)<input name="reason" minlength="5" maxlength="500" placeholder="دلیل اتصال"></label>
 <button name="action" value="resource_service_attach">اتصال منبع و خدمت</button></form>
 <?php endif;?>
+<?php if(!empty($resourceServiceHistory)):?><section class="panel" data-resource-service-history><h3>سوابق اتصال منبع و خدمت</h3><div class="table-wrap"><table><thead><tr><th>منبع</th><th>خدمت</th><th>عملیات</th><th>علت</th><th>مدیر</th><th>زمان</th></tr></thead><tbody>
+<?php foreach($resourceServiceHistory as $history):?><tr><td><?=esc($history['resource_name']??('شناسه '.$history['resource_id']))?></td><td><?=esc($history['service_name']??('شناسه '.$history['service_id']))?></td><td><?=$history['change_type']==='attached'?'اتصال':'قطع ارتباط'?></td><td><?=esc($history['reason']??'—')?></td><td><?=esc($history['changed_by_name'])?></td><td><?=esc($history['changed_at'])?></td></tr><?php endforeach;?>
+</tbody></table></div></section><?php endif;?>
 </section>

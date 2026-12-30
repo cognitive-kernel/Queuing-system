@@ -95,7 +95,7 @@ foreach ([
         }
     }
 }
-mustManagement(count($pdo->calls)===12,'all M04 management queries');
+mustManagement(count($pdo->calls)===13,'all M04 management queries including resource-service history');
 
 $receptionRows=(new \Queue\Repository\ReceptionBookingListRepository($database))->forDate(12,'2026-12-19');
 $call=end($pdo->calls);

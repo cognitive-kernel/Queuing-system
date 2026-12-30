@@ -110,6 +110,12 @@ $attachHistory=array_values(array_filter($pdo->calls,fn($c)=>str_contains($c->sq
 checkM04Owned(count($attachHistory)===1 && $attachHistory[0]->params===[7,17,19,null,8],
     'resource-service attachment records manager and initial mapping');
 $pdo->calls=[];$pdo->events=[];
+try{$resources->execute(7,'resource_service_detach',['resource_id'=>'17','service_id'=>'19']);throw new RuntimeException('Resource service detachment without reason accepted');}
+catch(RuntimeException $e){checkM04Owned($e->getCode()===422,'resource service detachment requires a reason');}
+checkM04Owned($pdo->events===['begin','rollback'] &&
+    count(array_filter($pdo->calls,fn($c)=>str_starts_with($c->sql,'DELETE FROM resource_services')) )===0,
+    'missing detach reason prevents mapping mutation');
+$pdo->calls=[];$pdo->events=[];
 $resources->execute(7,'resource_service_detach',['resource_id'=>'17','service_id'=>'19','reason'=>'تغییر نیاز خدمت']);
 $detachHistory=array_values(array_filter($pdo->calls,fn($c)=>str_contains($c->sql,'resource_service_mapping_history')));
 checkM04Owned($pdo->events===['begin','commit'] && count($detachHistory)===1

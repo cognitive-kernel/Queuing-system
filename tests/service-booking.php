@@ -251,6 +251,9 @@ try {
         && $resourceHistory['selection_method']==='automatic'
         && $resourceHistory['reason']===null,
         'automatic resource choice is recorded with its actor and method');
+    $bookings->recordResourceAssignment($booking,$org,null,null,$user,'automatic');
+    serviceCheck((int)query('SELECT COUNT(*) FROM booking_resource_assignment_history WHERE booking_id=?',[$booking])->fetchColumn()===1,
+        'resource-free booking does not create a meaningless resource history row');
     $stored=query('SELECT fee_irr,service_id,provider_id,resource_id FROM bookings WHERE id=?',[$booking])->fetch();
     serviceCheck((int)$stored['fee_irr']===300000 && (int)$stored['service_id']===$service && (int)$stored['provider_id']===$provider && (int)$stored['resource_id']===$chair,'booking selection and fee persisted');
     serviceCheck(!$availability->available($provider,0,$date,'09:00','09:30'),'confirmed booking consumes provider capacity');

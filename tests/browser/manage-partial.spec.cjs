@@ -636,9 +636,10 @@ test('resource-service mapping attach and detach refresh only the resource regio
  await expect(page.locator('[data-resource-link-state]')).toHaveText('اتصالی ثبت نشده است');
  expect(requests.slice(0,4).map(x=>x.method)).toEqual(['POST','GET','POST','GET']);
  expect(requests[0].body).toContain('resource_service_attach');
- expect(requests[0].body).toContain('csrf=dummy');
+ expect(requests[0].body).toContain('name=\\\"csrf\\\"');
+ expect(requests[0].body).toContain('dummy');
  expect(requests[2].body).toContain('resource_service_detach');
- expect(requests[2].body).toContain('reason=%D8%AA%D8%BA%DB%8C%DB%8C%D8%B1');
+ expect(requests[2].body).toContain('تغییر چیدمان اتاق');
  expect(requests.slice(0,4).every(x=>!x.navigation&&x.headers['x-queue-partial']==='manage-workspace')).toBe(true);
  expect(await page.evaluate(()=>document===window.initialDocument&&
   document.getElementById('unrelated')===window.unrelated&&

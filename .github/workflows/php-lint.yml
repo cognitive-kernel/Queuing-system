@@ -78,6 +78,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/asset-layout.cjs
+      - run: node tests/bank-reconciliation-scheduler.cjs
       - run: node tests/module-ownership.cjs
       - run: node tests/progress-evidence.cjs
       - run: node tests/progress-dynamic.test.cjs

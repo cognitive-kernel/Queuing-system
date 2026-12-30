@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Queuing System bank statement reconciliation every minute
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=1min
+Persistent=true
+Unit=queuing-system-bank-reconciliation.service
+
+[Install]
+WantedBy=timers.target

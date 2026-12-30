@@ -56,7 +56,7 @@ test('SMS manager reconciliation updates only notifications after POST and safe 
    html:notificationScreen('نتیجه جدید'),notice:'نتیجه رسیدگی ثبت شد.'
   })});
  });
- await page.getByRole('button',{name:'پذیرش تأیید شد'}).click();
+ await page.getByRole('button',{name:'پذیرش تأیید شد',exact:true}).click();
  await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('نتیجه جدید');
  await expect(page.locator('[role="status"]')).toContainText('نتیجه رسیدگی ثبت شد.');
  expect(requests.map(item=>item.method)).toEqual(['POST','GET']);
@@ -82,7 +82,7 @@ test('failed SMS reconciliation is not replayed and leaves every region untouche
    error:'وضعیت ارسال هم‌زمان تغییر کرده است.'
   })});
  });
- await page.getByRole('button',{name:'عدم پذیرش تأیید شد'}).click();
+ await page.getByRole('button',{name:'عدم پذیرش تأیید شد',exact:true}).click();
  await expect(page.locator('[role="status"]')).toContainText('وضعیت ارسال هم‌زمان تغییر کرده است.');
  expect(requests).toHaveLength(1);
  expect(requests[0].method()).toBe('POST');

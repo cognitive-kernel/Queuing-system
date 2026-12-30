@@ -517,3 +517,47 @@ test('reopening a manual statement decision refreshes only the dispute region',a
   document.getElementById('statement-calendar')===window.calendar&&
   document.querySelector('[data-ajax-region="statement-disputes"]')!==window.disputes)).toBe(true);
 });
+
+
+test('provider and resource reassignment refresh only their dependent manager regions without reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="finance">مالی ثابت</aside>'+screen('قدیم')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.initialFinance=document.getElementById('finance');
+  window.initialFilter=document.querySelector('[data-ajax-region="date-filter"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings'||request.method()!=='POST')return route.continue();
+  const body=request.postData()||'';
+  const action=body.includes('assign_provider')?'assign_provider':
+   (body.includes('assign_resource')?'assign_resource':'unknown');
+  requests.push({method:request.method(),action,headers:request.headers(),body});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:screen(action==='assign_provider'?'ارائه‌دهنده جدید':'منبع جدید'),
+   notice:action==='assign_provider'?'تخصیص ارائه‌دهنده ثبت شد.':'تخصیص منبع ثبت شد.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.locator('#provider-assignment-form button[type="submit"]').click();
+ await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('ارائه‌دهنده جدید');
+ await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('ارائه‌دهنده جدید');
+ await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('ارائه‌دهنده جدید');
+ await expect(page.locator('[data-ajax-region="reception"]')).toContainText('ارائه‌دهنده جدید');
+ await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('ارائه‌دهنده جدید');
+ await page.locator('#resource-assignment-form button[type="submit"]').click();
+ await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('منبع جدید');
+ await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('منبع جدید');
+ await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('منبع جدید');
+ await expect(page.locator('[data-ajax-region="reception"]')).toContainText('منبع جدید');
+ await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('منبع جدید');
+ expect(requests).toHaveLength(2);
+ expect(requests.map(item=>item.action)).toEqual(['assign_provider','assign_resource']);
+ expect(requests.every(item=>item.method==='POST'&&item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('finance')===window.initialFinance&&
+  document.querySelector('[data-ajax-region="date-filter"]')===window.initialFilter)).toBe(true);
+});

@@ -71,9 +71,10 @@ function boot(){
    return data.has('reception_date')?['reception']:['date-filter','calendar','bookings','group-referral'];
   }
   if(action==='transfer_cross_unit')return ['calendar','bookings','notifications'];
-  if(['move','cancel','assign_provider','assign_resource','refer_group'].includes(action)){
-   return ['calendar','bookings','group-referral','reception','notifications'];
-  }
+  if(action==='assign_provider')return ['calendar','bookings','notifications'];
+  if(action==='assign_resource')return ['calendar','bookings'];
+  if(action==='refer_group')return ['calendar','bookings','group-referral','notifications'];
+  if(action==='move'||action==='cancel')return ['calendar','bookings','group-referral','reception','notifications'];
   if(action==='statement_import')return ['bank-statements','statement-disputes'];
   if(action==='statement_dispute'||action==='statement_dispute_reopen')return ['statement-disputes'];
   if(action==='statement_match_revision')return ['statement-disputes'];

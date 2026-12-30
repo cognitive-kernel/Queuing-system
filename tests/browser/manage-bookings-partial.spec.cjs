@@ -186,7 +186,7 @@ test('cross-unit manual provider choices follow destination and submit only the 
 });
 
 
-async function expectManualAssignment(page,action,buttonLabel,notice){
+async function expectManualAssignment(page,action,buttonLabel,notice,expectedRegions){
  await page.goto(server+'/?route=home');
  await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
  await page.setContent('<html lang="fa" dir="rtl"><body><aside id="finance">مالی ثابت</aside>'+screen('قدیم')+'</body></html>');
@@ -194,6 +194,8 @@ async function expectManualAssignment(page,action,buttonLabel,notice){
   window.initialDocument=document;
   window.initialFinance=document.getElementById('finance');
   window.initialDateFilter=document.querySelector('[data-ajax-region="date-filter"]');
+  window.initialRegions=Object.fromEntries(['calendar','bookings','group-referral','reception','notifications']
+   .map(key=>[key,document.querySelector('[data-ajax-region="'+key+'"]')]));
  });
  const requests=[];
  await page.route('**/*',async route=>{
@@ -220,22 +222,25 @@ async function expectManualAssignment(page,action,buttonLabel,notice){
  expect(requests[0].headers['x-queue-partial']).toBe('manager-workspace');
  expect(requests[1].method).toBe('GET');
  expect(requests[1].headers['x-queue-partial']).toBe('manager-workspace');
- await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('جدید');
- await expect(page.locator('[data-ajax-region="reception"]')).toContainText('پذیرش جدید');
- await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('جدید');
+ for(const key of ['calendar','bookings','group-referral','reception','notifications']){
+  const region=page.locator('[data-ajax-region="'+key+'"]');
+  if(expectedRegions.includes(key)){
+   await expect(region).toContainText('جدید');
+  }else{
+   await expect(region).toContainText(key==='group-referral'?'ارجاع گروهی قدیم':key==='reception'?'پذیرش قدیم':'اعلان‌ها قدیم');
+   expect(await region.evaluate((node,key)=>node===window.initialRegions[key],key)).toBe(true);
+  }
+ }
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.getElementById('finance')===window.initialFinance &&
   document.querySelector('[data-ajax-region="date-filter"]')===window.initialDateFilter)).toBe(true);
 }
-
 test('manual provider reassignment uses one POST and refreshes only dependent regions',async({page})=>{
- await expectManualAssignment(page,'assign_provider','تخصیص ارائه‌دهنده','ارائه‌دهنده با موفقیت تغییر کرد.');
+ await expectManualAssignment(page,'assign_provider','تخصیص ارائه‌دهنده','ارائه‌دهنده با موفقیت تغییر کرد.',['calendar','bookings','notifications']);
 });
 
 test('manual resource reassignment uses one POST and refreshes only dependent regions',async({page})=>{
- await expectManualAssignment(page,'assign_resource','ثبت منبع','منبع نوبت با موفقیت تغییر کرد.');
+ await expectManualAssignment(page,'assign_resource','ثبت منبع','منبع نوبت با موفقیت تغییر کرد.',['calendar','bookings']);
 });
 
 
@@ -519,45 +524,3 @@ test('reopening a manual statement decision refreshes only the dispute region',a
 });
 
 
-test('provider and resource reassignment refresh only their dependent manager regions without reloading',async({page})=>{
- await page.goto(server+'/?route=home');
- await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
- await page.setContent('<html lang="fa" dir="rtl"><body><aside id="finance">مالی ثابت</aside>'+screen('قدیم')+'</body></html>');
- await page.evaluate(()=>{
-  window.initialDocument=document;
-  window.initialFinance=document.getElementById('finance');
-  window.initialFilter=document.querySelector('[data-ajax-region="date-filter"]');
- });
- const requests=[];
- await page.route('**/*',async route=>{
-  const request=route.request(),url=new URL(request.url());
-  if(url.searchParams.get('route')!=='manage-bookings'||request.method()!=='POST')return route.continue();
-  const body=request.postData()||'';
-  const action=body.includes('assign_provider')?'assign_provider':
-   (body.includes('assign_resource')?'assign_resource':'unknown');
-  requests.push({method:request.method(),action,headers:request.headers(),body});
-  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
-   html:screen(action==='assign_provider'?'ارائه‌دهنده جدید':'منبع جدید'),
-   notice:action==='assign_provider'?'تخصیص ارائه‌دهنده ثبت شد.':'تخصیص منبع ثبت شد.'
-  })});
- });
- await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
- await page.locator('#provider-assignment-form button[type="submit"]').click();
- await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('ارائه‌دهنده جدید');
- await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('ارائه‌دهنده جدید');
- await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('ارائه‌دهنده جدید');
- await expect(page.locator('[data-ajax-region="reception"]')).toContainText('ارائه‌دهنده جدید');
- await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('ارائه‌دهنده جدید');
- await page.locator('#resource-assignment-form button[type="submit"]').click();
- await expect(page.locator('[data-ajax-region="bookings"]')).toContainText('منبع جدید');
- await expect(page.locator('[data-ajax-region="calendar"]')).toContainText('منبع جدید');
- await expect(page.locator('[data-ajax-region="group-referral"]')).toContainText('منبع جدید');
- await expect(page.locator('[data-ajax-region="reception"]')).toContainText('منبع جدید');
- await expect(page.locator('[data-ajax-region="notifications"]')).toContainText('منبع جدید');
- expect(requests).toHaveLength(2);
- expect(requests.map(item=>item.action)).toEqual(['assign_provider','assign_resource']);
- expect(requests.every(item=>item.method==='POST'&&item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
- expect(await page.evaluate(()=>document===window.initialDocument&&
-  document.getElementById('finance')===window.initialFinance&&
-  document.querySelector('[data-ajax-region="date-filter"]')===window.initialFilter)).toBe(true);
-});

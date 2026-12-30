@@ -83,6 +83,9 @@ for(const action of ['reception_mark_missed','reception_requeue_missed']){
 assert.ok(managerReception.includes("$entry['queue_status']==='called'):?><button class=\"btn\" name=\"action\" value=\"reception_serve\""),'manager only offers service after call');
 assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'reception'"),'manager partial refresh remains scoped to reception');
 assert.match(js,/if\(action==='transfer_cross_unit'\)return \['calendar','bookings','notifications'\]/,'cross-unit transfer refreshes only its affected regions');
+assert.match(js,/if\(action==='assign_provider'\)return \['calendar','bookings','notifications'\]/,'provider reassignment refreshes booking, calendar and notification dependencies only');
+assert.match(js,/if\(action==='assign_resource'\)return \['calendar','bookings'\]/,'resource reassignment refreshes booking and calendar only');
+assert.match(js,/if\(action==='refer_group'\)return \['calendar','bookings','group-referral','notifications'\]/,'group referral refreshes its own dependent regions');
 assert.match(js,/\['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
 assert.match(view,/name="destination_provider_id"/,'manager can override automatic provider selection during cross-unit transfer');
 assert.ok(view.includes('name="customer_consent" value="1"'),'same-unit move form can record consent for automatic provider fallback');

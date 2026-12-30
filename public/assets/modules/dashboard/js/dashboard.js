@@ -6,13 +6,12 @@ function bootSystemDashboard(root){
  const region=root.querySelectorAll('[data-ajax-region="system-dashboard-metrics"]');
  if(!button||!status||region.length!==1)return;
  let busy=false;
- button.addEventListener('click',async event=>{
-  event.preventDefault();
+ const refresh=async manual=>{
   if(busy)return;
   busy=true;
   const wasDisabled=button.disabled;
   button.disabled=true;
-  status.textContent='در حال دریافت آمار سامانه…';
+  if(manual)status.textContent='در حال دریافت آمار سامانه…';
   try{
    const url=new URL(location.href);
    if(url.origin!==location.origin)throw new Error('آدرس داشبورد نامعتبر است.');
@@ -38,8 +37,13 @@ function bootSystemDashboard(root){
    const scrollX=window.scrollX,scrollY=window.scrollY;
    current[0].replaceWith(replacement);
    window.scrollTo(scrollX,scrollY);
-   replacement.focus({preventScroll:true});
-   status.textContent='آمار سامانه به‌روزرسانی شد.';
+   if(manual){
+    replacement.focus({preventScroll:true});
+    status.textContent='آمار سامانه به‌روزرسانی شد.';
+   }else if(status.className==='error'){
+    status.textContent='';
+    status.className='';
+   }
   }catch(error){
    status.textContent=error.message||'خطا در دریافت آمار سامانه.';
    status.className='error';
@@ -47,6 +51,18 @@ function bootSystemDashboard(root){
    button.disabled=wasDisabled;
    busy=false;
   }
+ };
+ button.addEventListener('click',event=>{
+  event.preventDefault();
+  void refresh(true);
+ });
+ // Keep system-wide counters current without requiring an administrator to
+ // remember to press refresh. Pause background traffic while the tab is hidden.
+ window.setInterval(()=>{
+  if(document.visibilityState==='visible')void refresh(false);
+ },60000);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')void refresh(false);
  });
 }
 function boot(){

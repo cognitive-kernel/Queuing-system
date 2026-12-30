@@ -74,9 +74,9 @@ final class BookingRepository
         $this->database->query("UPDATE bookings SET status='cancelled',cancelled_at=UTC_TIMESTAMP() WHERE id=?", [$id]);
     }
 
-    public function move(int $id, int $slot): void
+    public function move(int $id, int $slot, ?int $resourceId = null): void
     {
-        $this->database->query('UPDATE bookings SET slot_id=? WHERE id=?', [$slot,$id]);
+        $this->database->query('UPDATE bookings SET slot_id=?,resource_id=? WHERE id=?', [$slot,$resourceId,$id]);
     }
 
     public function releaseCapacity(int $slot): bool

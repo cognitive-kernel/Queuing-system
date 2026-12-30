@@ -24,13 +24,15 @@ final class CrossUnitProviderSelector
         string $start,
         string $end,
         int $booking = 0,
-        ?int $manualProvider = null
+        ?int $manualProvider = null,
+        ?int $requiredFee = null
     ): array {
         \requireManage($organization);
         if ($organization < 1 || $service < 1 || $booking < 0
             || !\Queue\Validation\Appointment::date($date)
             || !self::validTime($start)
             || !self::validTime($end)
+            || ($requiredFee !== null && $requiredFee < 0)
             || substr($start, 0, 5) >= substr($end, 0, 5)) {
             \abort(422, 'زمان یا مشخصات ارائه‌دهنده مقصد نامعتبر است.');
         }
@@ -62,6 +64,10 @@ final class CrossUnitProviderSelector
                   AND p.organization_id=? AND p.active=1
                   AND s.organization_id=? AND s.active=1';
         $params = [$service, $organization, $organization];
+        if ($requiredFee !== null) {
+            $sql .= ' AND COALESCE(ps.fee_override_irr,s.fee_irr)=?';
+            $params[] = $requiredFee;
+        }
         if ($manualProvider !== null) {
             if ($manualProvider < 1) {
                 \abort(422, 'ارائه‌دهنده انتخاب‌شده نامعتبر است.');
@@ -72,9 +78,11 @@ final class CrossUnitProviderSelector
         $sql .= ' ORDER BY COALESCE(ps.fee_override_irr,s.fee_irr) ASC,p.id ASC';
         $candidates = $this->db->query($sql, $params)->fetchAll();
         if (!$candidates) {
-            \abort(409, $manualProvider === null
-                ? 'برای خدمت مقصد ارائه‌دهنده فعالی تعریف نشده است.'
-                : 'ارائه‌دهنده انتخاب‌شده برای خدمت مقصد مجاز نیست.');
+            \abort(409, $requiredFee !== null
+                ? 'ارائه‌دهنده آزاد با تعرفه فعلی نوبت پیدا نشد.'
+                : ($manualProvider === null
+                    ? 'برای خدمت مقصد ارائه‌دهنده فعالی تعریف نشده است.'
+                    : 'ارائه‌دهنده انتخاب‌شده برای خدمت مقصد مجاز نیست.'));
         }
 
         $availability = new ProviderAvailabilityRepository($this->db);
@@ -99,9 +107,11 @@ final class CrossUnitProviderSelector
             ];
         }
 
-        \abort(409, $manualProvider === null
-            ? 'در زمان انتخاب‌شده ارائه‌دهنده آزاد و واجد شرایطی وجود ندارد.'
-            : 'ارائه‌دهنده انتخاب‌شده در این زمان ظرفیت آزاد ندارد.');
+        \abort(409, $requiredFee !== null
+            ? 'در زمان انتخاب‌شده ارائه‌دهنده آزادی با تعرفه فعلی نوبت وجود ندارد.'
+            : ($manualProvider === null
+                ? 'در زمان انتخاب‌شده ارائه‌دهنده آزاد و واجد شرایطی وجود ندارد.'
+                : 'ارائه‌دهنده انتخاب‌شده در این زمان ظرفیت آزاد ندارد.'));
     }
 
     private static function validTime(string $value): bool

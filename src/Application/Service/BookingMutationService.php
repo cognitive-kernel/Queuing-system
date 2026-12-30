@@ -24,7 +24,7 @@ final class BookingMutationService
         $this->change(0, $id, 'cancel', customer: $customerId);
     }
 
-    public function change(int $org, int $id, string $action, string $date = '', string $time = '', ?int $customer = null): void
+    public function change(int $org, int $id, string $action, string $date = '', string $time = '', ?int $customer = null, bool $customerConsentRecorded = false): void
     {
         if (!in_array($action, ['cancel','move'], true) || ($customer !== null && $action !== 'cancel')) {
             \abort(422, 'عملیات نامعتبر');
@@ -65,6 +65,7 @@ final class BookingMutationService
             // The latest assignment remains valid during a same-unit time move;
             // availability will be checked against the destination interval.
             $assignedProvider=0;
+            $providerRematch=null;
             if ($action === 'move') {
                 $latest=$this->database->query(
                     'SELECT provider_id FROM booking_provider_assignments WHERE booking_id=? ORDER BY id DESC LIMIT 1',
@@ -227,7 +228,14 @@ final class BookingMutationService
                     if (!$providerAvailability->available(
                         $assignedProvider,$id,$date,$time,$selected['end']
                     )) {
-                        \abort(409,'ارائه‌دهنده در ساعت مقصد ظرفیت آزاد ندارد.');
+                        if (!$customerConsentRecorded || $booking['service_id'] === null) {
+                            \abort(409,'ارائه‌دهنده قبلی در زمان مقصد آزاد نیست؛ برای جایگزینی خودکار باید رضایت مشتری ثبت شده باشد.');
+                        }
+                        $previousProvider=$assignedProvider;
+                        $providerRematch=(new \Queue\Service\CrossUnitProviderSelector($this->database))->select(
+                            $org,(int)$booking['service_id'],$date,$time,$selected['end'],$id,null,(int)$booking['fee_irr']
+                        );
+                        $assignedProvider=(int)$providerRematch['provider_id'];
                     }
                 }
                 $resourceId=$booking['resource_id']===null?null:(int)$booking['resource_id'];
@@ -266,6 +274,27 @@ final class BookingMutationService
                 $this->repository->move($id,$new,$resourceId);
                 $actor=\currentUser();
                 if (!$actor || !isset($actor['id'])) \abort(403,'کاربر مجاز یافت نشد.');
+                if($providerRematch!==null) {
+                    $unit=$this->database->query(
+                        'SELECT o.name AS unit_name,COALESCE(parent.name,o.name) AS company_name
+                         FROM organizations o LEFT JOIN organizations parent ON parent.id=o.parent_id
+                         WHERE o.id=?',[$org]
+                    )->fetch();
+                    if(!$unit) \abort(409,'واحد برای ثبت سابقه تخصیص پیدا نشد.');
+                    $this->database->query(
+                        'INSERT INTO booking_provider_assignments
+                         (booking_id,provider_id,provider_name,provider_title,location_label,unit_name,company_name,
+                          assigned_by,previous_provider_id,reason,customer_consent_recorded)
+                         VALUES(?,?,?,?,?,?,?,?,?,?,1)',
+                        [$id,$assignedProvider,$providerRematch['provider_name'],$providerRematch['job_title'],
+                         $providerRematch['location_label'],$unit['unit_name'],$unit['company_name'],(int)$actor['id'],
+                         $previousProvider,'جایگزینی خودکار هنگام جابه‌جایی با رضایت مشتری']
+                    );
+                    ($this->audit)('booking.provider_auto_rematched_on_move',$org,[
+                        'booking'=>$id,'previous_provider'=>$previousProvider,'provider'=>$assignedProvider,
+                        'customer_consent_recorded'=>true
+                    ]);
+                }
                 if($resourceChanged) {
                     $this->database->query(
                         'INSERT INTO booking_resource_assignment_history

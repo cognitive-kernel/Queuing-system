@@ -1105,6 +1105,29 @@ CREATE TABLE resource_services (
  FOREIGN KEY (service_id) REFERENCES service_types(id)
 ) ENGINE=InnoDB;
 
+-- M04: append-only audit history for manual resource-to-service matching changes.
+CREATE TABLE resource_service_mapping_history (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ organization_id BIGINT UNSIGNED NOT NULL,
+ resource_id BIGINT UNSIGNED NOT NULL,
+ service_id BIGINT UNSIGNED NOT NULL,
+ change_type ENUM('attached','detached') NOT NULL,
+ reason VARCHAR(500) NULL,
+ changed_by BIGINT UNSIGNED NOT NULL,
+ changed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ KEY idx_resource_service_mapping_history_pair(organization_id,resource_id,service_id,changed_at,id),
+ KEY idx_resource_service_mapping_history_actor(changed_by,changed_at),
+ CONSTRAINT fk_resource_service_mapping_history_org
+   FOREIGN KEY(organization_id) REFERENCES organizations(id) ON DELETE RESTRICT,
+ CONSTRAINT fk_resource_service_mapping_history_actor
+   FOREIGN KEY(changed_by) REFERENCES users(id) ON DELETE RESTRICT,
+ CHECK(
+   (change_type='attached' AND (reason IS NULL OR CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500))
+   OR
+   (change_type='detached' AND reason IS NOT NULL AND CHAR_LENGTH(TRIM(reason)) BETWEEN 5 AND 500)
+ )
+) ENGINE=InnoDB;
+
 -- P0-04: immutable audit snapshot for a completed cross-unit booking transfer.
 -- Original payment intents remain owned by their original organization; this table
 -- records the operational and tariff transition without rewriting financial proofs.

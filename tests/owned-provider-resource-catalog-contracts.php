@@ -104,7 +104,23 @@ $specialties->execute(7,'specialty_assign',['specialty_id'=>'17','provider_id'=>
 checkM04Owned(count(array_filter($pdo->calls,fn($c)=>str_contains($c->sql,'provider_specialty_assignments') && $c->params===[7,17,17]))===1,'tenant scoped assignment');
 $pdo->calls=[];$pdo->events=[];
 $resources->execute(7,'resource_service_attach',['resource_id'=>'17','service_id'=>'19']);
+checkM04Owned($pdo->events===['begin','commit'],'resource-service attachment commits atomically');
 checkM04Owned(count(array_filter($pdo->calls,fn($c)=>str_contains($c->sql,'resource_services') && $c->params===[7,17,19]))===1,'tenant scoped resource-service attachment');
+$attachHistory=array_values(array_filter($pdo->calls,fn($c)=>str_contains($c->sql,'resource_service_mapping_history')));
+checkM04Owned(count($attachHistory)===1 && $attachHistory[0]->params===[7,17,19,null,8],
+    'resource-service attachment records manager and initial mapping');
+$pdo->calls=[];$pdo->events=[];
+try{$resources->execute(7,'resource_service_detach',['resource_id'=>'17','service_id'=>'19']);throw new RuntimeException('Resource service detachment without reason accepted');}
+catch(RuntimeException $e){checkM04Owned($e->getCode()===422,'resource service detachment requires a reason');}
+checkM04Owned($pdo->events===['begin','rollback'] &&
+    count(array_filter($pdo->calls,fn($c)=>str_starts_with($c->sql,'DELETE FROM resource_services')) )===0,
+    'missing detach reason prevents mapping mutation');
+$pdo->calls=[];$pdo->events=[];
+$resources->execute(7,'resource_service_detach',['resource_id'=>'17','service_id'=>'19','reason'=>'تغییر نیاز خدمت']);
+$detachHistory=array_values(array_filter($pdo->calls,fn($c)=>str_contains($c->sql,'resource_service_mapping_history')));
+checkM04Owned($pdo->events===['begin','commit'] && count($detachHistory)===1
+    && $detachHistory[0]->params===[7,17,19,'تغییر نیاز خدمت',8],
+    'resource-service detachment records required reason and manager');
 $pdo->future=true;$pdo->calls=[];$pdo->events=[];
 foreach([
     fn()=>$resources->execute(7,'resource_disable',['resource_id'=>'17']),

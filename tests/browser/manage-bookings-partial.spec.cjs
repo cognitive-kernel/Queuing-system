@@ -358,3 +358,162 @@ test('bank statement import conflict keeps prior statement panels and never retr
   document.querySelector('[data-ajax-region="statement-disputes"]')===window.disputes&&
   document.querySelector('[data-ajax-region="calendar"]')===window.calendar)).toBe(true);
 });
+
+
+function statementDisputeScreen(label,formHtml){
+ return `<div id="manager-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="statement-disputes" tabindex="-1">${formHtml}<p id="dispute-version">${label}</p></section>
+  <section data-ajax-region="bank-statements" id="bank-statements">صورت‌حساب ثابت</section>
+  <section data-ajax-region="calendar" id="statement-calendar">تقویم ثابت</section>
+  <section data-ajax-region="reception" id="statement-reception">پذیرش ثابت</section>
+  <section data-ajax-region="notifications" id="statement-notifications">اعلان ثابت</section>
+ </div>`;
+}
+
+test('manual bank refund reconciliation updates only the dispute region without reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form=`<form method="post" action="/?route=manage-bookings&org=2">
+  <input type="hidden" name="csrf" value="csrf-refund">
+  <input type="hidden" name="action" value="statement_dispute">
+  <input type="hidden" name="statement_line_id" value="501">
+  <input type="hidden" name="refund_obligation_id" value="701">
+  <input name="evidence_reference" value="proof-refund-501" required>
+  <input name="reason" value="تطبیق برداشت با استرداد پرداخت‌شده" required>
+  <button type="submit" name="decision" value="manual_refund_link">ثبت پیوند استرداد</button>
+ </form>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="outside">بخش ثابت</aside>'+statementDisputeScreen('قدیمی',form)+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.outside=document.getElementById('outside');
+  window.bank=document.getElementById('bank-statements');
+  window.calendar=document.getElementById('statement-calendar');
+  window.reception=document.getElementById('statement-reception');
+  window.notifications=document.getElementById('statement-notifications');
+  window.disputes=document.querySelector('[data-ajax-region="statement-disputes"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:request.method(),headers:request.headers(),body:request.postData()||''});
+  if(request.method()==='POST')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   redirect:'/?route=manage-bookings&org=2'
+  })});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:statementDisputeScreen('تصمیم ثبت‌شده','<p>پیوند استرداد ثبت شد.</p>'),notice:'تصمیم مغایرت ثبت شد.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت پیوند استرداد'}).click();
+ await expect(page.locator('#dispute-version')).toHaveText('تصمیم ثبت‌شده');
+ await expect(page.locator('[role="status"]')).toContainText('تصمیم مغایرت ثبت شد.');
+ expect(requests.map(item=>item.method)).toEqual(['POST','GET']);
+ expect(requests.every(item=>item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(requests[0].body).toContain('statement_dispute');
+ expect(requests[0].body).toContain('manual_refund_link');
+ expect(requests[0].body).toContain('statement_line_id');
+ expect(requests[0].body).toContain('501');
+ expect(requests[0].body).toContain('refund_obligation_id');
+ expect(requests[0].body).toContain('701');
+ expect(requests[0].body).toContain('proof-refund-501');
+ expect(requests[0].body).toContain('تطبیق برداشت با استرداد پرداخت‌شده');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('outside')===window.outside&&
+  document.getElementById('bank-statements')===window.bank&&
+  document.getElementById('statement-calendar')===window.calendar&&
+  document.getElementById('statement-reception')===window.reception&&
+  document.getElementById('statement-notifications')===window.notifications&&
+  document.querySelector('[data-ajax-region="statement-disputes"]')!==window.disputes)).toBe(true);
+});
+
+test('manual statement match revision conflict preserves the dispute panel and never retries the POST',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form=`<form method="post" action="/?route=manage-bookings&org=2">
+  <input type="hidden" name="csrf" value="csrf-revision">
+  <input type="hidden" name="action" value="statement_match_revision">
+  <input type="hidden" name="statement_line_id" value="502">
+  <select name="revision_receipt_id"><option value="">بدون دریافت</option></select>
+  <select name="revision_payment_intent_id"><option value="">بدون پرداخت</option></select>
+  <select name="revision_refund_obligation_id"><option value="">بدون استرداد</option><option value="702" selected>استرداد ۷۰۲</option></select>
+  <input name="evidence_reference" value="proof-revision-502" required>
+  <input name="reason" value="اصلاح مقصد تطبیق" required>
+  <button type="submit">ثبت اصلاح تطبیق</button>
+ </form>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body>'+statementDisputeScreen('تطبیق قبلی',form)+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.disputes=document.querySelector('[data-ajax-region="statement-disputes"]');
+  window.bank=document.getElementById('bank-statements');
+  window.calendar=document.getElementById('statement-calendar');
+ });
+ let posts=0,gets=0;
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  if(request.method()==='POST'){
+   posts++;
+   return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'ابتدا تصمیم رسیدگی دستی را بازگشایی کنید.'})});
+  }
+  gets++;
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:statementDisputeScreen('نباید جایگزین شود','')
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت اصلاح تطبیق'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('ابتدا تصمیم رسیدگی دستی را بازگشایی کنید.');
+ expect(posts).toBe(1);
+ expect(gets).toBe(0);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.querySelector('[data-ajax-region="statement-disputes"]')===window.disputes&&
+  document.getElementById('bank-statements')===window.bank&&
+  document.getElementById('statement-calendar')===window.calendar)).toBe(true);
+});
+
+test('reopening a manual statement decision refreshes only the dispute region',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const form=`<form method="post" action="/?route=manage-bookings&org=2">
+  <input type="hidden" name="csrf" value="csrf-reopen">
+  <input type="hidden" name="action" value="statement_dispute_reopen">
+  <input type="hidden" name="statement_line_id" value="503">
+  <input name="evidence_reference" value="proof-reopen-503" required>
+  <input name="reason" value="بازبینی مجدد تصمیم" required>
+  <button type="submit">بازکردن تصمیم و بررسی مجدد</button>
+ </form>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body>'+statementDisputeScreen('تصمیم قبلی',form)+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.bank=document.getElementById('bank-statements');
+  window.calendar=document.getElementById('statement-calendar');
+  window.disputes=document.querySelector('[data-ajax-region="statement-disputes"]');
+ });
+ const requests=[];
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({method:request.method(),headers:request.headers(),body:request.postData()||''});
+  if(request.method()==='POST')return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   redirect:'/?route=manage-bookings&org=2'
+  })});
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:statementDisputeScreen('تصمیم بازگشایی شد','<p>برای رسیدگی تازه آماده است.</p>'),notice:'تصمیم قبلی بازگشایی شد.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'بازکردن تصمیم و بررسی مجدد'}).click();
+ await expect(page.locator('#dispute-version')).toHaveText('تصمیم بازگشایی شد');
+ expect(requests.map(item=>item.method)).toEqual(['POST','GET']);
+ expect(requests.every(item=>item.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(requests[0].body).toContain('statement_dispute_reopen');
+ expect(requests[0].body).toContain('statement_line_id');
+ expect(requests[0].body).toContain('503');
+ expect(requests[0].body).toContain('proof-reopen-503');
+ expect(requests[0].body).toContain('بازبینی مجدد تصمیم');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('bank-statements')===window.bank&&
+  document.getElementById('statement-calendar')===window.calendar&&
+  document.querySelector('[data-ajax-region="statement-disputes"]')!==window.disputes)).toBe(true);
+});

@@ -63,6 +63,19 @@ try {
         && (int)$code['destination']['service_id']===$services['destination_code']
         && (int)$code['destination']['fee_irr']===700000,'exact code match has priority and returns destination tariff');
 
+    // Legacy catalog rows may predate service-code normalization.
+    query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',
+        [$source,'Legacy source service','LEGACY-01',30,250000]);
+    $services['source_legacy']=(int)$pdo->lastInsertId();
+    query('INSERT INTO service_types(organization_id,name,service_code,duration_minutes,fee_irr) VALUES(?,?,?,?,?)',
+        [$destination,'Legacy destination service',' legacy-01 ',30,275000]);
+    $services['destination_legacy']=(int)$pdo->lastInsertId();
+    $legacy=$matcher->resolve($source,$services['source_legacy'],$destination);
+    crossUnitAssert($legacy['status']==='matched' && $legacy['method']==='code'
+        && (int)$legacy['destination']['service_id']===$services['destination_legacy']
+        && (int)$legacy['destination']['fee_irr']===275000,
+        'legacy destination code is matched after case and surrounding-space normalization');
+
     $name=$matcher->resolve($source,$services['source_name'],$destination);
     crossUnitAssert($name['status']==='ambiguous','normalized duplicate names are not guessed');
 

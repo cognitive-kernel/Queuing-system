@@ -107,6 +107,7 @@ jobs:
       - run: node tests/ajax-manager.cjs
       - run: node tests/ajax-reception-users.cjs
       - run: node tests/ajax-reception-walkin.cjs
+      - run: node --check tests/browser/payment-reconciliation-partial.spec.cjs
       - run: node tests/ajax-reports.cjs
       - run: node tests/partial-no-reload-contracts.cjs
       - run: node tests/ajax-manage.cjs

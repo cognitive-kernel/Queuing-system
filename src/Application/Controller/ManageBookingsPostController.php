@@ -300,7 +300,8 @@ final class ManageBookingsPostController
                       $database, new \Queue\Repository\BookingRepository($database),
                       \availableSlots(...), \audit(...)
                   );
-                  $service->change($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''));
+                  $customerConsentRecorded=($_POST['customer_consent']??'')==='1';
+                  $service->change($org,$id,$action,(string)($_POST['date']??''),(string)($_POST['time']??''),null,$customerConsentRecorded);
                   \flash('ok','تغییر نوبت ثبت شد؛ اطلاع‌رسانی پیامکی در صف ارسال قرار گرفت.');\redirect(\route('manage-bookings',['org'=>$org]));
     }
 }

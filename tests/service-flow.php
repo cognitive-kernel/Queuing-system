@@ -13,7 +13,7 @@ try {
     $org=(int)$pdo->lastInsertId();
     $users=[];
     foreach(['A','B','C'] as $name){
-        query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':'2'),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
+        query('INSERT INTO users(username,phone,first_name,last_name,password_hash) VALUES(?,?,?,?,?)',[$suffix.$name,'0913'.substr($suffix,0,6).($name==='A'?'1':($name==='B'?'2':'3')),'Test',$name,password_hash($suffix,PASSWORD_DEFAULT)]);
         $users[$name]=(int)$pdo->lastInsertId();
     }
     query('INSERT INTO service_providers(organization_id,full_name) VALUES(?,?)',[$org,'Provider '.$suffix]);

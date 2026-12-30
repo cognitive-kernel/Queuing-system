@@ -16,7 +16,7 @@ final class ProviderServiceAssignmentService
         $provider=filter_var($input['provider_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
         $service=filter_var($input['service_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
         $raw=$input['fee_override_irr']??null;
-        $fee=$raw===''?null:filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000000000]]);
+        $fee=($raw===null||$raw==='')?null:filter_var($raw,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000000000]]);
         $active=$input['active']??null;
         if(!$provider||!$service||$fee===false||!in_array($active,['0','1'],true))
             \abort(422,'تنظیمات خدمت نامعتبر است.');
@@ -40,7 +40,7 @@ final class ProviderServiceAssignmentService
             )->fetch();
             $previousFee=$existing ? ($existing['fee_override_irr']===null?null:(int)$existing['fee_override_irr']) : null;
             $previousActive=$existing ? (int)$existing['active'] : null;
-            $nextFee=$fee===false?null:($fee===null?null:(int)$fee);
+            $nextFee=$fee===null?null:(int)$fee;
             $nextActive=(int)$active;
             $changed=!$existing || $previousFee!==$nextFee || $previousActive!==$nextActive;
 

@@ -52,7 +52,27 @@ php bin/audit-booking-finances.php 12
 
 `php bin/reconcile-bank-statements.php 5000`
 
-آن را در Task Scheduler ویندوز یا cron لینوکس با اجرای هر یک دقیقه زمان‌بندی کنید؛ اجرای پرتکرار امن است و ستون `auto_reconciled_at` از بازبینی بی‌وقفه همان ردیف‌ها جلوگیری می‌کند. Migration 075 باید پیش از اجرای Worker اعمال شود.
+اجرای Worker باید پس از Migration 075 به‌صورت زمان‌بندی‌شده فعال شود. برای جلوگیری از وابستگی به تنظیم دستی، فایل‌های آماده در مخزن قرار دارند:
+
+**Windows / XAMPP (PowerShell):**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\deploy\windows\install-bank-reconciliation-task.ps1 -ProjectPath "C:\xampp\htdocs\Queuing-system" -PhpPath "C:\xampp\php\php.exe"
+```
+
+این اسکریپت Task Scheduler را با اجرای هر یک دقیقه و سیاست `IgnoreNew` برای جلوگیری از اجرای هم‌زمان ثبت می‌کند. Task با حساب فعلی و فقط هنگام ورود همان کاربر اجرا می‌شود؛ حساب باید به فایل‌های پروژه و دیتابیس دسترسی داشته باشد.
+
+**Linux / systemd:**
+
+فایل‌های `deploy/systemd/queuing-system-bank-reconciliation.{service,timer}` را در `/etc/systemd/system/` کپی کنید. پیش از فعال‌سازی، مسیر `/opt/queue` و کاربر `www-data` را در فایل service با مسیر نصب و کاربر دارای دسترسی پروژه/دیتابیس جایگزین کنید؛ سپس:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now queuing-system-bank-reconciliation.timer
+systemctl list-timers queuing-system-bank-reconciliation.timer
+```
+
+اجرای پرتکرار امن است؛ Worker از اجرای هم‌زمان جلوگیری می‌کند و ستون `auto_reconciled_at` بازبینی بی‌وقفه همان ردیف‌ها را محدود می‌کند.
 
 - تطبیق تنها وقتی انجام می‌شود که دقیقاً یک نامزد معتبر وجود داشته باشد؛ چند نامزد همچنان مبهم می‌مانند.
 - تصمیم دستی، بازگشایی تصمیم یا اصلاح دستی تطبیق، از پردازش خودکار خارج است و نتیجه مدیر بازنویسی نمی‌شود.

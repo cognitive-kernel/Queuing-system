@@ -115,6 +115,13 @@ try {
     $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
     $resourceBlocker=$bookings->insert($blockerSlot,$users['C'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
+    $resourceAvailability=new Queue\Repository\ResourceAvailabilityRepository($db);
+    flowAssert((int)query('SELECT resource_id FROM bookings WHERE id=?',[$resourceBlocker])->fetchColumn()===$resourceIds[0],
+        'resource blocker retains the original resource');
+    flowAssert(!$resourceAvailability->available($resourceIds[0],$resourceBooking,$resourceDate,'10:00','10:30'),
+        'occupied resource is excluded from automatic destination choices');
+    flowAssert($resourceAvailability->available($resourceIds[1],$resourceBooking,$resourceDate,'10:00','10:30'),
+        'free alternative resource remains eligible');
     $mutation->change($org,$resourceBooking,'move',$resourceDate,'10:00');
     $resourceMove=query('SELECT b.resource_id,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$resourceBooking])->fetch();
     flowAssert((int)$resourceMove['resource_id']===$resourceIds[1] && $resourceMove['start_time']==='10:00:00',

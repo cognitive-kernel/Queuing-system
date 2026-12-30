@@ -85,6 +85,11 @@ assert.ok(js.includes("action.startsWith('reception_')") && js.includes("'recept
 assert.match(js,/if\(action==='transfer_cross_unit'\)return \['calendar','bookings','notifications'\]/,'cross-unit transfer refreshes only its affected regions');
 assert.match(js,/\['move','cancel','assign_provider','assign_resource','refer_group','transfer_cross_unit','statement_import'/,'cross-unit transfer is explicitly allowed by the local POST action guard');
 assert.match(view,/name="destination_provider_id"/,'manager can override automatic provider selection during cross-unit transfer');
+assert.ok(view.includes('name="customer_consent" value="1"'),'same-unit move form can record consent for automatic provider fallback');
+assert.ok(read('src/views/partials/manager-calendar.php').includes('name="customer_consent" value="1"'),'calendar move form can record consent for automatic provider fallback');
+assert.ok(managerPostController.includes("$customerConsentRecorded=($_POST['customer_consent']??'')==='1';"),'manager POST handler passes explicit customer consent to the mutation service');
+assert.ok(managerPostController.includes('null,$customerConsentRecorded'),'manager move keeps customer actor separate from consent flag');
+assert.ok(read('src/Application/Service/BookingMutationService.php').includes('booking.provider_auto_rematched_on_move'),'automatic provider rematch is audited');
 assert.match(view,/data-cross-unit-provider/,'cross-unit provider choices are scoped to the selected destination');
 assert.match(view,/name="destination_resource_id"/,'manager can override automatic resource selection during cross-unit transfer');
 assert.match(view,/data-cross-unit-resource/,'cross-unit resource choices are scoped to the selected destination');

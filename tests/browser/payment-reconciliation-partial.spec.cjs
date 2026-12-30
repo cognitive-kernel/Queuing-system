@@ -40,15 +40,16 @@ test('payment reconciliation uses action-scoped AJAX and never retries a conflic
   requests.push({method:req.method(),headers:req.headers(),body:req.postData()||'',navigation:req.isNavigationRequest()});
   if(req.method()==='POST'){
    const body=req.postData()||'';
-   expect(body).toContain('csrf-payment-token');
+   const fields=new URLSearchParams(body);
+   expect(fields.get('csrf')).toBe('csrf-payment-token');
    if(conflict)return route.fulfill({status:409,contentType:'application/json',
     body:JSON.stringify({error:'وضعیت پرداخت هم‌زمان تغییر کرده است؛ فهرست را تازه‌سازی کنید.'})});
-   if(body.includes('reception_payment_reconcile_closed_unpaid')){
-    expect(body).toContain('BANK-UNPAID-71');
-    expect(body).toContain('استعلام مستقل عدم وصول پرداخت');
-   }else if(body.includes('reception_payment_reconcile_refund')){
-    expect(body).toContain('BANK-REFUND-72');
-    expect(body).toContain('مدرک وصول و علت تعهد استرداد');
+   if(fields.get('action')==='reception_payment_reconcile_closed_unpaid'){
+    expect(fields.get('evidence_reference')).toBe('BANK-UNPAID-71');
+    expect(fields.get('reason')).toBe('استعلام مستقل عدم وصول پرداخت');
+   }else if(fields.get('action')==='reception_payment_reconcile_refund'){
+    expect(fields.get('evidence_reference')).toBe('BANK-REFUND-72');
+    expect(fields.get('reason')).toBe('مدرک وصول و علت تعهد استرداد');
    }else throw new Error('Unexpected payment reconciliation action');
    revision++;
    return route.fulfill({status:200,contentType:'application/json',
@@ -76,7 +77,7 @@ test('payment reconciliation uses action-scoped AJAX and never retries a conflic
  await page.getByRole('button',{name:'ثبت تعهد استرداد'}).click();
  await expect(page.locator('[data-payment-state]')).toHaveText('به‌روزرسانی 2');
  expect(requests.slice(2,4).map(r=>r.method)).toEqual(['POST','GET']);
- expect(requests[2].body).toContain('reception_payment_reconcile_refund');
+ expect(new URLSearchParams(requests[2].body).get('action')).toBe('reception_payment_reconcile_refund');
  expect(await page.evaluate(()=>document===window.initialDocument &&
   document.querySelector('#walkin-region')===window.walkinAfterClose &&
   document.querySelector('#operations-region')===window.operationsAfterClose &&

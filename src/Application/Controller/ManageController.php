@@ -63,6 +63,7 @@ final class ManageController implements Controller
         $bookableRepository = new \Queue\Repository\BookableResourcesRepository($database);
         $bookableResources = $bookableRepository->managedBookableResources($org);
         $resourceServices = $bookableRepository->managedResourceServices($org);
+        $resourceServiceHistory = $bookableRepository->managedResourceServiceHistory($org);
         $resourceHours = $bookableRepository->managedResourceHours($org);
         $resourceAbsences = $bookableRepository->managedResourceAbsences($org);
         $resourceDateOpenings = $bookableRepository->managedResourceDateOpenings($org);

@@ -237,3 +237,124 @@ test('manual provider reassignment uses one POST and refreshes only dependent re
 test('manual resource reassignment uses one POST and refreshes only dependent regions',async({page})=>{
  await expectManualAssignment(page,'assign_resource','ثبت منبع','منبع نوبت با موفقیت تغییر کرد.');
 });
+
+
+test('bank statement CSV import uploads the file and refreshes only statement regions without reloading',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const statementScreen=(version)=>`<div id="manager-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="bank-statements" tabindex="-1">
+   <form method="post" enctype="multipart/form-data" action="/?route=manage-bookings&org=2">
+    <input type="hidden" name="csrf" value="csrf-fixture">
+    <input type="hidden" name="action" value="statement_import">
+    <select name="account_id" required><option value="12" selected>حساب آزمایشی</option></select>
+    <input name="source_label" value="گزارش بانک">
+    <input type="file" name="statement_csv" accept=".csv,text/csv" required>
+    <button type="submit">ثبت صورت‌حساب</button>
+   </form>
+   <p data-import-result>${version}</p>
+  </section>
+  <section data-ajax-region="statement-disputes" tabindex="-1">مغایرت‌ها ${version}</section>
+  <section data-ajax-region="calendar" tabindex="-1">تقویم ثابت</section>
+  <section data-ajax-region="reception" tabindex="-1">پذیرش ثابت</section>
+  <section data-ajax-region="notifications" tabindex="-1">اعلان ثابت</section>
+ </div>`;
+ await page.setContent('<html lang="fa" dir="rtl"><body><aside id="outside">بخش نامرتبط</aside>'+statementScreen('قدیمی')+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.outside=document.getElementById('outside');
+  window.calendar=document.querySelector('[data-ajax-region="calendar"]');
+  window.reception=document.querySelector('[data-ajax-region="reception"]');
+  window.notifications=document.querySelector('[data-ajax-region="notifications"]');
+ });
+ const requests=[];
+ const csv='external_id,amount_irr,posted_at,description\\nBANK-CSV-001,250000,2026-12-29 08:30:00,Test transfer\\n';
+ await page.locator('input[name="statement_csv"]').setInputFiles({
+  name:'statement.csv',mimeType:'text/csv',buffer:Buffer.from(csv,'utf8')
+ });
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  requests.push({
+   method:request.method(),
+   headers:request.headers(),
+   navigation:request.isNavigationRequest(),
+   body:request.postDataBuffer()?.toString('utf8')||''
+  });
+  if(request.method()==='POST'){
+   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+    redirect:'/?route=manage-bookings&org=2',notice:'صورت‌حساب ثبت شد.'
+   })});
+  }
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
+   html:statementScreen('تازه'),notice:'صورت‌حساب و مغایرت‌ها به‌روز شدند.'
+  })});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت صورت‌حساب'}).click();
+ await expect(page.locator('[data-import-result]')).toHaveText('تازه');
+ await expect(page.locator('[data-ajax-region="statement-disputes"]')).toHaveText('مغایرت‌ها تازه');
+ await expect(page.locator('[role="status"]')).toContainText('صورت‌حساب و مغایرت‌ها به‌روز شدند.');
+ expect(requests.map(request=>request.method)).toEqual(['POST','GET']);
+ expect(requests.every(request=>!request.navigation&&request.headers['x-queue-partial']==='manager-workspace')).toBe(true);
+ expect(requests[0].headers['content-type']).toContain('multipart/form-data');
+ expect(requests[0].body).toContain('csrf-fixture');
+ expect(requests[0].body).toContain('statement_import');
+ expect(requests[0].body).toContain('statement.csv');
+ expect(requests[0].body).toContain('BANK-CSV-001');
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.getElementById('outside')===window.outside&&
+  document.querySelector('[data-ajax-region="calendar"]')===window.calendar&&
+  document.querySelector('[data-ajax-region="reception"]')===window.reception&&
+  document.querySelector('[data-ajax-region="notifications"]')===window.notifications)).toBe(true);
+});
+
+
+test('bank statement import conflict keeps prior statement panels and never retries the financial upload',async({page})=>{
+ await page.goto(server+'/?route=home');
+ await page.evaluate(()=>history.replaceState(null,'','/?route=manage-bookings&org=2'));
+ const screen=`<div id="manager-workspace" data-partial-root data-org="2">
+  <section data-ajax-region="bank-statements" tabindex="-1">
+   <form method="post" enctype="multipart/form-data" action="/?route=manage-bookings&org=2">
+    <input type="hidden" name="csrf" value="csrf-conflict">
+    <input type="hidden" name="action" value="statement_import">
+    <select name="account_id"><option value="12" selected>حساب</option></select>
+    <input name="source_label" value="گزارش">
+    <input type="file" name="statement_csv" required>
+    <button type="submit">ثبت صورت‌حساب</button>
+   </form><p id="statement-old">صورت‌حساب قبلی</p>
+  </section>
+  <section data-ajax-region="statement-disputes" tabindex="-1" id="disputes-old">مغایرت قبلی</section>
+  <section data-ajax-region="calendar" id="calendar-old">تقویم ثابت</section>
+ </div>`;
+ await page.setContent('<html><body>'+screen+'</body></html>');
+ await page.evaluate(()=>{
+  window.initialDocument=document;
+  window.bank=document.querySelector('[data-ajax-region="bank-statements"]');
+  window.disputes=document.querySelector('[data-ajax-region="statement-disputes"]');
+  window.calendar=document.querySelector('[data-ajax-region="calendar"]');
+ });
+ let posts=0,gets=0;
+ await page.locator('input[type="file"]').setInputFiles({
+  name:'duplicate.csv',mimeType:'text/csv',buffer:Buffer.from('external_id,amount_irr,posted_at,description\\nDUP-1,1000,2026-12-29 08:30:00,duplicate\\n')
+ });
+ await page.route('**/*',async route=>{
+  const request=route.request(),url=new URL(request.url());
+  if(url.searchParams.get('route')!=='manage-bookings')return route.continue();
+  if(request.method()==='POST'){
+   posts++;
+   return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'این فایل یا شناسه قبلاً ثبت شده است.'})});
+  }
+  gets++;
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({html:screen})});
+ });
+ await page.addScriptTag({url:server+'/assets/modules/manage-bookings/js/manage-bookings.js'});
+ await page.getByRole('button',{name:'ثبت صورت‌حساب'}).click();
+ await expect(page.locator('[role="status"]')).toContainText('این فایل یا شناسه قبلاً ثبت شده است.');
+ expect(posts).toBe(1);
+ expect(gets).toBe(0);
+ expect(await page.evaluate(()=>document===window.initialDocument&&
+  document.querySelector('[data-ajax-region="bank-statements"]')===window.bank&&
+  document.querySelector('[data-ajax-region="statement-disputes"]')===window.disputes&&
+  document.querySelector('[data-ajax-region="calendar"]')===window.calendar)).toBe(true);
+});

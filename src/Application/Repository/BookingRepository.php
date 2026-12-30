@@ -182,11 +182,11 @@ final class BookingRepository
         if ($newResource === null) return;
         if ($booking < 1 || $organization < 1 || $actor < 1
             || !in_array($method, ['automatic', 'manual'], true)) {
-            \\abort(422, 'اطلاعات ثبت سابقه تخصیص منبع معتبر نیست.');
+            \abort(422, 'اطلاعات ثبت سابقه تخصیص منبع معتبر نیست.');
         }
         $reason = $reason === null ? null : trim($reason);
         if ($reason !== null && (mb_strlen($reason, 'UTF-8') < 5 || mb_strlen($reason, 'UTF-8') > 500)) {
-            \\abort(422, 'علت تغییر منبع باید بین ۵ تا ۵۰۰ نویسه باشد.');
+            \abort(422, 'علت تغییر منبع باید بین ۵ تا ۵۰۰ نویسه باشد.');
         }
         $this->database->query(
             'INSERT INTO booking_resource_assignment_history

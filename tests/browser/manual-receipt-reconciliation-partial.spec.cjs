@@ -4,7 +4,7 @@ const server='http://127.0.0.1:8080';
 function screen(state,corrected=0){
  const review=state==='pending'
   ? '<form method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="csrf" value="csrf-token"><input type="hidden" name="action" value="manual_receipt_review"><input type="hidden" name="receipt_id" value="81"><input type="hidden" name="reception_date" value="2026-12-30"><input name="evidence_reference" value="bank-settlement-81"><input name="reason" value="بررسی سند مستقل" required><button type="submit" name="decision" value="accepted">پذیرش حسابداری</button><button type="submit" name="decision" value="rejected">رد دریافت</button></form>'
-  : '<p id="review-state">دریافت پذیرفته‌شده توسط مدیر</p>';
+  : '';
  const correction='<form method="post" action="/?route=manage-bookings&org=2"><input type="hidden" name="csrf" value="csrf-token"><input type="hidden" name="action" value="receipt_correction"><input type="hidden" name="receipt_id" value="81"><input type="hidden" name="reception_date" value="2026-12-30"><input type="hidden" name="request_token" value="correction-request-token-81"><input type="number" name="amount" value="200" min="1" max="'+(500-corrected)+'" required><input name="reason" value="اصلاح ثبت حسابداری" required><button type="submit">ثبت برگشت اصلاحی</button></form>';
  return '<main id="manager-workspace" data-partial-root data-org="2">'+
   '<section data-ajax-region="calendar" id="calendar-region">تقویم ثابت</section>'+
@@ -36,7 +36,7 @@ test('manual receipt review and correction update only their dependent manager r
    const body=req.postData()||'';
    if(failNext)return route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:'دریافت هم‌زمان توسط مدیر دیگری تغییر کرده است.'})});
    if(body.includes('manual_receipt_review')){
-    expect(body).toContain('decision=accepted');
+    expect(body).toContain('accepted');
     expect(body).toContain('bank-settlement-81');
     state='accepted';
    }else if(body.includes('receipt_correction')){

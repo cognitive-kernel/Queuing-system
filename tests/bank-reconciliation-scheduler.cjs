@@ -10,6 +10,8 @@ const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
 const windows = read('deploy/windows/install-bank-reconciliation-task.ps1');
 assert.match(windows, /bin\\reconcile-bank-statements\.php/);
 assert.match(windows, /New-ScheduledTaskTrigger/);
+assert.match(windows, /-At \(Get-Date\)\.AddMinutes\(1\)/);
+assert.doesNotMatch(windows, /\(Get-Date\)\.Date\.AddMinutes\(1\)/);
 assert.match(windows, /RepetitionInterval \(New-TimeSpan -Minutes 1\)/);
 assert.match(windows, /-MultipleInstances IgnoreNew/);
 assert.match(windows, /-ExecutionTimeLimit \(New-TimeSpan -Minutes 5\)/);

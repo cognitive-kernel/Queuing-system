@@ -56,7 +56,7 @@ final class CrossUnitServiceMatcher
             $byCode = $this->database->query(
                 'SELECT id AS service_id,name,service_code,duration_minutes,fee_irr
                  FROM service_types
-                 WHERE organization_id=? AND active=1 AND service_code=?',
+                 WHERE organization_id=? AND active=1 AND UPPER(TRIM(service_code))=?',
                 [$destinationOrganization, mb_strtoupper(trim($source['service_code']), 'UTF-8')]
             )->fetchAll();
             if (count($byCode) === 1) {

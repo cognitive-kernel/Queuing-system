@@ -101,6 +101,7 @@ try {
     query('INSERT INTO service_types(organization_id,name,duration_minutes,fee_irr) VALUES(?,?,30,0)',[$org,'Resource move service']);
     $resourceService=(int)$pdo->lastInsertId();
     $resourceIds=[];
+    $resourceDate=(new DateTimeImmutable('+9 days',new DateTimeZone('Asia/Tehran')))->format('Y-m-d');
     foreach(['Move resource A','Move resource B'] as $resourceName) {
         query('INSERT INTO bookable_resources(organization_id,name,resource_type,capacity) VALUES(?,?,\'room\',1)',[$org,$resourceName]);
         $resourceIds[]=(int)$pdo->lastInsertId();
@@ -111,10 +112,10 @@ try {
     flowAssert($bookings->reserveCapacity($resourceSlot),'resource move source slot reserved');
     $resourceBooking=$bookings->insert($resourceSlot,$users['A'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
     $blockerRequest=new Queue\Domain\BookingRequest($org,$users['B'],$freeDate,'10:00');
-    $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>3,'price_irr'=>0]);
+    $blockerSlot=$bookings->slot($blockerRequest,['end'=>'10:30','capacity'=>2,'price_irr'=>0]);
     flowAssert($bookings->reserveCapacity($blockerSlot),'resource move blocker slot reserved');
     $resourceBlocker=$bookings->insert($blockerSlot,$users['C'],0,strtoupper(bin2hex(random_bytes(8))),$resourceService,null,$resourceIds[0]);
-    $mutation->change($org,$resourceBooking,'move',$freeDate,'10:00');
+    $mutation->change($org,$resourceBooking,'move',$resourceDate,'10:00');
     $resourceMove=query('SELECT b.resource_id,s.start_time FROM bookings b JOIN slots s ON s.id=b.slot_id WHERE b.id=?',[$resourceBooking])->fetch();
     flowAssert((int)$resourceMove['resource_id']===$resourceIds[1] && $resourceMove['start_time']==='10:00:00',
         'reschedule automatically selects another qualified resource when the previous resource is occupied');

@@ -118,6 +118,11 @@ try {
     $resourceAvailability=new Queue\Repository\ResourceAvailabilityRepository($db);
     flowAssert((int)query('SELECT resource_id FROM bookings WHERE id=?',[$resourceBlocker])->fetchColumn()===$resourceIds[0],
         'resource blocker retains the original resource');
+    $resourceOverlap=(int)query("SELECT COUNT(*) FROM bookings b JOIN slots s ON s.id=b.slot_id
+        WHERE b.resource_id=? AND b.id<>? AND b.status='confirmed'
+          AND s.slot_date=? AND s.start_time<? AND s.end_time>?",
+        [$resourceIds[0],$resourceBooking,$resourceDate,'10:30','10:00'])->fetchColumn();
+    flowAssert($resourceOverlap===1,'resource blocker overlaps the destination interval');
     flowAssert(!$resourceAvailability->available($resourceIds[0],$resourceBooking,$resourceDate,'10:00','10:30'),
         'occupied resource is excluded from automatic destination choices');
     flowAssert($resourceAvailability->available($resourceIds[1],$resourceBooking,$resourceDate,'10:00','10:30'),

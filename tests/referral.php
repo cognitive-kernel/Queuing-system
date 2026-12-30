@@ -26,6 +26,11 @@ referralCheck(is_string($resourceMethodType) && str_contains($resourceMethodType
     'migration 078 upgrades legacy manual-only resource history to include automatic selection');
 referralCheck((int)query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='booking_resource_assignment_history' AND column_name='selection_method'")->fetchColumn()===1,
     'automatic resource assignment migration preserves the assignment history contract');
+$providerServiceHistoryMigration=file_get_contents(dirname(__DIR__).'/database/migrations/079_provider_service_assignment_history.sql');
+if(!is_string($providerServiceHistoryMigration)||$providerServiceHistoryMigration==='')throw new RuntimeException('provider service assignment history migration is missing');
+$pdo->exec($providerServiceHistoryMigration);
+referralCheck((int)query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='provider_service_assignment_history'")->fetchColumn()===1,
+    'migration 079 creates append-only provider service change history');
 referralCheck((int)query('SELECT COUNT(*) FROM booking_provider_assignments WHERE customer_consent_recorded<>0')->fetchColumn()===0,
     'legacy assignment history is retained without inventing historical customer consent');
 $suffix=bin2hex(random_bytes(6));

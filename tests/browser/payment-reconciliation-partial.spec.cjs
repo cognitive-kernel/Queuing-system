@@ -5,20 +5,20 @@ function screen(label){
  const form=(action,id,button,evidence,reason)=>`<form method="post" action="/?route=reception&org=2">
  <input type="hidden" name="csrf" value="csrf-payment-token">
  <input type="hidden" name="route" value="reception"><input type="hidden" name="org" value="2">
- <input type="hidden" name="action" value="\${action}"><input type="hidden" name="id" value="\${id}">
+ <input type="hidden" name="action" value="`D`{action}"><input type="hidden" name="id" value="`D`{id}">
  <input type="hidden" name="reception_date" value="2026-12-30">
- <input name="evidence_reference" value="\${evidence}" required>
- <input name="reason" value="\${reason}" required><button type="submit">\${button}</button></form>`;
+ <input name="evidence_reference" value="`D`{evidence}" required>
+ <input name="reason" value="`D`{reason}" required><button type="submit">`D`{button}</button></form>`;
  return `<main id="reception-workspace" data-partial-root data-org="2">
- <section data-ajax-region="reception-date" id="date-region" tabindex="-1">تاریخ ثابت \${label}</section>
- <section data-ajax-region="walkin-create" id="walkin-region" tabindex="-1">ثبت نوبت \${label}</section>
- <section data-ajax-region="discount-requests" id="discount-region" tabindex="-1">تخفیف ثابت \${label}</section>
+ <section data-ajax-region="reception-date" id="date-region" tabindex="-1">تاریخ ثابت `D`{label}</section>
+ <section data-ajax-region="walkin-create" id="walkin-region" tabindex="-1">ثبت نوبت `D`{label}</section>
+ <section data-ajax-region="discount-requests" id="discount-region" tabindex="-1">تخفیف ثابت `D`{label}</section>
  <section data-ajax-region="payment-reconciliation" id="payment-region" tabindex="-1">
- <p data-payment-state>\${label}</p>
- \${form('reception_payment_reconcile_closed_unpaid',71,'ثبت بسته‌شدن بدون وصول','BANK-UNPAID-71','استعلام مستقل عدم وصول پرداخت')}
- \${form('reception_payment_reconcile_refund',72,'ثبت تعهد استرداد','BANK-REFUND-72','مدرک وصول و علت تعهد استرداد')}
+ <p data-payment-state>`D`{label}</p>
+ `D`{form('reception_payment_reconcile_closed_unpaid',71,'ثبت بسته‌شدن بدون وصول','BANK-UNPAID-71','استعلام مستقل عدم وصول پرداخت')}
+ `D`{form('reception_payment_reconcile_refund',72,'ثبت تعهد استرداد','BANK-REFUND-72','مدرک وصول و علت تعهد استرداد')}
  </section>
- <section data-ajax-region="reception-operations" id="operations-region" tabindex="-1">پذیرش \${label}</section>
+ <section data-ajax-region="reception-operations" id="operations-region" tabindex="-1">پذیرش `D`{label}</section>
  </main>`;
 }
 

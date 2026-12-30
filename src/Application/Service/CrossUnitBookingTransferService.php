@@ -204,7 +204,8 @@ final class CrossUnitBookingTransferService
                 $booking['resource_id'] === null ? null : (int)$booking['resource_id'],
                 $resourceId,
                 $actorId,
-                $resourceMethod
+                $resourceMethod,
+                'انتقال نوبت به واحد مقصد'
             );
 
             $difference = $destinationFee - (int)$booking['fee_irr'];

@@ -50,5 +50,6 @@ $GLOBALS['allow_manage']=true;
 $pdo->rows=[[['id'=>1,'name'=>'Service']]];
 ensureQueue(count($catalog->managed(9))===1,'authorized service list');
 $last=end($pdo->calls);
-ensureQueue($last['params']===[9]&&str_contains($last['sql'],'WHERE organization_id=?'),'service catalog scoped to organization');
+ensureQueue($last['params']===[9,9]&&str_contains($last['sql'],'WHERE s.organization_id=?')
+ &&str_contains($last['sql'],'h2.organization_id=?'),'service catalog and its change history scoped to organization');
 echo "M04/M05 queue position customer isolation and manager service catalog contracts passed\n";

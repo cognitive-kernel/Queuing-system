@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Queue\\Service;
+namespace Queue\Service;
 
-use Queue\\Infrastructure\\Database;
+use Queue\Infrastructure\Database;
 
 /** M04: scoped service catalog changes with immutable matching and booking history. */
 final class ServiceTypeManagementService
@@ -12,47 +12,47 @@ final class ServiceTypeManagementService
 
     public function execute(int $org,string $action,array $input): void
     {
-        $actor=\\requireManage($org);
+        $actor=\requireManage($org);
         if(!in_array($action,['service_create','service_edit','service_enable','service_disable'],true))
-            \\abort(400,'عملیات نامعتبر.');
+            \abort(400,'عملیات نامعتبر.');
         $pdo=$this->database->connection();
         $pdo->beginTransaction();
         try {
             if($this->database->query('SELECT id FROM organizations WHERE id=? FOR UPDATE',[$org])->fetchColumn()===false)
-                \\abort(404,'مجموعه یافت نشد.');
+                \abort(404,'مجموعه یافت نشد.');
 
             $id=null;
             $existing=null;
             if($action!=='service_create'){
                 $id=filter_var($input['service_id']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
-                if(!$id) \\abort(404,'خدمت یافت نشد.');
+                if(!$id) \abort(404,'خدمت یافت نشد.');
                 $existing=$this->database->query(
                     'SELECT id,name,service_code,duration_minutes,fee_irr,active
                      FROM service_types WHERE id=? AND organization_id=? FOR UPDATE',
                     [$id,$org]
                 )->fetch();
-                if(!$existing) \\abort(404,'خدمت یافت نشد.');
+                if(!$existing) \abort(404,'خدمت یافت نشد.');
             }
 
             if($action==='service_create' || $action==='service_edit'){
                 $name=$input['name']??null;
                 $rawCode=$input['service_code']??'';
-                if(!is_string($rawCode)) \\abort(422,'کد خدمت نامعتبر است.');
+                if(!is_string($rawCode)) \abort(422,'کد خدمت نامعتبر است.');
                 $code=trim($rawCode);
                 $code=$code===''?null:mb_strtoupper($code,'UTF-8');
-                if($code!==null && (mb_strlen($code)>64 || preg_match('/[\\x00-\\x20]/u',$code)))
-                    \\abort(422,'کد خدمت باید حداکثر ۶۴ نویسه و بدون فاصله باشد.');
+                if($code!==null && (mb_strlen($code)>64 || preg_match('/[\x00-\x20]/u',$code)))
+                    \abort(422,'کد خدمت باید حداکثر ۶۴ نویسه و بدون فاصله باشد.');
                 $duration=filter_var($input['duration_minutes']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>5,'max_range'=>240]]);
                 $fee=filter_var($input['fee_irr']??null,FILTER_VALIDATE_INT,['options'=>['min_range'=>0,'max_range'=>1000000000000]]);
                 if(!is_string($name)||mb_strlen(trim($name))<1||mb_strlen(trim($name))>150
                  ||$duration===false||$fee===false)
-                    \\abort(422,'مشخصات خدمت نامعتبر است.');
+                    \abort(422,'مشخصات خدمت نامعتبر است.');
                 $name=trim($name);
                 if($this->database->query(
                     'SELECT id FROM service_types
                      WHERE organization_id=? AND (name=? OR (? IS NOT NULL AND service_code=?)) AND id<>?',
                     [$org,$name,$code,$code,$id??0]
-                )->fetchColumn()) \\abort(409,'نام یا کد خدمت تکراری است.');
+                )->fetchColumn()) \abort(409,'نام یا کد خدمت تکراری است.');
 
                 if($action==='service_create'){
                     $this->database->query(
@@ -101,7 +101,7 @@ final class ServiceTypeManagementService
                 }
                 $reason=self::changeReason((string)($input['reason']??''));
                 if($action==='service_disable'){
-                    $now=(new \\DateTimeImmutable('now',new \\DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');
+                    $now=(new \DateTimeImmutable('now',new \DateTimeZone('Asia/Tehran')))->format('Y-m-d H:i:s');
                     $confirmed=$this->database->query(
                         "SELECT 1 FROM bookings b JOIN slots s ON s.id=b.slot_id
                          WHERE b.service_id=? AND s.organization_id=? AND b.status='confirmed'
@@ -117,7 +117,7 @@ final class ServiceTypeManagementService
                         [$id,$org,$now]
                     )->fetchColumn();
                     if($confirmed!==false || $held!==false)
-                        \\abort(409,'این خدمت دارای نوبت آینده یا پرداخت رزروشده است؛ ابتدا آن‌ها را تعیین تکلیف کنید.');
+                        \abort(409,'این خدمت دارای نوبت آینده یا پرداخت رزروشده است؛ ابتدا آن‌ها را تعیین تکلیف کنید.');
                 }
                 $changeType=$action==='service_enable'?'enabled':'disabled';
                 $this->database->query(
@@ -136,12 +136,12 @@ final class ServiceTypeManagementService
                  $previous['duration_minutes']??null,$next['duration_minutes'],$previous['fee_irr']??null,
                  $next['fee_irr'],$previous['active']??null,$next['active'],$changeType,$reason,(int)$actor['id']]
             );
-            \\audit($action,$org,[
+            \audit($action,$org,[
                 'service_id'=>$id,'previous'=>$previous,'new'=>$next,
                 'change_type'=>$changeType,'reason'=>$reason
             ]);
             $pdo->commit();
-        } catch(\\Throwable $e) {
+        } catch(\Throwable $e) {
             if($pdo->inTransaction())$pdo->rollBack();
             throw $e;
         }
@@ -152,7 +152,7 @@ final class ServiceTypeManagementService
         $reason=trim($reason);
         $length=preg_match_all('/./us',$reason);
         if($length===false||$length<5||$length>500)
-            \\abort(422,'برای اصلاح یا تغییر وضعیت خدمت، شرح ۵ تا ۵۰۰ نویسه‌ای الزامی است.');
+            \abort(422,'برای اصلاح یا تغییر وضعیت خدمت، شرح ۵ تا ۵۰۰ نویسه‌ای الزامی است.');
         return $reason;
     }
 }

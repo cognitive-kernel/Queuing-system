@@ -1035,6 +1035,7 @@ CREATE TABLE booking_cross_unit_transfer_history (
     service_match_method ENUM('manual','code','name') NOT NULL,
     provider_selection_method ENUM('automatic','manual') NOT NULL,
     resource_selection_method ENUM('not_required','automatic','manual') NOT NULL DEFAULT 'not_required',
+    customer_consent_recorded TINYINT(1) NOT NULL DEFAULT 0,
     changed_by BIGINT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uq_cross_unit_transfer_reference (transfer_reference),
@@ -1054,6 +1055,7 @@ CREATE TABLE booking_cross_unit_transfer_history (
     CONSTRAINT fk_cross_transfer_destination_resource FOREIGN KEY (destination_resource_id) REFERENCES bookable_resources(id),
     CONSTRAINT fk_cross_transfer_actor FOREIGN KEY (changed_by) REFERENCES users(id),
     CHECK (source_organization_id <> destination_organization_id),
+    CHECK (customer_consent_recorded IN (0,1)),
     CHECK (tariff_difference_irr = CAST(destination_fee_irr AS SIGNED) - CAST(source_fee_irr AS SIGNED)),
     CHECK (top_up_required_irr = GREATEST(CAST(destination_fee_irr AS SIGNED) - CAST(verified_paid_irr AS SIGNED), 0)),
     CHECK (refund_required_irr = GREATEST(CAST(verified_paid_irr AS SIGNED) - CAST(destination_fee_irr AS SIGNED), 0))
